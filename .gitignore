@@ -1,0 +1,17 @@
+# Python / local development
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.kivy/
+
+# Buildozer / generated Android packages
+.buildozer/
+bin/
+*.apk
+*.aab
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,60 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/84e1c983-calculator
+    paths:
+      - .github/workflows/android-apk.yml
+      - assets/**
+      - buildozer.spec
+      - calculator_engine.py
+      - main.py
+      - tests/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake build-essential cmake git libffi-dev \
+            libltdl-dev libncurses5-dev libncursesw5-dev libssl-dev \
+            libtool pkg-config unzip zip zlib1g-dev
+          python -m pip install --upgrade pip
+          python -m pip install buildozer==1.6.0
+
+      - name: Test calculator logic
+        run: python -m unittest discover -s tests -v
+
+      - name: Build debug APK
+        run: buildozer android debug
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculator-android-debug
+          path: bin/*-debug.apk
+          if-no-files-found: error
+          retention-days: 30
