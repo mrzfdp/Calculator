@@ -72,6 +72,14 @@ jobs:
           spec.write_text(spec.read_text().replace('android.api = 35\n', settings + 'android.api = 35\n'))
           PY
 
+      - name: Restore Android build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .buildozer/android/platform
+            ~/.buildozer/android/platform/android-ndk-r28c
+          key: p4a-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+
       - name: Test calculator logic
         run: python -m unittest discover -s tests -v
 
@@ -109,6 +117,16 @@ jobs:
                   excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                   print(f'::error title={title}::{excerpt}')
           PY
+
+      - name: Save Android build cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .buildozer/android/platform
+            ~/.buildozer/android/platform/android-ndk-r28c
+          key: p4a-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
