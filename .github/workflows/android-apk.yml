@@ -49,7 +49,29 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Build debug APK
-        run: buildozer android debug
+        run: |
+          set -o pipefail
+          buildozer android debug 2>&1 | tee /tmp/calculator-build.log
+
+      # Job logs are not always downloadable in restricted environments. Surface
+      # the last useful lines as a check annotation too, without environment data.
+      - name: Report build failure
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path('/tmp/calculator-build.log')
+          if path.exists():
+              output = path.read_text(errors='replace')
+              output = re.sub(r'\x1b\[[0-9;]*m', '', output)
+              output = output.split('# ENVIRONMENT:')[0]
+              lines = [line for line in output.splitlines() if line.strip()]
+              excerpt = '\n'.join(lines[-45:])[-6000:]
+              excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=Buildozer diagnostics::' + excerpt)
+          PY
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
