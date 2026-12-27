@@ -45,6 +45,33 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install buildozer==1.6.0
 
+      # Buildozer 1.6.0 currently selects an unavailable preview version
+      # (38.0.0rc2) from sdkmanager --list. Use the runner's SDK and the
+      # stable build-tools package instead of letting Buildozer update it.
+      - name: Prepare stable Android SDK tools
+        run: |
+          SDK_MANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDK_MANAGER" ]; then
+            echo "::error::Android sdkmanager missing at $SDK_MANAGER"
+            exit 1
+          fi
+          "$SDK_MANAGER" --sdk_root="$ANDROID_HOME" --licenses < <(yes) > /dev/null
+          "$SDK_MANAGER" --sdk_root="$ANDROID_HOME" \
+            'platforms;android-35' 'build-tools;35.0.0' 'platform-tools' < <(yes)
+          sudo mkdir -p "$ANDROID_HOME/tools/bin"
+          sudo ln -sf "$SDK_MANAGER" "$ANDROID_HOME/tools/bin/sdkmanager"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          spec = Path('buildozer.spec')
+          settings = (
+              f'android.sdk_path = {os.environ["ANDROID_HOME"]}\n'
+              'android.skip_update = True\n'
+          )
+          spec.write_text(spec.read_text().replace('android.api = 35\n', settings + 'android.api = 35\n'))
+          PY
+
       - name: Test calculator logic
         run: python -m unittest discover -s tests -v
 
