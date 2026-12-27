@@ -48,7 +48,7 @@ PIP_CONSTRAINT="$PWD/android-constraints.txt" buildozer android debug
 
 ## دریافت APK از GitHub Actions
 
-گردش‌کار `.github/workflows/android-apk.yml` هنگام ارسال تغییرات این شاخه یا با اجرای دستی، APK آزمایشی اندروید را در GitHub Actions می‌سازد. از صفحهٔ **Actions → Android APK → آخرین اجرای موفق**، فایل مصنوعی `calculator-android-debug` را دانلود و از حالت فشرده خارج کنید؛ APK داخل آن قابل نصب روی گوشی اندرویدی `arm64-v8a` با Android 7.0 (API 24) به بالا است. خروجی با کلید آزمایشی امضا شده و برای انتشار در فروشگاه باید نسخهٔ release را با کلید خودتان بسازید.
+گردش‌کار `.github/workflows/android-apk.yml` هنگام ارسال تغییرات این شاخه یا با اجرای دستی، APK آزمایشی اندروید را در GitHub Actions می‌سازد. [ساخت موفق APK در این شاخه](https://github.com/mrzfdp/Calculator/actions/runs/52150839291) انجام شده است. از صفحهٔ اجرا، در بخش **Artifacts** فایل `calculator-android-debug` را دانلود و از حالت فشرده خارج کنید؛ APK داخل آن قابل نصب روی گوشی اندرویدی `arm64-v8a` با Android 7.0 (API 24) به بالا است. برای نصب با فایل‌منیجر گوشی، اگر درخواست شد اجازهٔ نصب از این منبع را فعال کنید. فایل خروجی تا ۳۰ روز در Actions نگهداری می‌شود. این APK با کلید آزمایشی امضا شده و برای انتشار در فروشگاه باید نسخهٔ release را با کلید خودتان بسازید.
 
 ## فایل‌ها
 
