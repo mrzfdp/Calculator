@@ -79,7 +79,7 @@ jobs:
           path: |
             .buildozer/android/platform
             ~/.buildozer/android/platform/android-ndk-r28c
-          key: p4a-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: p4a-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec', 'android-constraints.txt') }}
 
       - name: Test calculator logic
         run: python -m unittest discover -s tests -v
@@ -129,7 +129,7 @@ jobs:
           path: |
             .buildozer/android/platform
             ~/.buildozer/android/platform/android-ndk-r28c
-          key: p4a-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
+          key: p4a-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec', 'android-constraints.txt') }}
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

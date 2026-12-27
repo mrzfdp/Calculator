@@ -1,3 +1,5 @@
-# p4a's host pip cannot install charset-normalizer's Android-specific wheel.
-# Use the pure-Python wheel from this release when cross-building for Android.
+# Keep p4a's build-host pip compatible with its cross-build setup.
+pip==25.3
+# Recent charset-normalizer releases select an Android wheel rejected by p4a.
+# This version provides a pure-Python wheel for the target platform.
 charset-normalizer==3.4.0
