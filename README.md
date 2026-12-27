@@ -42,6 +42,8 @@ python -m pip install buildozer
 PIP_CONSTRAINT="$PWD/android-constraints.txt" buildozer android debug
 ```
 
+اگر Buildozer 1.6.0 هنگام ساخت محلی به‌اشتباه ابزار پیش‌انتشار `38.0.0rc2` را انتخاب کرد، با `sdkmanager` نسخهٔ پایدار `build-tools;35.0.0` و `platforms;android-35` را نصب کنید و مسیر SDK را با `android.sdk_path` و گزینهٔ `android.skip_update = True` تنظیم کنید. نمونهٔ این راه‌حل در مرحلهٔ «Prepare stable Android SDK tools» گردش‌کار CI پیاده‌سازی شده است.
+
 خروجی در `bin/` ساخته می‌شود و با `buildozer android deploy run` می‌توان آن را روی گوشی متصل با USB debugging نصب و اجرا کرد. تنظیمات ساخت در `buildozer.spec` است: API 35، حداقل API 24 و معماری `arm64-v8a`. برای انتشار، مقدار `package.domain` را متناسب با شناسهٔ خود تغییر دهید و نسخهٔ انتشار را امضا کنید. برنامه هیچ مجوز اندرویدی درخواست نمی‌کند.
 
 > در محیط توسعهٔ Arena، اجرای محلی `buildozer android debug` به‌علت نبود هدرهای `zlib1g-dev` متوقف شد؛ دسترسی به مخزن بسته‌های Debian و دانلود Android SDK/NDK نیز مسدود است.
