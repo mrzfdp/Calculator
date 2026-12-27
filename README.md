@@ -39,7 +39,7 @@ sudo apt-get install -y openjdk-17-jdk git zip unzip autoconf libtool pkg-config
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install buildozer
-buildozer android debug
+PIP_CONSTRAINT="$PWD/android-constraints.txt" buildozer android debug
 ```
 
 خروجی در `bin/` ساخته می‌شود و با `buildozer android deploy run` می‌توان آن را روی گوشی متصل با USB debugging نصب و اجرا کرد. تنظیمات ساخت در `buildozer.spec` است: API 35، حداقل API 24 و معماری `arm64-v8a`. برای انتشار، مقدار `package.domain` را متناسب با شناسهٔ خود تغییر دهید و نسخهٔ انتشار را امضا کنید. برنامه هیچ مجوز اندرویدی درخواست نمی‌کند.
@@ -55,5 +55,6 @@ buildozer android debug
 - `main.py`: رابط کاربری Kivy و دکمه‌ها
 - `calculator_engine.py`: منطق و تاریخچهٔ محاسبه
 - `buildozer.spec`: پیکربندی ساخت APK
+- `android-constraints.txt`: محدودیت نسخهٔ وابستگی برای سازگاری با ساخت اندروید
 - `assets/icon.png`: آیکون برنامه
 - `tests/test_calculator_engine.py`: آزمون‌های واحد

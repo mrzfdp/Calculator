@@ -1,0 +1,3 @@
+# p4a's host pip cannot install charset-normalizer's Android-specific wheel.
+# Use the pure-Python wheel from this release when cross-building for Android.
+charset-normalizer==3.4.0
