@@ -1,0 +1,137 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+}
+
+#stage {
+    position: fixed;
+    inset: 0;
+    background: #000;
+}
+
+#game3d, #overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#overlay {
+    pointer-events: none;
+}
+
+/* Touch controls overlay */
+#touch {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.pad {
+    position: absolute;
+    bottom: 5%;
+    display: flex;
+    gap: 3%;
+    pointer-events: none;
+}
+
+.pad-right {
+    right: 4%;
+    align-items: flex-end;
+}
+
+.btn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    min-height: 88px;
+    padding: 10px 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    background: rgba(20, 16, 24, 0.42);
+    color: #e8dfc8;
+    font-family: "Segoe UI", sans-serif;
+    font-weight: bold;
+    font-size: 17px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition: transform 0.05s ease, background 0.05s ease;
+    touch-action: none;
+}
+
+.btn:active, .btn.active {
+    background: rgba(201, 162, 39, 0.55);
+    border-color: rgba(255, 213, 74, 0.9);
+    transform: scale(0.94);
+}
+
+.btn-attack {
+    background: rgba(140, 30, 25, 0.5);
+    border-color: rgba(231, 76, 60, 0.6);
+    font-size: 19px;
+}
+
+.btn-attack:active, .btn-attack.active {
+    background: rgba(231, 76, 60, 0.7);
+}
+
+.btn-jump {
+    background: rgba(30, 50, 70, 0.5);
+    border-color: rgba(127, 208, 255, 0.5);
+}
+
+.btn-jump:active, .btn-jump.active {
+    background: rgba(127, 208, 255, 0.55);
+}
+
+.btn-dash {
+    background: rgba(60, 60, 80, 0.5);
+    border-color: rgba(200, 205, 215, 0.45);
+}
+
+.btn-guard {
+    background: rgba(30, 60, 80, 0.5);
+    border-color: rgba(127, 208, 255, 0.5);
+    font-size: 15px;
+}
+
+/* Virtual joystick */
+.joy-base {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(20, 16, 24, 0.35);
+    pointer-events: none;
+}
+
+.joy-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    background: rgba(255, 213, 74, 0.75);
+    border: 2px solid rgba(255, 235, 180, 0.9);
+    pointer-events: none;
+}
