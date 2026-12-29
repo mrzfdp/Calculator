@@ -29,7 +29,10 @@ def _render(result: dict) -> str:
 def chat(message: str, chatbot: list, pairs: list):
     if not message or not message.strip():
         return "", chatbot, pairs
-    result = agent.ask(message, history=pairs)
+    try:
+        result = agent.ask(message, history=pairs)
+    except Exception as e:  # noqa: BLE001 - خطا را به کاربر نشان می‌دهیم، برنامه نمی‌میرد
+        result = {"answer": f"خطا: {e}", "sources": [], "trace": [], "status": "error"}
     reply = _render(result)
     chatbot = chatbot + [{"role": "user", "content": message}, {"role": "assistant", "content": reply}]
     if result["status"] == "ok":
@@ -48,7 +51,8 @@ def build_ui() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    config.check_config()
+    if not config.API_KEY:
+        print("هشدار: NVIDIA_API_KEY در .env نیست؛ جواب‌ها کار نمی‌کنند.")
     if not os.path.isdir(config.CHROMA_DIR):
         print("هشدار: ایندکس پیدا نشد. اول `python ingest.py` را اجرا کن.")
     build_ui().launch(server_name="0.0.0.0", server_port=7860)
