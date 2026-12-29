@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+
+    <!-- Fullscreen, no action bar, no window animation: instant game canvas. -->
+    <style name="Theme.Hinomori" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.NoAnimation</item>
+    </style>
+</resources>

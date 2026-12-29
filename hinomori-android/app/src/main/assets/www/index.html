@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Hinomori</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="stage">
+        <!-- 3D world -->
+        <canvas id="game3d"></canvas>
+        <!-- 2D HUD / menus overlay -->
+        <canvas id="overlay"></canvas>
+
+        <!-- Touch layer: left = movement, right = action buttons -->
+        <div id="touch">
+            <div class="pad pad-left">
+                <button class="btn" data-action="left">&#9664;</button>
+                <button class="btn" data-action="right">&#9654;</button>
+            </div>
+            <div class="pad pad-right">
+                <button class="btn btn-guard" data-action="guard">GUARD</button>
+                <button class="btn btn-dash" data-action="dash">DASH</button>
+                <button class="btn btn-attack" data-action="attack">ATTACK</button>
+                <button class="btn btn-jump" data-action="jump">JUMP</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/three.min.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/input3d.js"></script>
+    <script src="js/actors3d.js"></script>
+    <script src="js/world3d.js"></script>
+    <script src="js/fallback2d.js"></script>
+    <script src="js/game3d.js"></script>
+</body>
+</html>
