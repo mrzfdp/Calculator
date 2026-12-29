@@ -1,0 +1,14 @@
+# اسرار: کلید API هرگز وارد گیت نشود
+.env
+
+# ایندکس و دیتای بزرگ لوکال
+chroma_db/
+scripts/*.docx
+scripts/*.doc
+metadata.xlsx
+
+# محیط مجازی و کش
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
