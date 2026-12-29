@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت — بازوی هوشمند سازمانی</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--accent:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--txt:#e2e8f0;--mut:#94a3b8}
+  *{box-sizing:border-box;font-family:"Vazirmatn","Tahoma",sans-serif}
+  body{margin:0;background:var(--bg);color:var(--txt);padding:16px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:var(--card);border-radius:12px;padding:14px}
+  .card .n{font-size:26px;font-weight:700}
+  .card .l{color:var(--mut);font-size:13px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{background:var(--card);border:none;color:var(--txt);padding:8px 14px;border-radius:8px;cursor:pointer}
+  .tab.active{background:var(--accent)}
+  .panel{display:none;background:var(--card);border-radius:12px;padding:14px}
+  .panel.active{display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:right;padding:8px;border-bottom:1px solid #334155}
+  th{color:var(--mut)}
+  input,textarea,select{width:100%;background:#0b1220;border:1px solid #334155;color:var(--txt);border-radius:8px;padding:8px;margin:4px 0;font-size:13px}
+  button.act{background:var(--accent);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer}
+  button.act.g{background:var(--ok)}button.act.r{background:#ef4444}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-block;background:#334155;border-radius:6px;padding:2px 8px;font-size:12px}
+  #login{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center}
+  #login .box{background:var(--card);padding:24px;border-radius:14px;width:320px}
+  #tokenStore{position:absolute;left:-9999px}
+  .toast{position:fixed;bottom:16px;left:16px;background:#334155;padding:10px 16px;border-radius:8px;opacity:0;transition:.3s}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="login"><div class="box"><h1>ورود به پنل</h1><p class="sub">توکن پنل مدیریت را وارد کنید</p>
+<input id="tokenInput" placeholder="ADMIN_PANEL_TOKEN"><br><button class="act" onclick="doLogin()">ورود</button></div></div>
+
+<h1>🤖 پنل مدیریت بازوی سازمانی</h1>
+<div class="sub" id="statline"></div>
+
+<div class="grid" id="kpi"></div>
+
+<div class="tabs">
+  <button class="tab active" data-t="p_users">کاربران</button>
+  <button class="tab" data-t="p_docs">پایگاه دانش</button>
+  <button class="tab" data-t="p_qa">پاسخ‌های تأییدشده</button>
+  <button class="tab" data-t="p_esc">سؤالات بی‌پاسخ</button>
+  <button class="tab" data-t="p_reports">گزارش‌ها</button>
+  <button class="tab" data-t="p_settings">تنظیمات</button>
+</div>
+
+<!-- کاربران -->
+<div class="panel active" id="p_users">
+  <div class="row"><input id="u_chat" placeholder="chat_id (عدد)">
+    <input id="u_phone" placeholder="شماره موبایل">
+    <input id="u_name" placeholder="نام و نام خانوادگی">
+    <select id="u_role"><option value="employee">کارمند</option><option value="admin">مدیر</option></select>
+    <button class="act g" onclick="addUser()">افزودن کاربر</button></div>
+  <table><thead><tr><th>نام</th><th>موبایل</th><th>نقش</th><th>chat_id</th><th>عملیات</th></tr></thead>
+    <tbody id="users_body"></tbody></table>
+</div>
+
+<!-- پایگاه دانش -->
+<div class="panel" id="p_docs">
+  <div class="row"><input id="d_title" placeholder="عنوان سند"><br></div>
+  <textarea id="d_text" rows="6" placeholder="متن دستورالعمل / SOP ..."></textarea><br>
+  <button class="act g" onclick="addDoc()">افزودن به پایگاه دانش</button>
+  <table style="margin-top:12px"><thead><tr><th>عنوان</th><th>تکه‌ها</th><th>عملیات</th></tr></thead>
+    <tbody id="docs_body"></tbody></table>
+</div>
+
+<!-- پاسخ‌های تأییدشده -->
+<div class="panel" id="p_qa">
+  <table><thead><tr><th>سؤال</th><th>پاسخ</th><th>بازدید</th><th>عملیات</th></tr></thead>
+    <tbody id="qa_body"></tbody></table>
+</div>
+
+<!-- سؤالات بی‌پاسخ -->
+<div class="panel" id="p_esc">
+  <table><thead><tr><th>#</th><th>سؤال</th><th>وضعیت</th><th>پاسخ</th><th>عملیات</th></tr></thead>
+    <tbody id="esc_body"></tbody></table>
+</div>
+
+<!-- گزارش‌ها -->
+<div class="panel" id="p_reports">
+  <div class="row"><select id="r_cat"><option value="">همه دسته‌ها</option></select>
+    <button class="act" onclick="loadReports()">فیلتر</button></div>
+  <table style="margin-top:12px"><thead><tr><th>#</th><th>دسته</th><th>عنوان</th><th>فرستنده</th><th>وضعیت</th></tr></thead>
+    <tbody id="reports_body"></tbody></table>
+</div>
+
+<!-- تنظیمات -->
+<div class="panel" id="p_settings">
+  <div class="row"><label>ساعت گزارش روزانه (HH:MM)</label><input id="s_daily" placeholder="18:00"></div>
+  <div class="row"><label>روز گزارش هفتگی (0=دوشنبه..6=یکشنبه)</label><input id="s_wday" placeholder="5"></div>
+  <div class="row"><label>ساعت گزارش هفتگی</label><input id="s_wtime" placeholder="18:00"></div>
+  <div class="row"><label>آستانه بازیابی KB</label><input id="s_kb" placeholder="0.12"></div>
+  <div class="row"><label>آستانه حافظه پاسخ‌ها</label><input id="s_qa" placeholder="0.30"></div>
+  <button class="act g" onclick="saveSettings()">ذخیره تنظیمات</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>

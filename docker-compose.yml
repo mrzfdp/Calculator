@@ -1,0 +1,12 @@
+version: "3.8"
+services:
+  bale-bot:
+    build: .
+    container_name: bale-org-bot
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    command: ["python", "run.py", "--polling"]
