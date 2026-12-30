@@ -3649,7 +3649,8 @@
   function tpFmt(v) {
     if (!v) return 'انتخاب ساعت';
     const p = String(v).split(':');
-    return Store.fn((p[0] || '0').padStart(2, '0')) + ':' + Store.fn((p[1] || '0').padStart(2, '0'));
+    const fa2 = s => String(s || '0').padStart(2, '0').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+    return fa2(p[0]) + ':' + fa2(p[1]);
   }
   function syncTimeBtns() {
     $$('.tp-btn[data-for-time]').forEach(b => {
@@ -3673,7 +3674,9 @@
       if (svgEl) svgEl.classList.add('tp-ic');
       inp.parentNode.insertBefore(btn, inp);
       inp.hidden = true;
-      btn.addEventListener('click', () => openTimePicker(btn, inp));
+      btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openTimePicker(btn, inp); });
+      const lblEl = inp.closest ? inp.closest('label') : null;
+      if (lblEl && !lblEl.dataset.tpBound) { lblEl.dataset.tpBound = '1'; lblEl.addEventListener('click', e => { if (e.target === lblEl || e.target.tagName === 'SPAN') { e.preventDefault(); openTimePicker(btn, inp); } }); }
     });
     syncTimeBtns();
     setInterval(syncTimeBtns, 800);
@@ -3720,6 +3723,7 @@
       '<div class="tp-grab"></div>' +
       '<div class="tp-head"><b>انتخاب ساعت</b><span class="tp-preview" id="tpPreview"></span><button type="button" class="tp-x" aria-label="بستن">✕</button></div>' +
       tpDialSVG(tpState.h) +
+      '<div class="tp-steps"><div class="tp-step-grp"><small>ساعت</small><div><button type="button" class="tp-step-btn" data-tp-step-h="-1" aria-label="ساعت کمتر">−</button><b id="tpStepH">۰</b><button type="button" class="tp-step-btn" data-tp-step-h="1" aria-label="ساعت بیشتر">+</button></div></div><div class="tp-step-grp"><small>دقیقه</small><div><button type="button" class="tp-step-btn" data-tp-step-m="-5" aria-label="دقیقه کمتر">−</button><b id="tpStepM">۰</b><button type="button" class="tp-step-btn" data-tp-step-m="5" aria-label="دقیقه بیشتر">+</button></div></div></div>' +
       '<div class="tp-min-lbl">دقیقه</div>' +
       '<div class="tp-mins" id="tpMins">' + mins.map(v => '<button type="button" class="tp-min-pill' + (v === tpState.m ? ' sel' : '') + '" data-tp-m="' + v + '">' + Store.fn(String(v).padStart(2, '0')) + '</button>').join('') + '</div>' +
       '<div class="tp-presets">' + ['07:00', '08:00', '12:00', '17:00', '21:00'].map(t => '<button type="button" data-tp-preset="' + t + '">' + Store.fn(t) + '</button>').join('') + '<button type="button" data-tp-now>الان</button></div>' +
@@ -3729,8 +3733,11 @@
     const hand = panel.querySelector('#tpHand');
     if (hand) hand.style.transform = 'rotate(' + tpRot + 'deg)';
     const preview = () => {
+      const f = tpFmt(String(tpState.h).padStart(2, '0') + ':' + String(tpState.m).padStart(2, '0')).split(':');
       const pv = panel.querySelector('#tpPreview');
-      if (pv) pv.textContent = tpFmt(String(tpState.h).padStart(2, '0') + ':' + String(tpState.m).padStart(2, '0'));
+      if (pv) pv.textContent = f.join(':');
+      const sh = panel.querySelector('#tpStepH'), sm = panel.querySelector('#tpStepM');
+      if (sh) sh.textContent = f[0]; if (sm) sm.textContent = f[1];
     };
     const setHour = h => {
       tpState.h = ((h % 24) + 24) % 24;
@@ -3768,9 +3775,11 @@
       if (wrap) wrap.scrollLeft = Math.max(0, b.offsetLeft - wrap.clientWidth / 2 + b.clientWidth / 2);
     }));
     panel.addEventListener('click', e => {
-      const opt = e.target.closest ? e.target.closest('[data-tp-dial-h],[data-tp-preset],[data-tp-now],.tp-ok,.tp-x') : null;
+      const opt = e.target.closest ? e.target.closest('[data-tp-dial-h],[data-tp-preset],[data-tp-now],[data-tp-step-h],[data-tp-step-m],.tp-ok,.tp-x') : null;
       if (!opt) return;
       if (opt.classList.contains('tp-x')) { closeTimePicker(); return; }
+      if (opt.dataset.tpStepH !== undefined) { setHour(tpState.h + (+opt.dataset.tpStepH)); return; }
+      if (opt.dataset.tpStepM !== undefined) { setMin(Math.max(0, Math.min(55, tpState.m + (+opt.dataset.tpStepM)))); return; }
       if (opt.classList.contains('tp-ok')) {
         inp.value = String(tpState.h).padStart(2, '0') + ':' + String(tpState.m).padStart(2, '0');
         inp.dispatchEvent(new Event('input', { bubbles: true }));
