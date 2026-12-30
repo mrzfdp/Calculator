@@ -739,6 +739,21 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 .call-img{width:min(180px,72%)}
 .wo-svgwrap svg{width:min(230px,86%);height:auto}
 @keyframes woFloat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-8px) rotate(1.1deg)}}
+/* ===== Correction 7: shadcn-style polish + lively workout stage ===== */
+:root{--radius:14px}
+.card{border-radius:20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -14px rgba(16,24,40,.22)}
+.food-hero svg{filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+.wo-img{animation-duration:var(--wo-dur,2.6s)}
+.wo-frame{position:relative;display:inline-block;line-height:0}
+.wo-frame .wo-ring{position:absolute;inset:-12px;border:2px dashed rgba(125,211,252,.55);border-radius:40% 60% 55% 45%/55% 45% 60% 40%;animation:waSpin 10s linear infinite;pointer-events:none}
+.wo-spark{position:absolute;color:#fbbf24;font-size:20px;line-height:1;text-shadow:0 0 10px rgba(251,191,36,.9);animation:waBob 1.8s ease-in-out infinite;pointer-events:none;z-index:2}
+.wo-spark.s1{top:-16px;right:6%}
+.wo-spark.s2{bottom:16%;left:-10px;animation-delay:.6s;color:#7dd3fc}
+.wo-spark.s3{top:34%;right:-14px;animation-delay:1.1s;color:#f472b6;font-size:16px}
+.wo-shadow{display:block;width:62%;height:14px;margin:10px auto 0;background:radial-gradient(ellipse at center,rgba(0,0,0,.45),transparent 70%);border-radius:50%;animation:waShadowPulse 2.6s ease-in-out infinite}
+.call-ring{animation:waRingShake 1.5s ease-in-out infinite}
+.wo-motiv{margin:10px 4px 2px;font-weight:800;font-size:15px;color:var(--acc,#38bdf8);text-align:center;min-height:1.4em}
+.supa-card{border-style:dashed}
 
 </style>
 </head>
@@ -1151,6 +1166,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
           <div class="card">
             <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
             <div id="woStage" class="wo-stage"></div>
+          <p id="woMotiv" class="wo-motiv" aria-live="polite"></p>
             <p class="muted small" id="woTotalText" style="margin-top:0"></p>
             <div id="woWeekBars" class="wo-week"></div>
             <div class="fld"><span>نوع ورزش</span><div class="chip-row" id="woTypeChips"></div></div>
@@ -1212,6 +1228,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
                 <option value="today">امروز</option><option value="calendar">تقویم</option><option value="habits">عادت‌ها</option><option value="focus">تمرکز</option>
               </select></label>
             <label class="fld"><span>نام کاربر (برای سلام امروز)</span><input id="setUser" type="text"></label>
+            <label class="fld"><span>جنسیت (انیمیشن ورزشی مطابق شما)</span><select id="setGender" class="sel full"><option value="female">خانم</option><option value="male">آقا</option><option value="">مشخص نشده</option></select></label>
           </div>
           <div class="card">
             <h3>ساعت کاری و زمان‌بندی</h3>
@@ -1245,7 +1262,16 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
               <button class="ghost-btn" id="lockNowBtn"><svg><use href="#i-lock"/></svg> قفل فوری</button>
             </div>
           </div>
-          <div class="card">
+          <div class="card supa-card">
+              <h3>همگام‌سازی ابری (Supabase)</h3>
+              <p class="muted small">با یک پروژه رایگان Supabase داده‌هایت روی همه دستگاه‌ها یکی می‌شود. اول در Supabase از بخش SQL Editor اسکریپت <code>supabase-schema.sql</code> داخل پوشه پروژه را اجرا کن، بعد آدرس پروژه و کلید Anon را این‌جا بگذار.</p>
+              <label class="fld"><span>آدرس پروژه (Project URL)</span><input id="sbUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://xxxxx.supabase.co"></label>
+              <label class="fld"><span>کلید Anon (anon key)</span><input id="sbKey" type="text" dir="ltr" autocomplete="off" placeholder="eyJhbGci…"></label>
+              <label class="fld check-fld"><input type="checkbox" id="sbOn"> <span>همگام‌سازی ابری فعال باشد</span></label>
+              <p class="muted small" id="sbStatus">فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.</p>
+              <button class="primary-btn" id="sbTestBtn" type="button">تست اتصال و همگام‌سازی حالا</button>
+            </div>
+            <div class="card">
             <h3>داده‌ها، پشتیبان و همگام‌سازی</h3>
             <p class="muted small">داده‌های هر حساب فقط زیر همان حساب و روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
             <div class="muted small" id="backupInfo" style="margin:8px 0"></div>
@@ -1382,6 +1408,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       <label class="fld"><span>نام کامل</span><input id="suName" type="text" autocomplete="name" placeholder="مثلاً: سارا محمدی"></label>
       <label class="fld"><span>ایمیل (جیمیل)</span><input id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
       <label class="fld"><span>تلفن همراه (اختیاری؛ برای کد پیامکی)</span><input id="suPhone" type="tel" dir="ltr" autocomplete="tel" placeholder="09xxxxxxxxx"></label>
+      <label class="fld"><span>جنسیت (برای نمایش درست انیمیشن ورزشی)</span><select id="suGender" class="sel full"><option value="female">خانم</option><option value="male">آقا</option><option value="">مشخص نمی‌کنم</option></select></label>
       <label class="fld"><span>رمز عبور</span><input id="suPass" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></label>
       <button class="primary-btn big" type="submit" id="signupBtn">ثبت‌نام و شروع</button>
     </form>
@@ -1525,7 +1552,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000,
+        wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000, gender: '', genderSet: false, sb: { url: '', key: '', on: false },
         onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
       },
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
@@ -1791,7 +1818,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     load();
     return S;
   }
-  function signup(name, email, pass, phone) {
+  function signup(name, email, pass, phone, gender) {
     name = String(name || '').trim();
     email = String(email || '').trim().toLowerCase();
     pass = String(pass || '');
@@ -1802,7 +1829,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     const a = loadAccounts();
     if (a.users.some(u => u.email === email)) return { error: 'با این ایمیل قبلاً ثبت‌نام شده؛ از بخش ورود وارد شو' };
     const firstEver = a.users.length === 0;
-    a.users.push({ name, email, phone, passHash: hashPass(pass), verified: false, created: Date.now() });
+    a.users.push({ name, email, phone, gender: (gender === 'male' ? 'male' : (gender === 'female' ? 'female' : '')), passHash: hashPass(pass), verified: false, created: Date.now() });
     saveAccounts(a);
     if (firstEver) {
       try {
@@ -1815,7 +1842,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
         }
       } catch (e) {}
     }
-    return { ok: true, needVerify: true, user: { name, email, phone } };
+    return { ok: true, needVerify: true, user: { name, email, phone, gender: (gender === 'male' ? 'male' : (gender === 'female' ? 'female' : '')) } };
   }
   function login(email, pass) {
     email = String(email || '').trim().toLowerCase();
@@ -3250,6 +3277,9 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   }
   function afterAuth(user) {
     authError('');
+    const cu0 = Store.currentUser();
+    if (cu0 && cu0.gender && (cu0.gender === 'male' || cu0.gender === 'female') && !S.settings.genderSet) { S.settings.gender = cu0.gender; Store.save(); }
+    cloudPull();
     unlocked = !S.settings.pinHash;
     hideAuth(true);
     applyVisualSettings();
@@ -3270,7 +3300,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       const name = $('#suName').value;
       const email = $('#suEmail').value.trim().toLowerCase();
       const phone = ($('#suPhone') ? $('#suPhone').value : '').trim();
-      const r0 = Store.signup(name, email, $('#suPass').value, phone);
+      const r0 = Store.signup(name, email, $('#suPass').value, phone, ($('#suGender') ? $('#suGender').value : ''));
       if (r0.error) { authError(r0.error); return; }
       const btn = $('#signupBtn');
       btn.disabled = true; btn.textContent = 'در حال ارسال کد تأیید…';
@@ -3744,6 +3774,13 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     $('#setFontSize').value = st.fontSize;
     $('#setDefaultView').value = st.defaultView;
     $('#setUser').value = st.user || '';
+    const sgEl = $('#setGender'); if (sgEl) sgEl.value = st.gender || 'female';
+    const sb0 = st.sb || {};
+    const sbuEl = $('#sbUrl'), sbkEl = $('#sbKey'), sboEl = $('#sbOn'), sbsEl = $('#sbStatus');
+    if (sbuEl) sbuEl.value = sb0.url || '';
+    if (sbkEl) sbkEl.value = sb0.key || '';
+    if (sboEl) sboEl.checked = !!sb0.on;
+    if (sbsEl) sbsEl.textContent = (sb0.on && sb0.url) ? 'همگام‌سازی ابری فعال است؛ تغییرات خودکار ارسال می‌شوند.' : 'فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.';
     $('#setWorkStart').value = st.workStart;
     $('#setWorkEnd').value = st.workEnd;
     $('#setTz').value = st.tz;
@@ -3942,6 +3979,19 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     if (swB) swB.addEventListener('change', e => { S.settings.wakeTime = e.target.value || '07:00'; Store.save(); rerenderCurrent(); });
     if (ssB) ssB.addEventListener('change', e => { S.settings.sleepTime = e.target.value || '23:30'; Store.save(); rerenderCurrent(); });
     if (scB) scB.addEventListener('change', e => { const v = +e.target.value; if (v >= 500) { S.settings.calGoal = v; Store.save(); toast('هدف کالری ذخیره شد'); } });
+    const sgB = $('#setGender');
+    if (sgB) sgB.addEventListener('change', e => { S.settings.gender = e.target.value || 'female'; S.settings.genderSet = true; Store.save(); renderExercise(); toast('انیمیشن ورزشی مطابق شما به‌روز شد'); });
+    const sbSave = () => {
+      S.settings.sb = { url: ($('#sbUrl') ? $('#sbUrl').value.trim() : ''), key: ($('#sbKey') ? $('#sbKey').value.trim() : ''), on: ($('#sbOn') ? $('#sbOn').checked : false) };
+      Store.save();
+      const s2 = $('#sbStatus');
+      if (s2) s2.textContent = (S.settings.sb.on && S.settings.sb.url) ? 'همگام‌سازی ابری فعال است؛ تغییرات خودکار ارسال می‌شوند.' : 'فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.';
+      cloudPush(true);
+    };
+    ['sbUrl', 'sbKey'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('change', sbSave); });
+    const sboB = $('#sbOn'); if (sboB) sboB.addEventListener('change', sbSave);
+    const sbT = $('#sbTestBtn');
+    if (sbT) sbT.addEventListener('click', () => { sbSave(); cloudPush(true).then(ok => toast(ok ? 'اتصال برقرار شد و داده‌ها همگام شدند' : 'اتصال برقرار نشد؛ آدرس پروژه و کلید را بررسی کن', ok ? {} : { type: 'err' })); });
     const loB = $('#logoutBtn');
     if (loB) loB.addEventListener('click', () => { Store.logout(); location.reload(); });
     $('#setTz').addEventListener('change', e => { S.settings.tz = e.target.value; Store.save(); toast('منطقه زمانی ذخیره شد'); });
@@ -4420,6 +4470,137 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     { id: 'tempura', name: 'تمپورا میگو', kcal: 280, unit: '۶ عدد', kind: 'piece', aliases: 'tempura تمپورا' },
     { id: 'chapati', name: 'نان چاپاتی', kcal: 150, unit: 'عدد', kind: 'piece', aliases: 'chapati چاپاتی نان هندی' },
     { id: 'toast', name: 'تست کره‌ای', kcal: 140, unit: 'یک برش', kind: 'piece', aliases: 'toast تست نان تست' },
+    { id: 'barbari', name: 'نان بربری', kcal: 190, unit: 'یک عدد', kind: 'piece', aliases: 'barbari بربری نان نانوایی' },
+    { id: 'taftoon', name: 'نان تافتون', kcal: 160, unit: 'یک عدد', kind: 'piece', aliases: 'taftoon تافتون نان' },
+    { id: 'barleyBread', name: 'نان جو', kcal: 85, unit: 'یک برش', kind: 'piece', aliases: 'barley bread جو نان رژیمی' },
+    { id: 'milkBread', name: 'نان شیرمال', kcal: 170, unit: 'یک برش', kind: 'piece', aliases: 'milk bread شیرمال نان شیرینی' },
+    { id: 'pita', name: 'نان پیتا', kcal: 170, unit: 'یک عدد', kind: 'piece', aliases: 'pita پیتا نان عربی' },
+    { id: 'tortilla', name: 'تورتیلا', kcal: 140, unit: 'یک عدد', kind: 'piece', aliases: 'tortilla تورتیلا نان مکزیکی' },
+    { id: 'paratha', name: 'پاراتی', kcal: 210, unit: 'یک عدد', kind: 'piece', aliases: 'paratha پراتا پاراتی نان هندی' },
+    { id: 'butterJam', name: 'کره و مربا', kcal: 110, unit: 'یک قاشق مرباخوری', kind: 'piece', aliases: 'butter jam کره مربا صبحانه' },
+    { id: 'creamHoney', name: 'خامه و عسل', kcal: 130, unit: 'یک قاشق غذاخوری', kind: 'piece', aliases: 'cream honey خامه عسل صبحانه' },
+    { id: 'ardehShire', name: 'ارده و شیره', kcal: 120, unit: 'یک قاشق غذاخوری', kind: 'piece', aliases: 'tahini ارده شیره کنجد' },
+    { id: 'halvaShekri', name: 'حلوا شکری', kcal: 110, unit: 'یک برش', kind: 'piece', aliases: 'halva shekri حلوا شکری کنجد' },
+    { id: 'softEgg', name: 'تخم‌مرغ عسلی', kcal: 75, unit: 'عدد', kind: 'piece', aliases: 'soft boiled egg عسلی تخم مرغ آب‌پز نرم' },
+    { id: 'shakshuka', name: 'شاکشوکا', kcal: 230, unit: 'یک بشقاب کوچک', kind: 'piece', aliases: 'shakshuka شاکشوکا املت گوجه تخم مرغ' },
+    { id: 'ferni', name: 'فرنی', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'ferni فرنی نشاسته شیر دسر' },
+    { id: 'maghoot', name: 'ماقوت', kcal: 120, unit: 'کاسه', kind: 'bowl', aliases: 'maghoot ماقوت نشاسته زعفران دسر' },
+    { id: 'shirberenj', name: 'شیربرنج', kcal: 170, unit: 'کاسه', kind: 'bowl', aliases: 'شیربرنج شیر برنج دسر برنج شیر' },
+    { id: 'lemonade', name: 'لیموناد', kcal: 110, unit: 'لیوان', kind: 'cup', aliases: 'lemonade لیموناد لیمو نوشیدنی' },
+    { id: 'iceTea', name: 'چای سرد', kcal: 90, unit: 'لیوان', kind: 'cup', aliases: 'ice tea آیس تی چای سرد نوشیدنی' },
+    { id: 'orangeJuice', name: 'آب‌پرتقال', kcal: 115, unit: 'لیوان', kind: 'cup', aliases: 'orange juice آب پرتقال آبمیوه' },
+    { id: 'appleJuice', name: 'آب‌سیب', kcal: 120, unit: 'لیوان', kind: 'cup', aliases: 'apple juice آب سیب آبمیوه' },
+    { id: 'carrotJuice', name: 'آب‌هویج', kcal: 95, unit: 'لیوان', kind: 'cup', aliases: 'carrot juice آب هویج آبمیوه' },
+    { id: 'talebiJuice', name: 'آب‌طالبی', kcal: 125, unit: 'لیوان', kind: 'cup', aliases: 'melon juice آب طالبی آبمیوه' },
+    { id: 'khakshir', name: 'خاکشیر', kcal: 130, unit: 'لیوان', kind: 'cup', aliases: 'khakshir خاکشیر لیمو نوشیدنی سنتی' },
+    { id: 'tokhmSharbati', name: 'تخم‌شربتی', kcal: 115, unit: 'لیوان', kind: 'cup', aliases: 'تخم شربتی basil seed drink نوشیدنی' },
+    { id: 'sekanjebin', name: 'سکنجبین', kcal: 140, unit: 'لیوان', kind: 'cup', aliases: 'sekanjebin سکنجبین سرکه شیره نوشیدنی' },
+    { id: 'maltDrink', name: 'ماءالشعیر', kcal: 90, unit: 'قوطی', kind: 'cup', aliases: 'malt drink ماءالشعیر دلستر نوشیدنی جو' },
+    { id: 'bananaMilk', name: 'شیرموز', kcal: 260, unit: 'لیوان', kind: 'cup', aliases: 'banana milk شیر موز شیرموز' },
+    { id: 'majoon', name: 'معجون', kcal: 400, unit: 'لیوان', kind: 'cup', aliases: 'معجون شیر موز خرما عسل مقوی' },
+    { id: 'espresso', name: 'اسپرسو', kcal: 5, unit: 'فنجان', kind: 'cup', aliases: 'espresso اسپرسو قهوه coffee' },
+    { id: 'mocha', name: 'موکا', kcal: 180, unit: 'لیوان', kind: 'cup', aliases: 'mocha موکا قهوه شکلات' },
+    { id: 'frappe', name: 'فراپه', kcal: 210, unit: 'لیوان', kind: 'cup', aliases: 'frappe فراپه قهوه سرد' },
+    { id: 'hotChoc', name: 'هات‌چاکلت', kcal: 200, unit: 'لیوان', kind: 'cup', aliases: 'hot chocolate هات چاکلت شکلات داغ نوشیدنی' },
+    { id: 'chamomileTea', name: 'دمنوش بابونه', kcal: 5, unit: 'فنجان', kind: 'cup', aliases: 'chamomile دمنوش بابونه چای گیاهی آرامبخش' },
+    { id: 'mintTea', name: 'دمنوش نعناع', kcal: 5, unit: 'فنجان', kind: 'cup', aliases: 'mint tea دمنوش نعناع چای گیاهی' },
+    { id: 'water', name: 'آب', kcal: 0, unit: 'لیوان', kind: 'cup', aliases: 'water آب نوشیدنی' },
+    { id: 'sparklingWater', name: 'آب گازدار', kcal: 0, unit: 'لیوان', kind: 'cup', aliases: 'sparkling water آب گازدار سودا' },
+    { id: 'mojito', name: 'موهیتو', kcal: 130, unit: 'لیوان', kind: 'cup', aliases: 'mojito موهیتو لیمو نعناع نوشیدنی' },
+    { id: 'energyDrink', name: 'نوشابه انرژی‌زا', kcal: 115, unit: 'قوطی', kind: 'cup', aliases: 'energy drink انرژی زا نوشابه' },
+    { id: 'baklava', name: 'باقلوا', kcal: 170, unit: 'عدد', kind: 'piece', aliases: 'baklava باقلوا شیرینی پسته‌ای' },
+    { id: 'gaz', name: 'گز', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'gaz گز اصفهانی شیرینی گزانگبین' },
+    { id: 'sohan', name: 'سوهان', kcal: 65, unit: 'عدد', kind: 'piece', aliases: 'sohan سوهان شیرینی کنجدی قم' },
+    { id: 'zolbia', name: 'زولبیا', kcal: 95, unit: 'عدد', kind: 'piece', aliases: 'zolbia زولبیا شیرینی زعفرانی' },
+    { id: 'bamieh', name: 'بامیه', kcal: 75, unit: 'عدد', kind: 'piece', aliases: 'bamieh بامیه شیرینی شهدی' },
+    { id: 'halva', name: 'حلوا', kcal: 85, unit: 'یک قاشق غذاخوری', kind: 'piece', aliases: 'halva حلوا آرد شیرینی سنتی' },
+    { id: 'ranginak', name: 'رنگینک', kcal: 130, unit: 'عدد', kind: 'piece', aliases: 'ranginak رنگینک خرما گردو دسر جنوبی' },
+    { id: 'bastaniSonnati', name: 'بستنی سنتی', kcal: 180, unit: 'یک اسکوپ', kind: 'piece', aliases: 'بستنی سنتی زعفرانی ice cream دسر' },
+    { id: 'carrotCake', name: 'کیک هویج', kcal: 290, unit: 'یک برش', kind: 'piece', aliases: 'carrot cake کیک هویج گردو' },
+    { id: 'cheesecake', name: 'چیزکیک', kcal: 330, unit: 'یک برش', kind: 'piece', aliases: 'cheesecake چیزکیک پنیر دسر' },
+    { id: 'pudding', name: 'پودینگ شکلاتی', kcal: 190, unit: 'کاسه', kind: 'bowl', aliases: 'pudding پودینگ شکلات دسر' },
+    { id: 'brownie', name: 'براونی', kcal: 250, unit: 'عدد', kind: 'piece', aliases: 'brownie براونی شکلات کیک' },
+    { id: 'donut', name: 'دونات', kcal: 270, unit: 'عدد', kind: 'piece', aliases: 'donut دونات پیراشکی شیرین' },
+    { id: 'cupcake', name: 'کاپ‌کیک', kcal: 310, unit: 'عدد', kind: 'piece', aliases: 'cupcake کاپ کیک مافین شیرینی' },
+    { id: 'marshmallow', name: 'مارشمالو', kcal: 25, unit: 'عدد', kind: 'piece', aliases: 'marshmallow مارشمالو پاستیل پفکی' },
+    { id: 'pastila', name: 'پاستیل', kcal: 18, unit: 'عدد', kind: 'piece', aliases: 'gummy candy پاستیل ژله‌ای آبنبات' },
+    { id: 'biscuit', name: 'بیسکویت', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'biscuit بیسکویت کلوچه خشک' },
+    { id: 'wafer', name: 'ویفر', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'wafer ویفر بیسکویت شکلاتی' },
+    { id: 'soltani', name: 'کباب سلطانی', kcal: 680, unit: 'یک پرس', kind: 'piece', aliases: 'soltani سلطانی کباب برگ کوبیده' },
+    { id: 'bakhtiari', name: 'کباب بختیاری', kcal: 640, unit: 'یک پرس', kind: 'piece', aliases: 'bakhtiari بختیاری کباب فیله جوجه' },
+    { id: 'chanjeh', name: 'کباب چنجه', kcal: 520, unit: 'یک سیخ', kind: 'piece', aliases: 'chanjeh چنجه کباب گوشت گوسفندی' },
+    { id: 'kababTabei', name: 'کباب تابه‌ای', kcal: 470, unit: 'یک بشقاب', kind: 'piece', aliases: 'کباب تابه ای تابه‌ای کوبیده خانگی' },
+    { id: 'sirabi', name: 'سیرابی', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'سیرابی سیراب شیردان کله پاچه' },
+    { id: 'kooftehTabrizi', name: 'کوفته تبریزی', kcal: 360, unit: 'یک کوفته', kind: 'piece', aliases: 'کوفته تبریزی koofteh گوشت برنج لپه' },
+    { id: 'dolmeh', name: 'دلمه برگ مو', kcal: 130, unit: 'عدد', kind: 'piece', aliases: 'dolmeh دلمه برگ مو برگ مو' },
+    { id: 'kalamPolo', name: 'کلم‌پلو', kcal: 350, unit: 'کاسه', kind: 'bowl', aliases: 'کلم پلو شیرازی کلم‌پلو برنج' },
+    { id: 'shavidPolo', name: 'شویدپلو', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'شوید پلو شویدپلو باقلا برنج' },
+    { id: 'sabziPolo', name: 'سبزی‌پلو', kcal: 340, unit: 'کاسه', kind: 'bowl', aliases: 'سبزی پلو سبزی‌پلو ماهی برنج' },
+    { id: 'morassaPolo', name: 'مرصع‌پلو', kcal: 430, unit: 'کاسه', kind: 'bowl', aliases: 'مرصع پلو مرصع‌پلو مجلسی برنج شیرین' },
+    { id: 'ghaboliPolo', name: 'قابلی‌پلو', kcal: 490, unit: 'یک بشقاب', kind: 'piece', aliases: 'قابلی پلو افغانی کابل پلو' },
+    { id: 'havijPolo', name: 'هویج‌پلو', kcal: 350, unit: 'کاسه', kind: 'bowl', aliases: 'هویج پلو هویج‌پلو برنج' },
+    { id: 'albalooPolo', name: 'آلبالوپلو', kcal: 330, unit: 'کاسه', kind: 'bowl', aliases: 'آلبالو پلو آلبالوپلو برنج' },
+    { id: 'torshShirin', name: 'خورش ترش و شیرین', kcal: 290, unit: 'کاسه', kind: 'bowl', aliases: 'ترش و شیرین خورش آلوچه' },
+    { id: 'morghTorsh', name: 'مرغ ترش', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'مرغ ترش شمالی خورش مرغ' },
+    { id: 'davoodPasha', name: 'داود پاشا', kcal: 320, unit: 'کاسه', kind: 'bowl', aliases: 'داود پاشا گوشت قلقلی خورش' },
+    { id: 'vavishka', name: 'واویشکا', kcal: 290, unit: 'کاسه', kind: 'bowl', aliases: 'واویشکا شمالی دل جگر مرغ' },
+    { id: 'karafs', name: 'خورش کرفس', kcal: 230, unit: 'کاسه', kind: 'bowl', aliases: 'کرفس خورش کرفس گوشت' },
+    { id: 'bamiehKhoresh', name: 'خورش بامیه', kcal: 250, unit: 'کاسه', kind: 'bowl', aliases: 'بامیه خورش بامیه گوجه' },
+    { id: 'alooEspanaj', name: 'آلو اسفناج', kcal: 240, unit: 'کاسه', kind: 'bowl', aliases: 'آلو اسفناج خورش اسفناج آلو' },
+    { id: 'mosamma', name: 'خورش مسما', kcal: 270, unit: 'کاسه', kind: 'bowl', aliases: 'مسما بادمجان گوجه خورش مسمی' },
+    { id: 'kaleJoosh', name: 'کله‌جوش', kcal: 270, unit: 'کاسه', kind: 'bowl', aliases: 'کله جوش کشک گردو غذا سنتی' },
+    { id: 'eshkeneh', name: 'اشکنه', kcal: 250, unit: 'کاسه', kind: 'bowl', aliases: 'اشکنه پیاز تخم مرغ غذا سنتی' },
+    { id: 'jooSoup', name: 'سوپ جو', kcal: 180, unit: 'کاسه', kind: 'bowl', aliases: 'سوپ جو barley soup سوپ' },
+    { id: 'gojeSoup', name: 'سوپ گوجه', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'سوپ گوجه tomato soup سوپ' },
+    { id: 'sabziSoup', name: 'سوپ سبزی', kcal: 160, unit: 'کاسه', kind: 'bowl', aliases: 'سوپ سبزی سوپ رژیمی' },
+    { id: 'creamSoup', name: 'سوپ سفید', kcal: 190, unit: 'کاسه', kind: 'bowl', aliases: 'سوپ سفید سوپ قارچ خامه‌ای سوپ' },
+    { id: 'ashGoje', name: 'آش گوجه', kcal: 210, unit: 'کاسه', kind: 'bowl', aliases: 'آش گوجه ash گوجه فرنگی' },
+    { id: 'ashSabzi', name: 'آش سبزی', kcal: 220, unit: 'کاسه', kind: 'bowl', aliases: 'آش سبزی ash سبزیجات' },
+    { id: 'sholeGhalamkar', name: 'شله‌قلمکار', kcal: 260, unit: 'کاسه', kind: 'bowl', aliases: 'شله قلمکار آش نذری' },
+    { id: 'ashDoogh', name: 'آش دوغ', kcal: 240, unit: 'کاسه', kind: 'bowl', aliases: 'آش دوغ اردبیل ash doogh' },
+    { id: 'shiraziSalad', name: 'سالاد شیرازی', kcal: 75, unit: 'کاسه', kind: 'bowl', aliases: 'سالاد شیرازی گوجه خیار پیاز' },
+    { id: 'macaroniSalad', name: 'سالاد ماکارونی', kcal: 310, unit: 'یک بشقاب', kind: 'piece', aliases: 'سالاد ماکارونی pasta salad' },
+    { id: 'potatoSalad', name: 'سالاد سیب‌زمینی', kcal: 260, unit: 'یک بشقاب', kind: 'piece', aliases: 'سالاد سیب زمینی potato salad' },
+    { id: 'tabbouleh', name: 'تبوله', kcal: 160, unit: 'کاسه', kind: 'bowl', aliases: 'تبوله سالاد لبنانی بلغور tabbouleh' },
+    { id: 'anar', name: 'انار', kcal: 145, unit: 'عدد', kind: 'piece', aliases: 'انار pomegranate میوه' },
+    { id: 'angur', name: 'انگور', kcal: 70, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'انگور grape میوه' },
+    { id: 'kharboze', name: 'خربزه', kcal: 65, unit: 'یک برش', kind: 'piece', aliases: 'خربزه melon میوه' },
+    { id: 'watermelon', name: 'هندوانه', kcal: 50, unit: 'یک برش', kind: 'piece', aliases: 'هندوانه watermelon میوه' },
+    { id: 'talebi', name: 'طالبی', kcal: 55, unit: 'یک برش', kind: 'piece', aliases: 'طالبی cantaloupe melon میوه' },
+    { id: 'gilas', name: 'گیلاس', kcal: 65, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'گیلاس cherry میوه' },
+    { id: 'albaloo', name: 'آلبالو', kcal: 60, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'آلبالو sour cherry میوه' },
+    { id: 'zardaloo', name: 'زردآلو', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'زردآلو apricot میوه' },
+    { id: 'holo', name: 'هلو', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'هلو peach میوه' },
+    { id: 'shalil', name: 'شلیل', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'شلیل nectarine میوه هلو' },
+    { id: 'aloo', name: 'آلو', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'آلو plum میوه' },
+    { id: 'anjir', name: 'انجیر', kcal: 55, unit: 'عدد', kind: 'piece', aliases: 'انجیر fig میوه' },
+    { id: 'khormaloo', name: 'خرمالو', kcal: 75, unit: 'عدد', kind: 'piece', aliases: 'خرمالو persimmon میوه' },
+    { id: 'kiwi', name: 'کیوی', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'کیوی kiwi میوه' },
+    { id: 'pineapple', name: 'آناناس', kcal: 55, unit: 'یک برش', kind: 'piece', aliases: 'آناناس pineapple میوه' },
+    { id: 'mango', name: 'انبه', kcal: 170, unit: 'عدد', kind: 'piece', aliases: 'انبه mango میوه' },
+    { id: 'nargil', name: 'نارگیل', kcal: 350, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'نارگیل coconut میوه' },
+    { id: 'grapefruit', name: 'گریپ‌فروت', kcal: 55, unit: 'نصف عدد', kind: 'piece', aliases: 'گریپ فروت grapefruit مرکبات' },
+    { id: 'lemon', name: 'لیموترش', kcal: 15, unit: 'عدد', kind: 'piece', aliases: 'لیموترش lemon مرکبات' },
+    { id: 'mandarin', name: 'نارنگی', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'نارنگی mandarin مرکبات' },
+    { id: 'strawberry', name: 'توت‌فرنگی', kcal: 35, unit: '۱۰ عدد', kind: 'piece', aliases: 'توت فرنگی strawberry میوه' },
+    { id: 'dates', name: 'خرما', kcal: 25, unit: 'عدد', kind: 'piece', aliases: 'خرما date میوه خشک' },
+    { id: 'gerdoo', name: 'گردو', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'گردو walnut مغز خشکبار' },
+    { id: 'badam', name: 'بادام', kcal: 8, unit: 'عدد', kind: 'piece', aliases: 'بادام almond مغز خشکبار' },
+    { id: 'pesteh', name: 'پسته', kcal: 35, unit: '۱۰ عدد', kind: 'piece', aliases: 'پسته pistachio مغز خشکبار' },
+    { id: 'fondogh', name: 'فندق', kcal: 7, unit: 'عدد', kind: 'piece', aliases: 'فندق hazelnut مغز خشکبار' },
+    { id: 'cashew', name: 'بادام هندی', kcal: 10, unit: 'عدد', kind: 'piece', aliases: 'بادام هندی cashew مغز خشکبار' },
+    { id: 'keshmesh', name: 'کشمش', kcal: 45, unit: 'یک قاشق غذاخوری', kind: 'piece', aliases: 'کشمش raisin انگور خشک' },
+    { id: 'tootKhoshk', name: 'توت خشک', kcal: 40, unit: 'یک قاشق غذاخوری', kind: 'piece', aliases: 'توت خشک mulberry خشکبار' },
+    { id: 'anjirKhoshk', name: 'انجیر خشک', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'انجیر خشک dried fig خشکبار' },
+    { id: 'puffak', name: 'پفک', kcal: 165, unit: 'یک مشت', kind: 'piece', aliases: 'پفک cheese puff تنقلات' },
+    { id: 'popcorn', name: 'پاپ‌کورن', kcal: 95, unit: 'یک لیوان', kind: 'piece', aliases: 'پاپ کورن ذرت بو داده popcorn تنقلات' },
+    { id: 'tokhmeh', name: 'تخمه آفتابگردان', kcal: 175, unit: 'یک مشت', kind: 'piece', aliases: 'تخمه sunflower seed تنقلات' },
+    { id: 'ajil', name: 'آجیل', kcal: 185, unit: 'یک مشت', kind: 'piece', aliases: 'آجیل nuts mix خشکبار مغز' },
+    { id: 'cheeseburger', name: 'چیزبرگر', kcal: 560, unit: 'عدد', kind: 'piece', aliases: 'cheeseburger چیزبرگر همبرگر پنیر برگر' },
+    { id: 'nugget', name: 'ناگت مرغ', kcal: 55, unit: 'عدد', kind: 'piece', aliases: 'nugget ناگت مرغ سوخاری' },
+    { id: 'friedFish', name: 'ماهی سوخاری', kcal: 230, unit: 'یک تکه', kind: 'piece', aliases: 'fried fish ماهی سوخاری ماهی سرخ' },
+    { id: 'sosBandari', name: 'سوسیس بندری', kcal: 430, unit: 'یک بشقاب', kind: 'piece', aliases: 'سوسیس بندری sausage بندری' },
+    { id: 'penne', name: 'پاستا پنه', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'penne پنه پاستا pasta' },
   ];
   const FOOD_POPULAR = ['pizza', 'lasagna', 'rice', 'ghormeh', 'burger', 'sushi', 'egg', 'sangak'];
   const WO_TYPES = [
@@ -4805,9 +4986,27 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
         '<path d="M28 30 h64 v9 h-64Z" fill="#e2c078"/>' +
         '<path d="M36 24 q6 -10 12 -2 q6 -8 12 -1 q6 -7 12 0 q8 -4 12 3 l-2 8 h-48Z" fill="#a16207"/>' +
         '<path d="M38 52 q10 5 6 11 M58 50 q10 5 6 12 M78 52 q10 5 6 11" stroke="#b97f36" stroke-width="2" fill="none"/></svg>';
+      case 'baklava': return plateArt('<g fill="#e8a33d" stroke="#92600f"><path d="M36 58 l12 -16 12 16z"/><path d="M54 54 l12 -16 12 16z"/><path d="M72 58 l12 -16 12 16z"/><path d="M45 64 l12 -14 12 14z"/><path d="M64 64 l12 -14 12 14z"/></g>' + dots(8, '#65a30d', 41, 1.4, 2) + '<path d="M38 50 q22 -8 44 0" stroke="#b97f36" stroke-width="2.4" fill="none"/>');
+      case 'donut': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="96" rx="40" ry="6" fill="rgba(0,0,0,.28)"/><circle cx="60" cy="56" r="34" fill="#e8b36a" stroke="#92600f" stroke-width="2"/><circle cx="60" cy="56" r="13" fill="#fff7e8" stroke="#92600f" stroke-width="2"/><path d="M28 48 a34 34 0 0 1 64 0 q-8 12 -20 6 q-12 8 -24 0 q-12 6 -20 -6Z" fill="#f472b6"/>' + dots(10, '#ffffff', 35, 1.5, 2.2) + dots(6, '#38bdf8', 83, 1.5, 2.2) + dots(5, '#facc15', 63, 1.5, 2.2) + '</svg>';
+      case 'cheesecake': return plateArt('<path d="M30 60 L60 60 L46 40Z" fill="#fff7e8"/><path d="M60 60 L90 60 L74 40Z" fill="#fdeecf"/><path d="M42 46 q3 8 4 12 M62 44 q2 8 2 14" stroke="#f3d9a4" stroke-width="2" fill="none"/><circle cx="60" cy="38" r="5" fill="#e11d48"/><path d="M62 34 q4 -5 8 -4" stroke="#16a34a" stroke-width="2" fill="none"/>');
+      case 'popcorn': return bowlArt(id, '#ffffff', '#cbd5e1', '<g fill="#fffdf5" stroke="#e2e8f0"><circle cx="38" cy="44" r="7"/><circle cx="54" cy="38" r="8"/><circle cx="70" cy="40" r="7.4"/><circle cx="84" cy="46" r="6.6"/><circle cx="62" cy="48" r="7"/></g><circle cx="50" cy="40" r="2.4" fill="#f59e0b"/><circle cx="76" cy="44" r="2.2" fill="#f59e0b"/>');
+      case 'puffak': return bowlArt(id, '#fb923c', '#c2410c', '<g fill="#fdba74" stroke="#ea580c"><rect x="34" y="40" width="18" height="6" rx="3" transform="rotate(-18 43 43)"/><rect x="56" y="38" width="18" height="6" rx="3" transform="rotate(12 65 41)"/><rect x="46" y="48" width="18" height="6" rx="3" transform="rotate(-6 55 51)"/><rect x="66" y="48" width="16" height="6" rx="3" transform="rotate(24 74 51)"/></g>');
+      case 'anar': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="96" rx="38" ry="6" fill="rgba(0,0,0,.28)"/><path d="M26 52 a34 32 0 0 0 68 0 q-14 12 -34 12 q-20 0 -34 -12Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>' + dots(14, '#fb7185', 21, 2.2, 3.2) + dots(8, '#fecdd3', 67, 1.6, 2.4) + '<path d="M54 22 q2 -8 10 -10 l2 8 q-8 4 -12 2Z" fill="#92400e"/><path d="M56 20 q-6 -8 -14 -6 q6 8 14 6Z" fill="#65a30d"/></svg>';
+      case 'watermelon': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="96" rx="42" ry="6" fill="rgba(0,0,0,.28)"/><path d="M18 36 a46 40 0 0 0 84 0Z" fill="#166534"/><path d="M24 36 a40 34 0 0 0 72 0Z" fill="#f8fafc"/><path d="M28 36 a36 30 0 0 0 64 0Z" fill="#ef4444"/>' + dots(8, '#1f2937', 41, 1.5, 2.1) + '</svg>';
+      case 'dolmeh': return plateArt('<g fill="#65a30d" stroke="#3f6212"><rect x="30" y="48" width="26" height="13" rx="6" transform="rotate(-8 43 54)"/><rect x="56" y="44" width="26" height="13" rx="6" transform="rotate(6 69 50)"/><rect x="44" y="60" width="26" height="13" rx="6" transform="rotate(-2 57 66)"/></g><path d="M36 52 q7 3 6 6 M66 50 q7 3 6 6 M54 64 q7 3 6 6" stroke="#4d7c0f" stroke-width="2" fill="none"/>');
+      case 'kooftehTabrizi': return plateArt('<circle cx="60" cy="56" r="24" fill="#8a4b2a" stroke="#5b3218" stroke-width="2"/><path d="M40 48 q20 -10 40 0 q-20 8 -40 0Z" fill="#d9a441"/>' + dots(7, '#f7c948', 43, 2, 3) + '<circle cx="60" cy="50" r="5" fill="#fde68a" stroke="#d97706"/><path d="M36 66 q24 8 48 0" stroke="#a34d10" stroke-width="2.4" fill="none"/>');
+      case 'sirabi': return bowlArt(id, '#f3e2c7', '#c4a46e', '<path d="M36 44 q12 8 24 0 M52 52 q12 8 24 0" stroke="#d9bd8a" stroke-width="3" fill="none"/>' + dots(6, '#b45309', 25, 1.8, 2.6));
+      case 'sholeGhalamkar': return bowlArt(id, '#e8d9b8', '#b08a4f', '<path d="M42 46 q18 -6 36 0 q-18 7 -36 0Z" fill="#fbf3dd"/><ellipse cx="60" cy="47" rx="12" ry="4" fill="#d97706" opacity=".7"/>' + dots(7, '#65a30d', 23, 1.5, 2.1));
+      case 'eshkeneh': return bowlArt(id, '#f2c14e', '#b97f36', '<g fill="none" stroke="#fef3c7" stroke-width="2.6"><circle cx="46" cy="47" r="7"/><circle cx="66" cy="45" r="6"/><circle cx="56" cy="53" r="5.4"/></g>' + dots(6, '#dc2626', 65, 1.7, 2.4));
+      case 'kaleJoosh': return bowlArt(id, '#efe6cf', '#cbb98a', '<path d="M40 48 q20 -6 40 0" stroke="#d9bd8a" stroke-width="3" fill="none"/>' + dots(8, '#8a6a3b', 29, 2.2, 3.2));
+      case 'lemonade': return glassArt(id, '#f7e07a', '#ca8a04', false, false).replace('</svg>', '<circle cx="66" cy="30" r="9" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/><path d="M66 22 v16 M58 30 h16" stroke="#ca8a04" stroke-width="1.6"/></svg>');
+      case 'majoon': return glassArt(id, '#f9a8d4', '#be185d', true, false).replace('</svg>', '<g fill="#fef3c7" stroke="#d97706"><circle cx="36" cy="52" r="5"/><circle cx="58" cy="62" r="5"/></g>' + dots(6, '#92400e', 67, 1.7, 2.4) + '</svg>');
+      case 'halvaShekri': return plateArt('<rect x="34" y="42" width="52" height="26" rx="6" fill="#f3e5c8" stroke="#c99b62" stroke-width="2"/>' + dots(10, '#65a30d', 37, 1.6, 2.4) + '<path d="M40 60 q20 5 40 0" stroke="#d9bd8a" stroke-width="2.4" fill="none"/>');
+      case 'gaz': return plateArt('<g fill="#fffdf5" stroke="#d9bd8a"><rect x="32" y="44" width="22" height="18" rx="4" transform="rotate(-6 43 53)"/><rect x="56" y="42" width="22" height="18" rx="4" transform="rotate(5 67 51)"/><rect x="44" y="60" width="22" height="18" rx="4" transform="rotate(-2 55 69)"/></g>' + dots(7, '#65a30d', 79, 1.5, 2.1));
       case 'cake': return cakeArt(0);
       default:
         if (id === 'joojeh' || id === 'koobideh' || id === 'kababBarg') return skewerArt(id, id === 'joojeh' ? 'joojeh' : id === 'koobideh' ? 'koobideh' : 'barg');
+        if ((foodById(id) || {}).kind === 'bowl') return bowlArt(id, '#e8b36a', '#9a6a2a', dots(8, '#fff3d6', 53, 2, 3) + dots(5, '#b45309', 79, 1.8, 2.6));
         if ((foodById(id) || {}).kind === 'cup') return glassArt(id, '#7dd3fc', '#0284c7', true, false);
         if ((foodById(id) || {}).kind === 'spoon') return plateArt('<ellipse cx="60" cy="54" rx="26" ry="12" fill="#fde68a" stroke="#d97706"/>');
         return plateArt('<path d="M32 62 a28 18 0 0 1 56 0Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>');
@@ -5005,16 +5204,63 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   }
   const WO_IMG_BASE = 'https://raw.githubusercontent.com/mrzfdp/Calculator/arena/5fd40b5e-calculator/personal-dashboard/img/';
   const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike' };
+  function woImgErr(img) {
+    const slug = img.dataset.slug;
+    if (!img.dataset.fbk && slug) { img.dataset.fbk = '1'; img.src = WO_IMG_BASE + 'wo-' + slug + '.jpg'; return; }
+    img.style.display = 'none';
+    const nx = img.nextElementSibling;
+    if (nx) nx.style.display = 'block';
+  }
+  window.woImgErr = woImgErr;
   function woArt(type) {
     const slug = WO_IMG[type];
+    const male = S.settings.gender === 'male';
     const fb = '<div class="wo-svgwrap" style="display:none">' + woSvgArt(type) + '</div>';
-    if (!slug) return fb;
-    return '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + '.jpg" alt="' + esc(type) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' + fb;
+    const core = slug
+      ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
+      : fb;
+    return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span><span class="wo-spark s3">★</span>' + core + '<span class="wo-shadow"></span></div>';
   }
   function phoneArt() {
-    return '<img class="wo-img call-img" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
-      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div>';
+    return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span>' +
+      '<img class="wo-img call-img call-ring" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
+      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div>';
   }
+  /* ---------- همگام‌سازی ابری Supabase (jsonb با upsert) ---------- */
+  let cloudLastHash = '', cloudBusy = false;
+  function sbCfg() { try { const sb = S.settings.sb || {}; return (sb.on && sb.url && sb.key) ? sb : null; } catch (e) { return null; } }
+  function sbHeaders(sb) { return { 'apikey': sb.key, 'Authorization': 'Bearer ' + sb.key, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }; }
+  function cloudPush(force) {
+    const sb = sbCfg(); const cu = Store.currentUser();
+    if (!sb || !cu || cloudBusy) return Promise.resolve(false);
+    let body;
+    try { body = JSON.stringify({ user_email: cu.email, data: JSON.parse(JSON.stringify(S)), updated_at: new Date().toISOString() }); } catch (e) { return Promise.resolve(false); }
+    const h = body.length + ':' + body.slice(0, 240);
+    if (!force && h === cloudLastHash) return Promise.resolve(true);
+    cloudBusy = true;
+    const url = sb.url.replace(/\/+$/, '') + '/rest/v1/planner_data?on_conflict=user_email';
+    return fetch(url, { method: 'POST', headers: sbHeaders(sb), body: body })
+      .then(r => { cloudBusy = false; if (r.ok) { cloudLastHash = h; return true; } return false; })
+      .catch(() => { cloudBusy = false; return false; });
+  }
+  function cloudPull() {
+    const sb = sbCfg(); const cu = Store.currentUser();
+    if (!sb || !cu) return;
+    const url = sb.url.replace(/\/+$/, '') + '/rest/v1/planner_data?user_email=eq.' + encodeURIComponent(cu.email) + '&select=data,updated_at';
+    fetch(url, { headers: sbHeaders(sb) }).then(r => (r.ok ? r.json() : null)).then(rows => {
+      if (!rows || !rows.length || !rows[0].data || typeof rows[0].data !== 'object') return;
+      const remote = rows[0].data;
+      const localFresh = !(S.tasks && S.tasks.length) && !(S.projects && S.projects.length) && !(S.workouts && S.workouts.length) && !(S.meals && S.meals.length);
+      if (localFresh && remote.settings) {
+        try {
+          remote.settings.sb = S.settings.sb;
+          localStorage.setItem('nimbra.planner.v2.u.' + cu.email.toLowerCase().replace(/[^a-z0-9@._-]/g, '_'), JSON.stringify(remote));
+          location.reload();
+        } catch (e) {}
+      }
+    }).catch(() => {});
+  }
+  setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
@@ -5047,10 +5293,21 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
     const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
     const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
+    const mot = $('#woMotiv');
+    if (mot) {
+      const burnNow = Math.round(woSelMins * rate);
+      mot.textContent = woSelMins >= 45
+        ? 'فوق‌العاده‌ست! ' + Store.fn(woSelMins) + ' دقیقه ' + selWoType + ' یعنی حدود ' + Store.fn(burnNow) + ' کالری سوزوندی؛ بدنت دارد تغییر می‌کند 🔥'
+        : woSelMins >= 20
+          ? 'آفرین! داری ' + Store.fn(woSelMins) + ' دقیقه ' + selWoType + ' می‌زنی؛ حدود ' + Store.fn(burnNow) + ' کالری می‌سوزی. ادامه بده 💪'
+          : 'شروع کردی و همین مهم‌ترین قدم است 🌱 کم‌کم دقایق را بیشتر کن.';
+    }
     const wp = $('#woPresets');
     if (wp) wp.innerHTML = [10, 20, 30, 45, 60].map(m => '<button type="button" data-wo-min="' + m + '" class="' + (m === woSelMins ? 'on' : '') + '">' + Store.fn(m) + ' دقیقه</button>').join('');
     const stg = $('#woStage');
-    if (stg && stg.dataset.forType !== selWoType) { stg.dataset.forType = selWoType; stg.innerHTML = woArt(selWoType); }
+    const stageKey = selWoType + '|' + (S.settings.gender === 'male' ? 'm' : 'f');
+    if (stg && stg.dataset.forType !== stageKey) { stg.dataset.forType = stageKey; stg.innerHTML = woArt(selWoType); }
+    if (stg) stg.style.setProperty('--wo-dur', Math.max(1.1, 3.4 - woSelMins / 22).toFixed(2) + 's');
     const wl = $('#woTodayList');
     if (wl) wl.innerHTML = wos.length ? wos.map(w2 => '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w2.name) + '</span><b>' + Store.fn(w2.mins) + ' دقیقه · ' + Store.fn(w2.kcal || Math.round(w2.mins * 4)) + ' کالری</b><button class="icon-btn" data-wo-del="' + w2.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>').join('') : '<p class="muted small">تمرینی برای امروز ثبت نشده است.</p>';
   }

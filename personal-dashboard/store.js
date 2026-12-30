@@ -72,7 +72,7 @@
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000,
+        wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000, gender: '', genderSet: false, sb: { url: '', key: '', on: false },
         onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
       },
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
@@ -338,7 +338,7 @@
     load();
     return S;
   }
-  function signup(name, email, pass, phone) {
+  function signup(name, email, pass, phone, gender) {
     name = String(name || '').trim();
     email = String(email || '').trim().toLowerCase();
     pass = String(pass || '');
@@ -349,7 +349,7 @@
     const a = loadAccounts();
     if (a.users.some(u => u.email === email)) return { error: 'با این ایمیل قبلاً ثبت‌نام شده؛ از بخش ورود وارد شو' };
     const firstEver = a.users.length === 0;
-    a.users.push({ name, email, phone, passHash: hashPass(pass), verified: false, created: Date.now() });
+    a.users.push({ name, email, phone, gender: (gender === 'male' ? 'male' : (gender === 'female' ? 'female' : '')), passHash: hashPass(pass), verified: false, created: Date.now() });
     saveAccounts(a);
     if (firstEver) {
       try {
@@ -362,7 +362,7 @@
         }
       } catch (e) {}
     }
-    return { ok: true, needVerify: true, user: { name, email, phone } };
+    return { ok: true, needVerify: true, user: { name, email, phone, gender: (gender === 'male' ? 'male' : (gender === 'female' ? 'female' : '')) } };
   }
   function login(email, pass) {
     email = String(email || '').trim().toLowerCase();

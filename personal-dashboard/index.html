@@ -418,6 +418,7 @@
           <div class="card">
             <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
             <div id="woStage" class="wo-stage"></div>
+          <p id="woMotiv" class="wo-motiv" aria-live="polite"></p>
             <p class="muted small" id="woTotalText" style="margin-top:0"></p>
             <div id="woWeekBars" class="wo-week"></div>
             <div class="fld"><span>نوع ورزش</span><div class="chip-row" id="woTypeChips"></div></div>
@@ -479,6 +480,7 @@
                 <option value="today">امروز</option><option value="calendar">تقویم</option><option value="habits">عادت‌ها</option><option value="focus">تمرکز</option>
               </select></label>
             <label class="fld"><span>نام کاربر (برای سلام امروز)</span><input id="setUser" type="text"></label>
+            <label class="fld"><span>جنسیت (انیمیشن ورزشی مطابق شما)</span><select id="setGender" class="sel full"><option value="female">خانم</option><option value="male">آقا</option><option value="">مشخص نشده</option></select></label>
           </div>
           <div class="card">
             <h3>ساعت کاری و زمان‌بندی</h3>
@@ -512,7 +514,16 @@
               <button class="ghost-btn" id="lockNowBtn"><svg><use href="#i-lock"/></svg> قفل فوری</button>
             </div>
           </div>
-          <div class="card">
+          <div class="card supa-card">
+              <h3>همگام‌سازی ابری (Supabase)</h3>
+              <p class="muted small">با یک پروژه رایگان Supabase داده‌هایت روی همه دستگاه‌ها یکی می‌شود. اول در Supabase از بخش SQL Editor اسکریپت <code>supabase-schema.sql</code> داخل پوشه پروژه را اجرا کن، بعد آدرس پروژه و کلید Anon را این‌جا بگذار.</p>
+              <label class="fld"><span>آدرس پروژه (Project URL)</span><input id="sbUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://xxxxx.supabase.co"></label>
+              <label class="fld"><span>کلید Anon (anon key)</span><input id="sbKey" type="text" dir="ltr" autocomplete="off" placeholder="eyJhbGci…"></label>
+              <label class="fld check-fld"><input type="checkbox" id="sbOn"> <span>همگام‌سازی ابری فعال باشد</span></label>
+              <p class="muted small" id="sbStatus">فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.</p>
+              <button class="primary-btn" id="sbTestBtn" type="button">تست اتصال و همگام‌سازی حالا</button>
+            </div>
+            <div class="card">
             <h3>داده‌ها، پشتیبان و همگام‌سازی</h3>
             <p class="muted small">داده‌های هر حساب فقط زیر همان حساب و روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
             <div class="muted small" id="backupInfo" style="margin:8px 0"></div>
@@ -649,6 +660,7 @@
       <label class="fld"><span>نام کامل</span><input id="suName" type="text" autocomplete="name" placeholder="مثلاً: سارا محمدی"></label>
       <label class="fld"><span>ایمیل (جیمیل)</span><input id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
       <label class="fld"><span>تلفن همراه (اختیاری؛ برای کد پیامکی)</span><input id="suPhone" type="tel" dir="ltr" autocomplete="tel" placeholder="09xxxxxxxxx"></label>
+      <label class="fld"><span>جنسیت (برای نمایش درست انیمیشن ورزشی)</span><select id="suGender" class="sel full"><option value="female">خانم</option><option value="male">آقا</option><option value="">مشخص نمی‌کنم</option></select></label>
       <label class="fld"><span>رمز عبور</span><input id="suPass" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></label>
       <button class="primary-btn big" type="submit" id="signupBtn">ثبت‌نام و شروع</button>
     </form>
