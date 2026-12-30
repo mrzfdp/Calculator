@@ -1329,6 +1329,13 @@ img{max-width:100%}
 /* ===== C29-QA: نشان «در حال فهمیدن» حین تایپ ===== */
 .sa-busy{opacity:0;transition:opacity .25s;font-size:13px;animation:saBusyPulse 1s ease-in-out infinite}
 @keyframes saBusyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+
+/* ===== C30-ASK: پرسش‌های تکمیلی افزودن هوشمند ===== */
+.sa-ask{margin-top:12px}
+.sa-ask>span{display:block;font-weight:800;font-size:13px;margin-bottom:7px}
+.sa-ask-opts{display:flex;flex-wrap:wrap;gap:7px}
+.sa-chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent)}
 </style>
 </head>
 <body>
@@ -1874,6 +1881,10 @@ img{max-width:100%}
               <button class="ghost-btn" id="icsExport"><svg><use href="#i-download"/></svg> خروجی تقویم (ICS)</button>
               <label class="ghost-btn file-label"><svg><use href="#i-upload"/></svg> ورود تقویم (ICS)<input type="file" id="icsImport" accept=".ics,text/calendar" hidden></label>
             </div>
+            <div class="head-actions" style="margin-top:8px">
+              <button class="ghost-btn" id="jsonExport"><svg><use href="#i-download"/></svg> خروجی کامل داده‌ها (JSON)</button>
+              <label class="ghost-btn file-label"><svg><use href="#i-upload"/></svg> ورود فایل پشتیبان (JSON)<input type="file" id="jsonImport" accept=".json,application/json" hidden></label>
+            </div>
             <div class="danger-zone-box">
               <h4 style="margin:16px 0 6px;color:var(--red)">منطقه خطر</h4>
               <p class="muted small" style="margin:0 0 10px">حذف همه داده‌ها و بازگشت به حالت اولیه</p>
@@ -2092,7 +2103,17 @@ img{max-width:100%}
   function faDigits(s) { return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]); }
   function fmtTime(t) { return t ? faDigits(t) : ''; }
   function isoDay(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function todayISO() { return isoDay(new Date()); }
+  function todayISO() {
+    try {
+      const tz = (typeof S !== 'undefined' && S && S.settings && S.settings.tz) || '';
+      if (tz) {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const g = t => (parts.find(x => x.type === t) || {}).value;
+        if (g('year')) return g('year') + '-' + g('month') + '-' + g('day');
+      }
+    } catch (e) {}
+    return isoDay(new Date());
+  }
   function parseISO(iso) { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0); }
   function addDaysISO(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return isoDay(d); }
   function dayDiff(aISO, bISO) { return Math.round((parseISO(aISO) - parseISO(bISO)) / 864e5); }
@@ -2243,7 +2264,7 @@ img{max-width:100%}
   function parseQuickAdd(text, projects) {
     let rest = ' ' + fa2en(text || '').replace(/‌/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه') + ' ';
     const out = { title: '', date: '', start: '', end: '', estimateMin: 0, priority: 4, tags: [], projectId: '', recurrence: { type: 'none', every: 1, weekdays: [] } };
-    const today = new Date(); today.setHours(12, 0, 0, 0);
+    const today = parseISO(todayISO());
     const setDate = off => { const d = new Date(today); d.setDate(d.getDate() + off); out.date = isoDay(d); };
     rest = rest.replace(/#([^\s#]+)/g, (m, tg) => { out.tags.push(tg); return ' '; });
     rest = rest.replace(/@([^\s@]+)/g, (m, w) => {
@@ -2508,6 +2529,7 @@ img{max-width:100%}
 
   window.Store = {
     get state() { return S; },
+    seedState,
     save, resetAll, logActivity, pushHistory,
     fn, faDigits, fmtTime, pad, uid, clamp,
     isoDay, todayISO, parseISO, addDaysISO, dayDiff,
@@ -3638,7 +3660,7 @@ img{max-width:100%}
       status: $('#tStatus').value,
       rec: { type: recType, every: Math.max(1, parseInt($('#tRecEvery').value, 10) || 1), weekdays },
       goalId: $('#tGoal').value || null,
-      dependsOn: $('#tDepends').value || null,
+      dependsOn: ($('#tDepends').value && (!editingTask || $('#tDepends').value !== editingTask.id)) ? $('#tDepends').value : null,
       subtasks: draftSubs.filter(s => s.title.trim()).map(s => ({ id: s.id || Store.uid('s'), title: s.title.trim(), done: !!s.done })),
       attachments: draftAttach,
       comments: draftComments,
@@ -3793,11 +3815,13 @@ img{max-width:100%}
     const panel = $('#searchPanel');
     if (!q || q.length < 2) { panel.classList.remove('open'); return; }
     const items = [];
-    S.tasks.filter(t => !t.archived && (t.title.includes(q) || (t.notes || '').includes(q) || (t.tags || []).some(x => x.includes(q)))).slice(0, 5)
+    const sqs = s2 => saNorm(s2).replace(/ /g, '').toLowerCase();
+    const qs = sqs(q);
+    S.tasks.filter(t => !t.archived && (sqs(t.title).includes(qs) || sqs(t.notes || '').includes(qs) || (t.tags || []).some(x => sqs(x).includes(qs)))).slice(0, 5)
       .forEach(t => items.push({ icon: 'i-check', t: t.title, s: (projById(t.projectId) || {}).title || 'بدون پروژه', act: () => openDrawer(t.id) }));
-    S.projects.filter(p => p.title.includes(q)).slice(0, 2)
+    S.projects.filter(p => sqs(p.title).includes(qs)).slice(0, 2)
       .forEach(p => items.push({ icon: 'i-folder', t: p.title, s: 'پروژه', act: () => { selProject = p.id; location.hash = '#/projects'; } }));
-    S.habits.filter(h => h.name.includes(q)).slice(0, 2)
+    S.habits.filter(h => sqs(h.name).includes(qs)).slice(0, 2)
       .forEach(h => items.push({ icon: 'i-repeat', t: h.name, s: 'عادت', act: () => { location.hash = '#/habits'; } }));
     panel.innerHTML = items.length ? items.map((it, i) => '<button class="sr-item" data-sri="' + i + '"><span class="bell-ic info">' + ICON(it.icon) + '</span><span><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></button>').join('') : '<div class="sr-empty">نتیجه‌ای پیدا نشد</div>';
     panel.classList.add('open');
@@ -4656,6 +4680,32 @@ img{max-width:100%}
       download('planner.ics', Store.toICS(), 'text/calendar;charset=utf-8');
       toast('خروجی تقویم (ICS) دانلود شد');
     });
+    $('#jsonExport').addEventListener('click', () => {
+      const data = Object.assign({}, S, { backups: [] });
+      download('planner-backup-' + Store.todayISO() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+      toast('فایل پشتیبان کامل دانلود شد');
+    });
+    $('#jsonImport').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.tasks)) throw new Error('bad');
+          confirmModal('ورود فایل پشتیبان', 'داده‌های فعلی با محتوای این فایل (' + Store.fn(parsed.tasks.length) + ' کار) جایگزین شوند؟', 'جایگزین کن', () => {
+            const seed = Store.seedState();
+            Object.keys(S).forEach(k => delete S[k]);
+            Object.assign(S, seed, parsed);
+            S.settings = Object.assign({}, seed.settings, parsed.settings || {});
+            Store.save();
+            toast('پشتیبان بازیابی شد');
+            location.reload();
+          });
+        } catch (err) { toast('فایل پشتیبان معتبر نیست', { type: 'err' }); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
     $('#icsImport').addEventListener('change', importICS);
     $('#backupRestore').addEventListener('click', () => {
       const b = S.backups && S.backups[0];
@@ -4911,9 +4961,14 @@ img{max-width:100%}
     reader.onload = () => {
       const items = Store.parseICS(String(reader.result));
       if (!items.length) { toast('رویدادی در فایل پیدا نشد', { type: 'err' }); return; }
-      items.forEach(it => S.tasks.push(defaultTask({ title: it.title, date: it.date, start: it.start, end: it.end })));
+      let addedN = 0, skippedN = 0;
+      items.forEach(it => {
+        const dup = S.tasks.some(t => !t.archived && t.title === it.title && t.date === it.date && (t.start || '') === (it.start || ''));
+        if (dup) { skippedN++; return; }
+        S.tasks.push(defaultTask({ title: it.title, date: it.date, start: it.start, end: it.end })); addedN++;
+      });
       Store.save();
-      toast(Store.fn(items.length) + ' رویداد از تقویم وارد شد');
+      toast(Store.fn(addedN) + ' رویداد وارد شد' + (skippedN ? ' (' + Store.fn(skippedN) + ' تکراری رد شد)' : ''));
       rerenderCurrent();
     };
     reader.readAsText(file);
@@ -5650,10 +5705,11 @@ img{max-width:100%}
         return plateArt('<path d="M32 62 a28 18 0 0 1 56 0Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>');
     }
   }
+  function sqFood(s) { return String(s || '').replace(/\u200C/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, '').toLowerCase(); }
   function renderFoodResults() {
     const box = $('#foodResults'); if (!box) return;
     const q = foodQuery.trim().toLowerCase();
-    const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => (f.name + ' ' + (f.aliases || '')).toLowerCase().includes(q));
+    const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q)));
     box.innerHTML = list.length ? list.map(f =>
       '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '"><b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
@@ -6334,7 +6390,7 @@ img{max-width:100%}
   const SA_KINDS = {
     habit: { icon: '🧘', btn: 'افزودن به عادت‌ها', short: 'عادت‌ها', reason: 'به نظر میاد یه عادت تکراریه' },
     goal: { icon: '🎯', btn: 'افزودن به هدف‌ها', short: 'هدف‌ها', reason: 'به نظر میاد یه هدفه' },
-    workout: { icon: '🏃', btn: 'ثبت ورزش امروز', short: 'ورزش امروز', reason: 'به نظر میاد ثبت ورزش امروزه' },
+    workout: { icon: '🏃', btn: 'ثبت ورزش', short: 'ورزش', reason: 'به نظر میاد ثبت ورزشه' },
     call: { icon: '📞', btn: 'افزودن به تماس‌ها', short: 'تماس‌ها', reason: 'به نظر میاد یه تماسه' },
     water: { icon: '💧', btn: 'یه لیوان آب ثبت کن', short: 'یه لیوان آب', reason: 'آب خوردی؟ ثبتش کن' },
     mood: { icon: '🌙', btn: 'ثبت حس امروز در ژورنال', short: 'ژورنال امروز', reason: 'می‌خوای حس امروزت ثبت بشه؟' },
@@ -6424,20 +6480,23 @@ img{max-width:100%}
       else if (/بدم|بدی|ناراحت|افتضاح/.test(nz)) moodHit = 'بد';
     }
     if (moodHit) out.kind.mood = { mood: moodHit, preview: 'حس امروز: ' + moodHit };
-    if (/تماس\s*(بگیر|با|به)|زنگ\s*بزن|تلفن\s*بزن/.test(nz)) {
-      let nm = clean.replace(/^تماس\s*(بگیر\s*)?(با|به)?\s*/, '').replace(/^زنگ\s*بزن\s*(به\s*)?/, '').replace(/^تلفن\s*بزن\s*(به\s*)?/, '').trim() || clean;
-      out.kind.call = { name: nm, time: p.start || '', preview: 'تماس با «' + nm + '»' + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : '') };
+    if (/تماس\s*(بگیر|با|به|میگیرم|می\s?گیرم)|زنگ\s*(بزن|میزنم|می\s?زنم)|تلفن\s*(بزن|میزنم)/.test(nz)) {
+      let nm = '';
+      const mCall = clean.match(/(?:تماس\s+(?:بگیر\s*)?(?:با|به)?|زنگ\s+(?:بزن|میزنم|می‌زنم)\s*(?:به\s*)?|تلفن\s+(?:بزن|میزنم|می‌زنم)\s*(?:به\s*)?)(.+)$/);
+      if (mCall && mCall[1]) nm = mCall[1].replace(/^(با|به)\s+/, '').trim();
+      if (!nm) nm = clean.replace(/^تماس\s*(بگیر\s*)?(با|به)?\s*/, '').replace(/^(زنگ|تلفن)\s*(بزن|میزنم|می‌زنم)\s*(به\s*)?/, '').replace(/^(با|به)\s+/, '').trim() || clean;
+      out.kind.call = { name: nm, time: p.start || '', date: p.date || '', preview: 'تماس با «' + nm + '»' + (p.date && p.date !== Store.todayISO() ? ' · ' + Store.relFromISO(p.date) : '') + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : '') };
     }
     let woType = WO_TYPES.find(t => saNorm(text).replace(/ /g, '').includes(saNorm(t.name).replace(/ /g, ''))) || null;
-    const woKw = /ورزش|باشگاه|تمرین|دویدن|پیاده[‌ ]?روی|شنا|دوچرخه|یوگا|بدنسازی|فوتبال|کوهنوردی|طناب/.test(text);
+    const woKw = /ورزش|باشگاه|تمرین|دویدن|پیاده\s?روی|شنا|دوچرخه|یوگا|بدنسازی|فوتبال|کوهنوردی|طناب|رفتن\s*کوه|کوه\s*رفتن|میرم\s*کوه/.test(nz);
     if (woType || woKw) {
-      if (!woType) woType = WO_TYPES[0];
-      let mins = saMinutes(text, p) || 30;
-      out.kind.workout = { type: woType.name, rate: woType.rate, mins, date: p.date || '', preview: woType.name + ' — ' + Store.fn(mins) + ' دقیقه برای امروز' };
+      if (!woType) woType = /کوه/.test(nz) ? (WO_TYPES.find(t => t.name === 'کوهنوردی') || WO_TYPES[0]) : WO_TYPES[0];
+      const minsExplicit = saMinutes(text, p); let mins = minsExplicit || 30;
+      out.kind.workout = { type: woType.name, rate: woType.rate, mins, minsExplicit: minsExplicit > 0, date: p.date || '', preview: woType.name + ' — ' + Store.fn(mins) + ' دقیقه برای ' + Store.relFromISO(p.date || Store.todayISO()) };
     }
     const dailyWords = /هر\s*روز|روزانه|هر\s*صبح|هر\s*شب/.test(nz) || p.recurrence.type === 'daily';
     if (dailyWords && p.recurrence.type === 'none') p.recurrence = { type: 'daily', every: 1, weekdays: [] };
-    else if (/هر\s*هفته/.test(nz) && p.recurrence.type === 'none') p.recurrence = { type: 'weekly', every: 1, weekdays: [new Date().getDay()] };
+    else if (/هر\s*هفته/.test(nz) && p.recurrence.type === 'none') p.recurrence = { type: 'weekly', every: 1, weekdays: [Store.parseISO(Store.todayISO()).getDay()] };
     const recHit = p.recurrence.type !== 'none' || dailyWords || /هر\s*(شنبه|یکشنبه|دوشنبه|سه\s?شنبه|چهارشنبه|پنج\s?شنبه|جمعه|هفته|ماه)/.test(nz) || /عادت/.test(nz);
     if (recHit) {
       let tpw = 7;
@@ -6548,9 +6607,24 @@ img{max-width:100%}
     else if (out.kind.call) out.primary = 'call';
     else if (out.kind.goal) out.primary = 'goal';
     else if (out.kind.habit && !hasDateWord) out.primary = 'habit';
-    else if (out.kind.workout && !hasDateWord && !recHit) out.primary = 'workout';
+    else if (out.kind.workout && !recHit && (!hasDateWord || /امروز/.test(nz) || out.kind.workout.minsExplicit)) out.primary = 'workout';
     else out.primary = 'task';
     out.kind.task = { preview: (/یادم بنداز|یادآوری کن|فراموش نکن/.test(text) ? '🔔 یادآور: ' : '') + '«' + clean + '»' + (p.date && p.date !== Store.todayISO() ? ' · ' + Store.faDateShort(p.date) : '') + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : ''), remind: /یادم بنداز|یادآوری کن|فراموش نکن/.test(text) };
+    out.ask = [];
+    {
+      const PK0 = out.primary, pd0 = out.kind[PK0] || {};
+      const TIME_OPTS = [['۹ صبح', '09:00'], ['۱۲ ظهر', '12:00'], ['۱۷ عصر', '17:00'], ['۲۰ شب', '20:00'], ['یه ساعت دیگه…', '__custom__'], ['بدون ساعت', '']];
+      if (PK0 === 'task') {
+        if (!p.start) out.ask.push({ key: 'time', q: 'چه ساعتی انجام بشه؟', opts: TIME_OPTS });
+        else if (!p.estimateMin && !p.end) out.ask.push({ key: 'dur', q: 'چقدر طول می‌کشه؟ (ساعت پایان)', opts: [['۱ ساعت', '60'], ['۲ ساعت', '120'], ['۳ ساعت', '180'], ['بدون مدت', '']] });
+      } else if (PK0 === 'workout') {
+        if (!pd0.minsExplicit) out.ask.push({ key: 'dur', q: 'چقدر ورزش کردی؟', opts: [['۳۰ دقیقه', '30'], ['۱ ساعت', '60'], ['۹۰ دقیقه', '90'], ['۲ ساعت', '120']] });
+      } else if (PK0 === 'call') {
+        if (!pd0.time) out.ask.push({ key: 'time', q: 'چه ساعتی زنگ بزن؟', opts: TIME_OPTS });
+      } else if (PK0 === 'habit') {
+        if (!pd0.time) out.ask.push({ key: 'time', q: 'چه ساعتی انجام بشه؟ (اختیاری)', opts: [['۷ صبح', '07:00'], ['۹ صبح', '09:00'], ['۱۸ عصر', '18:00'], ['۲۱ شب', '21:00'], ['بدون ساعت', '']] });
+      }
+    }
     return out;
   }
   function smartDo(kind, c) {
@@ -6577,7 +6651,7 @@ img{max-width:100%}
       toast(c.type + ' — ' + Store.fn(c.mins) + ' دقیقه ثبت شد 🏃', { undo: () => { S.workouts = S.workouts.filter(x => x.id !== wk.id); Store.save(); rerenderCurrent(); } });
     } else if (kind === 'call') {
       S.calls = S.calls || [];
-      const cl = { id: Store.uid('call'), name: c.name, time: c.time || '', urgent: /فوری|مهم/.test(c.text), done: false, date: today };
+      const cl = { id: Store.uid('call'), name: c.name, time: c.time || '', urgent: /فوری|مهم/.test(c.text), done: false, date: c.date || today };
       S.calls.push(cl); Store.save();
       toast('تماس با «' + c.name + '» اضافه شد 📞', { undo: () => { S.calls = S.calls.filter(x => x.id !== cl.id); Store.save(); rerenderCurrent(); } });
     } else if (kind === 'water') {
@@ -6635,16 +6709,23 @@ img{max-width:100%}
     rerenderCurrent();
     return true;
   }
-  let saEl = null, saBd = null, saTimer = null, saCur = null, saActions = [];
+  let saEl = null, saBd = null, saTimer = null, saCur = null, saActions = [], saAnswers = {};
   function closeSmartAdd() { if (saEl) { saEl.remove(); saEl = null; } if (saBd) { saBd.remove(); saBd = null; } saCur = null; saActions = []; }
   function saSegments(text) {
     const parts = String(text).split(/،|؛|\+|\n/).map(s => s.trim()).filter(Boolean);
     const out = [];
+    const callSplit = s => {
+      const m = s.match(/^(.+?)\s+((?:(?:زنگ|تلفن)(?:\s+|‌)(?:بزن|میزنم|می‌زنم|می‌زنی|میگیرم|می‌گیرم|بگیر)|تماس\s+(?:بگیر|با|به))(?=\s|$)[\s\S]*)$/);
+      if (m && m[1].trim().split(/\s+/).length >= 2) return [m[1].trim(), m[2].trim()];
+      return [s];
+    };
     parts.forEach(s => {
       s.split(/\s+(?:بعدش|بعد از اون|سپس)\s+/).map(x => x.trim()).filter(Boolean).forEach(x => {
-        const w = x.split(/\s+و\s+/);
-        if (w.length > 1 && w.every(p => p.trim().split(/\s+/).length >= 2)) w.forEach(p => out.push(p.trim()));
-        else out.push(x);
+        callSplit(x).forEach(x2 => {
+          const w = x2.split(/\s+و\s+/);
+          if (w.length > 1 && w.every(p => p.trim().split(/\s+/).length >= 2)) w.forEach(p => out.push(p.trim()));
+          else out.push(x2);
+        });
       });
     });
     return out.filter(Boolean).slice(0, 6);
@@ -6657,7 +6738,7 @@ img{max-width:100%}
     const t = (c.p.title || '').trim();
     if (!t || t.length < 2) return true;
     if (/^ساعت\s*[\d:۰-۹]+\s*(صبح|صب|ظهر|عصر|شب)?$/.test(seg.trim())) return true;
-    if (['امروز', 'فردا', 'و', 'بعدش', 'سپس'].includes(seg.trim())) return true;
+    if (['امروز', 'فردا', 'و', 'بعدش', 'سپس', 'میخوام', 'می‌خوام', 'لطفاً', 'لطفا'].includes(seg.trim())) return true;
     return false;
   }
   function saIsFoodFrag(seg) {
@@ -6669,6 +6750,7 @@ img{max-width:100%}
     if (!text) return [];
     const segs = saSegments(text);
     const acts = [];
+    let ctxISO = '';
     for (let i = 0; i < segs.length; i++) {
       let seg = segs[i], c = null;
       try { c = smartClassify(seg); } catch (e) { c = null; }
@@ -6682,6 +6764,13 @@ img{max-width:100%}
       }
       if (c.primary === 'task' && i + 1 < segs.length && saIsFoodFrag(seg) && !/خوردم|کردم|رفتم|خرید|انجام|نوشتم|بخور/.test(seg)) { segs[i + 1] = seg + ' و ' + segs[i + 1]; continue; }
       if (segs.length > 1 && saIsNoiseFrag(seg, c)) continue;
+      const segHasDate = /فردا|امروز|شنبه|یکشنبه|دوشنبه|سه\s?شنبه|چهارشنبه|پنج\s?شنبه|جمعه/.test(nzFa(seg));
+      if (i === 0 && segHasDate) ctxISO = c.p.date;
+      else if (i > 0 && ctxISO && !segHasDate) {
+        c.p.date = ctxISO;
+        if (c.kind.call) { c.kind.call.date = ctxISO; c.kind.call.preview = 'تماس با «' + c.kind.call.name + '»' + (ctxISO !== Store.todayISO() ? ' · ' + Store.relFromISO(ctxISO) : '') + (c.kind.call.time ? ' ساعت ' + Store.fmtTime(c.kind.call.time) : ''); }
+        if (c.kind.workout) { c.kind.workout.date = ctxISO; c.kind.workout.preview = c.kind.workout.type + ' — ' + Store.fn(c.kind.workout.mins) + ' دقیقه برای ' + Store.relFromISO(ctxISO); }
+      }
       acts.push({ kind: c.primary, data: Object.assign({}, c.kind[c.primary], { p: c.p, text: c.text }), seg, preview: (c.kind[c.primary] || {}).preview || '', classify: c });
       if (acts.length >= 6) break;
     }
@@ -6689,7 +6778,7 @@ img{max-width:100%}
       const c = acts[0].classify;
       if (!['habit', 'goal', 'workout', 'call', 'mood', 'water', 'task'].includes(c.primary)) return acts;
       const strong = ['food', 'water', 'workout', 'call', 'mood', 'focus', 'sleep', 'note', 'project', 'goal'];
-      const extra = strong.filter(k => k !== c.primary && c.kind[k] && !(c.primary === 'habit' && k === 'workout'));
+      const extra = strong.filter(k => k !== c.primary && c.kind[k] && !(c.primary === 'habit' && k === 'workout') && !(c.primary === 'task' && k === 'workout' && /فردا|پس\s?فردا|امروز/.test(nzFa(text))));
       if (extra.length) return [c.primary, ...extra].slice(0, 5).map(k => ({ kind: k, data: Object.assign({}, c.kind[k], { p: c.p, text: c.text }), seg: text, preview: (c.kind[k] || {}).preview || '', classify: c }));
     }
     return acts;
@@ -6709,6 +6798,26 @@ img{max-width:100%}
     try { toast('«' + Store.fn(okN) + ' مورد انجام شد ✓'); } catch (e) {}
     rerenderCurrent();
   }
+  function saApplyStored(c) {
+    const PK = c.primary, pd = c.kind[PK]; if (!pd) return;
+    if (saAnswers.time !== undefined && saAnswers.time !== '__custom__') {
+      const val = saAnswers.time;
+      if (PK === 'task' && c.p) { c.p.start = val; if (val && c.p.estimateMin) { const pp2 = val.split(':').map(Number); const tot = pp2[0] * 60 + pp2[1] + c.p.estimateMin; c.p.end = String(Math.floor(tot / 60) % 24).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0'); } }
+      else pd.time = val;
+    }
+    if (saAnswers.dur !== undefined) {
+      const v = saAnswers.dur === '' ? 0 : +saAnswers.dur;
+      if (PK === 'workout') { if (v) pd.mins = v; }
+      else if (PK === 'task' && c.p) { c.p.estimateMin = v; if (v && c.p.start && !c.p.end) { const pp3 = c.p.start.split(':').map(Number); const tot = pp3[0] * 60 + pp3[1] + v; c.p.end = String(Math.floor(tot / 60) % 24).padStart(2, '0') + ':' + String(tot % 60).padStart(2, '0'); } }
+    }
+  }
+  function saRepreview(c) {
+    const PK = c.primary, pd = c.kind[PK]; if (!pd) return;
+    if (PK === 'task' && c.p) { const cl2 = ((c.p.title || c.text).trim().replace(/^(مثلا|مثلاً)\s*/, '').replace(/\s*((به\s*مدت|و)\s*)+$/, '').trim()) || (c.p.title || c.text).trim(); pd.preview = (/یادم بنداز|یادآوری کن|فراموش نکن/.test(c.text) ? '🔔 یادآور: ' : '') + '«' + cl2 + '»' + (c.p.date && c.p.date !== Store.todayISO() ? ' · ' + Store.faDateShort(c.p.date) : '') + (c.p.start ? ' ساعت ' + Store.fmtTime(c.p.start) : '') + (c.p.end ? ' تا ' + Store.fmtTime(c.p.end) : ''); }
+    else if (PK === 'habit') pd.preview = '«' + pd.name + '»' + (pd.tpw >= 7 ? ' · هر روز' : ' · هفته‌ای ' + Store.fn(pd.tpw) + ' بار') + (pd.time ? ' · ساعت ' + Store.fmtTime(pd.time) : '');
+    else if (PK === 'call') pd.preview = 'تماس با «' + pd.name + '»' + (pd.date && pd.date !== Store.todayISO() ? ' · ' + Store.relFromISO(pd.date) : '') + (pd.time ? ' ساعت ' + Store.fmtTime(pd.time) : '');
+    else if (PK === 'workout') pd.preview = pd.type + ' — ' + Store.fn(pd.mins) + ' دقیقه برای ' + Store.relFromISO(pd.date || Store.todayISO());
+  }
   function saRenderSuggest() {
     try {
       const bz2 = saEl.querySelector('#saBusy'); if (bz2) bz2.style.opacity = '0';
@@ -6718,20 +6827,47 @@ img{max-width:100%}
       saActions = acts;
       if (acts.length >= 2) {
         saCur = null;
+        const mAsks = [];
+        acts.forEach(a => {
+          const cl = a.classify, pd2 = a.data;
+          if (cl && a.kind === cl.primary && cl.ask) cl.ask.forEach(q => { if (!mAsks.some(x => x.key === q.key)) mAsks.push(q); });
+          if (saAnswers.time !== undefined && saAnswers.time !== '__custom__') {
+            if (a.kind === 'task' && pd2.p) {
+              pd2.p.start = saAnswers.time;
+              if (saAnswers.time && pd2.p.estimateMin) { const pp4 = saAnswers.time.split(':').map(Number); const tot4 = pp4[0] * 60 + pp4[1] + pd2.p.estimateMin; pd2.p.end = String(Math.floor(tot4 / 60) % 24).padStart(2, '0') + ':' + String(tot4 % 60).padStart(2, '0'); }
+              a.preview = '«' + (pd2.p.title || a.seg).trim() + '»' + (pd2.p.date && pd2.p.date !== Store.todayISO() ? ' · ' + Store.faDateShort(pd2.p.date) : '') + (pd2.p.start ? ' ساعت ' + Store.fmtTime(pd2.p.start) : '') + (pd2.p.end ? ' تا ' + Store.fmtTime(pd2.p.end) : '');
+            } else if (a.kind === 'call') {
+              pd2.time = saAnswers.time;
+              a.preview = 'تماس با «' + pd2.name + '»' + (pd2.date && pd2.date !== Store.todayISO() ? ' · ' + Store.relFromISO(pd2.date) : '') + (pd2.time ? ' ساعت ' + Store.fmtTime(pd2.time) : '');
+            }
+          }
+          if (saAnswers.dur !== undefined) {
+            const v2 = saAnswers.dur === '' ? 0 : +saAnswers.dur;
+            if (a.kind === 'workout' && v2) { pd2.mins = v2; a.preview = pd2.type + ' — ' + Store.fn(pd2.mins) + ' دقیقه برای ' + Store.relFromISO(pd2.date || Store.todayISO()); }
+            else if (a.kind === 'task' && pd2.p && v2) {
+              pd2.p.estimateMin = v2;
+              if (pd2.p.start && !pd2.p.end) { const pp5 = pd2.p.start.split(':').map(Number); const tot5 = pp5[0] * 60 + pp5[1] + v2; pd2.p.end = String(Math.floor(tot5 / 60) % 24).padStart(2, '0') + ':' + String(tot5 % 60).padStart(2, '0'); }
+              a.preview = '«' + (pd2.p.title || a.seg).trim() + '»' + (pd2.p.date && pd2.p.date !== Store.todayISO() ? ' · ' + Store.faDateShort(pd2.p.date) : '') + (pd2.p.start ? ' ساعت ' + Store.fmtTime(pd2.p.start) : '') + (pd2.p.end ? ' تا ' + Store.fmtTime(pd2.p.end) : '');
+            }
+          }
+        });
         box.innerHTML = '<div class="sa-multi"><p class="sa-multi-title">🧠 ' + Store.fn(acts.length) + ' تا کار فهمیدم — هر کدوم رو نمی‌خوای تیکش رو بردار:</p>' +
           acts.map((a, i) => '<label class="sa-row"><input type="checkbox" checked data-sa-idx="' + i + '"><span class="sa-kind-ic sm">' + SA_KINDS[a.kind].icon + '</span><span class="sa-row-tx"><b>' + SA_KINDS[a.kind].short + '</b><small>' + esc(a.preview || a.seg) + '</small></span></label>').join('') +
+          (mAsks.length ? mAsks.map(aq => '<div class="sa-ask"><span>❓ ' + aq.q + '</span><div class="sa-ask-opts">' + aq.opts.map(o => '<button type="button" class="sa-chip' + (saAnswers[aq.key] === String(o[1]) ? ' on' : '') + '" data-sa-ask="' + aq.key + '" data-sa-val="' + esc(String(o[1])) + '">' + o[0] + '</button>').join('') + '</div></div>').join('') : '') +
           '<button type="button" class="primary-btn big sa-add-btn" id="saDoAll">انجام همه (' + Store.fn(acts.length) + ' مورد) ✓</button></div>';
         return;
       }
       const c = smartClassify(inp.value);
       saCur = c;
+      try { saApplyStored(c); saRepreview(c); } catch (e) {}
       if (!c) { box.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم به کدوم بخش می‌خوره و می‌تونی خودت هم انتخاب کنی کجا بره.</p>'; return; }
       const primary = c.primary, pk = SA_KINDS[primary];
       const alts = Object.keys(SA_KINDS).filter(k => k !== primary && c.kind[k]).slice(0, 4);
       box.innerHTML =
         '<div class="sa-primary"><span class="sa-kind-ic">' + pk.icon + '</span><div class="sa-primary-tx"><b>' + pk.reason + '</b><small>' + esc(c.kind[primary].preview || '') + '</small></div></div>' +
         '<button type="button" class="primary-btn big sa-add-btn" data-sa-do="' + primary + '">' + pk.btn + '</button>' +
-        (alts.length ? '<div class="sa-alts"><span class="muted small">یا بفرست به:</span>' + alts.map(k => '<button type="button" class="sa-chip" data-sa-do="' + k + '">' + SA_KINDS[k].icon + ' ' + SA_KINDS[k].short + '</button>').join('') + '</div>' : '');
+        (alts.length ? '<div class="sa-alts"><span class="muted small">یا بفرست به:</span>' + alts.map(k => '<button type="button" class="sa-chip" data-sa-do="' + k + '">' + SA_KINDS[k].icon + ' ' + SA_KINDS[k].short + '</button>').join('') + '</div>' : '') +
+        (c.ask && c.ask.length ? c.ask.map(a => '<div class="sa-ask"><span>❓ ' + a.q + '</span><div class="sa-ask-opts">' + a.opts.map(o => '<button type="button" class="sa-chip' + (saAnswers[a.key] === String(o[1]) ? ' on' : '') + '" data-sa-ask="' + a.key + '" data-sa-val="' + esc(String(o[1])) + '">' + o[0] + '</button>').join('') + '</div></div>').join('') : '');
     } catch (e) {
       try { const box2 = saEl && saEl.querySelector('#saSuggest'); if (box2) box2.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم.</p>'; } catch (e2) {}
     }
@@ -6758,11 +6894,22 @@ img{max-width:100%}
     const inp = saEl.querySelector('#saInput');
     saRenderSuggest();
     setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
-    inp.addEventListener('input', () => { clearTimeout(saTimer); const bz = saEl.querySelector('#saBusy'); if (bz) bz.style.opacity = '1'; saTimer = setTimeout(saRenderSuggest, 800); });
+    inp.addEventListener('input', () => { clearTimeout(saTimer); saAnswers = {}; const bz = saEl.querySelector('#saBusy'); if (bz) bz.style.opacity = '1'; saTimer = setTimeout(saRenderSuggest, 800); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { if (saActions && saActions.length >= 2) saDoMulti(); else if (saCur) { const k = saCur.primary; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); } } });
     saEl.querySelector('#saX').addEventListener('click', closeSmartAdd);
     saBd.addEventListener('click', closeSmartAdd);
     saEl.addEventListener('click', e => {
+      const askBtn = e.target.closest ? e.target.closest('[data-sa-ask]') : null;
+      if (askBtn && (saCur || saActions.length >= 2)) {
+        const akey = askBtn.dataset.saAsk, aval = askBtn.dataset.saVal;
+        if (aval === '__custom__') {
+          const pd0 = saCur ? (saCur.kind[saCur.primary] || {}) : {};
+          const ti = document.createElement('input'); ti.type = 'time'; ti.value = (pd0.p && pd0.p.start) || pd0.time || '09:00';
+          ti.addEventListener('change', () => { saAnswers.time = ti.value || ''; saRenderSuggest(); }, { once: true });
+          openTimePicker(askBtn, ti);
+        } else { saAnswers[akey] = aval; saRenderSuggest(); }
+        return;
+      }
       if (e.target.closest && e.target.closest('#saDoAll')) { saDoMulti(); return; }
       const doBtn = e.target.closest ? e.target.closest('[data-sa-do]') : null;
       if (doBtn && saCur) { const k = doBtn.dataset.saDo; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); return; }

@@ -13,7 +13,17 @@
   function faDigits(s) { return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]); }
   function fmtTime(t) { return t ? faDigits(t) : ''; }
   function isoDay(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function todayISO() { return isoDay(new Date()); }
+  function todayISO() {
+    try {
+      const tz = (typeof S !== 'undefined' && S && S.settings && S.settings.tz) || '';
+      if (tz) {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const g = t => (parts.find(x => x.type === t) || {}).value;
+        if (g('year')) return g('year') + '-' + g('month') + '-' + g('day');
+      }
+    } catch (e) {}
+    return isoDay(new Date());
+  }
   function parseISO(iso) { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0); }
   function addDaysISO(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return isoDay(d); }
   function dayDiff(aISO, bISO) { return Math.round((parseISO(aISO) - parseISO(bISO)) / 864e5); }
@@ -164,7 +174,7 @@
   function parseQuickAdd(text, projects) {
     let rest = ' ' + fa2en(text || '').replace(/‌/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه') + ' ';
     const out = { title: '', date: '', start: '', end: '', estimateMin: 0, priority: 4, tags: [], projectId: '', recurrence: { type: 'none', every: 1, weekdays: [] } };
-    const today = new Date(); today.setHours(12, 0, 0, 0);
+    const today = parseISO(todayISO());
     const setDate = off => { const d = new Date(today); d.setDate(d.getDate() + off); out.date = isoDay(d); };
     rest = rest.replace(/#([^\s#]+)/g, (m, tg) => { out.tags.push(tg); return ' '; });
     rest = rest.replace(/@([^\s@]+)/g, (m, w) => {
@@ -429,6 +439,7 @@
 
   window.Store = {
     get state() { return S; },
+    seedState,
     save, resetAll, logActivity, pushHistory,
     fn, faDigits, fmtTime, pad, uid, clamp,
     isoDay, todayISO, parseISO, addDaysISO, dayDiff,

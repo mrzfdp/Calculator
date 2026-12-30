@@ -1319,3 +1319,10 @@ img{max-width:100%}
 /* ===== C29-QA: نشان «در حال فهمیدن» حین تایپ ===== */
 .sa-busy{opacity:0;transition:opacity .25s;font-size:13px;animation:saBusyPulse 1s ease-in-out infinite}
 @keyframes saBusyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+
+/* ===== C30-ASK: پرسش‌های تکمیلی افزودن هوشمند ===== */
+.sa-ask{margin-top:12px}
+.sa-ask>span{display:block;font-weight:800;font-size:13px;margin-bottom:7px}
+.sa-ask-opts{display:flex;flex-wrap:wrap;gap:7px}
+.sa-chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent)}
