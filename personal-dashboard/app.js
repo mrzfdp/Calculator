@@ -584,19 +584,22 @@
       Store.save(); renderHabits();
     }));
     // روتین‌ها
-    $('#routinesWrap').innerHTML = S.routines.map(r => {
+    $('#routinesWrap').innerHTML = S.routines.length ? S.routines.map(r => {
       const key = r.id + '@' + iso;
       const inst = S.routineDays[key];
       const checks = (inst && inst.checks) || {};
       const doneCount = (r.items || []).filter((_, i) => checks[i]).length;
       const whenLabel = r.when === 'morning' ? 'صبح' : 'شب';
-      return '<div class="card"><div class="card-head"><h3>' + esc(r.name) + ' <span class="chip blue">' + whenLabel + '</span></h3>' +
+      return '<div class="card"><div class="card-head"><h3>' + esc(r.name) + ' <span class="chip blue">' + whenLabel + '</span></h3><button class="t-act" data-routine-del="' + r.id + '" aria-label="حذف روتین" style="margin-inline-start:auto">' + ICON('i-trash') + '</button>' +
         (inst ? '<span class="muted small">' + Store.fn(doneCount) + '/' + Store.fn(r.items.length) + ' انجام شده</span>' : '<button class="mini-btn" data-routine-apply="' + r.id + '">اعمال برای امروز</button>') +
         '</div>' +
         (inst ? r.items.map((it, i) => '<div class="routine-item' + (checks[i] ? ' done' : '') + '"><button class="t-check" data-routine-check="' + r.id + ':' + i + '" aria-label="تیک">' + ICON('i-check') + '</button><span class="rt-title">' + esc(it) + '</span></div>').join('')
           : '<p class="muted small" style="margin:0">' + esc(r.items.join(' · ')) + '</p>') +
         '</div>';
-    }).join('');
+    }).join('') : '<div class="card" style="grid-column:1/-1;text-align:center;padding:26px 20px"><strong>روتینی نداری</strong><p class="muted small" style="margin:6px 0 0">با قالب آماده شروع کن یا روتین خودت را بساز.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="primary-btn" data-routine-tpl="morning">روتین صبح آماده</button><button class="primary-btn" data-routine-tpl="evening">روتین شب آماده</button><button class="ghost-btn" data-routine-new>روتین جدید</button></div></div>';
+    $$('#routinesWrap [data-routine-tpl]').forEach(b => b.addEventListener('click', () => addRoutineTemplate(b.dataset.routineTpl)));
+    $$('#routinesWrap [data-routine-new]').forEach(b => b.addEventListener('click', () => openRoutineModal(null)));
+    $$('#routinesWrap [data-routine-del]').forEach(b => b.addEventListener('click', () => { const r = S.routines.find(x => x.id === b.dataset.routineDel); if (r) confirmModal('حذف روتین', 'روتین «' + r.name + '» حذف شود؟', 'حذف کن', () => { S.routines = S.routines.filter(x => x.id !== r.id); Object.keys(S.routineDays).forEach(k => { if (k.startsWith(r.id + '@')) delete S.routineDays[k]; }); Store.save(); renderHabits(); toast('روتین حذف شد'); }); }));
     $$('#routinesWrap [data-routine-apply]').forEach(b => b.addEventListener('click', () => {
       S.routineDays[b.dataset.routineApply + '@' + iso] = { checks: {} };
       Store.save(); renderHabits();
@@ -629,6 +632,37 @@
         Store.save(); renderHabits(); toast('عادت حذف شد');
       });
     }));
+  }
+  const ROUTINE_TEMPLATES = {
+    morning: { name: 'روتین صبح', items: ['بیدار شدن و مرتب‌کردن تخت', 'یک لیوان آب و کشش ۱۰ دقیقه‌ای', 'مرور برنامه امروز', 'صبحانه سبک'] },
+    evening: { name: 'روتین شب', items: ['مرور کارهای امروز و نوشتن ژورنال', 'آماده‌کردن برنامه فردا', 'خاموش‌کردن اعلان‌ها', 'حداقل ۷ ساعت خواب'] },
+  };
+  function addRoutineTemplate(kind) {
+    const tpl = ROUTINE_TEMPLATES[kind];
+    if (!tpl) return;
+    if (S.routines.some(r => r.when === kind)) { toast('این روتین از قبل اضافه شده است'); return; }
+    S.routines.push({ id: Store.uid('r'), name: tpl.name, when: kind, items: [...tpl.items] });
+    Store.save(); renderHabits(); fillSettings();
+    toast('«' + tpl.name + '» اضافه شد');
+  }
+  function openRoutineModal() {
+    openModal('روتین جدید',
+      '<form id="routineForm">' +
+      '<label class="fld"><span>نام روتین</span><input id="rtName" type="text" required placeholder="مثلاً: روتین صبح من"></label>' +
+      '<label class="fld"><span>زمان</span><select id="rtWhen" class="sel full"><option value="morning">صبح</option><option value="evening">شب</option></select></label>' +
+      '<label class="fld"><span>مراحل (هر مرحله یک خط)</span><textarea id="rtItems" rows="5" placeholder="مثال:&#10;بیدار شدن و مرتب‌کردن تخت&#10;ورزش سبک&#10;مرور برنامه امروز"></textarea></label>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ذخیره روتین</button><button type="button" class="ghost-btn" id="rtCancel">انصراف</button></div></form>');
+    $('#rtCancel').addEventListener('click', closeModal);
+    $('#routineForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#rtName').value.trim();
+      const items = $('#rtItems').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!name) { toast('نام روتین را وارد کن', { type: 'err' }); return; }
+      if (!items.length) { toast('حداقل یک مرحله بنویس', { type: 'err' }); return; }
+      S.routines.push({ id: Store.uid('r'), name, when: $('#rtWhen').value, items });
+      Store.save(); closeModal(); renderHabits(); fillSettings();
+      toast('روتین «' + name + '» ساخته شد');
+    });
   }
   function openHabitModal(id) {
     const h = id ? S.habits.find(x => x.id === id) : null;
@@ -1398,6 +1432,7 @@
     $('#projAddBtn').addEventListener('click', () => openProjectModal(null));
     // عادت‌ها
     $('#habitAddBtn').addEventListener('click', () => openHabitModal(null));
+    $('#routineAddBtn').addEventListener('click', () => openRoutineModal(null));
     // تمرکز
     $$('#focusModeTabs button').forEach(b => b.addEventListener('click', () => {
       if (focus.running) pauseFocus();
@@ -1682,13 +1717,13 @@
         const data = JSON.parse(String(reader.result));
         if (!data || data.v !== 1 || !Array.isArray(data.tasks)) throw new Error('invalid');
         confirmModal('ورود داده', 'داده‌های فایل (' + Store.fn(data.tasks.length) + ' کار) جایگزین داده‌های فعلی شود؟ اول یک پشتیبان خودکار گرفته می‌شود.', 'بله، جایگزین کن', () => {
-          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          try { localStorage.setItem('nimbra.planner.v2', JSON.stringify(S)); } catch (err) {}
           Store.save();
           const backups = S.backups;
           Object.keys(S).forEach(k => delete S[k]);
           Object.assign(S, data);
           S.backups = backups;
-          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          try { localStorage.setItem('nimbra.planner.v2', JSON.stringify(S)); } catch (err) {}
           location.reload();
         });
       } catch (err) { toast('فایل نامعتبر است', { type: 'err' }); }

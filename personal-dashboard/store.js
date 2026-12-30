@@ -66,74 +66,17 @@
 
   /* ---------- Seed ---------- */
   function seedState() {
-    const t0 = todayISO();
-    const D = n => addDaysISO(t0, n);
-    const projects = [
-      { id: 'pr-work', title: 'کار', color: '#3b82f6', desc: 'پروژه‌ها و وظایف شغلی', createdAt: Date.now() - 864e5 * 20 },
-      { id: 'pr-life', title: 'شخصی و خانواده', color: '#34d399', desc: 'زندگی شخصی و خانه', createdAt: Date.now() - 864e5 * 18 },
-      { id: 'pr-learn', title: 'یادگیری و توسعه فردی', color: '#a78bfa', desc: 'مطالعه، دوره و مهارت', createdAt: Date.now() - 864e5 * 9 },
-    ];
-    const goals = [
-      { id: 'g1', title: '۲۰ کار تکمیل‌شده در هفته', period: 'weekly', target: 20, unit: 'کار', createdAt: Date.now() - 864e5 * 6 },
-      { id: 'g2', title: 'مطالعه روزانه', period: 'daily', target: 1, unit: 'جلسه', createdAt: Date.now() - 864e5 * 3 },
-    ];
-    const T = (o) => Object.assign({
-      id: uid('t'), notes: '', projectId: '', tags: [], priority: 4, date: '', start: '', end: '',
-      estimateMin: 0, reminderMin: -1, rec: { type: 'none', every: 1, weekdays: [] },
-      status: 'todo', archived: false, subtasks: [], dependsOn: null, attachments: [],
-      assignee: '', goalId: null, comments: [], history: [], order: 0, spentMin: 0,
-      createdAt: Date.now() - 3600e3, updatedAt: Date.now() - 3600e3, doneAt: null,
-    }, o);
-    const tasks = [
-      T({ title: 'جلسه تیمی هفتگی', projectId: 'pr-work', priority: 2, date: D(0), start: '09:00', end: '10:00', estimateMin: 60, reminderMin: 15, tags: ['جلسه'], subtasks: [{ id: uid('s'), title: 'آماده‌کردن گزارش پیشرفت', done: false }, { id: uid('s'), title: 'مرور وظایف هفته گذشته', done: true }], history: [{ ts: Date.now() - 7200e3, text: 'کار ساخته شد' }] }),
-      T({ title: 'تماس با مشتری اصلی', projectId: 'pr-work', priority: 1, date: D(0), start: '11:30', end: '12:00', estimateMin: 30, reminderMin: 15, tags: ['مشتری'] }),
-      T({ title: 'تکمیل گزارش ماهانه', projectId: 'pr-work', priority: 2, date: D(0), estimateMin: 120, goalId: 'g1', notes: 'داده‌های این ماه را از داشبورد بگیر و خلاصه بنویس', subtasks: [{ id: uid('s'), title: 'جمع‌آوری داده‌ها', done: true }, { id: uid('s'), title: 'نوشتن خلاصه یک‌صفحه‌ای', done: false }, { id: uid('s'), title: 'ارسال برای مدیر', done: false }] }),
-      T({ title: 'پرداخت قبوض و شارژ ساختمان', projectId: 'pr-life', priority: 3, date: D(0), estimateMin: 20 }),
-      T({ title: 'پاسخ به ایمیل‌های مهم', projectId: 'pr-work', priority: 2, date: D(0), status: 'done', doneAt: Date.now() - 7200e3 }),
-      T({ title: 'مرور مقاله تخصصی', projectId: 'pr-learn', priority: 4, date: '', tags: ['یادگیری'], notes: 'مقاله‌ای که در هفته‌نامه ذخیره کردم' }),
-      T({ title: 'جلسه با طراح محصول', projectId: 'pr-work', priority: 2, date: D(1), start: '10:00', end: '11:00', estimateMin: 60, reminderMin: 30 }),
-      T({ title: 'خرید هفتگی خانه', projectId: 'pr-life', priority: 4, date: D(1), estimateMin: 45 }),
-      T({ title: 'ارسال صورتحساب مشتری', projectId: 'pr-work', priority: 1, date: D(-1), estimateMin: 25, reminderMin: 60 }),
-      T({ title: 'تمرین ارائه فصل', projectId: 'pr-learn', priority: 2, date: D(2), estimateMin: 90, goalId: 'g1' }),
-      T({ title: 'بررسی ایمیل‌ها و برنامه‌ریزی روز', priority: 3, date: D(0), estimateMin: 20, rec: { type: 'daily', every: 1, weekdays: [] } }),
-      T({ title: 'مرور هفتگی و برنامه‌ریزی هفته آینده', priority: 2, date: nextSaturdayISO(), estimateMin: 45, rec: { type: 'weekly', every: 1, weekdays: [6] } }),
-    ];
-    tasks.forEach((t, i) => { t.order = i; });
-    const habits = [
-      { id: 'h1', name: 'ورزش صبحگاهی', targetPerWeek: 5, color: '#fb923c', createdAt: Date.now() - 864e5 * 30 },
-      { id: 'h2', name: 'مطالعه ۲۰ دقیقه', targetPerWeek: 7, color: '#3b82f6', createdAt: Date.now() - 864e5 * 21 },
-      { id: 'h3', name: 'مدیتیشن ۱۰ دقیقه', targetPerWeek: 7, color: '#34d399', createdAt: Date.now() - 864e5 * 12 },
-    ];
-    const habitLog = { h1: {}, h2: {}, h3: {} };
-    // چند روز گذشته نمونه
-    [-1, -2, -3, -5, -6].forEach(n => { habitLog.h1[D(n)] = true; });
-    [-1, -2, -3, -4, -5, -6, -7].forEach(n => { habitLog.h2[D(n)] = true; });
-    [-2, -4, -6].forEach(n => { habitLog.h3[D(n)] = true; });
-    const routines = [
-      { id: 'r1', name: 'روتین صبح', when: 'morning', items: ['بیدار شدن و مرتب‌کردن تخت', 'یک لیوان آب و کشش ۱۰ دقیقه‌ای', 'مرور برنامه امروز', 'صبحانه سبک'] },
-      { id: 'r2', name: 'روتین شب', when: 'evening', items: ['مرور کارهای امروز و نوشتن ژورنال', 'آماده‌کردن برنامه فردا', 'خاموش‌کردن اعلان‌ها', 'حداقل ۷ ساعت خواب'] },
-    ];
-    const focusSessions = [
-      { id: uid('f'), taskId: tasks[2].id, minutes: 25, ts: Date.now() - 864e5, type: 'pomo', distractions: [] },
-      { id: uid('f'), taskId: tasks[0].id, minutes: 25, ts: Date.now() - 864e5 - 3600e3, type: 'pomo', distractions: ['پیام تلگرام'] },
-      { id: uid('f'), taskId: tasks[1].id, minutes: 25, ts: Date.now() - 5 * 3600e3, type: 'pomo', distractions: [] },
-    ];
-    tasks[2].spentMin = 25; tasks[0].spentMin = 25;
-    const journal = {};
-    journal[D(-1)] = { wins: 'گزارش ماهانه تقریباً تمام شد و جلسه با مشتری خوب پیش رفت.', blockers: 'حواس‌پرتی بعدازظهر بخاطر تماس‌های پی‌درپی.', notes: 'فردا صبح اول کارهای فوری را تمام کنم.', mood: 'خوب', ts: Date.now() - 864e5 * 0.8 };
+    // شروع کاملاً خالی — هیچ داده نمونه‌ای از پیش وارد نمی‌شود؛ کاربر خودش همه‌چیز را می‌سازد
     return {
       v: 1,
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: 'r1',
+        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: '',
       },
-      projects, tasks, goals, habits, habitLog, routines,
-      routineDays: {}, journal, focusSessions,
-      doneMap: {}, notified: {}, activity: [
-        { id: uid('a'), ts: Date.now() - 864e5, type: 'journal', text: 'مرور پایان روز دیروز ثبت شد' },
-      ],
-      backups: [],
+      projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
+      routineDays: {}, journal: {}, focusSessions: [],
+      doneMap: {}, notified: {}, activity: [], backups: [],
     };
   }
   function nextSaturdayISO() {
@@ -312,7 +255,7 @@
   }
 
   /* ---------- persistence ---------- */
-  const KEY = 'nimbra.planner.v1';
+  const KEY = 'nimbra.planner.v2';
   let S = null;
   let storageOK = true;
   let lastBackupAt = 0;

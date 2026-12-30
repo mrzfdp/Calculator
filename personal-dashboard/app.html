@@ -713,7 +713,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       <section class="page" id="page-habits">
         <div class="page-head">
           <div><h1>عادت‌ها و روتین‌ها</h1><p class="sub" id="habitHeadMeta"></p></div>
-          <button class="primary-btn" id="habitAddBtn"><svg><use href="#i-plus"/></svg> عادت جدید</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary-btn" id="habitAddBtn"><svg><use href="#i-plus"/></svg> عادت جدید</button><button class="ghost-btn" id="routineAddBtn">روتین جدید</button></div>
         </div>
         <div class="card">
           <div class="card-head"><h3>عادت‌های امروز</h3><span class="muted small" id="habitTodayMeta"></span></div>
@@ -1115,74 +1115,17 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 
   /* ---------- Seed ---------- */
   function seedState() {
-    const t0 = todayISO();
-    const D = n => addDaysISO(t0, n);
-    const projects = [
-      { id: 'pr-work', title: 'کار', color: '#3b82f6', desc: 'پروژه‌ها و وظایف شغلی', createdAt: Date.now() - 864e5 * 20 },
-      { id: 'pr-life', title: 'شخصی و خانواده', color: '#34d399', desc: 'زندگی شخصی و خانه', createdAt: Date.now() - 864e5 * 18 },
-      { id: 'pr-learn', title: 'یادگیری و توسعه فردی', color: '#a78bfa', desc: 'مطالعه، دوره و مهارت', createdAt: Date.now() - 864e5 * 9 },
-    ];
-    const goals = [
-      { id: 'g1', title: '۲۰ کار تکمیل‌شده در هفته', period: 'weekly', target: 20, unit: 'کار', createdAt: Date.now() - 864e5 * 6 },
-      { id: 'g2', title: 'مطالعه روزانه', period: 'daily', target: 1, unit: 'جلسه', createdAt: Date.now() - 864e5 * 3 },
-    ];
-    const T = (o) => Object.assign({
-      id: uid('t'), notes: '', projectId: '', tags: [], priority: 4, date: '', start: '', end: '',
-      estimateMin: 0, reminderMin: -1, rec: { type: 'none', every: 1, weekdays: [] },
-      status: 'todo', archived: false, subtasks: [], dependsOn: null, attachments: [],
-      assignee: '', goalId: null, comments: [], history: [], order: 0, spentMin: 0,
-      createdAt: Date.now() - 3600e3, updatedAt: Date.now() - 3600e3, doneAt: null,
-    }, o);
-    const tasks = [
-      T({ title: 'جلسه تیمی هفتگی', projectId: 'pr-work', priority: 2, date: D(0), start: '09:00', end: '10:00', estimateMin: 60, reminderMin: 15, tags: ['جلسه'], subtasks: [{ id: uid('s'), title: 'آماده‌کردن گزارش پیشرفت', done: false }, { id: uid('s'), title: 'مرور وظایف هفته گذشته', done: true }], history: [{ ts: Date.now() - 7200e3, text: 'کار ساخته شد' }] }),
-      T({ title: 'تماس با مشتری اصلی', projectId: 'pr-work', priority: 1, date: D(0), start: '11:30', end: '12:00', estimateMin: 30, reminderMin: 15, tags: ['مشتری'] }),
-      T({ title: 'تکمیل گزارش ماهانه', projectId: 'pr-work', priority: 2, date: D(0), estimateMin: 120, goalId: 'g1', notes: 'داده‌های این ماه را از داشبورد بگیر و خلاصه بنویس', subtasks: [{ id: uid('s'), title: 'جمع‌آوری داده‌ها', done: true }, { id: uid('s'), title: 'نوشتن خلاصه یک‌صفحه‌ای', done: false }, { id: uid('s'), title: 'ارسال برای مدیر', done: false }] }),
-      T({ title: 'پرداخت قبوض و شارژ ساختمان', projectId: 'pr-life', priority: 3, date: D(0), estimateMin: 20 }),
-      T({ title: 'پاسخ به ایمیل‌های مهم', projectId: 'pr-work', priority: 2, date: D(0), status: 'done', doneAt: Date.now() - 7200e3 }),
-      T({ title: 'مرور مقاله تخصصی', projectId: 'pr-learn', priority: 4, date: '', tags: ['یادگیری'], notes: 'مقاله‌ای که در هفته‌نامه ذخیره کردم' }),
-      T({ title: 'جلسه با طراح محصول', projectId: 'pr-work', priority: 2, date: D(1), start: '10:00', end: '11:00', estimateMin: 60, reminderMin: 30 }),
-      T({ title: 'خرید هفتگی خانه', projectId: 'pr-life', priority: 4, date: D(1), estimateMin: 45 }),
-      T({ title: 'ارسال صورتحساب مشتری', projectId: 'pr-work', priority: 1, date: D(-1), estimateMin: 25, reminderMin: 60 }),
-      T({ title: 'تمرین ارائه فصل', projectId: 'pr-learn', priority: 2, date: D(2), estimateMin: 90, goalId: 'g1' }),
-      T({ title: 'بررسی ایمیل‌ها و برنامه‌ریزی روز', priority: 3, date: D(0), estimateMin: 20, rec: { type: 'daily', every: 1, weekdays: [] } }),
-      T({ title: 'مرور هفتگی و برنامه‌ریزی هفته آینده', priority: 2, date: nextSaturdayISO(), estimateMin: 45, rec: { type: 'weekly', every: 1, weekdays: [6] } }),
-    ];
-    tasks.forEach((t, i) => { t.order = i; });
-    const habits = [
-      { id: 'h1', name: 'ورزش صبحگاهی', targetPerWeek: 5, color: '#fb923c', createdAt: Date.now() - 864e5 * 30 },
-      { id: 'h2', name: 'مطالعه ۲۰ دقیقه', targetPerWeek: 7, color: '#3b82f6', createdAt: Date.now() - 864e5 * 21 },
-      { id: 'h3', name: 'مدیتیشن ۱۰ دقیقه', targetPerWeek: 7, color: '#34d399', createdAt: Date.now() - 864e5 * 12 },
-    ];
-    const habitLog = { h1: {}, h2: {}, h3: {} };
-    // چند روز گذشته نمونه
-    [-1, -2, -3, -5, -6].forEach(n => { habitLog.h1[D(n)] = true; });
-    [-1, -2, -3, -4, -5, -6, -7].forEach(n => { habitLog.h2[D(n)] = true; });
-    [-2, -4, -6].forEach(n => { habitLog.h3[D(n)] = true; });
-    const routines = [
-      { id: 'r1', name: 'روتین صبح', when: 'morning', items: ['بیدار شدن و مرتب‌کردن تخت', 'یک لیوان آب و کشش ۱۰ دقیقه‌ای', 'مرور برنامه امروز', 'صبحانه سبک'] },
-      { id: 'r2', name: 'روتین شب', when: 'evening', items: ['مرور کارهای امروز و نوشتن ژورنال', 'آماده‌کردن برنامه فردا', 'خاموش‌کردن اعلان‌ها', 'حداقل ۷ ساعت خواب'] },
-    ];
-    const focusSessions = [
-      { id: uid('f'), taskId: tasks[2].id, minutes: 25, ts: Date.now() - 864e5, type: 'pomo', distractions: [] },
-      { id: uid('f'), taskId: tasks[0].id, minutes: 25, ts: Date.now() - 864e5 - 3600e3, type: 'pomo', distractions: ['پیام تلگرام'] },
-      { id: uid('f'), taskId: tasks[1].id, minutes: 25, ts: Date.now() - 5 * 3600e3, type: 'pomo', distractions: [] },
-    ];
-    tasks[2].spentMin = 25; tasks[0].spentMin = 25;
-    const journal = {};
-    journal[D(-1)] = { wins: 'گزارش ماهانه تقریباً تمام شد و جلسه با مشتری خوب پیش رفت.', blockers: 'حواس‌پرتی بعدازظهر بخاطر تماس‌های پی‌درپی.', notes: 'فردا صبح اول کارهای فوری را تمام کنم.', mood: 'خوب', ts: Date.now() - 864e5 * 0.8 };
+    // شروع کاملاً خالی — هیچ داده نمونه‌ای از پیش وارد نمی‌شود؛ کاربر خودش همه‌چیز را می‌سازد
     return {
       v: 1,
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: 'r1',
+        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: '',
       },
-      projects, tasks, goals, habits, habitLog, routines,
-      routineDays: {}, journal, focusSessions,
-      doneMap: {}, notified: {}, activity: [
-        { id: uid('a'), ts: Date.now() - 864e5, type: 'journal', text: 'مرور پایان روز دیروز ثبت شد' },
-      ],
-      backups: [],
+      projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
+      routineDays: {}, journal: {}, focusSessions: [],
+      doneMap: {}, notified: {}, activity: [], backups: [],
     };
   }
   function nextSaturdayISO() {
@@ -1361,7 +1304,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   }
 
   /* ---------- persistence ---------- */
-  const KEY = 'nimbra.planner.v1';
+  const KEY = 'nimbra.planner.v2';
   let S = null;
   let storageOK = true;
   let lastBackupAt = 0;
@@ -2007,19 +1950,22 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       Store.save(); renderHabits();
     }));
     // روتین‌ها
-    $('#routinesWrap').innerHTML = S.routines.map(r => {
+    $('#routinesWrap').innerHTML = S.routines.length ? S.routines.map(r => {
       const key = r.id + '@' + iso;
       const inst = S.routineDays[key];
       const checks = (inst && inst.checks) || {};
       const doneCount = (r.items || []).filter((_, i) => checks[i]).length;
       const whenLabel = r.when === 'morning' ? 'صبح' : 'شب';
-      return '<div class="card"><div class="card-head"><h3>' + esc(r.name) + ' <span class="chip blue">' + whenLabel + '</span></h3>' +
+      return '<div class="card"><div class="card-head"><h3>' + esc(r.name) + ' <span class="chip blue">' + whenLabel + '</span></h3><button class="t-act" data-routine-del="' + r.id + '" aria-label="حذف روتین" style="margin-inline-start:auto">' + ICON('i-trash') + '</button>' +
         (inst ? '<span class="muted small">' + Store.fn(doneCount) + '/' + Store.fn(r.items.length) + ' انجام شده</span>' : '<button class="mini-btn" data-routine-apply="' + r.id + '">اعمال برای امروز</button>') +
         '</div>' +
         (inst ? r.items.map((it, i) => '<div class="routine-item' + (checks[i] ? ' done' : '') + '"><button class="t-check" data-routine-check="' + r.id + ':' + i + '" aria-label="تیک">' + ICON('i-check') + '</button><span class="rt-title">' + esc(it) + '</span></div>').join('')
           : '<p class="muted small" style="margin:0">' + esc(r.items.join(' · ')) + '</p>') +
         '</div>';
-    }).join('');
+    }).join('') : '<div class="card" style="grid-column:1/-1;text-align:center;padding:26px 20px"><strong>روتینی نداری</strong><p class="muted small" style="margin:6px 0 0">با قالب آماده شروع کن یا روتین خودت را بساز.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="primary-btn" data-routine-tpl="morning">روتین صبح آماده</button><button class="primary-btn" data-routine-tpl="evening">روتین شب آماده</button><button class="ghost-btn" data-routine-new>روتین جدید</button></div></div>';
+    $$('#routinesWrap [data-routine-tpl]').forEach(b => b.addEventListener('click', () => addRoutineTemplate(b.dataset.routineTpl)));
+    $$('#routinesWrap [data-routine-new]').forEach(b => b.addEventListener('click', () => openRoutineModal(null)));
+    $$('#routinesWrap [data-routine-del]').forEach(b => b.addEventListener('click', () => { const r = S.routines.find(x => x.id === b.dataset.routineDel); if (r) confirmModal('حذف روتین', 'روتین «' + r.name + '» حذف شود؟', 'حذف کن', () => { S.routines = S.routines.filter(x => x.id !== r.id); Object.keys(S.routineDays).forEach(k => { if (k.startsWith(r.id + '@')) delete S.routineDays[k]; }); Store.save(); renderHabits(); toast('روتین حذف شد'); }); }));
     $$('#routinesWrap [data-routine-apply]').forEach(b => b.addEventListener('click', () => {
       S.routineDays[b.dataset.routineApply + '@' + iso] = { checks: {} };
       Store.save(); renderHabits();
@@ -2052,6 +1998,37 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
         Store.save(); renderHabits(); toast('عادت حذف شد');
       });
     }));
+  }
+  const ROUTINE_TEMPLATES = {
+    morning: { name: 'روتین صبح', items: ['بیدار شدن و مرتب‌کردن تخت', 'یک لیوان آب و کشش ۱۰ دقیقه‌ای', 'مرور برنامه امروز', 'صبحانه سبک'] },
+    evening: { name: 'روتین شب', items: ['مرور کارهای امروز و نوشتن ژورنال', 'آماده‌کردن برنامه فردا', 'خاموش‌کردن اعلان‌ها', 'حداقل ۷ ساعت خواب'] },
+  };
+  function addRoutineTemplate(kind) {
+    const tpl = ROUTINE_TEMPLATES[kind];
+    if (!tpl) return;
+    if (S.routines.some(r => r.when === kind)) { toast('این روتین از قبل اضافه شده است'); return; }
+    S.routines.push({ id: Store.uid('r'), name: tpl.name, when: kind, items: [...tpl.items] });
+    Store.save(); renderHabits(); fillSettings();
+    toast('«' + tpl.name + '» اضافه شد');
+  }
+  function openRoutineModal() {
+    openModal('روتین جدید',
+      '<form id="routineForm">' +
+      '<label class="fld"><span>نام روتین</span><input id="rtName" type="text" required placeholder="مثلاً: روتین صبح من"></label>' +
+      '<label class="fld"><span>زمان</span><select id="rtWhen" class="sel full"><option value="morning">صبح</option><option value="evening">شب</option></select></label>' +
+      '<label class="fld"><span>مراحل (هر مرحله یک خط)</span><textarea id="rtItems" rows="5" placeholder="مثال:&#10;بیدار شدن و مرتب‌کردن تخت&#10;ورزش سبک&#10;مرور برنامه امروز"></textarea></label>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ذخیره روتین</button><button type="button" class="ghost-btn" id="rtCancel">انصراف</button></div></form>');
+    $('#rtCancel').addEventListener('click', closeModal);
+    $('#routineForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#rtName').value.trim();
+      const items = $('#rtItems').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!name) { toast('نام روتین را وارد کن', { type: 'err' }); return; }
+      if (!items.length) { toast('حداقل یک مرحله بنویس', { type: 'err' }); return; }
+      S.routines.push({ id: Store.uid('r'), name, when: $('#rtWhen').value, items });
+      Store.save(); closeModal(); renderHabits(); fillSettings();
+      toast('روتین «' + name + '» ساخته شد');
+    });
   }
   function openHabitModal(id) {
     const h = id ? S.habits.find(x => x.id === id) : null;
@@ -2821,6 +2798,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     $('#projAddBtn').addEventListener('click', () => openProjectModal(null));
     // عادت‌ها
     $('#habitAddBtn').addEventListener('click', () => openHabitModal(null));
+    $('#routineAddBtn').addEventListener('click', () => openRoutineModal(null));
     // تمرکز
     $$('#focusModeTabs button').forEach(b => b.addEventListener('click', () => {
       if (focus.running) pauseFocus();
@@ -3105,13 +3083,13 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
         const data = JSON.parse(String(reader.result));
         if (!data || data.v !== 1 || !Array.isArray(data.tasks)) throw new Error('invalid');
         confirmModal('ورود داده', 'داده‌های فایل (' + Store.fn(data.tasks.length) + ' کار) جایگزین داده‌های فعلی شود؟ اول یک پشتیبان خودکار گرفته می‌شود.', 'بله، جایگزین کن', () => {
-          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          try { localStorage.setItem('nimbra.planner.v2', JSON.stringify(S)); } catch (err) {}
           Store.save();
           const backups = S.backups;
           Object.keys(S).forEach(k => delete S[k]);
           Object.assign(S, data);
           S.backups = backups;
-          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          try { localStorage.setItem('nimbra.planner.v2', JSON.stringify(S)); } catch (err) {}
           location.reload();
         });
       } catch (err) { toast('فایل نامعتبر است', { type: 'err' }); }
