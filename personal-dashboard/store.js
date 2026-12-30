@@ -72,11 +72,13 @@
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
+        wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000,
+        onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
       },
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
+      meals: [], workouts: [], calls: [], emails: [],
     };
   }
   function nextSaturdayISO() {
@@ -255,8 +257,9 @@
   }
 
   /* ---------- persistence ---------- */
-  const KEY = 'nimbra.planner.v2';
-  let S = null;
+  let KEY = 'nimbra.planner.v2';
+  let userEmail = '';
+  let S = seedState();
   let storageOK = true;
   let lastBackupAt = 0;
   function save() {
@@ -272,20 +275,32 @@
       }
     } catch (e) { storageOK = false; }
   }
+  function refill(obj) {
+    Object.keys(S).forEach(k => { delete S[k]; });
+    Object.assign(S, obj);
+  }
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        if (p && p.v === 1 && Array.isArray(p.tasks)) { S = p; S.backups = S.backups || []; return; }
+        if (p && p.v === 1 && Array.isArray(p.tasks)) {
+          const seed = seedState();
+          ['projects','tasks','goals','habits','habitLog','routines','routineDays','journal','focusSessions','doneMap','notified','activity','backups','meals','workouts','calls','emails']
+            .forEach(k => { if (p[k] === undefined) p[k] = seed[k]; });
+          p.settings = Object.assign({}, seed.settings, p.settings || {});
+          p.backups = p.backups || [];
+          refill(p);
+          return;
+        }
       }
     } catch (e) { storageOK = false; }
-    S = seedState();
+    refill(seedState());
     save();
   }
   function resetAll() {
     try { localStorage.removeItem(KEY); } catch (e) {}
-    S = seedState();
+    refill(seedState());
     save();
   }
   function logActivity(type, text) {
@@ -298,7 +313,81 @@
     if (t.history.length > 60) t.history.length = 60;
   }
 
-  load();
+
+  /* ---------- حساب کاربری (روی همین دستگاه) ---------- */
+  const ACC_KEY = 'nimbra.planner.accounts';
+  function hashPass(p) {
+    let h = 0x811c9dc5; const str = 'nimbra-planner-user:' + p;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16);
+  }
+  function userKey(email) { return 'nimbra.planner.v2.u.' + String(email).toLowerCase().replace(/[^a-z0-9@._-]/g, '_'); }
+  function loadAccounts() {
+    try { const a = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); if (a && Array.isArray(a.users)) return a; } catch (e) {}
+    return { users: [], session: null };
+  }
+  function saveAccounts(a) { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} }
+  function currentUser() {
+    const a = loadAccounts();
+    if (!a.session) return null;
+    return a.users.find(u => u.email === a.session) || null;
+  }
+  function useUser(email) {
+    userEmail = email ? String(email).toLowerCase() : '';
+    KEY = userEmail ? userKey(userEmail) : 'nimbra.planner.v2';
+    load();
+    return S;
+  }
+  function signup(name, email, pass) {
+    name = String(name || '').trim();
+    email = String(email || '').trim().toLowerCase();
+    pass = String(pass || '');
+    if (name.length < 2) return { error: 'نام را کامل بنویس' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'ایمیل معتبر نیست؛ مثلاً you@gmail.com' };
+    if (pass.length < 4) return { error: 'رمز عبور باید حداقل ۴ کاراکتر باشد' };
+    const a = loadAccounts();
+    if (a.users.some(u => u.email === email)) return { error: 'با این ایمیل قبلاً ثبت‌نام شده؛ از بخش ورود وارد شو' };
+    const firstEver = a.users.length === 0;
+    a.users.push({ name, email, passHash: hashPass(pass), created: Date.now() });
+    a.session = email;
+    saveAccounts(a);
+    if (firstEver) {
+      try {
+        const legacy = localStorage.getItem('nimbra.planner.v2');
+        const uk = userKey(email);
+        if (legacy && !localStorage.getItem(uk)) {
+          const p = JSON.parse(legacy);
+          if (p && ((p.tasks && p.tasks.length) || (p.projects && p.projects.length) || (p.settings && p.settings.onboarded)))
+            localStorage.setItem(uk, legacy);
+        }
+      } catch (e) {}
+    }
+    useUser(email);
+    if (S.settings.user !== name) { S.settings.user = name; save(); }
+    return { ok: true, user: { name, email } };
+  }
+  function login(email, pass) {
+    email = String(email || '').trim().toLowerCase();
+    pass = String(pass || '');
+    const a = loadAccounts();
+    const u = a.users.find(x => x.email === email);
+    if (!u) return { error: 'حسابی با این ایمیل پیدا نشد؛ اول ثبت‌نام کن' };
+    if (u.passHash !== hashPass(pass)) return { error: 'رمز عبور اشتباه است' };
+    a.session = email;
+    saveAccounts(a);
+    useUser(email);
+    if (S.settings.user !== u.name) { S.settings.user = u.name; save(); }
+    return { ok: true, user: { name: u.name, email: u.email } };
+  }
+  function logout() {
+    const a = loadAccounts();
+    a.session = null;
+    saveAccounts(a);
+    userEmail = '';
+    KEY = 'nimbra.planner.v2';
+    refill(seedState());
+  }
+  useUser((currentUser() || {}).email || null);
 
   window.Store = {
     get state() { return S; },
@@ -309,6 +398,7 @@
     relFromISO, weekdayFa, WEEKDAY_NAMES_FA, startOfWeekSat,
     PRIOS, occursOn, isRecurring, isDoneOn, isCancelled, setDone, occurrencesInRange, taskScore,
     parseQuickAdd, toICS, parseICS,
+    currentUser, signup, login, logout, useUser, loadAccounts,
     get storageOK() { return storageOK; },
   };
 })();

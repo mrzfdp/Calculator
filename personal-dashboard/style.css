@@ -611,3 +611,18 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 .demo-actions li{position:relative;padding:9px 36px 9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);font-size:13px;line-height:1.75}
 .demo-actions li::before{content:"✓";position:absolute;right:13px;top:9px;color:var(--green);font-weight:800}
 .demo-modal{max-height:min(94vh,800px);overflow-y:auto}
+
+/* ===== ورود/ثبت‌نام و برنامه روز ===== */
+#authWrap{z-index:280}
+.auth-card{width:min(430px,93vw);text-align:center}
+.auth-tabs{margin:14px auto 16px}
+.auth-form{display:grid;gap:10px;text-align:right}
+.auth-form .fld{margin:0}
+.dp-row{display:flex;gap:9px;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;background:var(--input-bg);font-size:13px;line-height:1.65}
+.dp-row.done{opacity:.55}
+.dp-row.done span[style]{text-decoration:line-through}
+.dp-time{font-weight:800;min-width:50px;text-align:center;color:var(--acc)}
+.dp-ic{display:inline-flex;color:var(--muted);flex:none}
+.dp-ic svg{width:16px;height:16px}
+.email-subj{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#calBarFill{background:linear-gradient(90deg,var(--acc),var(--green));transition:width .6s cubic-bezier(.22,1,.36,1)}

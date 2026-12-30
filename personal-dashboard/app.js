@@ -10,7 +10,7 @@
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -1178,6 +1178,8 @@
       const doneToday = S.habitLog[h.id] && S.habitLog[h.id][today];
       if (st >= 3 && !doneToday) out.push({ icon: 'i-flame', cls: '', text: 'زنجیره «' + h.name + '» در خطر است (' + Store.fn(st) + ' روز)', sub: 'امروز انجامش بده تا زنجیره قطع نشود', href: '#/habits' });
     });
+    const unprocEmails = (S.emails || []).filter(m => !m.processed);
+    if (unprocEmails.length) out.push({ icon: 'i-mail', cls: 'info', text: Store.fn(unprocEmails.length) + ' ایمیل بررسی‌نشده داری', sub: 'از کارت «ایمیل‌ها» در صفحه امروز کارهایشان را بساز تا چیزی جا نماند', href: '#/' });
     const pausedAuto = S.automations && S.automations.find(a => !a.running);
     return out;
   }
@@ -1280,6 +1282,64 @@
     }
   }
 
+  /* ================= ورود / ثبت‌نام ================= */
+  function authError(msg) { const el = $('#authErr'); if (el) el.textContent = msg || ''; }
+  function authTab(tab) {
+    const su = tab === 'signup';
+    const bS = $('#authTabSignup'), bL = $('#authTabLogin'), fS = $('#signupForm'), fL = $('#loginForm');
+    if (bS) bS.classList.toggle('on', su);
+    if (bL) bL.classList.toggle('on', !su);
+    if (fS) fS.hidden = !su;
+    if (fL) fL.hidden = su;
+    authError('');
+  }
+  function showAuth() {
+    const wEl = $('#authWrap'); if (!wEl) return;
+    const dw = $('#demoWrap'); if (dw && !dw.hidden) closeDemo(false);
+    wEl.hidden = false;
+    requestAnimationFrame(() => wEl.classList.add('open'));
+    const hasUsers = Store.loadAccounts().users.length > 0;
+    authTab(hasUsers ? 'login' : 'signup');
+    setTimeout(() => { const t = hasUsers ? $('#liEmail') : $('#suName'); if (t) t.focus(); }, 150);
+  }
+  function hideAuth(instant) {
+    const wEl = $('#authWrap'); if (!wEl) return;
+    wEl.classList.remove('open');
+    if (instant) { wEl.hidden = true; return; }
+    setTimeout(() => { if (!wEl.classList.contains('open')) wEl.hidden = true; }, 280);
+  }
+  function afterAuth(user) {
+    authError('');
+    unlocked = !S.settings.pinHash;
+    hideAuth(true);
+    applyVisualSettings();
+    fillSettings();
+    fillProjectSelects();
+    fillGoalSelect();
+    navigate();
+    if (S.settings.pinHash) showLock(); else showOnboarding();
+    toast('خوش آمدی، ' + user.name);
+  }
+  function bindAuth() {
+    const tS = $('#authTabSignup'), tL = $('#authTabLogin');
+    if (tS) tS.addEventListener('click', () => authTab('signup'));
+    if (tL) tL.addEventListener('click', () => authTab('login'));
+    const sf = $('#signupForm');
+    if (sf) sf.addEventListener('submit', e => {
+      e.preventDefault();
+      const r = Store.signup($('#suName').value, $('#suEmail').value, $('#suPass').value);
+      if (r.error) { authError(r.error); return; }
+      afterAuth(r.user);
+    });
+    const lf = $('#loginForm');
+    if (lf) lf.addEventListener('submit', e => {
+      e.preventDefault();
+      const r = Store.login($('#liEmail').value, $('#liPass').value);
+      if (r.error) { authError(r.error); return; }
+      afterAuth(r.user);
+    });
+  }
+
   /* ================= آنبوردینگ ================= */
   const OB_STEPS = [
     { icon: 'i-grid', title: 'به برنامه‌ریز روزانه خوش آمدی', body: 'همه کارها، عادت‌ها و تمرکزت اینجا یکجا مدیریت می‌شه — و همه‌چیز روی همین دستگاه ذخیره می‌شه، حتی آفلاین.' },
@@ -1294,6 +1354,7 @@
     $('#obNext').textContent = obIdx === OB_STEPS.length - 1 ? 'شروع کنیم' : 'ادامه';
   }
   function showOnboarding() {
+    const aw0 = $('#authWrap'); if (aw0 && !aw0.hidden) return;
     if (S.settings.onboarded) return;
     if (S.settings.pinHash && !unlocked) return;
     obIdx = 0; renderOb();
@@ -1400,6 +1461,15 @@
         '<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><span class="mock-dots"><i style="background:#3b82f6"></i><i style="background:#14b8a6"></i><i style="background:#8b5cf6"></i></span>' +
         '<span style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)"><span class="mock-switch"><i></i></span> حالت تمرکز</span></div></div></div>',
     },
+    dayplan: {
+      title: 'برنامه کامل روز: از بیداری تا خواب',
+      desc: 'ساعت بیداری و خوابت را بگذار؛ خط زمانی روزت از صبحانه و ورزش تا تماس‌های کاری و خواب کنار هم ساخته می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>برنامه روز</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip sm">۰۷:۰۰</span><span class="mock-line" style="width:30%"></span><span class="mock-chip green sm demo-pop" style="--d:.9s">بیداری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.45s"><span class="mock-chip sm">۱۷:۳۰</span><span class="mock-line" style="width:36%"></span><span class="mock-chip amber sm demo-pop" style="--d:1.2s">ورزش</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.75s"><span class="mock-chip sm">۱۱:۰۰</span><span class="mock-line" style="width:28%"></span><span class="mock-chip red sm demo-pop" style="--d:1.5s">تماس فوری</span></div>' +
+        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">کالری امروز <b data-countto="1350">۰</b> از <b data-countto="2000">۰</b></div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:67%;background:#34d399"></i></div></div></div>',
+    },
   };
   const DEMO_INFO = {
     today: { sec: 'صفحه امروز', items: [
@@ -1408,6 +1478,7 @@
       'فیلتر کارهای فوری، مهم و عقب‌افتاده',
       'خط زمانی امروز و پیشنهاد ساعت آزاد برای کار جدید',
       'ویرایش کامل هر کار: پروژه، برچسب، یادآور، تکرار، زیرکار و زمان تخمینی',
+      'ساختن کار از متن ایمیل؛ ایمیل بررسی‌نشده در خلاصه صبحگاهی یادآوری می‌شود',
     ]},
     calendar: { sec: 'تقویم', items: [
       'دیدن کارها در نمای ماه، هفته و برنامهٔ روز',
@@ -1461,8 +1532,16 @@
       'تم روشن و تاریک، رنگ برنامه و اندازهٔ فونت',
       'قفل پین برای امنیت داده‌ها',
       'ساعت کاری، منطقهٔ زمانی و قالب روزانهٔ آماده',
-      'خروجی و ورود پشتیبان، همگام‌سازی تقویم (ICS) و وب‌هوک',
+      'حساب کاربری با نام و ایمیل، خروج امن و قفل پین',
+      'پشتیبان خودکار و خروجی تقویم (ICS)',
       'بازگرداندن آموزش تصویری هر بخش',
+    ]},
+    dayplan: { sec: 'برنامه روز', items: [
+      'تعیین ساعت بیداری و خواب و دیدن مدت خواب شبانه',
+      'خط زمانی کامل روز از صبحانه و ورزش تا پایان کار و شام',
+      'ثبت وعده‌های غذایی و کالری امروز با نوار پیشرفت نسبت به هدف',
+      'ثبت ورزش روزانه و مجموع دقیقه‌های حرکت امروز',
+      'تماس‌های امروز، با علامت «فوری» برای تماس‌های اداری مهم',
     ]},
   };
   const DEMO_ORDER = Object.keys(DEMOS);
@@ -1520,6 +1599,7 @@
     if (!DEMOS[page]) return;
     if (((S.settings.hiddenTips) || []).includes(page)) return;
     const ow = $('#onboardWrap'); if (ow && !ow.hidden) return;
+    const aw = $('#authWrap'); if (aw && !aw.hidden) return;
     const dw = $('#demoWrap'); if (!dw || !dw.hidden) return;
     if (S.settings.pinHash && !unlocked) return;
     const dr = $('#drawerWrap'), mw = $('#modalWrap');
@@ -1599,17 +1679,18 @@
   function routeInfo(parts) {
     const a = parts[0];
     const map = {
-      '': ['today', 'امروز'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
       review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
-      case 'today': renderToday(); break;
+      case 'today': renderToday(); renderEmails(); break;
+      case 'dayplan': renderDayPlan(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
       case 'habits': renderHabits(); break;
@@ -1657,7 +1738,13 @@
     $('#setTz').value = st.tz;
     $('#setMorningSummary').checked = !!st.morningSummary;
     $('#setNotifications').checked = !!st.notifications;
-    $('#webhookInput').value = st.webhookUrl || '';
+    const cu = Store.currentUser();
+    const pn = $('#profileName'), pe = $('#profileEmail');
+    if (cu && pn && pe) { pn.textContent = cu.name; pe.textContent = cu.email; }
+    const swEl = $('#setWake'), ssEl = $('#setSleep'), scEl = $('#setCalGoal');
+    if (swEl) swEl.value = st.wakeTime || '07:00';
+    if (ssEl) ssEl.value = st.sleepTime || '23:30';
+    if (scEl) scEl.value = st.calGoal || 2000;
     const tpl = $('#setDayTemplate');
     tpl.innerHTML = '<option value="">هیچ‌کدام</option>' + S.routines.filter(r => r.when === 'morning').map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
     tpl.value = st.dayTemplate || '';
@@ -1840,6 +1927,12 @@
     $('#setUser').addEventListener('input', e => { S.settings.user = e.target.value.trim(); Store.save(); });
     $('#setWorkStart').addEventListener('change', e => { S.settings.workStart = e.target.value || '08:00'; Store.save(); });
     $('#setWorkEnd').addEventListener('change', e => { S.settings.workEnd = e.target.value || '18:00'; Store.save(); });
+    const swB = $('#setWake'), ssB = $('#setSleep'), scB = $('#setCalGoal');
+    if (swB) swB.addEventListener('change', e => { S.settings.wakeTime = e.target.value || '07:00'; Store.save(); rerenderCurrent(); });
+    if (ssB) ssB.addEventListener('change', e => { S.settings.sleepTime = e.target.value || '23:30'; Store.save(); rerenderCurrent(); });
+    if (scB) scB.addEventListener('change', e => { const v = +e.target.value; if (v >= 500) { S.settings.calGoal = v; Store.save(); toast('هدف کالری ذخیره شد'); } });
+    const loB = $('#logoutBtn');
+    if (loB) loB.addEventListener('click', () => { Store.logout(); location.reload(); });
     $('#setTz').addEventListener('change', e => { S.settings.tz = e.target.value; Store.save(); toast('منطقه زمانی ذخیره شد'); });
     $('#setDayTemplate').addEventListener('change', e => { S.settings.dayTemplate = e.target.value; Store.save(); toast('قالب روزانه ذخیره شد'); });
     $('#setMorningSummary').addEventListener('change', e => { S.settings.morningSummary = e.target.checked; Store.save(); });
@@ -1852,18 +1945,15 @@
         else toast('اعلان‌ها فعال شدند');
       }
     });
-    $('#webhookSave').addEventListener('click', () => { S.settings.webhookUrl = $('#webhookInput').value.trim(); Store.save(); toast('وب‌هوک ذخیره شد'); });
     $('#pinSetBtn').addEventListener('click', setPinFlow);
     $('#pinRemoveBtn').addEventListener('click', removePinFlow);
     $('#lockNowBtn').addEventListener('click', showLock);
-    $('#dataExport').addEventListener('click', exportJSON);
     const tipsResetB = $('#tipsResetBtn');
     if (tipsResetB) tipsResetB.addEventListener('click', () => {
       S.settings.hiddenTips = [];
       Store.save();
       toast('آموزش‌های تصویری دوباره نمایش داده شدند');
     });
-    $('#dataImport').addEventListener('change', importJSON);
     $('#icsExport').addEventListener('click', () => {
       download('planner.ics', Store.toICS(), 'text/calendar;charset=utf-8');
       toast('خروجی تقویم (ICS) دانلود شد');
@@ -1891,9 +1981,63 @@
         setTimeout(() => location.reload(), 500);
       });
     });
+    // برنامه روز و ایمیل‌ها
+    const dpw = $('#dpWake'), dps = $('#dpSleep');
+    if (dpw) dpw.addEventListener('change', e => { S.settings.wakeTime = e.target.value || '07:00'; Store.save(); rerenderCurrent(); });
+    if (dps) dps.addEventListener('change', e => { S.settings.sleepTime = e.target.value || '23:30'; Store.save(); rerenderCurrent(); });
+    const calBtn = $('#calAddBtn');
+    if (calBtn) calBtn.addEventListener('click', () => {
+      const name = $('#calName').value.trim(), kcal = +$('#calVal').value;
+      if (!name || !(kcal > 0)) { toast('نام غذا و مقدار کالری را بنویس', { type: 'err' }); return; }
+      S.meals = S.meals || [];
+      S.meals.push({ id: Store.uid('meal'), name, kcal: Math.round(kcal), date: Store.todayISO() });
+      Store.save(); $('#calName').value = ''; $('#calVal').value = ''; rerenderCurrent();
+    });
+    const woBtn = $('#woAddBtn');
+    if (woBtn) woBtn.addEventListener('click', () => {
+      const name = $('#woName').value.trim(), mins = +$('#woMins').value;
+      if (!name || !(mins > 0)) { toast('نوع ورزش و مدت آن را بنویس', { type: 'err' }); return; }
+      S.workouts = S.workouts || [];
+      S.workouts.push({ id: Store.uid('wo'), name, mins: Math.round(mins), date: Store.todayISO() });
+      Store.save(); $('#woName').value = ''; $('#woMins').value = ''; rerenderCurrent();
+    });
+    const callBtn = $('#callAddBtn');
+    if (callBtn) callBtn.addEventListener('click', () => {
+      const name = $('#callName').value.trim();
+      if (!name) { toast('نام کسی که باید زنگ بزنی را بنویس', { type: 'err' }); return; }
+      S.calls = S.calls || [];
+      S.calls.push({ id: Store.uid('call'), name, time: $('#callTime').value || '', urgent: $('#callUrgent').checked, done: false, date: Store.todayISO() });
+      Store.save(); $('#callName').value = ''; $('#callTime').value = ''; $('#callUrgent').checked = false; rerenderCurrent();
+    });
+    const emailBtn = $('#emailAddBtn');
+    if (emailBtn) emailBtn.addEventListener('click', () => {
+      const body = $('#emailBody').value.trim();
+      if (body.length < 3) { toast('متن ایمیل را بچسبان', { type: 'err' }); return; }
+      const subject = (body.split('\n').map(s => s.trim()).filter(Boolean)[0] || 'ایمیل بدون عنوان').slice(0, 70);
+      S.emails = S.emails || [];
+      S.emails.unshift({ id: Store.uid('mail'), subject, body, date: Store.todayISO(), processed: false, made: 0 });
+      Store.save(); $('#emailBody').value = ''; rerenderCurrent();
+      toast('ایمیل اضافه شد؛ حالا کارهایش را استخراج کن');
+    });
+    document.addEventListener('click', e => {
+      const cd = e.target.closest ? e.target.closest('[data-cal-del]') : null;
+      if (cd) { S.meals = (S.meals || []).filter(m => m.id !== cd.dataset.calDel); Store.save(); rerenderCurrent(); return; }
+      const wd = e.target.closest ? e.target.closest('[data-wo-del]') : null;
+      if (wd) { S.workouts = (S.workouts || []).filter(m => m.id !== wd.dataset.woDel); Store.save(); rerenderCurrent(); return; }
+      const xd = e.target.closest ? e.target.closest('[data-call-del]') : null;
+      if (xd) { S.calls = (S.calls || []).filter(m => m.id !== xd.dataset.callDel); Store.save(); rerenderCurrent(); return; }
+      const xe = e.target.closest ? e.target.closest('[data-email-extract]') : null;
+      if (xe) { const em = (S.emails || []).find(m => m.id === xe.dataset.emailExtract); if (em) extractEmailTasks(em); return; }
+      const xm = e.target.closest ? e.target.closest('[data-email-del]') : null;
+      if (xm) { S.emails = (S.emails || []).filter(m => m.id !== xm.dataset.emailDel); Store.save(); rerenderCurrent(); }
+    });
+    document.addEventListener('change', e => {
+      const ct = e.target.closest ? e.target.closest('[data-call-toggle]') : null;
+      if (ct) { const c = (S.calls || []).find(x => x.id === ct.dataset.callToggle); if (c) { c.done = ct.checked; Store.save(); rerenderCurrent(); } }
+    });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } const dwE = $('#demoWrap'); if (dwE && !dwE.hidden) { closeDemo(true); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { const awE = $('#authWrap'); if (awE && !awE.hidden) { return; } const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } const dwE = $('#demoWrap'); if (dwE && !dwE.hidden) { closeDemo(true); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;
@@ -2079,6 +2223,100 @@
     } catch (e) { toast('ورودی صوتی در دسترس نیست', { type: 'err' }); }
   }
 
+  /* ================= برنامه روز و ایمیل‌ها ================= */
+  function minOf(t) { const p = String(t || '').split(':'); return ((+p[0] || 0) * 60) + (+p[1] || 0); }
+  function fmtMin(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return Store.faDigits(pad(Math.floor(m / 60)) + ':' + pad(m % 60)); }
+  function sleepText() {
+    const wake = minOf(S.settings.wakeTime), sleep = minOf(S.settings.sleepTime);
+    let mins = wake - sleep; if (mins <= 0) mins += 1440;
+    const h = Math.floor(mins / 60), m = mins % 60;
+    let txt = 'مدت خواب شبانه: ' + Store.fn(h) + ' ساعت' + (m ? ' و ' + Store.fn(m) + ' دقیقه' : '');
+    if (mins < 420) txt += ' — کمتر از ۷ ساعت؛ خواب کوتاه تمرکز فردا را کم می‌کند.';
+    else if (mins >= 480 && mins <= 540) txt += ' — بازه‌ای مناسب برای بیشتر آدم‌ها.';
+    return txt;
+  }
+  function renderDayPlan() {
+    const today = Store.todayISO();
+    const wakeEl = $('#dpWake'), sleepEl = $('#dpSleep');
+    if (!wakeEl) return;
+    wakeEl.value = S.settings.wakeTime || '07:00';
+    sleepEl.value = S.settings.sleepTime || '23:30';
+    const si = $('#sleepInfo'); if (si) si.textContent = sleepText();
+    const wake = minOf(S.settings.wakeTime), workS = minOf(S.settings.workStart), workE = minOf(S.settings.workEnd), sleep = minOf(S.settings.sleepTime);
+    const blocks = [
+      { t: wake, label: 'بیداری', icon: 'i-sun' },
+      { t: wake + 45, label: 'صبحانه', icon: 'i-bowl' },
+      { t: workS, label: 'شروع کار', icon: 'i-grid' },
+      { t: workS + Math.round((workE - workS) * 0.45), label: 'ناهار و استراحت', icon: 'i-bowl' },
+      { t: workE, label: 'پایان کار', icon: 'i-check' },
+      { t: workE + 90, label: 'شام', icon: 'i-bowl' },
+      { t: sleep, label: 'خواب', icon: 'i-moon' },
+    ];
+    instancesOn(today).filter(x => x.t.start && !x.done).forEach(x => blocks.push({ t: minOf(x.t.start), label: x.t.title, icon: 'i-list' }));
+    (S.calls || []).filter(c => c.date === today).forEach(c => blocks.push({ t: minOf(c.time || '12:00'), label: 'تماس: ' + c.name + (c.urgent ? ' (فوری)' : ''), icon: 'i-phone', done: c.done }));
+    blocks.sort((a, b) => a.t - b.t);
+    const tl = $('#dayTimeline');
+    if (tl) tl.innerHTML = blocks.map(b =>
+      '<div class="dp-row' + (b.done ? ' done' : '') + '"><span class="dp-time">' + fmtMin(b.t) + '</span><span class="dp-ic">' + ICON(b.icon) + '</span><span style="flex:1">' + esc(b.label) + '</span></div>'
+    ).join('');
+    const meals = (S.meals || []).filter(m => m.date === today);
+    const totalCal = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const goal = +S.settings.calGoal || 2000;
+    const pct = Math.min(100, Math.round(totalCal / goal * 100));
+    const fill = $('#calBarFill'); if (fill) fill.style.width = pct + '%';
+    const ci = $('#calInfo'); if (ci) ci.textContent = Store.fn(totalCal) + ' از ' + Store.fn(goal) + ' کالری (' + Store.fn(pct) + '٪)' + (totalCal > goal ? ' — از هدف روزانه رد شدی' : '');
+    const ml = $('#mealList');
+    if (ml) ml.innerHTML = meals.length ? meals.map(m =>
+      '<div class="dp-row"><span style="flex:1">' + esc(m.name) + '</span><b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>'
+    ).join('') : '<p class="muted small">هنوز غذایی ثبت نشده؛ اولین وعده‌ات را اضافه کن.</p>';
+    const wos = (S.workouts || []).filter(w => w.date === today);
+    const totalMin = wos.reduce((s2, w) => s2 + (+w.mins || 0), 0);
+    const wi = $('#woInfo');
+    if (wi) wi.textContent = wos.length ? 'امروز ' + Store.fn(totalMin) + ' دقیقه حرکت کردی — آفرین!' : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
+    const wl = $('#woList');
+    if (wl) wl.innerHTML = wos.map(w =>
+      '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w.name) + '</span><b>' + Store.fn(w.mins) + ' دقیقه</b><button class="icon-btn" data-wo-del="' + w.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>'
+    ).join('');
+    const calls = (S.calls || []).filter(c => c.date === today).sort((a, b) => minOf(a.time) - minOf(b.time));
+    const cl = $('#callList');
+    if (cl) cl.innerHTML = calls.length ? calls.map(c =>
+      '<div class="dp-row' + (c.done ? ' done' : '') + '"><input type="checkbox" data-call-toggle="' + c.id + '"' + (c.done ? ' checked' : '') + ' aria-label="تماس انجام شد"><span class="dp-time">' + (c.time ? Store.fmtTime(c.time) : '—') + '</span><span class="dp-ic">' + ICON('i-phone') + '</span><span style="flex:1">' + esc(c.name) + (c.urgent ? ' <span class="mock-chip red sm" style="position:static">فوری</span>' : '') + '</span><button class="icon-btn" data-call-del="' + c.id + '" aria-label="حذف تماس"><svg><use href="#i-trash"/></svg></button></div>'
+    ).join('') : '<p class="muted small">تماسی برای امروز نداری؛ تماس اول را اضافه کن.</p>';
+  }
+  function extractEmailTasks(em) {
+    const lines = em.body.split(/\n+/).map(s => s.trim().replace(/^[-•*>\s]+/, '')).filter(s => s.length > 1);
+    // خط اول معمولاً عنوان ایمیل است؛ فقط وقتی نشانه کار دارد (ساعت/روز/اولویت/برچسب) به کار تبدیل می‌شود
+    const taskLines = (lines.length > 1 && !/ساعت|امروز|فردا|پس‌فردا|شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|!|#/.test(lines[0])) ? lines.slice(1) : lines;
+    let made = 0;
+    taskLines.forEach(line => {
+      const p = Store.parseQuickAdd(line, S.projects);
+      if (!p || !p.title) return;
+      S.tasks.push(defaultTask({
+        title: p.title, date: p.date || Store.todayISO(), start: p.start || '', end: p.end || '',
+        priority: p.priority || 4, tags: [...new Set([...(p.tags || []), 'ایمیل'])], projectId: p.projectId || '',
+        estimateMin: p.estimateMin || 0, notes: 'از ایمیل: ' + em.subject,
+      }));
+      made++;
+    });
+    em.processed = true; em.made = made;
+    Store.save();
+    toast(Store.fn(made) + ' کار از ایمیل ساخته شد');
+    rerenderCurrent();
+  }
+  function renderEmails() {
+    const box = $('#emailList'); if (!box) return;
+    const list = S.emails || [];
+    const unproc = list.filter(m => !m.processed).length;
+    const meta = $('#emailMeta'); if (meta) meta.textContent = unproc ? Store.fn(unproc) + ' بررسی‌نشده' : '';
+    box.innerHTML = list.length ? list.map(m =>
+      '<div class="dp-row"><span class="dp-ic">' + ICON('i-mail') + '</span><div style="flex:1;min-width:0"><div class="email-subj">' + esc(m.subject) + '</div><div class="muted small">' + Store.faDateShort(m.date) + ' · ' + Store.fn(m.body.split('\n').filter(s => s.trim()).length) + ' خط</div></div>' +
+      (m.processed
+        ? '<span class="mock-chip green sm" style="position:static">' + Store.fn(m.made || 0) + ' کار ساخته شد</span>'
+        : '<span class="mock-chip amber sm" style="position:static">بررسی نشده</span><button class="ghost-btn" data-email-extract="' + m.id + '">استخراج کارها</button>') +
+      '<button class="icon-btn" data-email-del="' + m.id + '" aria-label="حذف ایمیل"><svg><use href="#i-trash"/></svg></button></div>'
+    ).join('') : '<p class="muted small" style="margin:0">هنوز ایمیلی اضافه نشده؛ متن اولین ایمیل را بالا بچسبان.</p>';
+  }
+
   /* ================= شروع ================= */
   function init() {
     applyVisualSettings();
@@ -2096,7 +2334,9 @@
     // نمای پیش‌فرض
     const dv = S.settings.defaultView || 'today';
     if (dv !== 'today' && !location.hash) location.hash = '#/' + dv;
-    if (S.settings.pinHash) showLock();
+    bindAuth();
+    if (!Store.currentUser()) showAuth();
+    else if (S.settings.pinHash) showLock();
     navigate();
     setTimeout(() => slidePill(currentRoute().nav, true), 60);
     initDemoSystem();

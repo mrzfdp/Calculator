@@ -52,6 +52,9 @@
 <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m0 0 5.5-5.5M4 12l5.5 5.5"/></g></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 5 6v5c0 4.6 3 8 7 9.5C16 19 19 15.6 19 11V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></g></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></g></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></g></symbol>
+<symbol id="i-bowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M8.5 8.5c0-1.6 1.2-1.8 1.2-3.2M13.5 8.5c0-1.6 1.2-1.8 1.2-3.2"/></g></symbol>
 </defs></svg>
 
 <div class="glow glow-a"></div><div class="glow glow-b"></div>
@@ -66,6 +69,7 @@
     <nav class="nav" id="mainNav" aria-label="ناوبری اصلی">
       <span class="nav-pill" id="navPill"></span>
       <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
+      <a class="nav-item" data-route="dayplan" href="#/dayplan"><svg><use href="#i-clock"/></svg><span>برنامه روز</span></a>
       <a class="nav-item" data-route="calendar" href="#/calendar"><svg><use href="#i-cal"/></svg><span>تقویم</span></a>
       <a class="nav-item" data-route="projects" href="#/projects"><svg><use href="#i-folder"/></svg><span>پروژه‌ها</span></a>
       <a class="nav-item" data-route="habits" href="#/habits"><svg><use href="#i-repeat"/></svg><span>عادت‌ها و روتین‌ها</span></a>
@@ -151,6 +155,14 @@
         <div id="todayListWrap"></div>
         <div id="todayDoneWrap"></div>
         <div id="inboxWrap"></div>
+
+        <div class="card" id="emailCard">
+          <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-mail"/></svg> ایمیل‌ها</h3><span class="muted small" id="emailMeta"></span></div>
+          <p class="muted small" style="margin-top:0">متن ایمیلی که می‌خواهی از رویش کار بسازی را این‌جا بچسبان؛ هر خط یک کار می‌شود و تاریخ، ساعت و اولویت از خود متن فهمیده می‌شود. ایمیل بررسی‌نشده در خلاصه صبحگاهی یادآوری می‌شود.</p>
+          <textarea id="emailBody" rows="4" class="sel full" placeholder="مثلاً:&#10;فردا ساعت ۹ ارسال گزارش !فوری&#10;تماس با مشتری ساعت ۱۱"></textarea>
+          <div class="head-actions" style="margin-top:8px"><button class="primary-btn" id="emailAddBtn"><svg><use href="#i-plus"/></svg> افزودن ایمیل</button></div>
+          <div id="emailList" style="margin-top:10px"></div>
+        </div>
       </section>
 
       <!-- ===== تقویم ===== -->
@@ -332,8 +344,66 @@
       </section>
 
       <!-- ===== تنظیمات ===== -->
+
+      <!-- ===== برنامه روز ===== -->
+      <section class="page" id="page-dayplan">
+        <div class="page-head">
+          <div><h1>برنامه روز</h1><p class="sub">از بیداری تا خواب — خواب، ورزش، کالری و تماس‌هایت در یک صفحه</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-moon"/></svg> خواب و خط زمانی امروز</h3>
+            <div class="fld-row">
+              <label class="fld"><span>ساعت بیداری</span><input id="dpWake" type="time"></label>
+              <label class="fld"><span>ساعت خواب</span><input id="dpSleep" type="time"></label>
+            </div>
+            <p class="muted small" id="sleepInfo" style="margin-top:0"></p>
+            <div id="dayTimeline"></div>
+          </div>
+          <div>
+            <div class="card">
+              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3>
+              <div class="bar-line" style="margin:10px 0 6px"><span id="calBarFill" style="width:0"></span></div>
+              <p class="muted small" id="calInfo" style="margin:0 0 10px"></p>
+              <div class="qa-row">
+                <input id="calName" type="text" placeholder="غذا؛ مثلاً ناهار">
+                <input id="calVal" type="number" min="1" placeholder="کالری" style="max-width:110px">
+                <button class="primary-btn" id="calAddBtn">افزودن</button>
+              </div>
+              <div id="mealList" style="margin-top:8px"></div>
+              <p class="muted small">هدف کالری روزانه را در «تنظیمات» می‌توانی تغییر بدهی.</p>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3>
+              <p class="muted small" id="woInfo" style="margin-top:0"></p>
+              <div class="qa-row">
+                <input id="woName" type="text" placeholder="نوع ورزش؛ مثلاً پیاده‌روی">
+                <input id="woMins" type="number" min="1" placeholder="دقیقه" style="max-width:110px">
+                <button class="primary-btn" id="woAddBtn">ثبت ورزش</button>
+              </div>
+              <div id="woList" style="margin-top:8px"></div>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-phone"/></svg> تماس‌های امروز</h3>
+              <div class="qa-row">
+                <input id="callName" type="text" placeholder="تماس با…">
+                <input id="callTime" type="time" style="max-width:120px">
+                <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
+              </div>
+              <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
+              <div id="callList" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="page" id="page-settings">
         <div class="page-head"><div><h1>تنظیمات</h1><p class="sub">شخصی‌سازی، امنیت و داده‌ها — همه تغییرات خودکار ذخیره می‌شوند</p></div></div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>حساب کاربری</h3>
+          <p class="muted small">واردشده با نام <b id="profileName">—</b> · <span id="profileEmail" dir="ltr">—</span></p>
+          <div class="head-actions"><button class="ghost-btn" id="logoutBtn">خروج از حساب</button></div>
+        </div>
         <div class="grid-2">
           <div class="card">
             <h3>ظاهر و تجربه</h3>
@@ -359,6 +429,11 @@
               <label class="fld"><span>شروع روز کاری</span><input id="setWorkStart" type="time"></label>
               <label class="fld"><span>پایان روز کاری</span><input id="setWorkEnd" type="time"></label>
             </div>
+            <div class="fld-row">
+              <label class="fld"><span>ساعت بیداری</span><input id="setWake" type="time"></label>
+              <label class="fld"><span>ساعت خواب</span><input id="setSleep" type="time"></label>
+            </div>
+            <label class="fld"><span>هدف کالری روزانه</span><input id="setCalGoal" type="number" min="500" step="50" placeholder="۲۰۰۰"></label>
             <label class="fld"><span>منطقه زمانی</span>
               <select id="setTz" class="sel full">
                 <option value="Asia/Tehran">تهران</option><option value="Europe/Berlin">برلین</option><option value="UTC">UTC</option><option value="America/New_York">نیویورک</option>
@@ -379,16 +454,12 @@
               <button class="ghost-btn" id="pinRemoveBtn" hidden>حذف قفل</button>
               <button class="ghost-btn" id="lockNowBtn"><svg><use href="#i-lock"/></svg> قفل فوری</button>
             </div>
-            <div class="fld" style="margin-top:16px"><span>وب‌هوک (هنگام تکمیل کار، یک درخواست POST با جزئیات کار ارسال می‌شود)</span>
-              <div class="qa-row"><input id="webhookInput" type="url" dir="ltr" placeholder="https://…"><button class="ghost-btn" id="webhookSave">ذخیره</button></div></div>
           </div>
           <div class="card">
             <h3>داده‌ها، پشتیبان و همگام‌سازی</h3>
-            <p class="muted small">داده‌ها روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). برای جابه‌جایی بین دستگاه‌ها از خروجی/ورودی استفاده کن. پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
+            <p class="muted small">داده‌های هر حساب فقط زیر همان حساب و روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
             <div class="muted small" id="backupInfo" style="margin:8px 0"></div>
             <div class="head-actions" style="margin-bottom:12px">
-              <button class="ghost-btn" id="dataExport"><svg><use href="#i-download"/></svg> خروجی کامل (JSON)</button>
-              <label class="ghost-btn file-label"><svg><use href="#i-upload"/></svg> ورود داده<input type="file" id="dataImport" accept=".json,application/json" hidden></label>
               <button class="ghost-btn" id="backupRestore"><svg><use href="#i-reset"/></svg> بازیابی آخرین پشتیبان</button>
             </div>
             <div class="head-actions">
@@ -504,6 +575,31 @@
   <div class="modal" role="dialog" aria-modal="true">
     <div class="drawer-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="mClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button></div>
     <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- ===== ورود / ثبت‌نام ===== -->
+<div class="overlay auth-wrap" id="authWrap" hidden>
+  <div class="modal auth-card" role="dialog" aria-modal="true" aria-label="ورود به حساب">
+    <span class="lock-ic"><svg><use href="#i-grid"/></svg></span>
+    <h3>برنامه‌ریز روزانه</h3>
+    <p class="muted small">با نام و ایمیلت حساب بساز تا برنامه‌های خودت را داشته باشی؛ داده هر حساب جدا و فقط روی همین دستگاه ذخیره می‌شود.</p>
+    <div class="seg-switch auth-tabs">
+      <button type="button" id="authTabSignup" class="on">ثبت‌نام</button>
+      <button type="button" id="authTabLogin">ورود</button>
+    </div>
+    <form id="signupForm" class="auth-form">
+      <label class="fld"><span>نام کامل</span><input id="suName" type="text" autocomplete="name" placeholder="مثلاً: سارا محمدی"></label>
+      <label class="fld"><span>ایمیل (جیمیل)</span><input id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
+      <label class="fld"><span>رمز عبور</span><input id="suPass" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></label>
+      <button class="primary-btn big" type="submit" id="signupBtn">ثبت‌نام و شروع</button>
+    </form>
+    <form id="loginForm" class="auth-form" hidden>
+      <label class="fld"><span>ایمیل</span><input id="liEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
+      <label class="fld"><span>رمز عبور</span><input id="liPass" type="password" autocomplete="current-password"></label>
+      <button class="primary-btn big" type="submit" id="loginBtn">ورود</button>
+    </form>
+    <p class="lock-err" id="authErr"></p>
   </div>
 </div>
 
