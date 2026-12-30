@@ -1401,6 +1401,70 @@
         '<span style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)"><span class="mock-switch"><i></i></span> حالت تمرکز</span></div></div></div>',
     },
   };
+  const DEMO_INFO = {
+    today: { sec: 'صفحه امروز', items: [
+      'افزودن سریع کار با جمله فارسی؛ تاریخ، ساعت، اولویت و برچسب خودکار تشخیص داده می‌شود',
+      'تیک‌زدن کارها و دیدن پیشرفت امروز در یک نگاه',
+      'فیلتر کارهای فوری، مهم و عقب‌افتاده',
+      'خط زمانی امروز و پیشنهاد ساعت آزاد برای کار جدید',
+      'ویرایش کامل هر کار: پروژه، برچسب، یادآور، تکرار، زیرکار و زمان تخمینی',
+    ]},
+    calendar: { sec: 'تقویم', items: [
+      'دیدن کارها در نمای ماه، هفته و برنامهٔ روز',
+      'کشیدن و رهاکردن کار روی روز دلخواه برای جابه‌جایی سریع',
+      'بلوک‌بندی زمانی با تعیین ساعت شروع و پایان هر کار',
+      'هشدار خودکار هنگام تداخل ساعت دو کار',
+      'برنامه‌ریزی فردا در چند ثانیه',
+    ]},
+    projects: { sec: 'پروژه‌ها', items: [
+      'ساختن پروژه با رنگ اختصاصی برای هر موضوع زندگی و کار',
+      'نوار پیشرفت خودکار بر اساس کارهای انجام‌شدهٔ هر پروژه',
+      'فیلتر کردن کارها بر اساس پروژه و برچسب',
+      'مشاهدهٔ مجموع زمان صرف‌شده برای هر پروژه در گزارش‌ها',
+    ]},
+    habits: { sec: 'عادت‌ها و روتین‌ها', items: [
+      'ساختن عادت روزانه و دیدن زنجیرهٔ روزهای پیاپی (استریک)',
+      'روتین صبح و شب با چک‌لیست ثابت؛ قالب‌های آماده هم دارد',
+      'یادآور جداگانه برای هر عادت',
+      'گزارش درصد پایبندی به عادت‌ها',
+    ]},
+    focus: { sec: 'تمرکز', items: [
+      'تایمر پومودورو و تایمر آزاد برای تمرکز عمیق',
+      'شروع تمرکز مستقیم روی یک کار مشخص، با ثبت زمان واقعی صرف‌شده روی آن کار',
+      'ثبت لحظه‌ای حواس‌پرتی‌ها تا الگویشان را ببینی',
+      'حالت تمرکز: پنهان‌شدن ناوبری و اعلان‌ها تا پایان کار',
+    ]},
+    goals: { sec: 'اهداف', items: [
+      'ساختن هدف روزانه، هفتگی یا ماهانه',
+      'وصل‌کردن کارها به هدف از داخل ویرایش هر کار',
+      'پیشرفت خودکار بر اساس کارهای انجام‌شده',
+      'هدف عددی با واحد دلخواه؛ مثلاً ۱۰ جلسه در ماه',
+    ]},
+    review: { sec: 'مرور و ژورنال', items: [
+      'نوشتن برده‌های روز، موانع و یادداشت شخصی پایان روز',
+      'ثبت حس کلی روز و دیدن سابقهٔ مرورهای گذشته',
+      'تبدیل هر یادداشت به کار واقعی با یک دکمه',
+      'خلاصهٔ هفته و برنامه‌ریزی هفتهٔ آینده',
+    ]},
+    reports: { sec: 'گزارش‌ها', items: [
+      'روند تکمیل کارها در ۱۴ روز اخیر',
+      'دقایق تمرکز ۷ روز اخیر و زمان صرف‌شده به تفکیک پروژه',
+      'ساعات پربازدهٔ روز و درصد پایبندی عادت‌ها',
+      'خروجی گرفتن از گزارش به صورت فایل CSV',
+    ]},
+    archive: { sec: 'آرشیو', items: [
+      'کارهای انجام‌شده و بایگانی‌شده این‌جا امن می‌مانند و پاک نمی‌شوند',
+      'بازیابی هر کار بایگانی‌شده با یک دکمه',
+      'حذف دائمی فقط وقتی خودت بخواهی',
+    ]},
+    settings: { sec: 'تنظیمات', items: [
+      'تم روشن و تاریک، رنگ برنامه و اندازهٔ فونت',
+      'قفل پین برای امنیت داده‌ها',
+      'ساعت کاری، منطقهٔ زمانی و قالب روزانهٔ آماده',
+      'خروجی و ورود پشتیبان، همگام‌سازی تقویم (ICS) و وب‌هوک',
+      'بازگرداندن آموزش تصویری هر بخش',
+    ]},
+  };
   const DEMO_ORDER = Object.keys(DEMOS);
   const demoReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let demosBound = false;
@@ -1426,10 +1490,10 @@
     if (demoReduced) fillDemoFinal(stage);
     const tEl = $('#demoTitle'); if (tEl) tEl.textContent = demo.title;
     const dEl = $('#demoDesc'); if (dEl) dEl.textContent = demo.desc;
-    const idx = DEMO_ORDER.indexOf(page);
-    const sEl = $('#demoStep'); if (sEl) sEl.textContent = 'گام ' + Store.fn(idx + 1) + ' از ' + Store.fn(DEMO_ORDER.length);
-    const pv = $('#demoPrev'); if (pv) pv.style.visibility = idx === 0 ? 'hidden' : '';
-    const nx = $('#demoNext'); if (nx) nx.textContent = idx === DEMO_ORDER.length - 1 ? 'شروع کن' : 'بعدی';
+    const info = DEMO_INFO[page];
+    const sEl = $('#demoStep'); if (sEl && info) sEl.textContent = 'آموزش ' + info.sec;
+    const aEl = $('#demoActions');
+    if (aEl && info) aEl.innerHTML = '<h4>در ' + info.sec + ' می‌توانید:</h4><ul>' + info.items.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   }
   function openDemo(page) {
     if (!DEMOS[page]) page = 'today';
@@ -1451,13 +1515,6 @@
     if (mark) markDemoSeen(currentDemoPage);
     wrap.classList.remove('open');
     setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
-  }
-  function stepDemo(dir) {
-    const idx = DEMO_ORDER.indexOf(currentDemoPage);
-    const next = idx + dir;
-    if (next < 0 || next >= DEMO_ORDER.length) { closeDemo(true); return; }
-    if (dir > 0) markDemoSeen(currentDemoPage);
-    renderDemoScene(DEMO_ORDER[next]);
   }
   function maybeAutoDemo(page) {
     if (!DEMOS[page]) return;
@@ -1497,13 +1554,12 @@
     if (wrap) {
       wrap.addEventListener('click', e => { if (e.target === wrap) closeDemo(true); });
       const cx = $('#demoCloseX'); if (cx) cx.addEventListener('click', () => closeDemo(true));
-      const nx = $('#demoNext'); if (nx) nx.addEventListener('click', () => stepDemo(1));
-      const pv = $('#demoPrev'); if (pv) pv.addEventListener('click', () => stepDemo(-1));
+      const ok = $('#demoOk'); if (ok) ok.addEventListener('click', () => closeDemo(true));
       const na = $('#demoNeverAll'); if (na) na.addEventListener('click', () => {
         S.settings.hiddenTips = [...DEMO_ORDER];
         Store.save();
         closeDemo(false);
-        toast('آموزش‌های تصویری دیگر نشان داده نمی‌شوند');
+        toast('آموزش تصویری همه بخش‌ها خاموش شد؛ از تنظیمات می‌توانید برگردانید');
       });
     }
     if (!demoReduced) setInterval(demoTick, 120);

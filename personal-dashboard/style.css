@@ -603,3 +603,11 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ===== فهرست «در این بخش می‌توانید» داخل پنجره آموزش ===== */
+.demo-actions{margin-top:16px;text-align:right}
+.demo-actions h4{margin:0 0 9px;font-size:14.5px}
+.demo-actions ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.demo-actions li{position:relative;padding:9px 36px 9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);font-size:13px;line-height:1.75}
+.demo-actions li::before{content:"✓";position:absolute;right:13px;top:9px;color:var(--green);font-weight:800}
+.demo-modal{max-height:min(94vh,800px);overflow-y:auto}
