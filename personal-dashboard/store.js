@@ -94,9 +94,6 @@
     PLANS.forEach(p => { for (let i = 0; i < planCount[p.key]; i++) clinics.push(mk(p.key, 'paying')); });
     // ۶ معوق (از مجموع ۱۸۵ پرداخت‌کننده بیرون می‌آیند: ۶ تا از پرداخت‌کننده‌ها معوق می‌شوند)
     for (let i = 0; i < 6; i++) clinics[i * 17].status = 'pastdue';
-    // دقیقاً ۲۴ در معرض خطر (سلامت زیر ۵۰)
-    const paying = clinics.filter(c => c.status === 'paying' || c.status === 'pastdue');
-    for (let i = 0; i < 24; i++) paying[i * 7 % paying.length].health = ri(14, 48);
     // ۱۹ آزمایشی + ۸ لغوشده
     for (let i = 0; i < 19; i++) { const c = mk(pick(PLANS).key, 'trial'); c.mrr = 0; c.health = ri(38, 92); c.lastActiveDays = ri(0, 3); clinics.push(c); }
     for (let i = 0; i < 8; i++) { const c = mk(pick(PLANS).key, 'cancelled'); c.health = ri(3, 25); clinics.push(c); }
