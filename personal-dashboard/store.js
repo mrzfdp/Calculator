@@ -89,7 +89,7 @@
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
-      meals: [], workouts: [], calls: [], emails: [], water: {},
+      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], water: {},
     };
   }
   function nextSaturdayISO() {
@@ -235,7 +235,7 @@
       const tot = h * 60 + mi + out.estimateMin;
       out.end = pad(Math.floor(tot / 60) % 24) + ':' + pad(tot % 60);
     }
-    out.title = rest.replace(/\s+/g, ' ').trim().replace(/^[‌،؛:+\-–—\s]+/, '').replace(/[‌،؛:+\-–—\s]+$/, '').replace(/\s+و\s*$/, '').replace(/(\s+به\s*مدت\s*)+$/, '').trim();
+    out.title = rest.replace(/\s+/g, ' ').trim().replace(/^[‌،؛:+\-–—\s]+/, '').replace(/[‌،؛:+\-–—\s]+$/, '').replace(/\s+و\s*$/, '').replace(/(\s+به\s*مدت\s*)+$/, '').replace(/\s+!+\s*$/, '').trim();
     if (!out.date) out.date = todayISO();
     return out;
   }
@@ -304,7 +304,7 @@
   function normalizeState(p) {
     if (!p || typeof p !== 'object' || p.v !== 1 || !Array.isArray(p.tasks)) return false;
     const seed = seedState();
-    ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails']
+    ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails','transactions','books','customFoods']
       .forEach(k => { if (!Array.isArray(p[k])) p[k] = seed[k]; });
     ['habitLog','routineDays','journal','doneMap','notified','water']
       .forEach(k => { if (!p[k] || typeof p[k] !== 'object' || Array.isArray(p[k])) p[k] = seed[k] || {}; });

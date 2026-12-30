@@ -16,7 +16,7 @@
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -945,6 +945,134 @@
       toast(Store.faDateFull(Store.parseISO(c.dataset.heat)) + ' — تمرکز: ' + Store.fn(c.dataset.fm) + ' دقیقه · ورزش: ' + Store.fn(c.dataset.wm) + ' دقیقه · کار انجام‌شده: ' + Store.fn(c.dataset.dn));
     };
   }
+
+  /* ================= مالی شخصی ================= */
+  const FIN_CATS = { out: ['خوراک و خرید خانه', 'حمل‌ونقل', 'قبوض و شارژ', 'پوشاک', 'تفریح', 'سلامت و درمان', 'تحصیل', 'سایر خرج'], in: ['حقوق و دستمزد', 'کار آزاد و پروژه', 'فروش', 'هدیه', 'سایر درآمد'] };
+  function finMoney(n) { return Store.fn(Math.round(n)); }
+  function fillFinCats(kind) {
+    const sel = $('#finCat'); if (!sel) return;
+    const cats = FIN_CATS[kind === 'in' ? 'in' : 'out'];
+    sel.innerHTML = cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  }
+  function renderFinance() {
+    const cards = $('#finCards'); if (!cards) return;
+    fillFinCats(($('#finKind') || {}).value || 'out');
+    const dEl = $('#finDate'); if (dEl && !dEl.value) dEl.value = Store.todayISO();
+    const txs = (S.transactions || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    const bal = txs.reduce((s2, t) => s2 + (t.kind === 'in' ? (+t.amount || 0) : -(+t.amount || 0)), 0);
+    const isoOfD = dt => { const p2 = n => String(n).padStart(2, '0'); return dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()); };
+    const m0 = isoOfD(jalaliMonthOf(0).first), m1 = isoOfD(jalaliMonthOf(1).first);
+    const mtx = txs.filter(t => t.date >= m0 && t.date < m1);
+    const mIn = mtx.filter(t => t.kind === 'in').reduce((s2, t) => s2 + (+t.amount || 0), 0);
+    const mOut = mtx.filter(t => t.kind === 'out').reduce((s2, t) => s2 + (+t.amount || 0), 0);
+    const kpi = (label, val, note) => '<div class="card kpi"><div class="card-label">' + label + '</div><div class="kpi-val">' + val + '</div><div class="kpi-note">' + note + '</div></div>';
+    cards.innerHTML =
+      kpi('موجودی کل', finMoney(bal) + ' <small style="font-size:13px">تومان</small>', bal >= 0 ? 'جمع درآمد منهای خرج' : 'خرج‌ها از درآمد جلو زده‌اند') +
+      kpi('درآمد این ماه', finMoney(mIn) + ' <small style="font-size:13px">تومان</small>', 'از ابتدای ماه شمسی') +
+      kpi('خرج این ماه', finMoney(mOut) + ' <small style="font-size:13px">تومان</small>', 'از ابتدای ماه شمسی') +
+      kpi('خالص این ماه', finMoney(mIn - mOut) + ' <small style="font-size:13px">تومان</small>', mIn - mOut >= 0 ? 'این ماه در سود هستی' : 'این ماه بیشتر از درآمد خرج کرده‌ای');
+    const byCat = {};
+    mtx.filter(t => t.kind === 'out').forEach(t => { const c = t.cat || 'سایر خرج'; byCat[c] = (byCat[c] || 0) + (+t.amount || 0); });
+    const catRows = Object.entries(byCat).sort((x, y) => y[1] - x[1]);
+    const maxC = Math.max(1, ...catRows.map(r => r[1]));
+    const fc = $('#finCats');
+    if (fc) fc.innerHTML = catRows.length ? catRows.map(r =>
+      '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span><b>' + esc(r[0]) + '</b></span><span class="muted">' + finMoney(r[1]) + ' تومان</span></div><div class="bar-line" style="margin-top:4px"><span style="width:' + Math.round(r[1] / maxC * 100) + '%;background:var(--red)"></span></div></div>'
+    ).join('') : '<div class="empty-box"><strong>خرجی در این ماه ثبت نشده</strong>اولین خرجت را از فرم ثبت کن تا دسته‌بندی‌اش را ببینی.</div>';
+    const fl = $('#finList');
+    if (fl) fl.innerHTML = txs.length ? txs.slice(0, 40).map(t =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">' +
+      '<span><b>' + esc(t.title) + '</b> <span class="chip ' + (t.kind === 'in' ? 'green' : 'red') + '">' + esc(t.cat || '') + '</span> <span class="muted small">' + Store.faDateShort(t.date) + '</span></span>' +
+      '<span style="white-space:nowrap"><b style="color:' + (t.kind === 'in' ? 'var(--green-t)' : 'var(--red)') + '">' + (t.kind === 'in' ? '+' : '−') + finMoney(t.amount) + ' تومان</b> <button class="t-act" data-findel="' + t.id + '" aria-label="حذف تراکنش">' + ICON('i-trash') + '</button></span></div>'
+    ).join('') : '<div class="empty-box"><strong>تراکنشی ثبت نشده</strong>خرج یا درآمد امروزت را همین حالا از فرم بالا ثبت کن.</div>';
+    $$('#finList [data-findel]').forEach(b => b.addEventListener('click', () => {
+      S.transactions = (S.transactions || []).filter(t => t.id !== b.dataset.findel);
+      Store.save(); renderFinance(); toast('تراکنش حذف شد');
+    }));
+  }
+
+  /* ================= کتابخانه ================= */
+  function renderBooks() {
+    const box = $('#bookGrid'); if (!box) return;
+    const list = (S.books || []).slice();
+    const today = Store.todayISO();
+    box.innerHTML = list.map(b => {
+      const pctv = b.pages > 0 ? Math.min(100, Math.round((b.read || 0) / b.pages * 100)) : 0;
+      const done = b.status === 'done' || (b.pages > 0 && (b.read || 0) >= b.pages);
+      let chip = '';
+      if (done) chip = '<span class="chip green">تمام شده</span>';
+      else if (b.deadline) {
+        const days = Math.round((Store.parseISO(b.deadline) - Store.parseISO(today)) / 86400000);
+        chip = days > 0 ? '<span class="chip blue">' + Store.fn(days) + ' روز تا مهلت</span>' : days === 0 ? '<span class="chip amber">امروز مهلت است</span>' : '<span class="chip red">مهلت گذشته</span>';
+      } else chip = '<span class="chip blue">در حال خواندن</span>';
+      const acts = done ? '' :
+        '<span style="white-space:nowrap"><button class="ghost-btn small" data-bkadd="10" data-bkid="' + b.id + '">+۱۰ صفحه</button> <button class="ghost-btn small" data-bkadd="30" data-bkid="' + b.id + '">+۳۰ صفحه</button> <button class="mini-btn" data-bkdone="' + b.id + '">تمام شد</button></span>';
+      return '<div class="card goal-card"><div class="card-head"><h3>' + esc(b.title) + '</h3><span>' + chip + ' <button class="t-act" data-bkdel="' + b.id + '" aria-label="حذف کتاب">' + ICON('i-trash') + '</button></span></div>' +
+        (b.author ? '<p class="muted small" style="margin:2px 0 10px">نویسنده: ' + esc(b.author) + '</p>' : '') +
+        '<div class="bar-line" style="margin-bottom:8px"><span style="width:' + pctv + '%;background:var(--green-t)"></span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted small">' + Store.fn(b.read || 0) + ' از ' + Store.fn(b.pages) + ' صفحه · ' + Store.fn(pctv) + '٪</span>' + acts + '</div></div>';
+    }).join('') || '<div class="empty-box"><strong>کتابی ثبت نشده</strong>با فرم سمت راست اولین کتاب و مهلت خواندنش را مشخص کن.</div>';
+    $$('#bookGrid [data-bkadd]').forEach(btn => btn.addEventListener('click', () => {
+      const b = (S.books || []).find(x => x.id === btn.dataset.bkid); if (!b) return;
+      b.read = Math.min(b.pages, (b.read || 0) + (+btn.dataset.bkadd || 0));
+      if (b.read >= b.pages) { b.status = 'done'; toast('«' + b.title + '» تمام شد؛ آفرین!'); }
+      Store.save(); renderBooks();
+    }));
+    $$('#bookGrid [data-bkdone]').forEach(btn => btn.addEventListener('click', () => {
+      const b = (S.books || []).find(x => x.id === btn.dataset.bkdone); if (!b) return;
+      b.read = b.pages; b.status = 'done'; Store.save(); renderBooks(); toast('«' + b.title + '» تمام شد؛ آفرین!');
+    }));
+    $$('#bookGrid [data-bkdel]').forEach(btn => btn.addEventListener('click', () => {
+      S.books = (S.books || []).filter(x => x.id !== btn.dataset.bkdel);
+      Store.save(); renderBooks(); toast('کتاب حذف شد');
+    }));
+  }
+
+  /* ================= درشت‌مغذی‌ها و غذای شخصی ================= */
+  function macroBarRow(label, val, goal, color) {
+    const pctv = Math.min(100, Math.round(val / Math.max(1, goal) * 100));
+    return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span><b>' + label + '</b></span><span class="muted">' + Store.fn(Math.round(val)) + ' از ' + Store.fn(goal) + ' گرم</span></div><div class="bar-line" style="margin-top:4px"><span style="width:' + pctv + '%;background:' + color + '"></span></div></div>';
+  }
+  function renderMacros() {
+    const box = $('#macroBox'); if (!box) return;
+    const today = Store.todayISO();
+    const ms = (S.meals || []).filter(m => m.date === today);
+    const P = ms.reduce((s2, m) => s2 + (+m.p || 0), 0);
+    const F = ms.reduce((s2, m) => s2 + (+m.f || 0), 0);
+    const C = ms.reduce((s2, m) => s2 + (+m.c || 0), 0);
+    const gP = +S.settings.proteinGoal || 90, gF = +S.settings.fatGoal || 70, gC = +S.settings.carbGoal || 250;
+    box.innerHTML = '<h4 style="margin:14px 0 8px">درشت‌مغذی‌های امروز</h4>' +
+      macroBarRow('پروتئین', P, gP, 'var(--green-t)') + macroBarRow('چربی', F, gF, 'var(--amber)') + macroBarRow('کربوهیدرات', C, gC, '#60a5fa') +
+      '<p class="muted small" style="margin:4px 0 0">درشت‌مغذی‌ها از غذاهای شخصی شمرده می‌شوند؛ غذاهای کتابخانه فقط کالری‌شان ثبت می‌شود.</p>';
+    const gp = $('#mgP'), gf = $('#mgF'), gc = $('#mgC');
+    if (gp && document.activeElement !== gp) gp.value = gP;
+    if (gf && document.activeElement !== gf) gf.value = gF;
+    if (gc && document.activeElement !== gc) gc.value = gC;
+  }
+  function renderCustomFoods() {
+    const box = $('#cfList'); if (!box) return;
+    const list = S.customFoods || [];
+    box.innerHTML = list.length ? list.map(cf =>
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)">' +
+      '<span><b>' + esc(cf.name) + '</b> <span class="muted small">' + Store.fn(cf.kcal) + ' کالری · پروتئین ' + Store.fn(cf.p) + ' · چربی ' + Store.fn(cf.f) + ' · کرب ' + Store.fn(cf.c) + ' (۱۰۰ گرم)</span></span>' +
+      '<span style="white-space:nowrap"><button class="mini-btn" data-cflog="' + cf.id + '">ثبت</button> <button class="t-act" data-cfdel="' + cf.id + '" aria-label="حذف غذا">' + ICON('i-trash') + '</button></span></div>'
+    ).join('') : '<p class="muted small">هنوز غذای شخصی نداری؛ اولین غذایت را با فرم بالا بساز تا درشت‌مغذی‌هایت دقیق شمرده شود.</p>';
+    $$('#cfList [data-cflog]').forEach(btn => btn.addEventListener('click', () => {
+      const cf = list.find(x => x.id === btn.dataset.cflog); if (!cf) return;
+      const grams = Math.max(1, Math.round(parseFloat(($('#cfGrams') || {}).value) || 100));
+      const meal = ($('#cfMeal') || {}).value || 'ناهار';
+      const r = grams / 100;
+      S.meals = S.meals || [];
+      S.meals.push({ id: Store.uid('meal'), name: cf.name, kcal: Math.round(cf.kcal * r), qty: grams, unit: 'گرم', meal, foodId: 'cf_' + cf.id, date: Store.todayISO(), p: +(cf.p * r).toFixed(1), f: +(cf.f * r).toFixed(1), c: +(cf.c * r).toFixed(1) });
+      Store.save(); renderNutrition();
+      toast('«' + cf.name + '» ثبت شد؛ نوش جان!');
+    }));
+    $$('#cfList [data-cfdel]').forEach(btn => btn.addEventListener('click', () => {
+      S.customFoods = (S.customFoods || []).filter(x => x.id !== btn.dataset.cfdel);
+      Store.save(); renderCustomFoods(); toast('غذای شخصی حذف شد');
+    }));
+  }
+
   function renderReports() {
     renderHeatmap();
     const sat = Store.startOfWeekSat(Store.todayISO());
@@ -963,6 +1091,7 @@
     drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
     const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
     drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFaShort(Store.parseISO(iso)), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
+    drawBars($('#repWoChart'), days7.map(iso => ({ label: Store.weekdayFaShort(Store.parseISO(iso)), value: (S.workouts || []).filter(wo => wo.date === iso).reduce((x, wo) => x + (+wo.mins || 0), 0) })), '#fbbf24');
     // زمان per پروژه
     const rows = S.projects.map(p => {
       const ts = S.tasks.filter(t => t.projectId === p.id);
@@ -1522,6 +1651,16 @@
   /* ================= روتر ================= */
   /* ---------- دموهای آموزشی متحرک هر بخش ---------- */
   const DEMOS = {
+    finance: {
+      title: 'ثبت خرج و درآمد',
+      desc: 'هر هزینه و درآمد را در چند ثانیه ثبت کن؛ موجودی کل و خرج هر دسته را یک نگاه می‌بینی.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>مالی</span></div><div class="mock-row demo-rowin" style="--d:.3s"><span class="mock-line" style="width:52%"></span><span class="mock-chip red sm">خرج ماه</span></div><div class="mock-row demo-rowin" style="--d:.9s"><span class="mock-line" style="width:38%"></span><span class="mock-chip demo-pop" style="--d:1.5s">موجودی همین حالا</span></div></div>',
+    },
+    books: {
+      title: 'مهلت خواندن کتاب',
+      desc: 'برای هر کتاب مهلت بگذار و با دکمه‌های +۱۰ و +۳۰ صفحه پیشرفتت را ثبت کن؛ مهلت گذشته خودش هشدار می‌دهد.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کتابخانه</span></div><div class="mock-row demo-rowin" style="--d:.3s"><span class="mock-line" style="width:60%"></span><span class="mock-chip demo-pop" style="--d:1.2s">٪۴۵ خوانده شده</span></div><div class="mock-row demo-rowin" style="--d:1s"><span class="mock-line" style="width:34%"></span><span class="mock-chip blue sm">تا مهلت مانده</span></div></div>',
+    },
     today: {
       title: 'افزودن سریع با زبان طبیعی',
       desc: 'کافی است بنویسی «فردا ساعت ۹ جلسه» و Enter بزنی؛ تاریخ، ساعت، اولویت و برچسب خودش تشخیص داده می‌شود.',
@@ -1858,12 +1997,12 @@
     const map = {
       '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['nutrition', 'کالری و ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
-      review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
+      review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], finance: ['finance', 'مالی'], books: ['books', 'کتاب‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderEmails(); break;
@@ -1877,6 +2016,8 @@
       case 'goals': renderGoals(); break;
       case 'review': renderReview(); break;
       case 'reports': renderReports(); break;
+      case 'finance': renderFinance(); break;
+      case 'books': renderBooks(); break;
       case 'archive': renderArchive(); break;
       case 'settings': break;
     }
@@ -2021,6 +2162,68 @@
       $('#gTitle').value = ''; $('#gUnit').value = '';
       renderGoals();
       toast('هدف ساخته شد');
+    });
+    // مالی
+    const finKindEl = $('#finKind');
+    if (finKindEl) finKindEl.addEventListener('change', () => fillFinCats(finKindEl.value));
+    const finAddEl = $('#finAddBtn');
+    if (finAddEl) finAddEl.addEventListener('click', () => {
+      const title = $('#finTitle').value.trim();
+      const amount = Math.round(parseFloat($('#finAmount').value) || 0);
+      if (!title) { toast('شرح تراکنش را بنویس', { type: 'err' }); return; }
+      if (!(amount > 0)) { toast('مبلغ را درست وارد کن', { type: 'err' }); return; }
+      const dEl = $('#finDate'); const date = (dEl && /^\d{4}-\d{2}-\d{2}$/.test(dEl.value)) ? dEl.value : Store.todayISO();
+      S.transactions = S.transactions || [];
+      S.transactions.push({ id: Store.uid('tx'), title, amount, kind: $('#finKind').value, cat: $('#finCat').value || 'سایر خرج', date });
+      Store.save();
+      $('#finTitle').value = ''; $('#finAmount').value = '';
+      renderFinance();
+      toast('تراکنش ثبت شد');
+    });
+    const finExpEl = $('#finExport');
+    if (finExpEl) finExpEl.addEventListener('click', () => {
+      const rows = [['تاریخ', 'شرح', 'نوع', 'دسته', 'مبلغ (تومان)']].concat((S.transactions || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map(t => [t.date, t.title, t.kind === 'in' ? 'درآمد' : 'خرج', t.cat || '', t.amount]));
+      const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'finance.csv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    // کتابخانه
+    const bkAddEl = $('#bkAddBtn');
+    if (bkAddEl) bkAddEl.addEventListener('click', () => {
+      const title = $('#bkTitle').value.trim();
+      const pages = Math.round(parseFloat($('#bkPages').value) || 0);
+      if (!title) { toast('عنوان کتاب را بنویس', { type: 'err' }); return; }
+      if (!(pages > 0)) { toast('تعداد صفحه را وارد کن', { type: 'err' }); return; }
+      const dEl = $('#bkDeadline');
+      S.books = S.books || [];
+      S.books.push({ id: Store.uid('bk'), title, author: $('#bkAuthor').value.trim(), pages, read: 0, deadline: (dEl && /^\d{4}-\d{2}-\d{2}$/.test(dEl.value)) ? dEl.value : '', status: 'reading' });
+      Store.save();
+      $('#bkTitle').value = ''; $('#bkAuthor').value = ''; $('#bkPages').value = ''; if (dEl) dEl.value = '';
+      renderBooks();
+      toast('کتاب به کتابخانه اضافه شد');
+    });
+    // غذای شخصی و هدف درشت‌مغذی‌ها
+    const cfAddEl = $('#cfAddBtn');
+    if (cfAddEl) cfAddEl.addEventListener('click', () => {
+      const name = $('#cfName').value.trim();
+      const kcal = Math.round(parseFloat($('#cfKcal').value) || 0);
+      if (!name) { toast('نام غذا را بنویس', { type: 'err' }); return; }
+      S.customFoods = S.customFoods || [];
+      S.customFoods.push({ id: Store.uid('cf'), name, kcal, p: Math.max(0, parseFloat($('#cfP').value) || 0), f: Math.max(0, parseFloat($('#cfF').value) || 0), c: Math.max(0, parseFloat($('#cfC').value) || 0) });
+      Store.save();
+      $('#cfName').value = ''; $('#cfKcal').value = ''; $('#cfP').value = ''; $('#cfF').value = ''; $('#cfC').value = '';
+      renderCustomFoods();
+      toast('غذای شخصی ذخیره شد');
+    });
+    const mgSaveEl = $('#mgSave');
+    if (mgSaveEl) mgSaveEl.addEventListener('click', () => {
+      S.settings.proteinGoal = Math.max(1, Math.round(parseFloat($('#mgP').value) || 90));
+      S.settings.fatGoal = Math.max(1, Math.round(parseFloat($('#mgF').value) || 70));
+      S.settings.carbGoal = Math.max(1, Math.round(parseFloat($('#mgC').value) || 250));
+      Store.save(); renderMacros();
+      toast('هدف درشت‌مغذی‌ها ذخیره شد');
     });
     // مرور
     $('#revDate').addEventListener('change', renderReview);
@@ -2347,9 +2550,9 @@
   }
   function smartPlanDay() {
     const iso = Store.todayISO();
-    const inbox = liveTasks().filter(t => !t.date && !Store.isRecurring(t) && t.status !== 'done')
+    const inbox = liveTasks().filter(t => !Store.isRecurring(t) && t.status !== 'done' && (!t.date || t.date < iso))
       .sort((a, b) => Store.taskScore(b, iso) - Store.taskScore(a, iso));
-    if (!inbox.length) { toast('کار بدون تاریخی برای برنامه‌ریزی نیست؛ روزت کامل است'); return; }
+    if (!inbox.length) { toast('کار عقب‌افتاده یا بدون تاریخی برای برنامه‌ریزی نیست؛ روزت کامل است'); return; }
     let moved = 0;
     inbox.slice(0, 3).forEach(t => { t.date = iso; Store.pushHistory(t, 'با برنامه‌ریزی هوشمند به امروز منتقل شد'); moved++; });
     Store.save(); renderToday();
@@ -3214,6 +3417,7 @@
     const today = Store.todayISO();
     const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
     renderWater();
+    renderMacros(); renderCustomFoods();
     const meals = (S.meals || []).filter(m => m.date === today);
     const total = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
     const goal = +S.settings.calGoal || 2000;
@@ -4476,9 +4680,11 @@
     if (box) box.innerHTML = groups.join('') || '<p class="muted small">تماسی برای امروز نداری.</p>';
   }
   function extractEmailTasks(em) {
-    const lines = em.body.split(/\n+/).map(s => s.trim().replace(/^[-•*>\s]+/, '')).filter(s => s.length > 1);
-    // خط اول معمولاً عنوان ایمیل است؛ فقط وقتی نشانه کار دارد (ساعت/روز/اولویت/برچسب) به کار تبدیل می‌شود
-    const taskLines = (lines.length > 1 && !/ساعت|امروز|فردا|پس‌فردا|شنبه|یکشنبه|دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|!|#/.test(lines[0])) ? lines.slice(1) : lines;
+    let lines = em.body.split(/\n+/).map(s => s.trim().replace(/^[-•*>\s]+/, '')).filter(s => s.length > 1);
+    // فقط خطِ صریحِ «موضوع/Subject» عنوان ایمیل است؛ هیچ خط دیگری بی‌صدا حذف نمی‌شود
+    if (lines.length && /^(موضوع|subject)\s*[:：]/i.test(lines[0])) lines = lines.slice(1);
+    lines = lines.filter(s => !(/^(سلام|با سلام|درود|ارادتمند|با تشکر|باتشکر)/.test(s) && s.length < 24));
+    const taskLines = lines;
     let made = 0;
     taskLines.forEach(line => {
       const p = Store.parseQuickAdd(line, S.projects);
