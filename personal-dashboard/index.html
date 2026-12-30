@@ -328,6 +328,12 @@
         <div class="kpi-grid" id="repCards"></div>
         <div class="grid-2">
           <div class="card"><div class="card-head"><h3>روند تکمیل کارها — ۱۴ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div></div>
+          <div class="card">
+            <div class="card-head"><h3>نقشه فعالیت روزانه</h3></div>
+            <p class="muted small" id="heatStats" style="margin-top:0"></p>
+            <div id="heatMap" class="heat-map" role="img" aria-label="نقشه حرارتی فعالیت شش ماه اخیر"></div>
+            <div class="heat-legend"><span>کم</span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>زیاد (تمرکز + ورزش + کار انجام‌شده)</span></div>
+          </div>
           <div class="card"><div class="card-head"><h3>دقایق تمرکز — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repFocusChart"></canvas></div></div>
         </div>
         <div class="grid-2">
@@ -395,6 +401,8 @@
               <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
               <div id="foodVisual" class="food-visual"></div>
               <p class="fp-q" id="fpQ">چند واحد؟</p>
+              <input type="range" id="fpRange" class="wo-range fp-range" min="1" max="30" step="1" value="1" aria-label="مقدار با اسلایدر">
+              <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
               <div class="stepper">
                 <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
                 <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">

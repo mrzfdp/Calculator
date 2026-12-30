@@ -268,23 +268,33 @@
     else if (!open.length) tip = 'همه کارهای امروز تمام شده‌اند. آفرین!';
     else tip = 'روز آرامی در پیش است؛ ' + Store.fn(open.length) + ' کار باز مانده است.';
     const freeSlots = freeSlotSuggestion(timed);
+    const totToday = all.length, pctToday = totToday ? Math.round(done.length / totToday * 100) : 0;
+    const ringOff = Math.round(276 * (1 - pctToday / 100));
     $('#todaySummary').innerHTML =
-      '<div class="summary-row">' +
+      '<div class="today-hero"><div class="today-ring-wrap"><svg class="today-ring" width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="rgba(148,163,184,.18)" stroke-width="9"/><circle class="today-ring-fg" cx="52" cy="52" r="44" fill="none" stroke="var(--acc,#38bdf8)" stroke-width="9" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="' + ringOff + '"/></svg><div class="today-ring-pct"><span>' + Store.fn(pctToday) + '٪</span><small>کارهای امروز</small></div></div><div class="today-main"><div class="summary-row">' +
       '<span class="summary-stat"><strong>' + Store.fn(open.length) + '</strong> کار باز</span>' +
       '<span class="summary-stat"><strong>' + Store.fn(done.length) + '</strong> انجام‌شده</span>' +
       '<span class="summary-stat"><strong style="color:var(--red)">' + Store.fn(overdueTasks.length) + '</strong> عقب‌افتاده</span>' +
       '<span class="summary-stat"><strong>' + Store.fn(highOpen.length) + '</strong> فوری/مهم</span>' +
       (freeSlots ? '<span class="summary-stat"><strong>' + esc(freeSlots) + '</strong> زمان آزاد پیشنهادی</span>' : '') +
       '</div>' +
-      '<div class="summary-tip">' + ICON('i-sparkles' in {} ? 'i-zap' : 'i-zap') + '<span>' + esc(tip) + '</span></div>';
+      '<div class="summary-tip">' + ICON('i-sparkles' in {} ? 'i-zap' : 'i-zap') + '<span>' + esc(tip) + '</span></div></div></div>';
     // عقب‌افتاده‌ها
     const od = overdueTasks.filter(t => !todayProj || (todayProj === 'none' ? !t.projectId : t.projectId === todayProj));
     $('#overdueSec').innerHTML = od.length && todayTab !== 'done' ?
-      '<div class="sec-head"><h3 style="color:var(--red)">عقب‌افتاده‌ها</h3><span class="count">' + Store.fn(od.length) + '</span></div>' +
+      '<div class="sec-head"><h3 style="color:var(--red)">عقب‌افتاده‌ها</h3><span class="count">' + Store.fn(od.length) + '</span><button type="button" class="ghost-btn small" id="carryAllBtn">انتقال همه به امروز</button></div>' +
       '<div class="card" style="padding:8px 12px"><div class="task-list" id="overdueList">' +
       od.map(t => { const isoM = lastMissed(t); return taskRowHTML({ t, iso: isoM, done: false }, { overdue: true, showDate: true }); }).join('') +
       '</div></div>' : '';
     bindTaskRows($('#overdueList'));
+    const carryBtn = $('#carryAllBtn');
+    if (carryBtn) carryBtn.addEventListener('click', () => {
+      let moved = 0;
+      overdueTasks.forEach(t => { if (t.rec && t.rec.type !== 'none') return; if (t.date !== iso) { t.date = iso; moved++; } });
+      Store.save();
+      toast(moved ? (Store.fn(moved) + ' کار عقب‌افتاده به امروز منتقل شد') : 'کارهای تکرارشونده خودکار امروز نمایش داده می‌شوند');
+      renderToday();
+    });
     // خط زمانی
     const conflictIds = new Set();
     const timedAll = instancesOn(iso).filter(x => x.t.start);
@@ -901,7 +911,34 @@
     });
     return n;
   }
+  function renderHeatmap() {
+    const box = $('#heatMap'); if (!box) return;
+    const today = Store.todayISO();
+    const start = Store.startOfWeekSat(Store.addDaysISO(today, -181));
+    const focusByDay = {}, woByDay = {};
+    (S.focusSessions || []).forEach(s => { const d = isoDayOfTs(s.ts); focusByDay[d] = (focusByDay[d] || 0) + (+s.minutes || 0); });
+    (S.workouts || []).forEach(w => { if (w.date) woByDay[w.date] = (woByDay[w.date] || 0) + (+w.mins || 0); });
+    let html = '', active = 0;
+    for (let i = 0; i < 182; i++) {
+      const iso = Store.addDaysISO(start, i);
+      if (iso > today) { html += '<span class="heat-cell ghost"></span>'; continue; }
+      const fm = focusByDay[iso] || 0, wm = woByDay[iso] || 0, dn = completionsOn(iso);
+      const score = fm + wm + dn * 15;
+      const lvl = score <= 0 ? 0 : score < 25 ? 1 : score < 60 ? 2 : score < 120 ? 3 : 4;
+      if (lvl > 0) active++;
+      html += '<span class="heat-cell l' + lvl + '" data-heat="' + iso + '" data-fm="' + fm + '" data-wm="' + wm + '" data-dn="' + dn + '" title="' + esc(Store.faDateShort(iso)) + '"></span>';
+    }
+    box.innerHTML = html;
+    const hs = $('#heatStats');
+    if (hs) hs.textContent = 'در ۶ ماه اخیر ' + Store.fn(active) + ' روز فعال داشتی؛ روی هر خانه کلیک کن تا جزئیات آن روز را ببینی.';
+    box.onclick = e => {
+      const c = e.target.closest ? e.target.closest('[data-heat]') : null;
+      if (!c) return;
+      toast(Store.faDateFull(Store.parseISO(c.dataset.heat)) + ' — تمرکز: ' + Store.fn(c.dataset.fm) + ' دقیقه · ورزش: ' + Store.fn(c.dataset.wm) + ' دقیقه · کار انجام‌شده: ' + Store.fn(c.dataset.dn));
+    };
+  }
   function renderReports() {
+    renderHeatmap();
     const sat = Store.startOfWeekSat(Store.todayISO());
     let doneWeek = 0;
     for (let i = 0; i < 7; i++) doneWeek += completionsOn(Store.addDaysISO(sat, i));
@@ -2115,22 +2152,6 @@
     const dpw = $('#dpWake'), dps = $('#dpSleep');
     if (dpw) dpw.addEventListener('change', e => { S.settings.wakeTime = e.target.value || '07:00'; Store.save(); rerenderCurrent(); });
     if (dps) dps.addEventListener('change', e => { S.settings.sleepTime = e.target.value || '23:30'; Store.save(); rerenderCurrent(); });
-    const calBtn = $('#calAddBtn');
-    if (calBtn) calBtn.addEventListener('click', () => {
-      const name = $('#calName').value.trim(), kcal = +$('#calVal').value;
-      if (!name || !(kcal > 0)) { toast('نام غذا و مقدار کالری را بنویس', { type: 'err' }); return; }
-      S.meals = S.meals || [];
-      S.meals.push({ id: Store.uid('meal'), name, kcal: Math.round(kcal), date: Store.todayISO() });
-      Store.save(); $('#calName').value = ''; $('#calVal').value = ''; rerenderCurrent();
-    });
-    const woBtn = $('#woAddBtn');
-    if (woBtn) woBtn.addEventListener('click', () => {
-      const name = $('#woName').value.trim(), mins = +$('#woMins').value;
-      if (!name || !(mins > 0)) { toast('نوع ورزش و مدت آن را بنویس', { type: 'err' }); return; }
-      S.workouts = S.workouts || [];
-      S.workouts.push({ id: Store.uid('wo'), name, mins: Math.round(mins), date: Store.todayISO() });
-      Store.save(); $('#woName').value = ''; $('#woMins').value = ''; rerenderCurrent();
-    });
     const callBtn = $('#callAddBtn');
     if (callBtn) callBtn.addEventListener('click', () => {
       const name = $('#callName').value.trim();
@@ -2186,6 +2207,8 @@
       selQty = Math.min(30, Math.max(1, +b.dataset.fpQ || 1));
       updatePicker();
     });
+    const fpRangeEl = $('#fpRange');
+    if (fpRangeEl) fpRangeEl.addEventListener('input', e => { selQty = +e.target.value; updatePicker(); });
     if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
     if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
     if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
@@ -3114,6 +3137,8 @@
     $('#fpName').textContent = selFood.name;
     $('#fpUnitKcal').textContent = Store.fn(selFood.kcal) + ' کالری / ' + selFood.unit;
     const qi = $('#fpQty'); if (qi) qi.value = selQty;
+    const frg = $('#fpRange');
+    if (frg) { if (+frg.value !== selQty) frg.value = selQty; frg.style.setProperty('--fill', ((selQty - 1) / 29 * 100).toFixed(1) + '%'); }
     const unitLbl = /^\d/.test(selFood.unit) ? 'واحد (' + selFood.unit + ')' : selFood.unit;
     $('#fpQ').textContent = 'چند ' + unitLbl + ' خوردی؟';
     const fv = $('#foodVisual');
