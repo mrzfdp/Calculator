@@ -1120,6 +1120,13 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
 #fpQty{width:88px;height:46px;border-radius:14px;border:1.5px solid var(--line-soft);background:var(--input-bg);color:var(--text);font-size:22px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none;transition:border-color .2s,box-shadow .2s}
 #fpQty:focus{border-color:var(--acc,#38bdf8);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc,#38bdf8) 25%,transparent)}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{display:none}
+
+/* ===== C15-RINGFIX2: حلقه پشت تصویر و بیرون از عکس — سینک با تصویر، هرگز روی صورت ===== */
+.wo-char .wo-prog{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);z-index:0}
+.wo-char .wo-img{position:relative;z-index:1}
+.wo-char .wo-svgwrap{position:relative;z-index:1}
+.wo-char .wo-prog-bg{stroke:rgba(125,211,252,.38);stroke-width:7}
+.wo-char .wo-prog-fg{stroke-width:4.5}
 </style>
 </head>
 <body>
@@ -5619,7 +5626,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-onimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
+    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-behindimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame call-frame"><div class="wo-char">' +

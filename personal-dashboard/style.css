@@ -1110,3 +1110,10 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
 #fpQty{width:88px;height:46px;border-radius:14px;border:1.5px solid var(--line-soft);background:var(--input-bg);color:var(--text);font-size:22px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none;transition:border-color .2s,box-shadow .2s}
 #fpQty:focus{border-color:var(--acc,#38bdf8);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc,#38bdf8) 25%,transparent)}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{display:none}
+
+/* ===== C15-RINGFIX2: حلقه پشت تصویر و بیرون از عکس — سینک با تصویر، هرگز روی صورت ===== */
+.wo-char .wo-prog{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);z-index:0}
+.wo-char .wo-img{position:relative;z-index:1}
+.wo-char .wo-svgwrap{position:relative;z-index:1}
+.wo-char .wo-prog-bg{stroke:rgba(125,211,252,.38);stroke-width:7}
+.wo-char .wo-prog-fg{stroke-width:4.5}
