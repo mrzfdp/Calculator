@@ -1,550 +1,409 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-accent="blue">
+<html lang="fa" dir="rtl" data-accent="blue" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نیم‌برا — پیشخوان</title>
+<title>برنامه‌ریز روزانه — امروز</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- ===== آیکن‌ها (SVG sprite) ===== -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></g></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.5L18 8v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M13.5 3.5V8H18"/><path d="M13.5 3.5V8H18M9.7 12.3h4.8M9.7 15.5h4.8"/></g></symbol>
-    <symbol id="i-funnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
-    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.8 19.2c.7-2.5 2.6-3.9 5.2-3.9s4.5 1.4 5.2 3.9"/><path d="M15.3 5.3a3.1 3.1 0 0 1 0 5.8"/><path d="M17.2 15.4c1.7.5 2.9 1.8 3.4 3.8"/></g></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5 12.4 8.6 16.5 10l-4.1 1.4L11 15.5 9.6 11.4 5.5 10l4.1-1.4Z"/><path d="M18.6 3v2.6M17.3 4.3h2.6M19.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 19.4c1-3 3.5-4.6 6.8-4.6s5.8 1.6 6.8 4.6"/></g></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.2A1.7 1.7 0 0 1 6.7 3.5h8.1A1.7 1.7 0 0 1 16.5 5.2V21"/><path d="M5 21h14M3 21h18"/><path d="M8.3 8h2.2M8.3 12h2.2M8.3 16h2.2M13.5 8h2.2M13.5 12h2.2M13.5 16h2.2"/></g></symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9c-1.2-2.7.4-5.5 3.2-5.5C8 5.5 9.4 6.4 12 8.5c2.6-2.1 4-3 5.8-3C20.6 5.5 22.2 8.3 21 11c-2 4.5-9 9-9 9Z"/></g></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.8 8.5 4.4L12 12.6 3.5 8.2Z"/><path d="m4.3 12.7 7.7 4 7.7-4"/><path d="m4.3 16.5 7.7 4 7.7-4"/></g></symbol>
-    <symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.4-6.2 4.3 12.4L15.7 12h5.8"/></g></symbol>
-    <symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.8 4.8 13.4h5.7L9.3 21.2l8.2-10.6h-5.7Z"/></g></symbol>
-    <symbol id="i-mega" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6v3.2c0 .5.4.9.9.9h3.4a.9.9 0 0 0 .9-.9v-3.2a.9.9 0 0 0-.9-.9H4.7a.9.9 0 0 0-.9.9Z"/><path d="m8 9.1 10.5-4.5c.6-.3 1.3.2 1.3.9v13c0 .7-.7 1.2-1.3.9L8 15.3"/><path d="M6.2 15.5v3.3c0 1 .8 1.7 1.7 1.7h.7M16.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
-    <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2"/><path d="M3 10h18"/><path d="M6.8 15.4h4"/></g></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></g></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.8H6c1.4-1.9 2-3.4 2-5.6a4 4 0 1 1 8 0c0 2.2.6 3.7 2 5.6Z"/><path d="M10 18.6a2.1 2.1 0 0 0 4 0"/></g></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.7-1.8v-2"/></g></symbol>
-    <symbol id="i-chevr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></g></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9"/><path d="M20.8 3.4v4.2h-4.2"/></g></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
-    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
-    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/></g></symbol>
-    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></g></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></g></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m0 0 5.5-5.5M4 12l5.5 5.5"/></g></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></g></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5Z"/></g></symbol>
-  </defs>
-</svg>
+<!-- ===== آیکن‌ها ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></g></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></g></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.8h17M8 3v4M16 3v4"/><rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></g></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9"/><path d="M20.8 3.4v4.2h-4.2"/></g></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.8 4.8 13.4h5.7L9.3 21.2l8.2-10.6h-5.7Z"/></g></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5Z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v3.5H6.2"/></g></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20.5h16.5"/><path d="M7.5 16.5v-5M12 16.5v-8.5M16.5 16.5v-11"/></g></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16V9H4Z"/><path d="M5.5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></g></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.8H6c1.4-1.9 2-3.4 2-5.6a4 4 0 1 1 8 0c0 2.2.6 3.7 2 5.6Z"/><path d="M10 18.6a2.1 2.1 0 0 0 4 0"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></g></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.2-1.8 4.6-3 6.2-1 1.3-1.6 2.8-1.6 4.3A4.6 4.6 0 0 0 12 18a4.6 4.6 0 0 0 4.6-4.5c0-1.7-.7-3-1.5-4.3-.3 1-1 1.8-2 2.1.3-2.8-.2-5.6-1.1-8.3Z"/></g></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5Z"/></g></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></g></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5"/><path d="M4.5 10a8 8 0 1 1-.4 4.5"/></g></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.2" r="1.5" fill="currentColor" stroke="none"/></g></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.7-1.8v-2"/></g></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5m0 0L8.2 8.3M12 4.5l3.8 3.8"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.7-1.8v-2"/></g></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></g></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></symbol>
+<symbol id="i-chevr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></g></symbol>
+<symbol id="i-chevl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></g></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-1.8 7 1.8 11 0v9c-4 1.8-7-1.8-11 0"/></g></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5a4.2 4.2 0 0 0 6 0l3-3a4.24 4.24 0 1 0-6-6l-1.7 1.7"/><path d="M13.5 10.5a4.2 4.2 0 0 0-6 0l-3 3a4.24 4.24 0 1 0 6 6l1.7-1.7"/></g></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-4.2 3.8v-3.8H4Z"/></g></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m0 0 5.5-5.5M4 12l5.5 5.5"/></g></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 5 6v5c0 4.6 3 8 7 9.5C16 19 19 15.6 19 11V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
+</defs></svg>
 
-<div class="glow glow-a"></div><div class="glow glow-b"></div><div class="glow glow-c"></div>
+<div class="glow glow-a"></div><div class="glow glow-b"></div>
 
 <div class="app">
   <!-- ===== سایدبار ===== -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-mark"><svg><use href="#i-layers"/></svg></span>
-      <span class="brand-text"><strong id="wsName">نیم‌برا</strong><small id="wsSub">فضای کاری Brightfold</small></span>
+      <span class="brand-mark"><svg><use href="#i-cal"/></svg></span>
+      <span class="brand-text"><strong id="wsName">برنامه‌ریز روزانه</strong><small id="wsSub">امروزت را مدیریت کن</small></span>
     </div>
     <nav class="nav" id="mainNav" aria-label="ناوبری اصلی">
       <span class="nav-pill" id="navPill"></span>
-      <a class="nav-item" data-route="" href="#/"><svg><use href="#i-grid"/></svg><span>پیشخوان</span></a>
-      <a class="nav-item" data-route="funnels" href="#/funnels/trial"><svg><use href="#i-funnel"/></svg><span>قیف‌ها</span></a>
-      <a class="nav-item" data-route="campaigns" href="#/campaigns"><svg><use href="#i-mega"/></svg><span>کمپین‌ها</span></a>
-      <a class="nav-item" data-route="results" href="#/campaigns/results"><svg><use href="#i-doc"/></svg><span>نتایج کمپین</span></a>
-      <a class="nav-item" data-route="cohorts" href="#/cohorts"><svg><use href="#i-layers"/></svg><span>کوهورت‌ها</span></a>
-      <a class="nav-item" data-route="insights" href="#/insights"><svg><use href="#i-sparkles"/></svg><span>بینش‌ها</span><span class="badge" id="bdInsights">۵</span></a>
-      <a class="nav-item" data-route="users" href="#/users"><svg><use href="#i-users"/></svg><span>کاربران</span></a>
-      <a class="nav-item" data-route="accounts" href="#/accounts/all"><svg><use href="#i-building"/></svg><span>کلینیک‌ها</span></a>
-      <a class="nav-item" data-route="risk" href="#/accounts/risk"><svg><use href="#i-heart"/></svg><span>در معرض خطر</span><span class="badge warn" id="bdRisk">۲۴</span></a>
-      <a class="nav-item" data-route="segments" href="#/segments"><svg><use href="#i-filter"/></svg><span>سگمنت‌ها</span></a>
-      <a class="nav-item" data-route="reports" href="#/reports"><svg><use href="#i-doc"/></svg><span>گزارش‌ها</span></a>
-      <a class="nav-item" data-route="activity" href="#/activity"><svg><use href="#i-pulse"/></svg><span>فعالیت‌ها</span></a>
-      <a class="nav-item" data-route="integrations" href="#/integrations"><svg><use href="#i-cloud"/></svg><span>یکپارچه‌سازی‌ها</span></a>
-      <a class="nav-item" data-route="automations" href="#/automations"><svg><use href="#i-zap"/></svg><span>اتوماسیون‌ها</span></a>
-      <a class="nav-item" data-route="teams" href="#/teams"><svg><use href="#i-users"/></svg><span>تیم‌ها</span></a>
+      <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
+      <a class="nav-item" data-route="calendar" href="#/calendar"><svg><use href="#i-cal"/></svg><span>تقویم</span></a>
+      <a class="nav-item" data-route="projects" href="#/projects"><svg><use href="#i-folder"/></svg><span>پروژه‌ها</span></a>
+      <a class="nav-item" data-route="habits" href="#/habits"><svg><use href="#i-repeat"/></svg><span>عادت‌ها و روتین‌ها</span></a>
+      <a class="nav-item" data-route="focus" href="#/focus"><svg><use href="#i-zap"/></svg><span>تمرکز</span></a>
+      <a class="nav-item" data-route="goals" href="#/goals"><svg><use href="#i-target"/></svg><span>اهداف</span></a>
+      <a class="nav-item" data-route="review" href="#/review"><svg><use href="#i-book"/></svg><span>مرور و ژورنال</span></a>
+      <a class="nav-item" data-route="reports" href="#/reports"><svg><use href="#i-chart"/></svg><span>گزارش‌ها</span></a>
+      <a class="nav-item" data-route="archive" href="#/archive"><svg><use href="#i-archive"/></svg><span>آرشیو</span></a>
       <a class="nav-item" data-route="settings" href="#/settings"><svg><use href="#i-gear"/></svg><span>تنظیمات</span></a>
-      <a class="nav-item" data-route="billing" href="#/billing"><svg><use href="#i-card"/></svg><span>صورتحساب</span></a>
     </nav>
     <div class="sidebar-foot">
-      <div class="goal-mini">
-        <div class="goal-mini-top"><span>هدف MRR</span><strong id="goalMiniPct">۰٪</strong></div>
-        <div class="goal-bar"><span id="goalMiniBar"></span></div>
-        <small id="goalMiniText"></small>
+      <div class="day-mini">
+        <div class="day-mini-top"><span>کارهای امروز</span><strong id="dayMiniPct">۰٪</strong></div>
+        <div class="goal-bar"><span id="dayMiniBar"></span></div>
+        <small id="dayMiniText"></small>
       </div>
     </div>
   </aside>
 
   <!-- ===== ستون اصلی ===== -->
-  <div class="main">
+  <div class="main" id="mainCol">
     <header class="topbar">
-      <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">پیشخوان</span></div>
+      <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">امروز</span></div>
       <div class="top-actions">
         <div class="searchbox">
           <svg><use href="#i-search"/></svg>
-          <input id="globalSearch" type="text" placeholder="جستجو در کلینیک‌ها، کاربران، سگمنت‌ها…" autocomplete="off">
+          <input id="globalSearch" type="text" placeholder="جستجو در کارها، پروژه‌ها، عادت‌ها… ( / )" autocomplete="off">
           <div class="search-panel pop" id="searchPanel"></div>
         </div>
+        <button class="icon-btn" id="themeBtn" aria-label="تغییر تم"><svg><use href="#i-sun" id="themeIcon"/></svg></button>
         <div class="pop-wrap">
-          <button class="icon-btn" id="bellBtn" aria-label="اعلان‌ها">
-            <svg><use href="#i-bell"/></svg><span class="dot" id="bellBadge"></span>
-          </button>
+          <button class="icon-btn" id="bellBtn" aria-label="یادآورها و هشدارها"><svg><use href="#i-bell"/></svg><span class="dot" id="bellBadge"></span></button>
           <div class="pop panel-pop" id="bellPanel">
-            <div class="pop-head"><strong>اعلان‌ها</strong><button class="link-btn" id="bellRead">خواندن همه</button></div>
+            <div class="pop-head"><strong>یادآورها و هشدارها</strong><button class="link-btn" id="bellRead">خواندن همه</button></div>
             <div id="bellList"></div>
           </div>
         </div>
-        <div class="pop-wrap">
-          <button class="primary-btn" id="newBtn"><svg><use href="#i-plus"/></svg><span>جدید</span></button>
-          <div class="pop panel-pop" id="newMenu">
-            <button data-new="clinic"><svg><use href="#i-building"/></svg> کلینیک جدید</button>
-            <button data-new="campaign"><svg><use href="#i-mega"/></svg> کمپین جدید</button>
-            <button data-new="segment"><svg><use href="#i-filter"/></svg> سگمنت جدید</button>
-            <button data-new="report"><svg><use href="#i-doc"/></svg> گزارش جدید</button>
-            <button data-new="member"><svg><use href="#i-user"/></svg> عضو جدید تیم</button>
-          </div>
-        </div>
+        <button class="icon-btn" id="lockBtn" aria-label="قفل برنامه"><svg><use href="#i-lock"/></svg></button>
+        <button class="primary-btn" id="quickTopBtn"><svg><use href="#i-plus"/></svg><span>کار جدید</span></button>
       </div>
     </header>
 
     <main class="pages" id="pages">
 
-      <!-- ===== پیشخوان ===== -->
-      <section class="page" id="page-overview">
+      <!-- ===== امروز ===== -->
+      <section class="page" id="page-today">
         <div class="page-head">
           <div>
-            <h1 id="ovGreeting">سلام</h1>
-            <p class="sub" id="ovSub"></p>
+            <h1 id="todayGreeting">سلام</h1>
+            <p class="sub" id="todayDateLine"></p>
           </div>
-          <div class="seg-switch" id="ovRange">
-            <button data-range="30d" class="on">۳۰ روز اخیر</button>
-            <button data-range="12m">۱۲ ماه اخیر</button>
-          </div>
+          <button class="ghost-btn" id="todayPlanBtn"><svg><use href="#i-zap"/></svg> برنامه‌ریزی هوشمند روز</button>
         </div>
 
-        <div class="card hero-card">
-          <div class="hero-top">
-            <div>
-              <div class="card-label">درآمد تکرارشونده ماهانه <span class="live-tag"><span class="pulse-dot"></span>زنده</span></div>
-              <div class="hero-mrr"><span id="heroMrr">۰</span><span class="delta up" id="heroDelta">↑ ۲٫۷٪</span></div>
-              <div class="muted small" id="heroArr"></div>
-            </div>
-            <div class="hero-legend">
-              <span class="legend-item"><span class="swatch" style="background:#34d399"></span>رشد جدید <strong id="heroLegendNew"></strong></span>
-              <span class="legend-item"><span class="swatch" style="background:#f87171"></span>ریزش <strong id="heroLegendChurn"></strong></span>
-            </div>
+        <div class="card summary-card" id="todaySummary"></div>
+
+        <div class="quick-add card">
+          <div class="qa-row">
+            <span class="qa-plus"><svg><use href="#i-plus"/></svg></span>
+            <input id="quickInput" type="text" placeholder="کار جدید… مثلاً: فردا ساعت ۹ جلسه با مدیر !فوری #کاری" autocomplete="off">
+            <button class="icon-btn" id="voiceBtn" aria-label="افزودن صوتی" title="ورودی صوتی"><svg><use href="#i-mic"/></svg></button>
+            <button class="primary-btn" id="quickAddBtn">افزودن</button>
           </div>
-          <div class="chart-wrap"><canvas id="heroChart"></canvas></div>
+          <div class="qa-preview" id="nlPreview"></div>
+          <p class="qa-hint muted small">امتحان کن: «هر شنبه ساعت ۸ ورزش»، «فردا ۲ ساعت مطالعه !مهم #یادگیری»، «پس‌فردا تماس با محمد @کاری»</p>
         </div>
 
-        <div class="kpi-grid">
-          <div class="card kpi"><div class="card-label">کلینیک‌های پرداخت‌کننده</div><div class="kpi-val" id="kpiPaying">۰</div><div class="kpi-note up" id="kpiPayingDelta"></div></div>
-          <div class="card kpi"><div class="card-label">حفظ درآمد خالص (NRR)</div><div class="kpi-val" id="kpiNrr">۰٪</div><div class="kpi-note" id="kpiNrrNote"></div></div>
-          <div class="card kpi"><div class="card-label">بازدید تا پرداخت</div><div class="kpi-val" id="kpiFunnel">۰٪</div><div class="kpi-note" id="kpiTrials"></div></div>
-          <div class="card kpi"><div class="card-label">کلینیک‌های در معرض خطر</div><div class="kpi-val danger" id="kpiRisk">۰</div><div class="kpi-note" id="kpiRiskNote"></div></div>
+        <div class="filters-row">
+          <div class="chip-row" id="todayFilters">
+            <button data-tf="all" class="on">همه</button>
+            <button data-tf="open">انجام‌نشده</button>
+            <button data-tf="high">فوری و مهم</button>
+            <button data-tf="done">انجام‌شده‌ها</button>
+          </div>
+          <select id="todayProjectFilter" class="sel" aria-label="فیلتر پروژه"><option value="">همه پروژه‌ها</option></select>
         </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3>درآمد بر اساس پلن</h3><span class="muted small" id="planMonth"></span></div>
-            <div id="planBars"></div>
-            <div class="movement">
-              <span>جدید <strong class="up-txt" id="moveNew"></strong></span>
-              <span>گسترش <strong class="up-txt" id="moveExp"></strong></span>
-              <span>انقباض <strong class="down-txt" id="moveCon"></strong></span>
-              <span>ریزش‌کرده <strong class="down-txt" id="moveChu"></strong></span>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h3>مسیر رسیدن به هدف MRR</h3><span class="muted small">هدف سالانه از تنظیمات</span></div>
-            <div class="goal-flex">
-              <div class="ring-wrap">
-                <svg class="ring" viewBox="0 0 120 120">
-                  <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-                  <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="52"></circle>
-                </svg>
-                <div class="ring-center"><strong id="goalPct">۰٪</strong><small>از هدف</small></div>
-              </div>
-              <ul class="goal-list">
-                <li><span>اکنون</span><strong id="goalNow"></strong></li>
-                <li><span>هنوز باید اضافه شود</span><strong id="goalLeft"></strong></li>
-                <li><span>رشد ماهانه</span><strong id="goalRate"></strong></li>
-                <li><span>زمان‌بندی رسیدن</span><strong id="goalWhen"></strong></li>
-              </ul>
-            </div>
-          </div>
+        <div id="overdueSec"></div>
+        <div class="card" id="timelineCard" hidden>
+          <div class="card-head"><h3>خط زمانی امروز</h3><span class="muted small" id="timelineMeta"></span></div>
+          <div id="timelineList"></div>
         </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3>کلینیک‌های در معرض خطر</h3><a class="link-btn" href="#/accounts/risk">مشاهده همه</a></div>
-            <p class="muted small" id="riskMiniMeta"></p>
-            <div class="table-wrap"><table class="tbl">
-              <thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>آخرین فعالیت</th><th>MRR</th></tr></thead>
-              <tbody id="riskBody"></tbody>
-            </table></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h3>فعالیت زنده</h3><span class="muted small" id="ovActMeta"></span></div>
-            <ul class="activity-list" id="ovActivityList"></ul>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h3>آزمایش‌ها بر اساس کانال</h3><span class="muted small">ماه جاری در برابر ماه قبل</span></div>
-          <div class="chart-wrap small-chart"><canvas id="ovTrialChart"></canvas></div>
-          <div class="legend-row" id="chanLegend"></div>
-        </div>
+        <div id="todayListWrap"></div>
+        <div id="todayDoneWrap"></div>
+        <div id="inboxWrap"></div>
       </section>
 
-      <!-- ===== قیف‌ها ===== -->
-      <section class="page" id="page-funnels">
-        <div class="page-head"><div><h1>قیف‌ها</h1><p class="sub" id="fnHeadMeta"></p></div></div>
-        <div class="split">
-          <aside class="card side-list"><div class="card-label">قیف‌های ذخیره‌شده</div><div id="funnelList"></div></aside>
-          <div class="card">
-            <div class="card-head"><div><h3 id="fnTitle"></h3><p class="muted small" id="fnSub"></p></div><span class="chip" id="fnOverall"></span></div>
-            <div id="fnSteps"></div>
-            <div class="leak-box" id="fnLeak"></div>
-            <h4 class="sec-title">بر اساس کانال — از شروع تا پایان</h4>
-            <div class="table-wrap"><table class="tbl">
-              <thead><tr><th>کانال</th><th>شروع</th><th>پایان</th><th>تبدیل</th><th></th></tr></thead>
-              <tbody id="fnChanBody"></tbody>
-            </table></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== کمپین‌ها (بورد) ===== -->
-      <section class="page" id="page-campaigns">
+      <!-- ===== تقویم ===== -->
+      <section class="page" id="page-calendar">
         <div class="page-head">
-          <div><h1>کمپین‌ها</h1><p class="sub" id="campHeadMeta"></p></div>
-          <button class="primary-btn" id="campAddBtn"><svg><use href="#i-plus"/></svg> کمپین جدید</button>
-        </div>
-        <div class="board" id="campBoard"></div>
-      </section>
-
-      <!-- ===== نتایج کمپین ===== -->
-      <section class="page" id="page-results">
-        <div class="page-head"><div><h1>نتایج کمپین‌ها</h1><p class="sub">عملکرد کمپین‌های این فصل</p></div></div>
-        <div class="card">
-          <div class="card-head"><h3 id="resTitle"></h3><span class="muted small">قیف کمپین انتخاب‌شده</span></div>
-          <div class="res-stats" id="resStats"></div>
-          <div id="resFunnel"></div>
-        </div>
-        <div class="grid-2">
-          <div class="card"><div class="card-head"><h3>درآمد بر اساس کمپین</h3></div><div class="chart-wrap small-chart"><canvas id="resChart"></canvas></div></div>
-          <div class="card">
-            <div class="card-head"><h3>همه کمپین‌های این فصل</h3><span class="muted small">برای دیدن قیف، روی ردیف کلیک کن</span></div>
-            <div class="table-wrap"><table class="tbl">
-              <thead><tr><th>کمپین</th><th>کانال</th><th>ارسال</th><th>باز شده</th><th>کلیک</th><th>تبدیل</th><th>درآمد</th></tr></thead>
-              <tbody id="resBody"></tbody>
-            </table></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== کوهورت‌ها ===== -->
-      <section class="page" id="page-cohorts">
-        <div class="page-head"><div><h1>کوهورت‌ها</h1><p class="sub" id="cohHeadMeta"></p></div></div>
-        <div class="kpi-grid four">
-          <div class="card kpi"><div class="card-label">ماه ۱</div><div class="kpi-val" id="cohM1"></div><div class="kpi-note">بعد از اولین تمدید</div></div>
-          <div class="card kpi"><div class="card-label">ماه ۶</div><div class="kpi-val" id="cohM6"></div><div class="kpi-note">نیم سال بعد</div></div>
-          <div class="card kpi"><div class="card-label">ماه ۱۲</div><div class="kpi-val" id="cohM12"></div><div class="kpi-note" id="cohM12Note"></div></div>
-          <div class="card kpi"><div class="card-label">قوی‌ترین شروع</div><div class="kpi-val" id="cohStrong"></div><div class="kpi-note" id="cohStrongNote"></div></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>کلینیک‌هایی که هنوز پرداخت می‌کنند</h3><span class="muted small">ردیف‌ها ماه ثبت‌نام، ستون‌ها ماه‌های سپری‌شده — روی ردیف کلیک کن</span></div>
-          <div class="table-wrap"><div id="cohMatrix"></div></div>
-        </div>
-        <div class="grid-2">
-          <div class="card"><div class="card-head"><h3>فوریه ۲۰۲۶ در برابر میانگین</h3></div><div class="chart-wrap small-chart"><canvas id="cohChart"></canvas></div></div>
-          <div class="card" id="cohRead"></div>
-        </div>
-      </section>
-
-      <!-- ===== بینش‌ها ===== -->
-      <section class="page" id="page-insights">
-        <div class="page-head">
-          <div><h1>بینش‌ها</h1><p class="sub" id="insHeadMeta"></p></div>
-          <button class="ghost-btn" id="insRestoreBtn" hidden><svg><use href="#i-refresh"/></svg> بازگردانی بینش‌های حذف‌شده</button>
-        </div>
-        <div class="insights-grid" id="insList"></div>
-      </section>
-
-      <!-- ===== کاربران ===== -->
-      <section class="page" id="page-users">
-        <div class="page-head"><div><h1>کاربران</h1><p class="sub" id="usersMeta"></p></div>
-          <button class="ghost-btn" id="usersExport"><svg><use href="#i-download"/></svg> خروجی CSV</button></div>
-        <div class="card">
-          <div class="card-head">
-            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="usersSearch" type="text" placeholder="جستجوی نام یا کلینیک…"></div>
-            <span class="muted small" id="usersCount"></span>
-          </div>
-          <div class="table-wrap"><table class="tbl">
-            <thead><tr><th>کاربر</th><th>کلینیک</th><th>نقش</th><th>وضعیت</th><th>آخرین ورود</th><th>جلسات</th></tr></thead>
-            <tbody id="usersBody"></tbody>
-          </table></div>
-          <button class="ghost-btn wide" id="usersMore">نمایش بیشتر</button>
-        </div>
-      </section>
-
-      <!-- ===== کلینیک‌ها / در معرض خطر ===== -->
-      <section class="page" id="page-accounts">
-        <div class="page-head">
-          <div><h1 id="accTitle">همه کلینیک‌ها</h1><p class="sub" id="accMeta"></p></div>
-          <button class="primary-btn" id="accAddBtn"><svg><use href="#i-plus"/></svg> کلینیک جدید</button>
-        </div>
-        <div class="card">
-          <div class="card-head wrap">
-            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="accSearch" type="text" placeholder="جستجوی نام کلینیک یا مالک…"></div>
-            <select id="accPlan" class="sel">
-              <option value="">همه پلن‌ها</option><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option>
-            </select>
-            <select id="accStatus" class="sel">
-              <option value="">همه وضعیت‌ها</option><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option>
-            </select>
-            <button class="ghost-btn" id="accExport"><svg><use href="#i-download"/></svg> CSV</button>
-          </div>
-          <div class="table-wrap"><table class="tbl">
-            <thead><tr><th>کلینیک</th><th>پلن</th><th>صندلی</th><th>سلامت</th><th>استفاده</th><th>مالک</th><th>وضعیت</th><th>MRR</th><th></th></tr></thead>
-            <tbody id="accBody"></tbody>
-          </table></div>
-          <div class="table-foot"><span class="muted small" id="accCount"></span><button class="ghost-btn" id="accMore">نمایش بیشتر</button></div>
-        </div>
-      </section>
-
-      <!-- ===== سگمنت‌ها ===== -->
-      <section class="page" id="page-segments">
-        <div class="page-head">
-          <div><h1>سگمنت‌ها</h1><p class="sub" id="segHeadMeta"></p></div>
-          <a class="primary-btn" href="#/segments/new"><svg><use href="#i-plus"/></svg> سگمنت جدید</a>
-        </div>
-        <div class="seg-grid" id="segList"></div>
-      </section>
-
-      <section class="page" id="page-segnew">
-        <div class="page-head"><div><h1>سگمنت جدید</h1><p class="sub">همه قواعد باید برقرار باشند؛ پاسخ لحظه‌ای به‌روز می‌شود</p></div></div>
-        <div class="grid-2 builder">
-          <div class="card">
-            <label class="fld"><span>نام سگمنت</span><input id="segName" type="text" placeholder="مثلاً: کلینیک‌های در معرض خطر"></label>
-            <label class="fld"><span>توضیح</span><input id="segDesc" type="text" placeholder="این گروه چه ویژگی‌ای دارد؟"></label>
-            <div class="card-label" style="margin-top:14px">قواعد</div>
-            <div id="segRules"></div>
-            <button class="ghost-btn" id="segAddRule"><svg><use href="#i-plus"/></svg> افزودن قاعده</button>
-            <div class="builder-actions">
-              <button class="primary-btn" id="segSaveBtn"><svg><use href="#i-check"/></svg> ذخیره سگمنت</button>
-              <a class="ghost-btn" href="#/segments">انصراف</a>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-label">کلینیک‌های منطبق</div>
-            <div class="big-num" id="segCount">۰</div>
-            <div class="muted" id="segMrr"></div>
-            <div class="rules-summary" id="segSummary"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="page" id="page-segdetail">
-        <div class="page-head">
-          <div><h1 id="segdTitle"></h1><p class="sub" id="segdDesc"></p></div>
+          <div><h1>تقویم</h1><p class="sub" id="calSub">کارها را بکش و روی روزها رها کن تا جابه‌جا شوند</p></div>
           <div class="head-actions">
-            <button class="ghost-btn" id="segdExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
-            <button class="danger-btn" id="segdDelete"><svg><use href="#i-trash"/></svg> حذف سگمنت</button>
+            <div class="seg-switch" id="calViewBtns">
+              <button data-cv="month" class="on">ماه</button>
+              <button data-cv="week">هفته</button>
+              <button data-cv="agenda">آژندا</button>
+            </div>
+            <button class="ghost-btn" id="calPrev"><svg><use href="#i-chevr"/></svg></button>
+            <button class="ghost-btn" id="calTodayBtn">امروز</button>
+            <button class="ghost-btn" id="calNext"><svg style="transform:scaleX(-1)"><use href="#i-chevr"/></svg></button>
           </div>
         </div>
-        <div class="card"><div class="card-head"><h3>قواعد — همه باید برقرار باشند</h3></div><div id="segdRules" class="rules-summary"></div></div>
+        <div id="calMonthWrap" class="card">
+          <div class="card-head"><h3 id="calTitle"></h3><span class="muted small" id="calMeta"></span></div>
+          <div class="cal-weekdays" id="calWeekdays"></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div id="calWeekWrap" class="card" hidden><div class="week-grid" id="calWeek"></div></div>
+        <div id="calAgendaWrap" class="card" hidden><div id="calAgenda"></div></div>
+        <div class="card" id="calDayPanel">
+          <div class="card-head"><h3 id="calDayTitle">یک روز را انتخاب کن</h3><span class="muted small" id="calDayMeta"></span></div>
+          <div id="calConflict"></div>
+          <div id="calDayList"></div>
+        </div>
+      </section>
+
+      <!-- ===== پروژه‌ها ===== -->
+      <section class="page" id="page-projects">
+        <div class="page-head">
+          <div><h1>پروژه‌ها</h1><p class="sub" id="projHeadMeta"></p></div>
+          <button class="primary-btn" id="projAddBtn"><svg><use href="#i-plus"/></svg> پروژه جدید</button>
+        </div>
+        <div class="seg-grid" id="projGrid"></div>
+        <div class="card" id="projTasksWrap" hidden>
+          <div class="card-head"><h3 id="projTasksTitle"></h3><span class="muted small" id="projTasksMeta"></span></div>
+          <div id="projTasksList"></div>
+        </div>
+      </section>
+
+      <!-- ===== عادت‌ها و روتین‌ها ===== -->
+      <section class="page" id="page-habits">
+        <div class="page-head">
+          <div><h1>عادت‌ها و روتین‌ها</h1><p class="sub" id="habitHeadMeta"></p></div>
+          <button class="primary-btn" id="habitAddBtn"><svg><use href="#i-plus"/></svg> عادت جدید</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>عادت‌های امروز</h3><span class="muted small" id="habitTodayMeta"></span></div>
+          <div id="habitTodayList"></div>
+        </div>
+        <div class="grid-2" id="routinesWrap"></div>
+        <h4 class="sec-title">همه عادت‌ها</h4>
+        <div class="seg-grid" id="habitGrid"></div>
+      </section>
+
+      <!-- ===== تمرکز ===== -->
+      <section class="page" id="page-focus">
+        <div class="page-head"><div><h1>تمرکز</h1><p class="sub" id="focusHeadMeta">پومودورو و تایمر تمرکز — حواس‌پرتی‌ها را ثبت کن تا الگوها دیده شوند</p></div></div>
         <div class="grid-2">
-          <div class="card"><div class="card-head"><h3>اندازه در ۱۲ ماه اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="segdChart"></canvas></div></div>
-          <div class="card"><div class="card-head"><h3>کلینیک‌ها</h3><span class="muted small">بزرگ‌ترین‌ها اول</span></div>
-            <div class="table-wrap"><table class="tbl"><thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>MRR</th></tr></thead><tbody id="segdBody"></tbody></table></div>
+          <div class="card focus-card">
+            <div class="seg-switch center" id="focusModeTabs">
+              <button data-mode="pomo" class="on">پومودورو</button>
+              <button data-mode="short">استراحت کوتاه</button>
+              <button data-mode="long">استراحت بلند</button>
+              <button data-mode="free">تمرکز آزاد</button>
+            </div>
+            <div class="pomo-wrap">
+              <svg class="pomo-ring" viewBox="0 0 220 220">
+                <circle class="pomo-bg" cx="110" cy="110" r="98"></circle>
+                <circle class="pomo-fg" id="focusRingFg" cx="110" cy="110" r="98"></circle>
+              </svg>
+              <div class="pomo-center">
+                <div class="pomo-time" id="focusTime">۲۵:۰۰</div>
+                <div class="muted small" id="focusStateLabel">آماده شروع</div>
+                <div class="muted small" id="focusTaskLabel"></div>
+              </div>
+            </div>
+            <div class="focus-controls">
+              <label class="fld inline-fld"><span>مدت (دقیقه)</span>
+                <select id="focusDurSel" class="sel"><option value="15">۱۵</option><option value="25" selected>۲۵</option><option value="45">۴۵</option><option value="50">۵۰</option><option value="90">۹۰</option></select></label>
+              <label class="fld inline-fld grow"><span>تمرکز روی کار</span><select id="focusTaskSel" class="sel"><option value="">بدون کار مشخص</option></select></label>
+            </div>
+            <div class="focus-btns">
+              <button class="primary-btn big" id="focusStartBtn"><svg><use href="#i-play"/></svg> شروع تمرکز</button>
+              <button class="ghost-btn" id="focusPauseBtn" hidden><svg><use href="#i-pause"/></svg> مکث</button>
+              <button class="ghost-btn" id="focusResetBtn"><svg><use href="#i-reset"/></svg> بازنشانی</button>
+            </div>
+            <label class="fld check-fld"><input type="checkbox" id="focusModeToggle"> <span>حالت تمرکز (پنهان‌کردن ناوبری و اعلان‌های درون‌برنامه‌ای)</span></label>
+            <div class="muted small" id="focusTodayTotal"></div>
           </div>
+          <div>
+            <div class="card">
+              <div class="card-head"><h3>ثبت حواس‌پرتی</h3></div>
+              <div class="qa-row">
+                <input id="distractInput" type="text" placeholder="چی حواست را پرت کرد؟">
+                <button class="ghost-btn" id="distractAdd">ثبت</button>
+              </div>
+              <ul class="mini-list" id="distractList"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>جلسات امروز</h3></div>
+              <ul class="activity-list" id="focusHistory"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== اهداف ===== -->
+      <section class="page" id="page-goals">
+        <div class="page-head"><div><h1>اهداف</h1><p class="sub">کارها را در ویرایش هر کار به هدف وصل کن؛ پیشرفت خودکار شمرده می‌شود</p></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>هدف جدید</h3>
+            <label class="fld"><span>عنوان هدف</span><input id="gTitle" type="text" placeholder="مثلاً: ۲۰ ساعت مطالعه در هفته"></label>
+            <div class="fld-row">
+              <label class="fld"><span>بازه</span><select id="gPeriod" class="sel full"><option value="daily">روزانه</option><option value="weekly" selected>هفتگی</option><option value="monthly">ماهانه</option></select></label>
+              <label class="fld"><span>هدف عددی</span><input id="gTarget" type="number" min="1" value="10"></label>
+            </div>
+            <label class="fld"><span>واحد</span><input id="gUnit" type="text" placeholder="کار / ساعت / جلسه"></label>
+            <button class="primary-btn" id="gAddBtn"><svg><use href="#i-plus"/></svg> افزودن هدف</button>
+          </div>
+          <div id="goalGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== مرور و ژورنال ===== -->
+      <section class="page" id="page-review">
+        <div class="page-head">
+          <div><h1>مرور و ژورنال</h1><p class="sub">پایان روز، چند دقیقه برای مرور — چه چیزی خوب پیش رفت؟ چه چیزی مانع شد؟</p></div>
+          <div class="head-actions">
+            <input type="date" id="revDate" class="sel" style="height:38px">
+            <button class="ghost-btn" id="planNextWeekBtn"><svg><use href="#i-arrow"/></svg> برنامه‌ریزی هفته آینده</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 id="revDayTitle">ژورنال امروز</h3><span class="muted small" id="revDayMeta"></span></div>
+          <label class="fld"><span>چه چیزی خوب پیش رفت؟</span><textarea id="revWins" rows="3" placeholder="دستاوردهای امروز…"></textarea><button class="mini-btn" data-nt="wins">+ تبدیل خط اول به کار</button></label>
+          <label class="fld"><span>چه چیزی مانع شد؟</span><textarea id="revBlockers" rows="3" placeholder="موانع و حواس‌پرتی‌ها…"></textarea><button class="mini-btn" data-nt="blockers">+ تبدیل خط اول به کار</button></label>
+          <label class="fld"><span>یادداشت شخصی</span><textarea id="revNotes" rows="3" placeholder="هر بازتاب دیگری…"></textarea><button class="mini-btn" data-nt="notes">+ تبدیل خط اول به کار</button></label>
+          <div class="fld-row">
+            <label class="fld"><span>حس کلی روز</span>
+              <select id="revMood" class="sel full"><option value="">—</option><option>عالی</option><option>خوب</option><option>معمولی</option><option>سخت</option><option>بد</option></select></label>
+            <div class="fld"><span>&nbsp;</span><button class="primary-btn" id="revSave"><svg><use href="#i-check"/></svg> ذخیره مرور</button></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>خلاصه هفته جاری</h3></div><div id="weekStats"></div></div>
+          <div class="card"><div class="card-head"><h3>مرورهای گذشته</h3></div><div id="revEntries"></div></div>
         </div>
       </section>
 
       <!-- ===== گزارش‌ها ===== -->
       <section class="page" id="page-reports">
+        <div class="page-head"><div><h1>گزارش‌ها و تحلیل</h1><p class="sub">روند تکمیل، زمان صرف‌شده، تمرکز و ساعت‌های پربازده تو</p></div>
+          <button class="ghost-btn" id="repExport"><svg><use href="#i-download"/></svg> خروجی گزارش (CSV)</button></div>
+        <div class="kpi-grid" id="repCards"></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>روند تکمیل کارها — ۱۴ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>دقایق تمرکز — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repFocusChart"></canvas></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>زمان صرف‌شده به تفکیک پروژه</h3></div><div id="repProjects"></div></div>
+          <div class="card"><div class="card-head"><h3>ساعت‌های پربازده و پایبندی عادت‌ها</h3></div><div id="repHours"></div><div id="repHabits"></div></div>
+        </div>
+      </section>
+
+      <!-- ===== آرشیو ===== -->
+      <section class="page" id="page-archive">
         <div class="page-head">
-          <div><h1>گزارش‌ها</h1><p class="sub" id="repHeadMeta"></p></div>
-          <a class="primary-btn" href="#/reports/builder"><svg><use href="#i-plus"/></svg> گزارش جدید</a>
+          <div><h1>آرشیو</h1><p class="sub">کارهای انجام‌شده و بایگانی‌شده — قابل بازیابی</p></div>
+          <button class="danger-btn" id="archClear"><svg><use href="#i-trash"/></svg> خالی‌کردن کامل آرشیو</button>
         </div>
-        <div class="card"><div class="table-wrap"><table class="tbl">
-          <thead><tr><th>گزارش</th><th>معیار</th><th>گروه‌بندی</th><th>زمان‌بندی ارسال</th><th>آخرین اجرا</th><th></th></tr></thead>
-          <tbody id="repBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-repbuilder">
-        <div class="page-head"><div><h1>سازنده گزارش</h1><p class="sub" id="repBuilderMeta"></p></div></div>
-        <div class="grid-2 builder">
-          <div class="card">
-            <label class="fld"><span>نام گزارش</span><input id="repName" type="text" placeholder="مثلاً: MRR ماه اکتبر بر اساس پلن"></label>
-            <label class="fld"><span>معیار</span>
-              <select id="repMetric" class="sel full">
-                <option value="mrr">درآمد تکرارشونده (MRR)</option>
-                <option value="clinics">تعداد کلینیک‌ها</option>
-                <option value="trials">آزمایش‌های جدید</option>
-                <option value="risk">کلینیک‌های در معرض خطر</option>
-              </select></label>
-            <label class="fld"><span>گروه‌بندی بر اساس</span>
-              <select id="repGroup" class="sel full">
-                <option value="plan">پلن</option>
-                <option value="channel">کانال</option>
-                <option value="status">وضعیت کلینیک</option>
-              </select></label>
-            <label class="fld"><span>زمان‌بندی ارسال</span>
-              <select id="repSched" class="sel full">
-                <option value="manual">دستی</option>
-                <option value="weekly">هفتگی (دوشنبه)</option>
-                <option value="monthly">ماهانه (روز اول)</option>
-              </select></label>
-            <div class="builder-actions">
-              <button class="primary-btn" id="repSaveBtn"><svg><use href="#i-check"/></svg> ذخیره گزارش</button>
-              <button class="ghost-btn" id="repDeleteBtn" hidden><svg><use href="#i-trash"/></svg> حذف</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-label">پیش‌نمایش زنده</div>
-            <h3 id="repPreviewTitle"></h3>
-            <div class="big-num" id="repPreviewVal"></div>
-            <div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div>
-            <div id="repBreakdown" class="rules-summary"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== فعالیت‌ها ===== -->
-      <section class="page" id="page-activity">
-        <div class="page-head">
-          <div><h1>فعالیت‌ها</h1><p class="sub" id="actHeadMeta"></p></div>
-          <button class="ghost-btn" id="actExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
-        </div>
-        <div class="chip-row" id="actFilters"></div>
-        <div class="card">
-          <div class="card-head"><h3>همه رویدادها</h3><span class="muted small" id="actCount"></span></div>
-          <ul class="activity-list full" id="actList"></ul>
-          <button class="ghost-btn wide" id="actMore">نمایش بیشتر</button>
-        </div>
-      </section>
-
-      <!-- ===== یکپارچه‌سازی‌ها ===== -->
-      <section class="page" id="page-integrations">
-        <div class="page-head"><div><h1>یکپارچه‌سازی‌ها</h1><p class="sub" id="intHeadMeta"></p></div></div>
-        <h4 class="sec-title">متصل‌شده</h4>
-        <div class="seg-grid" id="intConn"></div>
-        <h4 class="sec-title">در دسترس</h4>
-        <div class="seg-grid" id="intAvail"></div>
-      </section>
-
-      <!-- ===== اتوماسیون‌ها ===== -->
-      <section class="page" id="page-automations">
-        <div class="page-head"><div><h1>اتوماسیون‌ها</h1><p class="sub" id="autoHeadMeta"></p></div></div>
-        <div class="card"><div class="table-wrap"><table class="tbl">
-          <thead><tr><th>ورک‌فلو</th><th>اجراها</th><th>رسیدن به هدف</th><th>آخرین اجرا</th><th>وضعیت</th><th></th></tr></thead>
-          <tbody id="autoBody"></tbody>
-        </table></div></div>
-      </section>
-
-      <section class="page" id="page-autodetail">
-        <div class="page-head">
-          <div><h1 id="autoTitle"></h1><p class="sub" id="autoMeta"></p></div>
-          <button class="ghost-btn" id="autoToggleBtn"></button>
-        </div>
-        <div class="card"><div class="card-head"><h3>جریان اجرا</h3></div><div id="autoFlow" class="flow"></div></div>
-      </section>
-
-      <!-- ===== تیم‌ها ===== -->
-      <section class="page" id="page-teams">
-        <div class="page-head">
-          <div><h1>تیم‌ها</h1><p class="sub" id="teamHeadMeta"></p></div>
-          <button class="primary-btn" id="memberAddBtn"><svg><use href="#i-plus"/></svg> افزودن عضو</button>
-        </div>
-        <div id="teamGroups"></div>
+        <div class="card"><div id="archList"></div></div>
       </section>
 
       <!-- ===== تنظیمات ===== -->
       <section class="page" id="page-settings">
-        <div class="page-head"><div><h1>تنظیمات</h1><p class="sub">تغییرات بلافاصله اعمال و ذخیره می‌شوند</p></div></div>
+        <div class="page-head"><div><h1>تنظیمات</h1><p class="sub">شخصی‌سازی، امنیت و داده‌ها — همه تغییرات خودکار ذخیره می‌شوند</p></div></div>
         <div class="grid-2">
           <div class="card">
-            <h3>شرکت</h3><p class="muted small">نحوه نمایش Brightfold در گزارش‌ها و خروجی‌ها</p>
-            <label class="fld"><span>نام فضای کاری</span><input id="setWs" type="text"></label>
-            <label class="fld"><span>نام حقوقی</span><input id="setLegal" type="text"></label>
-            <label class="fld"><span>وب‌سایت</span><input id="setWeb" type="text" dir="ltr"></label>
-            <label class="fld"><span>نام مدیر</span><input id="setUser" type="text"></label>
-          </div>
-          <div class="card">
-            <h3>گزارش‌گیری</h3><p class="muted small">پول، تقویم و هدف سالانه</p>
-            <label class="fld"><span>واحد پول</span>
-              <select id="setCurrency" class="sel full">
-                <option value="دلار">دلار ($)</option>
-                <option value="تومان">تومان</option>
-                <option value="یورو">یورو (€)</option>
-              </select></label>
-            <label class="fld"><span>شروع سال مالی (ماه)</span><select id="setFiscal" class="sel full"></select></label>
-            <label class="fld"><span>منطقه زمانی</span>
-              <select id="setTz" class="sel full">
-                <option value="Asia/Tehran">تهران</option>
-                <option value="Europe/Berlin">برلین</option>
-                <option value="UTC">UTC</option>
-                <option value="America/New_York">نیویورک</option>
-              </select></label>
-            <label class="fld"><span>هدف MRR سالانه</span><input id="setGoal" type="number" min="0" step="500"></label>
+            <h3>ظاهر و تجربه</h3>
+            <label class="fld"><span>تم</span>
+              <select id="setTheme" class="sel full"><option value="system">سیستم</option><option value="dark">تیره</option><option value="light">روشن</option></select></label>
+            <label class="fld"><span>اندازه فونت</span>
+              <select id="setFontSize" class="sel full"><option value="s">کوچک</option><option value="m">متوسط</option><option value="l">بزرگ</option></select></label>
             <div class="fld"><span>رنگ تم</span>
-              <div class="accent-row" id="accentRow">
+              <div class="accent-row" id="setAccentRow">
                 <button data-accent="blue" class="accent-dot blue" aria-label="آبی"></button>
                 <button data-accent="teal" class="accent-dot teal" aria-label="سبزآبی"></button>
                 <button data-accent="violet" class="accent-dot violet" aria-label="بنفش"></button>
-              </div>
+              </div></div>
+            <label class="fld"><span>نمای پیش‌فرض هنگام بازشدن</span>
+              <select id="setDefaultView" class="sel full">
+                <option value="today">امروز</option><option value="calendar">تقویم</option><option value="habits">عادت‌ها</option><option value="focus">تمرکز</option>
+              </select></label>
+            <label class="fld"><span>نام کاربر (برای سلام امروز)</span><input id="setUser" type="text"></label>
+          </div>
+          <div class="card">
+            <h3>ساعت کاری و زمان‌بندی</h3>
+            <div class="fld-row">
+              <label class="fld"><span>شروع روز کاری</span><input id="setWorkStart" type="time"></label>
+              <label class="fld"><span>پایان روز کاری</span><input id="setWorkEnd" type="time"></label>
             </div>
+            <label class="fld"><span>منطقه زمانی</span>
+              <select id="setTz" class="sel full">
+                <option value="Asia/Tehran">تهران</option><option value="Europe/Berlin">برلین</option><option value="UTC">UTC</option><option value="America/New_York">نیویورک</option>
+              </select></label>
+            <label class="fld"><span>قالب روزانه آماده (روتین صبح پیش‌فرض)</span><select id="setDayTemplate" class="sel full"></select></label>
+            <label class="fld check-fld"><input type="checkbox" id="setMorningSummary"> <span>خلاصه صبحگاهی هنگام بازشدن امروز نمایش داده شود</span></label>
+            <label class="fld check-fld"><input type="checkbox" id="setNotifications"> <span>اجازه اعلان‌های مرورگر برای یادآورها</span></label>
           </div>
         </div>
-        <div class="card danger-zone">
-          <h3>داده‌های شما</h3>
-          <p class="muted small">همه اطلاعات واردشده در مرورگر خودتان ذخیره می‌شود. می‌توانید نسخه پشتیبان بگیرید یا همه‌چیز را به حالت اولیه برگردانید.</p>
-          <div class="head-actions">
-            <button class="ghost-btn" id="dataExport"><svg><use href="#i-download"/></svg> دریافت نسخه پشتیبان (JSON)</button>
-            <button class="danger-btn" id="dataReset"><svg><use href="#i-refresh"/></svg> بازنشانی همه داده‌ها</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== صورتحساب ===== -->
-      <section class="page" id="page-billing">
-        <div class="page-head"><div><h1>صورتحساب</h1><p class="sub" id="billHeadMeta"></p></div></div>
         <div class="grid-2">
           <div class="card">
-            <div class="card-label">پلن فعلی</div>
-            <h3><span id="billPlanName"></span> <span class="muted" id="billPlanPrice"></span></h3>
-            <ul class="checklist" id="billFeatures"></ul>
-            <label class="fld"><span>تغییر پلن</span>
-              <select id="planSelect" class="sel full">
-                <option value="growth">رشد — ۱۴۹ دلار/ماه</option>
-                <option value="scale">مقیاس — ۳۴۴ دلار/ماه</option>
-                <option value="enterprise">سازمانی — ۹۹۰ دلار/ماه</option>
-              </select></label>
-            <div class="invoice-box" id="billNext"></div>
+            <h3><svg style="width:17px;height:17px;vertical-align:-3px"><use href="#i-shield"/></svg> امنیت و قفل</h3>
+            <p class="muted small">با قفل پین، هر بار بازشدن برنامه نیاز به رمز دارد. پین روی دستگاه شما هش می‌شود و هیچ‌جا ارسال نمی‌شود.</p>
+            <label class="fld" id="pinCurWrap" hidden><span>پین فعلی</span><input id="pinCurrent" type="password" inputmode="numeric" autocomplete="off"></label>
+            <label class="fld"><span>پین جدید (حداقل ۴ رقم)</span><input id="pinNew" type="password" inputmode="numeric" autocomplete="off"></label>
+            <div class="head-actions">
+              <button class="primary-btn" id="pinSetBtn"><svg><use href="#i-lock"/></svg> تنظیم / تغییر پین</button>
+              <button class="ghost-btn" id="pinRemoveBtn" hidden>حذف قفل</button>
+              <button class="ghost-btn" id="lockNowBtn"><svg><use href="#i-lock"/></svg> قفل فوری</button>
+            </div>
+            <div class="fld" style="margin-top:16px"><span>وب‌هوک (هنگام تکمیل کار، یک درخواست POST با جزئیات کار ارسال می‌شود)</span>
+              <div class="qa-row"><input id="webhookInput" type="url" dir="ltr" placeholder="https://…"><button class="ghost-btn" id="webhookSave">ذخیره</button></div></div>
           </div>
           <div class="card">
-            <h3>مصرف این ماه</h3><p class="muted small">۱ تا ۳۱ ماه جاری • اول ماه بعد بازنشانی می‌شود</p>
-            <div id="billUsage"></div>
-            <div class="card-box">
-              <div class="card-brand">VISA •••• ۴۴۱۷</div>
-              <div class="muted small">دارنده: <span id="billHolder"></span> • انقضا ۰۸/۲۸</div>
-              <div class="muted small">شارژ در روز اول هر ماه</div>
+            <h3>داده‌ها، پشتیبان و همگام‌سازی</h3>
+            <p class="muted small">داده‌ها روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). برای جابه‌جایی بین دستگاه‌ها از خروجی/ورودی استفاده کن. پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
+            <div class="muted small" id="backupInfo" style="margin:8px 0"></div>
+            <div class="head-actions" style="margin-bottom:12px">
+              <button class="ghost-btn" id="dataExport"><svg><use href="#i-download"/></svg> خروجی کامل (JSON)</button>
+              <label class="ghost-btn file-label"><svg><use href="#i-upload"/></svg> ورود داده<input type="file" id="dataImport" accept=".json,application/json" hidden></label>
+              <button class="ghost-btn" id="backupRestore"><svg><use href="#i-reset"/></svg> بازیابی آخرین پشتیبان</button>
+            </div>
+            <div class="head-actions">
+              <button class="ghost-btn" id="icsExport"><svg><use href="#i-download"/></svg> خروجی تقویم (ICS)</button>
+              <label class="ghost-btn file-label"><svg><use href="#i-upload"/></svg> ورود تقویم (ICS)<input type="file" id="icsImport" accept=".ics,text/calendar" hidden></label>
+            </div>
+            <div class="danger-zone-box">
+              <h4 style="margin:16px 0 6px;color:var(--red)">منطقه خطر</h4>
+              <p class="muted small" style="margin:0 0 10px">حذف همه داده‌ها و بازگشت به حالت اولیه</p>
+              <button class="danger-btn" id="dataDelete"><svg><use href="#i-trash"/></svg> حذف همه داده‌ها</button>
             </div>
           </div>
+        </div>
+        <div class="card">
+          <h3>میانبرهای کیبورد</h3>
+          <div class="shortcut-grid" id="shortcutList"></div>
         </div>
       </section>
 
@@ -552,31 +411,87 @@
   </div>
 </div>
 
-<!-- ===== دراور جزئیات/ویرایش کلینیک ===== -->
+<!-- ===== دراور ویرایش کار ===== -->
 <div class="overlay" id="drawerWrap" hidden>
-  <div class="drawer" id="drawer" role="dialog" aria-modal="true">
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="ویرایش کار">
     <div class="drawer-head">
-      <h3 id="drawerTitle">کلینیک</h3>
-      <button class="icon-btn" id="dClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button>
-    </div>
-    <div class="drawer-health" id="dHealthBox"></div>
-    <form id="drawerForm">
-      <label class="fld"><span>نام کلینیک</span><input id="dName" type="text" required></label>
-      <label class="fld"><span>پلن</span>
-        <select id="dPlan" class="sel full"><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option></select></label>
-      <label class="fld"><span>وضعیت</span>
-        <select id="dStatus" class="sel full"><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option></select></label>
-      <label class="fld"><span>مالک حساب</span><input id="dOwner" type="text"></label>
-      <div class="fld-row">
-        <label class="fld"><span>تعداد صندلی</span><input id="dSeats" type="number" min="1" max="500"></label>
-        <label class="fld"><span>MRR ماهانه (<span class="cur-name">دلار</span>)</span><input id="dMrr" type="number" min="0" step="1"></label>
+      <h3 id="drawerTitle">کار جدید</h3>
+      <div class="head-actions">
+        <button class="ghost-btn" id="tFocusBtn"><svg><use href="#i-zap"/></svg> تمرکز روی این کار</button>
+        <button class="icon-btn" id="tClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button>
       </div>
-      <label class="fld"><span>امتیاز سلامت: <strong id="dHealthVal"></strong></span>
-        <input id="dHealth" type="range" min="0" max="100" step="1"></label>
-      <label class="fld"><span>شهر</span><input id="dCity" type="text"></label>
+    </div>
+    <form id="drawerForm">
+      <label class="fld"><span>عنوان کار *</span><input id="tTitle" type="text" required placeholder="عنوان کار"></label>
+      <label class="fld"><span>یادداشت</span><textarea id="tNotes" rows="2" placeholder="جزئیات، لینک‌ها، هر چیزی…"></textarea></label>
+      <div class="fld-row">
+        <label class="fld"><span>پروژه</span><select id="tProject" class="sel full"></select></label>
+        <label class="fld"><span>واگذار شده به</span><input id="tAssignee" type="text" placeholder="نام شخص (اختیاری)"></label>
+      </div>
+      <label class="fld"><span>برچسب‌ها (با ویرگول جدا کن)</span><input id="tTags" type="text" placeholder="کاری، فوری، خانه…"></label>
+      <div class="fld"><span>اولویت (ماتریس آیزنهاور)</span>
+        <div class="prio-grid" id="tPriority">
+          <label><input type="radio" name="tprio" value="1"><span class="prio-chip p1">فوری و مهم</span></label>
+          <label><input type="radio" name="tprio" value="2"><span class="prio-chip p2">مهم، غیرفوری</span></label>
+          <label><input type="radio" name="tprio" value="3"><span class="prio-chip p3">فوری، غیرمهم</span></label>
+          <label><input type="radio" name="tprio" value="4" checked><span class="prio-chip p4">عادی</span></label>
+        </div>
+      </div>
+      <div class="fld-row">
+        <label class="fld"><span>تاریخ</span><input id="tDate" type="date"></label>
+        <label class="fld"><span>تخمین زمان (دقیقه)</span><input id="tEstimate" type="number" min="0" step="5" placeholder="۳۰"></label>
+      </div>
+      <div class="fld-row">
+        <label class="fld"><span>ساعت شروع</span><input id="tStart" type="time"></label>
+        <label class="fld"><span>ساعت پایان</span><input id="tEnd" type="time"></label>
+      </div>
+      <div class="fld-row">
+        <label class="fld"><span>یادآور</span>
+          <select id="tReminder" class="sel full">
+            <option value="-1">بدون یادآور</option><option value="0">در زمان شروع</option>
+            <option value="5">۵ دقیقه قبل</option><option value="15">۱۵ دقیقه قبل</option>
+            <option value="30">۳۰ دقیقه قبل</option><option value="60">۱ ساعت قبل</option><option value="1440">۱ روز قبل</option>
+          </select></label>
+        <label class="fld"><span>وضعیت</span>
+          <select id="tStatus" class="sel full">
+            <option value="todo">انجام‌نشده</option><option value="doing">در حال انجام</option>
+            <option value="done">انجام‌شده</option><option value="cancelled">لغوشده</option>
+          </select></label>
+      </div>
+      <div class="fld"><span>تکرار</span>
+        <div class="fld-row" style="margin-bottom:8px">
+          <select id="tRecType" class="sel">
+            <option value="none">بدون تکرار</option><option value="daily">روزانه</option>
+            <option value="weekly">هفتگی</option><option value="monthly">ماهانه</option><option value="custom">سفارشی (روزهای هفته)</option>
+          </select>
+          <label class="fld inline-fld" id="tRecEveryWrap" hidden><span>هر چند</span><input id="tRecEvery" type="number" min="1" max="30" value="1" style="width:70px;height:38px"></label>
+        </div>
+        <div class="weekday-picker" id="tRecDays" hidden></div>
+      </div>
+      <label class="fld"><span>هدف مرتبط</span><select id="tGoal" class="sel full"></select></label>
+      <label class="fld"><span>وابسته به کار</span><select id="tDepends" class="sel full"></select></label>
+
+      <div class="fld"><span>زیرکارها و چک‌لیست</span>
+        <div id="tSubList"></div>
+        <div class="qa-row"><input id="tSubNew" type="text" placeholder="زیرکار جدید و Enter…"><button type="button" class="ghost-btn" id="tSubAdd"><svg><use href="#i-plus"/></svg> افزودن</button></div>
+      </div>
+
+      <div class="fld"><span>پیوست (لینک)</span>
+        <div class="qa-row"><input id="tAttachUrl" type="url" dir="ltr" placeholder="https://…"><button type="button" class="ghost-btn" id="tAttachAdd"><svg><use href="#i-link"/></svg> پیوست</button></div>
+        <div id="tAttachList" class="attach-list"></div>
+      </div>
+
+      <div class="fld"><span>نظرات</span>
+        <div id="tComments" class="comments"></div>
+        <div class="qa-row"><input id="tCommentText" type="text" placeholder="نظر یا اشاره به کسی…"><button type="button" class="ghost-btn" id="tCommentAdd">ثبت نظر</button></div>
+      </div>
+
+      <div class="fld" id="tHistoryWrap" hidden><span>تاریخچه تغییرات</span><ul class="mini-list" id="tHistory"></ul></div>
+
       <div class="drawer-actions">
-        <button type="submit" class="primary-btn" id="dSave"><svg><use href="#i-check"/></svg> ذخیره تغییرات</button>
-        <button type="button" class="danger-btn" id="dDelete"><svg><use href="#i-trash"/></svg> حذف کلینیک</button>
+        <button type="submit" class="primary-btn" id="tSave"><svg><use href="#i-check"/></svg> ذخیره کار</button>
+        <button type="button" class="ghost-btn" id="tArchiveBtn"><svg><use href="#i-archive"/></svg> بایگانی</button>
+        <button type="button" class="danger-btn" id="tDeleteBtn"><svg><use href="#i-trash"/></svg> حذف</button>
       </div>
     </form>
   </div>
@@ -590,7 +505,31 @@
   </div>
 </div>
 
+<!-- ===== قفل ===== -->
+<div class="lockwrap" id="lockWrap" hidden>
+  <div class="lock-card">
+    <span class="lock-ic"><svg><use href="#i-lock"/></svg></span>
+    <h3>برنامه قفل است</h3>
+    <p class="muted small">پین را وارد کن تا ادامه بدهی</p>
+    <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <p class="lock-err" id="lockError"></p>
+    <button class="primary-btn big" id="lockBtn2">بازکردن قفل</button>
+  </div>
+</div>
+
+<!-- ===== آنبوردینگ ===== -->
+<div class="overlay" id="onboardWrap" hidden>
+  <div class="modal onboard">
+    <div id="obBody"></div>
+    <div class="ob-foot">
+      <span class="ob-dots" id="obDots"></span>
+      <button class="primary-btn" id="obNext">ادامه</button>
+    </div>
+  </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
+<div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="link-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 
 <script src="store.js"></script>
 <script src="app.js"></script>

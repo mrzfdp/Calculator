@@ -1,35 +1,34 @@
-/* ===== Nimbra V6 — App: Router, Renders, CRUD, Charts ===== */
+/* ===== برنامه‌ریز روزانه — App ===== */
 (function () {
   'use strict';
   const Store = window.Store;
   const S = Store.state;
+  const pad = Store.pad;
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
-  const avColor = name => AV_COLORS[[...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { overview: 'i-grid', funnels: 'i-funnel', campaigns: 'i-mega', results: 'i-doc', cohorts: 'i-layers', insights: 'i-sparkles', users: 'i-users', accounts: 'i-building', risk: 'i-heart', segments: 'i-filter', segnew: 'i-filter', segdetail: 'i-filter', reports: 'i-doc', repbuilder: 'i-doc', activity: 'i-pulse', integrations: 'i-cloud', automations: 'i-zap', autodetail: 'i-zap', teams: 'i-users', settings: 'i-gear', billing: 'i-card' };
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
+  const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
+  const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear' };
 
-  /* ---------- Toast ---------- */
-  function toast(msg, type) {
+  /* ---------- Toast + Undo ---------- */
+  function toast(msg, opts) {
+    opts = opts || {};
     const t = document.createElement('div');
-    t.className = 'toast' + (type === 'err' ? ' err' : '');
-    t.innerHTML = ICON(type === 'err' ? 'i-x' : 'i-check') + '<span>' + esc(msg) + '</span>';
+    t.className = 'toast' + (opts.type === 'err' ? ' err' : '');
+    t.innerHTML = ICON(opts.type === 'err' ? 'x' : 'check').replace('href="#', 'href="#i-') + '<span>' + esc(msg) + '</span>';
+    if (opts.undo) {
+      const b = document.createElement('button');
+      b.className = 'undo-btn'; b.textContent = 'بازگردانی';
+      b.addEventListener('click', () => { opts.undo(); dismiss(); });
+      t.appendChild(b);
+    }
     $('#toasts').appendChild(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 3400);
-  }
-
-  /* ---------- Count-up ---------- */
-  function countUp(el, to, fmt) {
-    if (!el) return;
-    const from = 0, dur = 700, t0 = performance.now();
-    (function step(t) {
-      const p = Math.max(0, Math.min(1, (t - t0) / dur));
-      const e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(from + (to - from) * e);
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
+    let gone = false;
+    function dismiss() { if (gone) return; gone = true; t.classList.add('out'); setTimeout(() => t.remove(), 260); }
+    setTimeout(dismiss, opts.undo ? 7000 : 3400);
+    return dismiss;
   }
 
   /* ---------- Charts ---------- */
@@ -39,93 +38,48 @@
     const w = c.clientWidth || 600, h = c.clientHeight || 200;
     c.width = w * dpr; c.height = h * dpr;
     const ctx = c.getContext('2d');
+    if (!ctx) return { ctx: null, w, h };
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     return { ctx, w, h };
   }
-  function drawLine(c, series, opts) {
-    if (!c || !series || series.length < 2) return;
+  function drawBars(c, items, color) {
+    if (!c || !items.length) return;
     chartRafs.forEach(cancelAnimationFrame); chartRafs = [];
     const { ctx, w, h } = prep(c);
-    const color = (opts && opts.color) || '#34d399';
-    const max = Math.max(...series, ...((opts && opts.second) || [])) * 1.06;
-    const min = 0, pad = 10;
-    const X = i => pad + i * (w - 2 * pad) / (series.length - 1);
-    const Y = v => h - 16 - ((v - min) / (max - min)) * (h - 38);
+    if (!ctx) return;
+    const max = Math.max(...items.map(i => i.value), 1) * 1.12;
+    const base = h - 30, top = 16;
+    const slot = (w - 20) / items.length;
+    const bw = Math.min(34, slot * 0.55);
     const t0 = performance.now();
-    function frame(t) {
-      const p = Math.max(0, Math.min(1, (t - t0) / 750));
+    (function frame(t) {
+      const p = Math.max(0, Math.min(1, (t - t0) / 700));
       const e = 1 - Math.pow(1 - p, 3);
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1; ctx.setLineDash([]);
-      for (let g = 0; g <= 3; g++) { const y = 14 + g * (h - 34) / 3; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke(); }
-      const plot = (data, col, fillIt, dash) => {
-        ctx.beginPath(); ctx.setLineDash(dash || []);
-        const n = Math.max(2, Math.floor(data.length * e));
-        for (let i = 0; i < n; i++) { const x = X(i), y = Y(data[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
-        if (fillIt) {
-          ctx.lineTo(X(n - 1), h - 12); ctx.lineTo(pad, h - 12); ctx.closePath();
-          const gr = ctx.createLinearGradient(0, 0, 0, h);
-          gr.addColorStop(0, col + '44'); gr.addColorStop(1, col + '00');
-          ctx.fillStyle = gr; ctx.fill();
-        }
-      };
-      if (opts && opts.second) plot(opts.second, 'rgba(148,163,184,.55)', false, [5, 5]);
-      plot(series, color, true);
-      const lx = X(series.length - 1), ly = Y(series[series.length - 1]);
-      ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, 7); ctx.fillStyle = color; ctx.fill();
-      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, 7); ctx.strokeStyle = color + '66'; ctx.stroke();
-      ctx.fillStyle = 'rgba(234,242,255,.85)'; ctx.font = '700 12px Vazirmatn, sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText(Store.fn(series[series.length - 1]), w - pad - 12, Math.max(14, ly - 10));
-      if (p < 1) chartRafs.push(requestAnimationFrame(frame));
-    }
-    chartRafs.push(requestAnimationFrame(frame));
-  }
-  function drawGroupedBars(c, groups, opts) {
-    if (!c || !groups.length) return;
-    chartRafs.forEach(cancelAnimationFrame); chartRafs = [];
-    const { ctx, w, h } = prep(c);
-    const cols = (opts && opts.colors) || ['#34d399', 'rgba(148,163,184,.5)'];
-    const max = Math.max(...groups.flatMap(g => [g.a, g.b || 0])) * 1.12 || 1;
-    const base = h - 30, top = 14;
-    const slot = (w - 24) / groups.length;
-    const bw = Math.min(26, slot * 0.3);
-    const t0 = performance.now();
-    function frame(t) {
-      const p = Math.max(0, Math.max(0, Math.min(1, (t - t0) / 750))); const e = 1 - Math.pow(1 - p, 3);
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(8, base); ctx.lineTo(w - 8, base); ctx.stroke();
-      groups.forEach((g, i) => {
-        const cx = 12 + slot * i + slot / 2;
-        [[g.a, cols[0], -bw - 3], [g.b, cols[1], 3]].forEach(([v, col, off]) => {
-          if (v == null) return;
-          const bh = (v / max) * (base - top) * e;
-          ctx.fillStyle = col;
-          ctx.beginPath(); ctx.roundRect(cx + off, base - bh, bw, bh, [5, 5, 0, 0]); ctx.fill();
-        });
-        ctx.fillStyle = 'rgba(142,163,192,.95)'; ctx.font = '11px Vazirmatn, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(g.label, cx, h - 9);
-        if (g.a != null) { ctx.fillStyle = 'rgba(234,242,255,.9)'; ctx.font = '700 11px Vazirmatn, sans-serif'; ctx.fillText(Store.fn(g.a), cx - bw / 2 - 3, base - (g.a / max) * (base - top) * e - 6); }
+      ctx.strokeStyle = 'rgba(127,150,190,.2)'; ctx.beginPath(); ctx.moveTo(8, base); ctx.lineTo(w - 8, base); ctx.stroke();
+      items.forEach((it, i) => {
+        const cx = 10 + slot * i + slot / 2;
+        const bh = (it.value / max) * (base - top) * e;
+        ctx.fillStyle = it.color || color || '#34d399';
+        ctx.beginPath(); ctx.roundRect(cx - bw / 2, base - bh, bw, Math.max(0, bh), [5, 5, 0, 0]); ctx.fill();
+        ctx.fillStyle = 'rgba(142,163,192,.95)'; ctx.font = '10.5px Vazirmatn, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(it.label, cx, h - 9);
+        if (it.value > 0) { ctx.fillStyle = 'rgba(234,242,255,.9)'; ctx.font = '700 10.5px Vazirmatn, sans-serif'; ctx.fillText(Store.fn(it.value), cx, base - bh - 5); }
       });
       if (p < 1) chartRafs.push(requestAnimationFrame(frame));
-    }
-    chartRafs.push(requestAnimationFrame(frame));
-  }
-  function drawBars(c, items, color) {
-    drawGroupedBars(c, items.map(i => ({ label: i.label, a: i.value })), { colors: [color || '#34d399', 'transparent'] });
+    })(t0);
   }
 
-  /* ---------- Slide Pill (مشخصات موشن دموی اصلی) ---------- */
-  let pillRaf = null, pillAnim = null;
+  /* ---------- Slide Pill ---------- */
+  let pillAnim = null;
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
   const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function slidePill(key, instant) {
     const pill = $('#navPill'), nav = $('#mainNav');
     const item = nav.querySelector('.nav-item[data-route="' + key + '"]');
     $$('.nav-item').forEach(a => a.classList.toggle('active', a === item));
-    if (!pill || !item) return;
-    if (pill.offsetParent === null || !pill.offsetParent) return; // موبایل: pill مخفی
+    if (!pill || !item || !pill.offsetParent) return;
     const toTop = item.offsetTop, toBot = item.offsetTop + item.offsetHeight;
     const curTop = parseFloat(pill.style.top) || toTop;
     const curH = parseFloat(pill.style.height) || item.offsetHeight;
@@ -134,748 +88,984 @@
     if (pillAnim) cancelAnimationFrame(pillAnim);
     const down = toTop >= curTop;
     const t0 = performance.now();
-    function frame(t) {
+    (function frame(t) {
       const el = t - t0;
-      const lead = easeOutCubic(Math.min(1, el / 360));
-      const trail = easeInOutCubic(Math.min(1, el / 550));
+      const lead = easeOutCubic(Math.max(0, Math.min(1, el / 360)));
+      const trail = easeInOutCubic(Math.max(0, Math.min(1, el / 550)));
       let top, bot;
       if (down) { bot = curBot + (toBot - curBot) * lead; top = curTop + (toTop - curTop) * trail; }
       else { top = curTop + (toTop - curTop) * lead; bot = curBot + (toBot - curBot) * trail; }
       pill.style.top = top + 'px'; pill.style.height = Math.max(0, bot - top) + 'px';
       if (el < 560) pillAnim = requestAnimationFrame(frame);
       else { pill.style.top = toTop + 'px'; pill.style.height = item.offsetHeight + 'px'; pillAnim = null; }
+    })(t0);
+  }
+
+  /* ---------- دامنه کارها ---------- */
+  const projById = id => S.projects.find(p => p.id === id);
+  const taskById = id => S.tasks.find(t => t.id === id);
+  const liveTasks = () => S.tasks.filter(t => !t.archived && t.status !== 'cancelled');
+  function instancesOn(iso) {
+    return liveTasks().filter(t => Store.occursOn(t, iso))
+      .map(t => ({ t, iso, done: Store.isDoneOn(t, iso) }));
+  }
+  function lastMissed(t) {
+    for (let i = 1; i <= 21; i++) {
+      const iso = Store.addDaysISO(Store.todayISO(), -i);
+      if (Store.occursOn(t, iso) && !Store.isDoneOn(t, iso)) return iso;
     }
-    pillAnim = requestAnimationFrame(frame);
+    return null;
+  }
+  function overlaps(a, b) {
+    if (!a.start || !b.start) return false;
+    const toMin = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+    const as = toMin(a.start), ae = a.end ? toMin(a.end) : as + (a.estimateMin || 30);
+    const bs = toMin(b.start), be = b.end ? toMin(b.end) : bs + (b.estimateMin || 30);
+    return as < be && bs < ae;
+  }
+  function markComplete(t, iso, val, silent) {
+    Store.setDone(t, iso, val);
+    if (val && !silent) {
+      Store.pushHistory(t, 'انجام شد (' + Store.faDateShort(iso) + ')');
+      Store.logActivity('done', 'کار «' + t.title + '» انجام شد');
+      fireWebhook(t, iso);
+    }
+    Store.save();
+  }
+  function fireWebhook(t, iso) {
+    const url = S.settings.webhookUrl;
+    if (!url) return;
+    try {
+      fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'task.completed', at: new Date().toISOString(), task: { id: t.id, title: t.title, date: iso, priority: t.priority, estimateMin: t.estimateMin } }) }).catch(() => {});
+    } catch (e) {}
   }
 
-  /* ---------- Helpers نمایشی ---------- */
-  function healthCell(c) {
-    const h = c.health;
-    const col = h < 50 ? '#f87171' : h < 75 ? '#fbbf24' : '#34d399';
-    return '<span class="health" style="color:' + col + '"><span class="health-dot" style="background:' + col + '"></span>' + Store.fn(h) + '<span class="health-bar"><span style="width:' + h + '%;background:' + col + '"></span></span></span>';
+  /* ---------- ردیف کار (مشترک) ---------- */
+  function prioChip(p) { const m = Store.PRIOS[p] || Store.PRIOS[4]; return '<span class="prio-chip ' + m.cls + '">' + m.label + '</span>'; }
+  function taskRowHTML(item, opts) {
+    opts = opts || {};
+    const { t, iso, done } = item;
+    const proj = projById(t.projectId);
+    const subs = t.subtasks || [];
+    const subDone = subs.filter(s => s.done).length;
+    const timed = t.start ? '<span class="chip blue">' + ICON('i-clock') + ' ' + Store.fmtTime(t.start) + (t.end ? ' تا ' + Store.fmtTime(t.end) : '') + '</span>' : '';
+    const rec = Store.isRecurring(t) ? '<span class="chip">' + ICON('i-repeat') + ' تکرارشونده</span>' : '';
+    const est = t.estimateMin ? '<span class="chip">' + Store.fn(t.estimateMin) + ' دقیقه</span>' : '';
+    const spent = t.spentMin ? '<span class="chip green">' + Store.fn(t.spentMin) + ' دقیقه تمرکز</span>' : '';
+    const subChip = subs.length ? '<span class="chip">' + ICON('i-check') + ' ' + Store.fn(subDone) + '/' + Store.fn(subs.length) + ' زیرکار</span>' : '';
+    const dep = t.dependsOn && taskById(t.dependsOn) ? '<span class="chip amber">وابسته به: ' + esc(taskById(t.dependsOn).title) + '</span>' : '';
+    const conflict = opts.conflict ? '<span class="conflict-chip">تداخل زمانی</span>' : '';
+    const dateChip = opts.showDate && iso ? '<span class="chip">' + Store.faDateShort(iso) + '</span>' : '';
+    const tags = (t.tags || []).map(tg => '<span class="tag-chip">#' + esc(tg) + '</span>').join('');
+    return '<div class="task-row' + (done ? ' done' : '') + (opts.overdue ? ' overdue' : '') + '" draggable="true" data-task="' + t.id + '" data-iso="' + (iso || '') + '">' +
+      '<span class="t-grip" title="بکشید برای مرتب‌سازی">' + ICON('i-grip') + '</span>' +
+      '<button class="t-check" data-complete="' + t.id + '" data-iso="' + (iso || '') + '" aria-label="تکمیل">' + ICON('i-check') + '</button>' +
+      '<div class="t-main"><div class="t-title">' + esc(t.title) + (opts.overdue ? ' <span class="conflict-chip">عقب‌افتاده</span>' : '') + conflict + '</div>' +
+      '<div class="t-meta">' +
+      (proj ? '<span class="chip"><span class="proj-dot" style="background:' + proj.color + '"></span>' + esc(proj.title) + '</span>' : '') +
+      prioChip(t.priority) + timed + rec + est + spent + subChip + dep + dateChip + tags +
+      (t.assignee ? '<span class="chip">← ' + esc(t.assignee) + '</span>' : '') +
+      '</div></div>' +
+      '<div class="t-actions">' +
+      '<button class="t-act" data-up="' + t.id + '" data-iso="' + (iso || '') + '" title="بالا بردن" aria-label="بالا بردن">' + ICON('i-up') + '</button>' +
+      '<button class="t-act" data-down="' + t.id + '" data-iso="' + (iso || '') + '" title="پایین بردن" aria-label="پایین بردن">' + ICON('i-down') + '</button>' +
+      '<button class="t-act" data-focus="' + t.id + '" title="شروع تمرکز" aria-label="شروع تمرکز">' + ICON('i-zap') + '</button>' +
+      '<button class="t-act" data-edit="' + t.id + '" title="ویرایش" aria-label="ویرایش">' + ICON('i-pencil') + '</button>' +
+      '</div></div>';
   }
-  function statusChip(st) {
-    const m = Store.STATUS[st] || { label: st, cls: '' };
-    return '<span class="chip ' + m.cls + '">' + m.label + '</span>';
+  function bindTaskRows(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-complete]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = taskById(b.dataset.complete);
+      const iso = b.dataset.iso || Store.todayISO();
+      const was = Store.isDoneOn(t, iso);
+      markComplete(t, iso, !was);
+      toast(was ? 'کار به حالت انجام‌نشده برگشت' : 'آفرین! کار انجام شد', { undo: () => { markComplete(t, iso, was, true); rerenderCurrent(); } });
+      rerenderCurrent();
+    }));
+    container.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openDrawer(b.dataset.edit); }));
+    container.querySelectorAll('[data-focus]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); startFocusOnTask(b.dataset.focus); }));
+    container.querySelectorAll('[data-up],[data-down]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      moveTaskOrder(b.dataset.up || b.dataset.down, b.dataset.iso, (b.dataset.up ? -1 : 1));
+    }));
+    container.querySelectorAll('.task-row').forEach(row => {
+      row.addEventListener('click', e => {
+        if (e.target.closest('button') || e.target.closest('a')) return;
+        openDrawer(row.dataset.task);
+      });
+      row.addEventListener('dragstart', e => {
+        row.classList.add('dragging');
+        try { e.dataTransfer.setData('text/plain', JSON.stringify({ taskId: row.dataset.task, iso: row.dataset.iso, kind: 'task' })); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+      });
+      row.addEventListener('dragend', () => row.classList.remove('dragging'));
+      row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('drag-over'); });
+      row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+      row.addEventListener('drop', e => {
+        e.preventDefault(); row.classList.remove('drag-over');
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          if (data.taskId && data.taskId !== row.dataset.task) {
+            const a = taskById(data.taskId), b2 = taskById(row.dataset.task);
+            const tmp = a.order; a.order = b2.order; b2.order = tmp;
+            Store.save(); rerenderCurrent();
+          }
+        } catch (err) {}
+      });
+    });
   }
-  function planChip(p) {
-    return '<span class="chip"><span class="swatch" style="background:' + Store.planColor(p) + '"></span>' + esc(Store.planLabel(p)) + '</span>';
-  }
-  function avatar(name, size) {
-    const init = (String(name || '؟').trim().split(' ').map(w => w[0]).slice(0, 2).join(''));
-    return '<span class="av" style="background:' + avColor(name) + (size ? ';width:' + size + 'px;height:' + size + 'px' : '') + '">' + esc(init) + '</span>';
-  }
-  function evIcon(type) {
-    const map = { pay: ['i-check', 'green'], trial: ['i-play', 'blue'], up: ['i-arrow', 'green'], risk: ['i-heart', 'red'], auto: ['i-zap', 'amber'], note: ['i-doc', ''], clinic: ['i-building', 'blue'], campaign: ['i-mega', 'amber'], segment: ['i-filter', 'blue'], report: ['i-doc', ''], settings: ['i-gear', ''], team: ['i-users', 'blue'], integration: ['i-cloud', 'green'], user: ['i-user', 'blue'] };
-    const m = map[type] || ['i-pulse', ''];
-    return '<span class="act-ic ' + m[1] + '">' + ICON(m[0]) + '</span>';
-  }
-  function ago(ts) {
-    const d = Math.round((Date.now() - ts) / 864e5);
-    return d <= 0 ? Store.relDay(0) : Store.relDay(d);
-  }
-  function download(name, content, type) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([content], { type: type || 'text/plain;charset=utf-8' }));
-    a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }
-  function csv(rows) {
-    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    return '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n');
-  }
-  function updateBadges() {
-    const ins = S.insights.filter(i => !S.dismissedInsights.includes(i.id)).length;
-    const bd = $('#bdInsights'); if (bd) { bd.textContent = Store.fn(ins); bd.style.display = ins ? '' : 'none'; }
-    const risk = Store.atRisk().length;
-    const br = $('#bdRisk'); if (br) br.textContent = Store.fn(risk);
-    const dot = $('#bellBadge'); if (dot) dot.classList.toggle('on', !S.bellRead);
+  function moveTaskOrder(id, iso, dir) {
+    const t = taskById(id);
+    const list = instancesOn(iso || Store.todayISO()).filter(x => !x.done).sort((x, y) => x.t.order - y.t.order).map(x => x.t);
+    const idx = list.indexOf(t);
+    if (idx < 0) return;
+    const j = idx + dir;
+    if (j < 0 || j >= list.length) return;
+    const tmp = list[idx].order; list[idx].order = list[j].order; list[j].order = tmp;
+    Store.save(); rerenderCurrent();
   }
 
-  /* ================= صفحات ================= */
-  let ovRange = '12m';
-  function renderOverview() {
+  /* ================= امروز ================= */
+  let todayTab = 'all', todayProj = '';
+  function todayInstances() {
+    const iso = Store.todayISO();
+    let inst = instancesOn(iso);
+    if (todayProj) inst = inst.filter(x => x.t.projectId === todayProj);
+    return inst;
+  }
+  function renderToday() {
+    const iso = Store.todayISO();
     const st = S.settings;
+    autoApplyDayTemplate();
     const hour = new Date().getHours();
     const greet = hour < 12 ? 'صبح بخیر' : hour < 18 ? 'عصر بخیر' : 'شب بخیر';
-    $('#ovGreeting').textContent = greet + '، ' + (st.user || '');
-    const risk = Store.atRisk();
-    const total = Store.totalMRR();
-    const paying = Store.payingClinics();
-    $('#ovSub').textContent = Store.faDate(Date.now()) + ' · MRR این ماه ' + Store.pct(S.metrics.heroDeltaPct) + ' رشد کرده و ' + Store.fn(risk.length) + ' کلینیک نیاز به توجه دارند';
-    countUp($('#heroMrr'), total, v => Store.money(v));
-    $('#heroDelta').textContent = '↑ ' + Store.pct(S.metrics.heroDeltaPct);
-    $('#heroArr').textContent = 'ARR ' + Store.money(total * 12) + ' · ' + Store.fn(paying.length) + ' کلینیک پرداخت‌کننده';
-    const mv = S.movement;
-    $('#heroLegendNew').textContent = Store.money(mv.newM[11]);
-    $('#heroLegendChurn').textContent = Store.money(mv.chuM[11]);
-    drawHeroChart(total);
-    // KPIها
-    countUp($('#kpiPaying'), paying.length, v => Store.fn(v));
-    $('#kpiPayingDelta').textContent = '↑ ' + Store.pct(S.metrics.payingDeltaPct) + ' نسبت به ماه قبل';
-    $('#kpiNrr').textContent = Store.pct(S.metrics.nrr);
-    $('#kpiNrrNote').textContent = 'گسترش از ریزش جلوتر است';
-    const tf = S.funnels.find(f => f.id === 'trial');
-    const overall = tf.steps[tf.steps.length - 1].value / tf.steps[0].value * 100;
-    $('#kpiFunnel').textContent = Store.pct(overall, overall < 10 ? 2 : 1);
-    const trialsOpen = S.clinics.filter(c => c.status === 'trial').length;
-    $('#kpiTrials').textContent = '↑ ' + Store.pct(6) + ' · ' + Store.fn(trialsOpen) + ' آزمایش باز';
-    countUp($('#kpiRisk'), risk.length, v => Store.fn(v));
-    const riskSum = risk.reduce((s, c) => s + c.mrr, 0);
-    $('#kpiRiskNote').textContent = Store.money(riskSum) + ' MRR در معرض خطر';
-    // پلن‌ها
-    const plans = Store.planTotals();
-    $('#planMonth').textContent = 'MRR ماه جاری: ' + Store.money(total);
-    const planDelta = { Solo: -0.6, Practice: 3.2, Group: 2.6, Enterprise: 3.4 };
-    $('#planBars').innerHTML = plans.map(p => {
-      const share = total ? p.mrr / total * 100 : 0;
-      const d = planDelta[p.key];
-      return '<div class="plan-row"><div class="plan-row-top"><span><span class="swatch" style="background:' + p.color + '"></span> <b>' + esc(p.label) + '</b> <span class="muted">· ' + Store.fn(p.count) + ' کلینیک</span></span><span><b>' + Store.money(p.mrr) + '</b> <span class="muted">' + Store.pct(share) + '</span> <span class="' + (d >= 0 ? 'up-txt' : 'down-txt') + '">' + (d >= 0 ? '↑' : '↓') + ' ' + Store.pct(Math.abs(d)) + '</span></span></div><div class="plan-bar"><span data-w="' + share + '" style="background:' + p.color + '"></span></div></div>';
-    }).join('');
-    requestAnimationFrame(() => $$('#planBars .plan-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
-    $('#moveNew').textContent = '+' + Store.money(mv.newM[11]);
-    $('#moveExp').textContent = '+' + Store.money(mv.expM[11]);
-    $('#moveCon').textContent = Store.money(mv.conM[11]);
-    $('#moveChu').textContent = Store.money(mv.chuM[11]);
-    // هدف
-    renderGoal(total);
-    // در معرض خطر (مینی)
-    $('#riskMiniMeta').textContent = Store.fn(risk.length) + ' کلینیک پرداخت‌کننده زیر ۵۰ سلامت · ' + Store.money(riskSum);
-    const top5 = [...risk].sort((a, b) => a.health - b.health).slice(0, 5);
-    $('#riskBody').innerHTML = top5.map(c => '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '</span></span></td><td>' + esc(Store.planLabel(c.plan)) + '</td><td>' + healthCell(c) + '</td><td>' + Store.relDay(c.lastActiveDays) + '</td><td><b>' + Store.money(c.mrr) + '</b></td></tr>').join('') || '<tr><td colspan="5" class="muted">کلینیکی در معرض خطر نیست</td></tr>';
-    // فعالیت زنده
-    $('#ovActMeta').textContent = Store.fn(S.events.filter(e => Date.now() - e.ts < 864e5).length) + ' رویداد امروز';
-    $('#ovActivityList').innerHTML = S.events.slice(0, 6).map(e => '<li>' + evIcon(e.type) + '<div><p>' + esc(e.text) + '</p><small>' + ago(e.ts) + '</small></div></li>').join('');
-    // کانال‌ها
-    drawGroupedBars($('#ovTrialChart'), S.trialChannels.map(c => ({ label: c.label, a: c.curr, b: c.prev })), { colors: ['#34d399', 'rgba(148,163,184,.45)'] });
-    $('#chanLegend').innerHTML = '<span class="legend-item"><span class="swatch" style="background:#34d399"></span>ماه جاری</span><span class="legend-item"><span class="swatch" style="background:rgba(148,163,184,.6)"></span>ماه قبل</span>';
-  }
-  function drawHeroChart(total) {
-    const c = $('#heroChart'); if (!c) return;
-    const base = 48785;
-    const factor = total > 0 ? total / base : 1;
-    let series;
-    if (ovRange === '12m') series = S.heroSeries.slice(-12).map(v => Math.round(v * factor));
-    else {
-      series = []; let v = total * 0.93;
-      for (let i = 0; i < 30; i++) { series.push(Math.round(v)); v += (total - v) * 0.12 + (Math.sin(i * 1.7) * total * 0.004); }
-      series[29] = total;
+    $('#todayGreeting').textContent = st.user ? greet + '، ' + st.user : greet;
+    $('#todayDateLine').textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date());
+    // فیلتر پروژه
+    const pf = $('#todayProjectFilter');
+    const cur = pf.value;
+    pf.innerHTML = '<option value="">همه پروژه‌ها</option><option value="none">بدون پروژه</option>' + S.projects.map(p => '<option value="' + p.id + '">' + esc(p.title) + '</option>').join('');
+    pf.value = cur && (cur === 'none' || projById(cur)) ? cur : '';
+    todayProj = pf.value;
+    // خلاصه هوشمند
+    const all = instancesOn(iso);
+    const open = all.filter(x => !x.done);
+    const done = all.filter(x => x.done);
+    const overdueTasks = liveTasks().filter(t => { const m = lastMissed(t); return m && !Store.isDoneOn(t, m); });
+    const timed = open.filter(x => x.t.start).sort((a, b) => a.t.start.localeCompare(b.t.start));
+    const highOpen = open.filter(x => x.t.priority <= 2).sort((a, b) => Store.taskScore(b.t, iso) - Store.taskScore(a.t, iso));
+    let tip = '';
+    if (overdueTasks.length) tip = Store.fn(overdueTasks.length) + ' کار عقب‌افتاده داری؛ اول آن‌ها را سر و سامان بده.';
+    else if (highOpen.length) tip = 'اولویت امروز: «' + highOpen[0].t.title + '». با یک جلسه تمرکز ۲۵ دقیقه‌ای شروع کن.';
+    else if (!open.length && !done.length) tip = 'امروز هنوز کاری ثبت نشده؛ با افزودن سریع اولین کار را بساز.';
+    else if (!open.length) tip = 'همه کارهای امروز تمام شده‌اند. آفرین!';
+    else tip = 'روز آرامی در پیش است؛ ' + Store.fn(open.length) + ' کار باز مانده است.';
+    const freeSlots = freeSlotSuggestion(timed);
+    $('#todaySummary').innerHTML =
+      '<div class="summary-row">' +
+      '<span class="summary-stat"><strong>' + Store.fn(open.length) + '</strong> کار باز</span>' +
+      '<span class="summary-stat"><strong>' + Store.fn(done.length) + '</strong> انجام‌شده</span>' +
+      '<span class="summary-stat"><strong style="color:var(--red)">' + Store.fn(overdueTasks.length) + '</strong> عقب‌افتاده</span>' +
+      '<span class="summary-stat"><strong>' + Store.fn(highOpen.length) + '</strong> فوری/مهم</span>' +
+      (freeSlots ? '<span class="summary-stat"><strong>' + esc(freeSlots) + '</strong> زمان آزاد پیشنهادی</span>' : '') +
+      '</div>' +
+      '<div class="summary-tip">' + ICON('i-sparkles' in {} ? 'i-zap' : 'i-zap') + '<span>' + esc(tip) + '</span></div>';
+    // عقب‌افتاده‌ها
+    const od = overdueTasks.filter(t => !todayProj || (todayProj === 'none' ? !t.projectId : t.projectId === todayProj));
+    $('#overdueSec').innerHTML = od.length && todayTab !== 'done' ?
+      '<div class="sec-head"><h3 style="color:var(--red)">عقب‌افتاده‌ها</h3><span class="count">' + Store.fn(od.length) + '</span></div>' +
+      '<div class="card" style="padding:8px 12px"><div class="task-list" id="overdueList">' +
+      od.map(t => { const isoM = lastMissed(t); return taskRowHTML({ t, iso: isoM, done: false }, { overdue: true, showDate: true }); }).join('') +
+      '</div></div>' : '';
+    bindTaskRows($('#overdueList'));
+    // خط زمانی
+    const conflictIds = new Set();
+    const timedAll = instancesOn(iso).filter(x => x.t.start);
+    timedAll.forEach((a, i) => timedAll.forEach((b, j) => { if (i < j && overlaps(a.t, b.t)) { conflictIds.add(a.t.id); conflictIds.add(b.t.id); } }));
+    const tl = timed.filter(x => todayTab !== 'done' || x.done);
+    $('#timelineCard').hidden = !tl.length;
+    if (tl.length) {
+      $('#timelineMeta').textContent = conflictIds.size ? 'هشدار: ' + Store.fn(conflictIds.size) + ' مورد تداخل زمانی' : Store.fn(tl.length) + ' بلوک زمانی';
+      $('#timelineList').innerHTML = tl.map(x =>
+        '<div class="tl-row"><span class="tl-time">' + Store.fmtTime(x.t.start) + (x.t.end ? ' تا ' + Store.fmtTime(x.t.end) : '') + '</span>' +
+        '<div class="tl-body' + (x.done ? ' done' : '') + (conflictIds.has(x.t.id) ? ' conflict' : '') + '">' +
+        '<div class="t-title">' + esc(x.t.title) + (conflictIds.has(x.t.id) ? ' <span class="conflict-chip">تداخل</span>' : '') + '</div>' +
+        '<div class="muted small">' + esc(x.t.notes || (projById(x.t.projectId) || {}).title || '') + '</div></div>' +
+        '<button class="t-act" data-edit="' + x.t.id + '">' + ICON('i-pencil') + '</button>' +
+        '<button class="t-check" data-complete="' + x.t.id + '" data-iso="' + iso + '" aria-label="تکمیل">' + ICON('i-check') + '</button></div>'
+      ).join('');
+      bindTaskRows($('#timelineList'));
     }
-    drawLine(c, series, { color: '#34d399', second: series.map(v => Math.round(v * 0.965)) });
+    // فهرست اصلی امروز
+    let list = todayInstances();
+    if (todayTab === 'open') list = list.filter(x => !x.done);
+    else if (todayTab === 'high') list = list.filter(x => !x.done && x.t.priority <= 2);
+    else if (todayTab === 'done') list = list.filter(x => x.done);
+    else list = list.filter(x => !x.done);
+    list.sort((a, b) => (a.t.order - b.t.order) || (Store.taskScore(b.t, iso) - Store.taskScore(a.t, iso)));
+    const listTitle = todayTab === 'done' ? 'انجام‌شده‌های امروز' : todayTab === 'high' ? 'فوری و مهم امروز' : 'کارهای امروز';
+    $('#todayListWrap').innerHTML =
+      '<div class="sec-head"><h3>' + listTitle + '</h3><span class="count">' + Store.fn(list.length) + '</span></div>' +
+      (list.length ? '<div class="card" style="padding:8px 12px"><div class="task-list" id="todayMainList">' + list.map(x => taskRowHTML(x, { conflict: conflictIds.has(x.t.id) })).join('') + '</div></div>'
+        : '<div class="empty-box"><svg><use href="#i-check"/></svg><strong>چیزی اینجا نیست</strong>با افزودن سریع بالا، اولین کار امروز را اضافه کن؛ مثلاً «فردا ساعت ۹ جلسه !فوری»</div>');
+    bindTaskRows($('#todayMainList'));
+    // انجام‌شده‌های امروز (اگر در تب همه هستیم، جمع‌شده پایین)
+    const doneToday = todayInstances().filter(x => x.done);
+    $('#todayDoneWrap').innerHTML = (todayTab === 'all' && doneToday.length) ?
+      '<div class="sec-head"><h3>انجام‌شده‌های امروز</h3><span class="count">' + Store.fn(doneToday.length) + '</span></div>' +
+      '<div class="card" style="padding:8px 12px"><div class="task-list" id="todayDoneList">' + doneToday.map(x => taskRowHTML(x)).join('') + '</div></div>' : '';
+    bindTaskRows($('#todayDoneList'));
+    // صندوق ورودی (بدون تاریخ)
+    const inbox = liveTasks().filter(t => !t.date && !Store.isRecurring(t) && t.status !== 'done')
+      .filter(t => !todayProj || (todayProj === 'none' ? !t.projectId : t.projectId === todayProj))
+      .sort((a, b) => b.priority - a.priority || b.createdAt - a.createdAt);
+    $('#inboxWrap').innerHTML = inbox.length && todayTab !== 'done' ?
+      '<div class="sec-head"><h3>بعداً (بدون تاریخ)</h3><span class="count">' + Store.fn(inbox.length) + '</span><span class="muted small">برای برنامه‌ریزی، تاریخ بده یا بکش روی تقویم</span></div>' +
+      '<div class="card" style="padding:8px 12px"><div class="task-list" id="inboxList">' + inbox.map(t => taskRowHTML({ t, iso: iso, done: false })).join('') + '</div></div>' : '';
+    bindTaskRows($('#inboxList'));
+    updateBadges();
+    renderDayMini();
   }
-  function renderGoal(total) {
-    const goal = +S.settings.goal || 60000;
-    const p = goal ? total / goal * 100 : 0;
-    const circ = 2 * Math.PI * 52;
-    const fg = $('#goalRingFg');
-    if (fg) { fg.style.strokeDasharray = circ; fg.style.strokeDashoffset = circ * (1 - Math.min(100, p) / 100); }
-    const pctEl = $('#goalPct'); if (pctEl) countUp(pctEl, Math.min(999, p), v => Store.pct(v, p < 10 ? 1 : 0));
-    if ($('#goalNow')) $('#goalNow').textContent = Store.money(total);
-    if ($('#goalLeft')) $('#goalLeft').textContent = Store.money(Math.max(0, goal - total));
-    if ($('#goalRate')) $('#goalRate').textContent = Store.pct(S.settings.growthRate) + ' در ماه';
-    if ($('#goalWhen')) {
-      if (total >= goal) $('#goalWhen').textContent = 'هدف محقق شده است';
-      else {
-        const r = (+S.settings.growthRate || 2.5) / 100;
-        const months = Math.ceil(Math.log(goal / Math.max(1, total)) / Math.log(1 + r));
-        const d = new Date(); d.setMonth(d.getMonth() + months);
-        $('#goalWhen').textContent = 'تا ' + Store.faMonth(d.getTime());
-      }
+  function freeSlotSuggestion(timedOpen) {
+    const st = S.settings;
+    const toMin = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+    const busy = timedOpen.map(x => [toMin(x.t.start), x.t.end ? toMin(x.t.end) : toMin(x.t.start) + (x.t.estimateMin || 30)]).sort((a, b) => a[0] - b[0]);
+    let cur = toMin(st.workStart);
+    const end = toMin(st.workEnd);
+    for (const [s, e] of busy) {
+      if (s - cur >= 45) return Store.fmtTime(pad(Math.floor(cur / 60)) + ':' + pad(cur % 60)) + ' تا ' + Store.fmtTime(pad(Math.floor(s / 60)) + ':' + pad(s % 60));
+      cur = Math.max(cur, e);
     }
-    const mp = $('#goalMiniPct'), mb = $('#goalMiniBar'), mt = $('#goalMiniText');
-    if (mp) mp.textContent = Store.pct(p, 0);
-    if (mb) mb.style.width = Math.min(100, p) + '%';
-    if (mt) mt.textContent = Store.money(total) + ' از ' + Store.money(goal);
+    if (end - cur >= 45) return 'از ' + Store.fmtTime(pad(Math.floor(cur / 60)) + ':' + pad(cur % 60));
+    return '';
+  }
+  function renderDayMini() {
+    const iso = Store.todayISO();
+    const all = instancesOn(iso);
+    const doneN = all.filter(x => x.done).length;
+    const p = all.length ? doneN / all.length * 100 : 0;
+    const pctEl = $('#dayMiniPct'), bar = $('#dayMiniBar'), txt = $('#dayMiniText');
+    if (pctEl) pctEl.textContent = Store.fn(Math.round(p)) + '٪';
+    if (bar) bar.style.width = p + '%';
+    if (txt) txt.textContent = Store.fn(doneN) + ' از ' + Store.fn(all.length) + ' کار امروز تمام شده';
+  }
+  function autoApplyDayTemplate() {
+    const ridId = S.settings.dayTemplate;
+    if (!ridId) return;
+    const key = ridId + '@' + Store.todayISO();
+    if (!S.routineDays[key]) {
+      S.routineDays[key] = { checks: {} };
+      Store.save();
+    }
   }
 
-  /* ----- قیف‌ها ----- */
-  let selFunnel = 'trial', selStep = -1;
-  function renderFunnels() {
-    const tf = S.funnels.find(f => f.id === 'trial');
-    const tOverall = tf.steps[tf.steps.length - 1].value / tf.steps[0].value * 100;
-    $('#fnHeadMeta').textContent = Store.fn(S.funnels.length) + ' قیف · بازدید تا پرداخت ' + Store.pct(tOverall, 2) + ' در ۳۰ روز گذشته';
-    $('#funnelList').innerHTML = S.funnels.map(f => {
-      const ov = f.steps[f.steps.length - 1].value / f.steps[0].value * 100;
-      return '<button class="fn-item' + (f.id === selFunnel ? ' on' : '') + '" data-funnel="' + f.id + '"><span><b>' + esc(f.title) + '</b></span><small>' + esc(f.sub) + '</small><small>تبدیل کلی: ' + Store.pct(ov, ov < 10 ? 2 : 1) + '</small></button>';
-    }).join('');
-    $$('#funnelList .fn-item').forEach(b => b.addEventListener('click', () => { selFunnel = b.dataset.funnel; selStep = -1; renderFunnels(); }));
-    const f = S.funnels.find(x => x.id === selFunnel) || S.funnels[0];
-    const first = f.steps[0].value;
-    const overall = f.steps[f.steps.length - 1].value / first * 100;
-    $('#fnTitle').textContent = f.title;
-    $('#fnSub').textContent = f.sub;
-    $('#fnOverall').textContent = 'تبدیل کلی ' + Store.pct(overall, overall < 10 ? 2 : 1);
-    let biggestIdx = 1, biggestDrop = -1;
-    f.steps.forEach((s, i) => { if (i > 0) { const d = f.steps[i - 1].value - s.value; if (d > biggestDrop) { biggestDrop = d; biggestIdx = i; } } });
-    if (selStep < 0) selStep = biggestIdx;
-    const grads = ['#60a5fa', '#38bdf8', '#2dd4bf', '#34d399', '#a3e635', '#fbbf24'];
-    $('#fnSteps').innerHTML = f.steps.map((s, i) => {
-      const share = s.value / first * 100;
-      const conv = i === 0 ? 100 : s.value / f.steps[i - 1].value * 100;
-      const drop = i === 0 ? 0 : f.steps[i - 1].value - s.value;
-      return '<div class="fn-step' + (i === selStep ? ' on' : '') + '" data-step="' + i + '">' +
-        '<div class="fn-step-bar"><span class="fn-step-label">' + (i + 1) + '. ' + esc(s.label) + (i === biggestIdx ? ' <span class="chip amber">بزرگ‌ترین نشت</span>' : '') + '</span>' +
-        '<div class="fn-step-track"><div class="fn-step-fill" data-w="' + share + '" style="background:linear-gradient(90deg,' + grads[i % grads.length] + ',' + grads[(i + 1) % grads.length] + ')"></div></div>' +
-        '<span class="fn-step-nums">' + Store.fn(s.value) + ' · ' + Store.pct(i === 0 ? 100 : conv) + (i > 0 ? '<br>' + Store.fn(drop) + ' نفر ریزش' : '') + '</span></div></div>';
-    }).join('');
-    requestAnimationFrame(() => $$('#fnSteps .fn-step-fill').forEach(el => el.style.width = el.dataset.w + '%'));
-    $$('#fnSteps .fn-step').forEach(el => el.addEventListener('click', () => { selStep = +el.dataset.step; renderFunnels(); }));
-    if (selStep === 0) {
-      $('#fnLeak').innerHTML = '<strong>نقطه شروع قیف:</strong> «' + esc(f.steps[0].label) + '» با ' + Store.fn(first) + ' رکورد شروع می‌شود. روی قدم بعدی کلیک کن تا نشت را ببینی.';
-    } else {
-      const cur = f.steps[selStep], prev = f.steps[selStep - 1];
-      const drop = prev.value - cur.value;
-      const conv = cur.value / prev.value;
-      const gain = Math.max(0, Math.round(prev.value * (conv + 0.05) - cur.value));
-      $('#fnLeak').innerHTML = '<strong>نشت اصلی: ' + esc(prev.label) + ' ← ' + esc(cur.label) + '</strong><br>' + Store.fn(drop) + ' مورد بعد از «' + esc(prev.label) + '» خارج شدند (تبدیل ' + Store.pct(conv * 100) + '). اگر تبدیل این قدم ۵ واحد درصد بهتر شود، حدود <strong>+' + Store.fn(gain) + '</strong> مورد بیشتر به انتهای قیف می‌رسد.';
-    }
-    const chans = [...f.channels].sort((a, b) => (b.finished / b.started) - (a.finished / a.started));
-    const maxConv = Math.max(...chans.map(c => c.finished / c.started * 100));
-    $('#fnChanBody').innerHTML = chans.map(c => {
-      const cv = c.finished / c.started * 100;
-      return '<tr><td><b>' + esc(c.label) + '</b></td><td>' + Store.fn(c.started) + '</td><td>' + Store.fn(c.finished) + '</td><td><b>' + Store.pct(cv, 2) + '</b></td><td><div class="plan-bar" style="width:110px"><span data-w="' + (cv / maxConv * 100) + '" style="background:#34d399"></span></div></td></tr>';
-    }).join('');
-    requestAnimationFrame(() => $$('#fnChanBody .plan-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+  /* ================= تقویم ================= */
+  let calCursor = Store.todayISO();
+  let calView = 'month';
+  let selDay = Store.todayISO();
+  function tasksOnDayCount(iso) {
+    return liveTasks().filter(t => Store.occursOn(t, iso));
   }
-
-  /* ----- کمپین‌ها ----- */
-  const STAGES = [
-    { key: 'draft', label: 'پیش‌نویس', next: ['scheduled', 'زمان‌بندی کن'] },
-    { key: 'scheduled', label: 'زمان‌بندی‌شده', next: ['live', 'فعال کن'] },
-    { key: 'live', label: 'فعال', next: ['done', 'پایان بده'] },
-    { key: 'done', label: 'انجام‌شده', next: null },
-  ];
-  function renderCampaigns() {
-    const live = S.campaigns.filter(c => c.stage === 'live').length;
-    const attributed = S.campResults.reduce((s, r) => s + r.revenue, 0);
-    $('#campHeadMeta').textContent = Store.fn(live) + ' کمپین فعال · ' + Store.money(attributed) + ' درآمد منتسب این فصل';
-    $('#campBoard').innerHTML = STAGES.map(st => {
-      const items = S.campaigns.filter(c => c.stage === st.key);
-      const cards = items.map(c => {
-        const rev = c.revenue > 0 ? '<span class="camp-rev">' + Store.money(c.revenue) + '</span>' : '<span class="muted small">' + Store.fn(c.sent) + ' ارسال</span>';
-        const adv = st.next ? '<button class="mini-btn" data-advance="' + c.id + '">' + ICON('i-arrow') + esc(st.next[1]) + '</button>' : '';
-        return '<div class="camp-card"><h4>' + esc(c.title) + '</h4><p>' + esc(c.channel) + ' · هدف: ' + esc(c.goal) + '</p><div class="camp-foot">' + rev + '<span class="camp-actions">' + adv + '<button class="mini-btn" data-delcamp="' + c.id + '" aria-label="حذف">' + ICON('i-trash') + '</button></span></div></div>';
+  function renderCalendar() {
+    $$('#calViewBtns button').forEach(b => b.classList.toggle('on', b.dataset.cv === calView));
+    $('#calMonthWrap').hidden = calView !== 'month';
+    $('#calWeekWrap').hidden = calView !== 'week';
+    $('#calAgendaWrap').hidden = calView !== 'agenda';
+    if (calView === 'month') renderCalMonth();
+    else if (calView === 'week') renderCalWeek();
+    else renderCalAgenda();
+    renderCalDayPanel();
+  }
+  function renderCalMonth() {
+    const p = Store.jalaliParts(Store.parseISO(calCursor));
+    $('#calTitle').textContent = Store.faMonthNameOf(Store.parseISO(calCursor));
+    const totalTasks = liveTasks().length;
+    $('#calMeta').textContent = Store.fn(totalTasks) + ' کار فعال در برنامه';
+    const wds = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+    $('#calWeekdays').innerHTML = wds.map(w => '<span>' + w + '</span>').join('');
+    const cells = Store.jalaliMonthGrid(p.jy, p.jm);
+    const today = Store.todayISO();
+    $('#calGrid').innerHTML = cells.map(c => {
+      const dayTasks = tasksOnDayCount(c.iso);
+      const dots = dayTasks.slice(0, 4).map(t => {
+        const pr = projById(t.projectId);
+        return '<span class="cal-dot" style="background:' + (pr ? pr.color : 'var(--acc)') + '"></span>';
       }).join('');
-      return '<div class="board-col"><div class="board-col-head">' + esc(st.label) + '<span class="count">' + Store.fn(items.length) + '</span></div>' + (cards || '<div class="board-empty">کمپینی اینجا نیست</div>') + '</div>';
+      const more = dayTasks.length > 4 ? '<span class="cal-more">+' + Store.fn(dayTasks.length - 4) + '</span>' : '';
+      const doneN = dayTasks.filter(t => Store.isDoneOn(t, c.iso)).length;
+      return '<button class="cal-cell' + (c.inMonth ? '' : ' outside') + (c.iso === today ? ' today' : '') + (c.iso === selDay ? ' selected' : '') + '" data-day="' + c.iso + '">' +
+        '<span class="cal-num">' + Store.fn(c.jd) + (doneN && dayTasks.length ? '<span class="chip green" style="font-size:9.5px;padding:1px 7px">' + Store.fn(doneN) + '/' + Store.fn(dayTasks.length) + '</span>' : '') + '</span>' +
+        '<span class="cal-dots">' + dots + more + '</span></button>';
     }).join('');
-    $$('#campBoard [data-advance]').forEach(b => b.addEventListener('click', () => {
-      const c = S.campaigns.find(x => x.id === b.dataset.advance);
-      const st = STAGES.find(s => s.key === c.stage);
-      if (!st || !st.next) return;
-      c.stage = st.next[0];
-      if (c.stage === 'live' && !c.sent) c.sent = 800 + Math.floor(Math.random() * 3200);
-      if (c.stage === 'done' && !c.revenue) c.revenue = Math.floor(Math.random() * 2400);
-      c.updatedDays = 0;
-      Store.logEvent('campaign', 'کمپین «' + c.title + '» به مرحله «' + (STAGES.find(s => s.key === c.stage) || {}).label + '» منتقل شد');
-      Store.save(); renderCampaigns();
-      toast('کمپین به مرحله بعد رفت');
+    $$('#calGrid .cal-cell').forEach(cell => {
+      cell.addEventListener('click', () => { selDay = cell.dataset.day; $$('#calGrid .cal-cell').forEach(x => x.classList.toggle('selected', x === cell)); renderCalDayPanel(); });
+      cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drop-over'); });
+      cell.addEventListener('dragleave', () => cell.classList.remove('drop-over'));
+      cell.addEventListener('drop', e => {
+        e.preventDefault(); cell.classList.remove('drop-over');
+        try { const d = JSON.parse(e.dataTransfer.getData('text/plain')); if (d.taskId) moveTaskToDate(d.taskId, cell.dataset.day); } catch (err) {}
+      });
+    });
+  }
+  function renderCalWeek() {
+    const sat = Store.startOfWeekSat(calCursor);
+    const days = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(sat, i));
+    const today = Store.todayISO();
+    $('#calWeek').innerHTML = days.map((iso, i) => {
+      const d = Store.parseISO(iso);
+      const list = instancesOn(iso).sort((a, b) => (a.t.start || '99').localeCompare(b.t.start || '99'));
+      return '<div class="week-col' + (iso === today ? ' today' : '') + '" data-wday="' + iso + '"><h4>' + Store.weekdayFa(d) + ' ' + Store.faDateShort(iso) + '</h4>' +
+        (list.length ? list.map(x => '<div class="week-task' + (x.done ? ' done' : '') + '" data-wtask="' + x.t.id + '" draggable="true" style="border-inline-start:3px solid ' + ((projById(x.t.projectId) || {}).color || 'var(--acc)') + '">' + (x.t.start ? Store.fmtTime(x.t.start) + ' · ' : '') + esc(x.t.title) + '</div>').join('') : '<p class="muted small" style="text-align:center">خالی</p>') +
+        '</div>';
+    }).join('');
+    $$('#calWeek .week-task').forEach(el => {
+      el.addEventListener('click', () => openDrawer(el.dataset.wtask));
+      el.addEventListener('dragstart', e => { try { e.dataTransfer.setData('text/plain', JSON.stringify({ taskId: el.dataset.wtask, kind: 'task' })); } catch (err) {} });
+    });
+    $$('#calWeek .week-col').forEach(col => {
+      col.addEventListener('dragover', e => e.preventDefault());
+      col.addEventListener('drop', e => { e.preventDefault(); try { const d = JSON.parse(e.dataTransfer.getData('text/plain')); if (d.taskId) moveTaskToDate(d.taskId, col.dataset.wday); } catch (err) {} });
+    });
+  }
+  function renderCalAgenda() {
+    const start = Store.todayISO();
+    let html = '';
+    for (let i = 0; i < 21; i++) {
+      const iso = Store.addDaysISO(start, i);
+      const list = instancesOn(iso);
+      if (!list.length) continue;
+      html += '<div class="agenda-day"><h4>' + Store.weekdayFa(Store.parseISO(iso)) + ' · ' + Store.faDateShort(iso) + (i === 0 ? ' (امروز)' : i === 1 ? ' (فردا)' : '') + '</h4>' +
+        '<div class="task-list">' + list.map(x => taskRowHTML(x)).join('') + '</div></div>';
+    }
+    $('#calAgenda').innerHTML = html || '<div class="empty-box"><strong>۲۱ روز آینده خالی است</strong>کاری برنامه‌ریزی نشده؛ از افزودن سریع شروع کن.</div>';
+    bindTaskRows($('#calAgenda'));
+  }
+  function renderCalDayPanel() {
+    const iso = selDay;
+    const d = Store.parseISO(iso);
+    $('#calDayTitle').textContent = Store.weekdayFa(d) + ' · ' + Store.faDateFull(d);
+    const inst = instancesOn(iso);
+    const timed = inst.filter(x => x.t.start).sort((a, b) => a.t.start.localeCompare(b.t.start));
+    const untimed = inst.filter(x => !x.t.start);
+    const conflicts = [];
+    timed.forEach((a, i) => timed.forEach((b, j) => { if (i < j && overlaps(a.t, b.t)) conflicts.push([a.t, b.t]); }));
+    $('#calDayMeta').textContent = Store.fn(inst.length) + ' کار · ' + Store.fn(inst.filter(x => x.done).length) + ' انجام‌شده';
+    $('#calConflict').innerHTML = conflicts.length ? '<div class="leak-box" style="margin:0 0 12px;border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.07)"><strong>تداخل زمانی:</strong> «' + esc(conflicts[0][0].title) + '» با «' + esc(conflicts[0][1].title) + '» هم‌پوشانی دارد.</div>' : '';
+    const rowOf = x => taskRowHTML(x, { conflict: timed.length > 1 && inst.some(y => y !== x && overlaps(x.t, y.t)) });
+    $('#calDayList').innerHTML =
+      (timed.length ? '<div class="task-list">' + timed.map(rowOf).join('') + '</div>' : '') +
+      (untimed.length ? '<h4 class="sec-title">بدون ساعت مشخص</h4><div class="task-list">' + untimed.map(rowOf).join('') + '</div>' : '') +
+      (!inst.length ? '<div class="empty-box"><strong>این روز خالی است</strong><button class="primary-btn" id="calAddDay" style="margin-top:10px">افزودن کار برای این روز</button></div>' : '');
+    bindTaskRows($('#calDayList'));
+    const addBtn = $('#calAddDay');
+    if (addBtn) addBtn.addEventListener('click', () => openDrawer(null, iso));
+  }
+  function moveTaskToDate(taskId, iso) {
+    const t = taskById(taskId);
+    if (!t) return;
+    if (Store.isRecurring(t)) { toast('کار تکرارشونده است؛ تاریخ پایه آن تغییر نکرد. از ویرایش کار، الگوی تکرار را تغییر بده.', { type: 'err' }); return; }
+    const old = t.date;
+    t.date = iso;
+    Store.pushHistory(t, 'تاریخ از ' + (old ? Store.faDateShort(old) : 'بدون تاریخ') + ' به ' + Store.faDateShort(iso) + ' منتقل شد');
+    Store.save();
+    rerenderCurrent();
+    toast('«' + t.title + '» به ' + Store.faDateShort(iso) + ' منتقل شد', { undo: () => { t.date = old; Store.save(); rerenderCurrent(); } });
+  }
+
+  /* ================= پروژه‌ها ================= */
+  let selProject = null;
+  function renderProjects() {
+    const totalOpen = liveTasks().filter(t => t.status !== 'done').length;
+    $('#projHeadMeta').textContent = Store.fn(S.projects.length) + ' پروژه · ' + Store.fn(totalOpen) + ' کار باز در همه پروژه‌ها';
+    $('#projGrid').innerHTML = S.projects.map(p => {
+      const tasks = S.tasks.filter(t => t.projectId === p.id && !t.archived);
+      const done = tasks.filter(t => t.status === 'done').length;
+      const pctv = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+      return '<div class="card proj-card' + (selProject === p.id ? ' sel' : '') + '" data-proj="' + p.id + '">' +
+        '<div class="proj-top"><span class="proj-ic" style="background:' + p.color + '">' + ICON('i-folder') + '</span><div><h3>' + esc(p.title) + '</h3><small class="muted">' + esc(p.desc || '') + '</small></div>' +
+        '<span style="margin-inline-start:auto;display:flex;gap:5px"><button class="t-act" data-projedit="' + p.id + '" aria-label="ویرایش پروژه">' + ICON('i-pencil') + '</button><button class="t-act" data-projdel="' + p.id + '" aria-label="حذف پروژه">' + ICON('i-trash') + '</button></span></div>' +
+        '<div class="proj-bar" style="margin-top:14px"><span data-w="' + pctv + '" style="width:0;background:' + p.color + '"></span></div>' +
+        '<div class="proj-meta"><span>' + Store.fn(done) + ' انجام‌شده</span><span>' + Store.fn(tasks.length) + ' کار کل · ' + Store.fn(pctv) + '٪</span></div></div>';
+    }).join('') || '<div class="empty-box"><strong>پروژه‌ای نیست</strong>با «پروژه جدید» اولین پروژه را بساز.</div>';
+    requestAnimationFrame(() => $$('#projGrid .proj-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+    $$('#projGrid [data-proj]').forEach(el => el.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      selProject = selProject === el.dataset.proj ? null : el.dataset.proj;
+      renderProjects();
     }));
-    $$('#campBoard [data-delcamp]').forEach(b => b.addEventListener('click', () => {
-      const c = S.campaigns.find(x => x.id === b.dataset.delcamp);
-      confirmModal('حذف کمپین', 'کمپین «' + c.title + '» حذف شود؟ این کار قابل بازگشت نیست.', 'حذف کن', () => {
-        S.campaigns = S.campaigns.filter(x => x.id !== c.id);
-        Store.logEvent('campaign', 'کمپین «' + c.title + '» حذف شد');
-        Store.save(); renderCampaigns(); toast('کمپین حذف شد');
+    $$('#projGrid [data-projedit]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openProjectModal(b.dataset.projedit); }));
+    $$('#projGrid [data-projdel]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const p = projById(b.dataset.projdel);
+      confirmModal('حذف پروژه', 'پروژه «' + p.title + '» حذف شود؟ کارهایش بدون پروژه می‌مانند.', 'حذف کن', () => {
+        S.tasks.forEach(t => { if (t.projectId === p.id) t.projectId = ''; });
+        S.projects = S.projects.filter(x => x.id !== p.id);
+        if (selProject === p.id) selProject = null;
+        Store.save(); renderProjects(); fillProjectSelects();
+        toast('پروژه حذف شد');
+      });
+    }));
+    // کارهای پروژه انتخاب‌شده
+    const wrap = $('#projTasksWrap');
+    if (selProject && projById(selProject)) {
+      wrap.hidden = false;
+      const p = projById(selProject);
+      $('#projTasksTitle').textContent = 'کارهای «' + p.title + '»';
+      const list = liveTasks().filter(t => t.projectId === p.id)
+        .map(t => ({ t, iso: t.date || Store.todayISO(), done: Store.isDoneOn(t, t.date || Store.todayISO()) }))
+        .sort((a, b) => (a.iso || '').localeCompare(b.iso || ''));
+      $('#projTasksMeta').textContent = Store.fn(list.length) + ' کار';
+      $('#projTasksList').innerHTML = list.length ? '<div class="task-list">' + list.map(x => taskRowHTML(x, { showDate: true })).join('') + '</div>' : '<div class="empty-box"><strong>کاری در این پروژه نیست</strong>از دکمه «کار جدید» بالا شروع کن و پروژه را انتخاب کن.</div>';
+      bindTaskRows($('#projTasksList'));
+    } else wrap.hidden = true;
+  }
+  const PROJ_COLORS = ['#3b82f6', '#34d399', '#a78bfa', '#fbbf24', '#f87171', '#38bdf8', '#fb923c', '#e879f9'];
+  function openProjectModal(id) {
+    const p = id ? projById(id) : null;
+    openModal(p ? 'ویرایش پروژه' : 'پروژه جدید',
+      '<form id="projForm">' +
+      '<label class="fld"><span>عنوان پروژه</span><input id="pjTitle" type="text" required value="' + esc(p ? p.title : '') + '" placeholder="مثلاً: پروژه راه‌اندازی فروشگاه"></label>' +
+      '<label class="fld"><span>توضیح</span><input id="pjDesc" type="text" value="' + esc(p ? (p.desc || '') : '') + '"></label>' +
+      '<div class="fld"><span>رنگ</span><div class="accent-row" id="pjColors">' + PROJ_COLORS.map(c => '<button type="button" class="accent-dot' + (p && p.color === c ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '</div></div>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ذخیره پروژه</button><button type="button" class="ghost-btn" id="pjCancel">انصراف</button></div></form>');
+    let color = p ? p.color : PROJ_COLORS[0];
+    $$('#pjColors .accent-dot').forEach(d => d.addEventListener('click', () => { color = d.dataset.color; $$('#pjColors .accent-dot').forEach(x => x.classList.toggle('on', x === d)); }));
+    $('#pjCancel').addEventListener('click', closeModal);
+    $('#projForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = $('#pjTitle').value.trim();
+      if (!title) return;
+      if (p) { p.title = title; p.desc = $('#pjDesc').value.trim(); p.color = color; toast('پروژه به‌روز شد'); }
+      else { S.projects.push({ id: Store.uid('pr'), title, desc: $('#pjDesc').value.trim(), color, createdAt: Date.now() }); toast('پروژه «' + title + '» ساخته شد'); }
+      Store.save(); closeModal(); renderProjects(); fillProjectSelects();
+    });
+  }
+  function fillProjectSelects() {
+    const opts = '<option value="">بدون پروژه</option>' + S.projects.map(p => '<option value="' + p.id + '">' + esc(p.title) + '</option>').join('');
+    const tp = $('#tProject'); if (tp) tp.innerHTML = opts;
+  }
+
+  /* ================= عادت‌ها و روتین‌ها ================= */
+  function habitStreak(h) {
+    let streak = 0;
+    let cur = Store.todayISO();
+    if (!S.habitLog[h.id] || !S.habitLog[h.id][cur]) cur = Store.addDaysISO(cur, -1);
+    while (S.habitLog[h.id] && S.habitLog[h.id][cur]) { streak++; cur = Store.addDaysISO(cur, -1); }
+    return streak;
+  }
+  function habitAdherence(h, days) {
+    days = days || 30;
+    let done = 0;
+    for (let i = 0; i < days; i++) {
+      if (S.habitLog[h.id] && S.habitLog[h.id][Store.addDaysISO(Store.todayISO(), -i)]) done++;
+    }
+    return Math.round(done / days * 100);
+  }
+  function renderHabits() {
+    const iso = Store.todayISO();
+    const active = S.habits.filter(h => !h.archived);
+    const doneToday = active.filter(h => S.habitLog[h.id] && S.habitLog[h.id][iso]).length;
+    $('#habitHeadMeta').textContent = Store.fn(doneToday) + ' از ' + Store.fn(active.length) + ' عادت امروز انجام شده است';
+    $('#habitTodayMeta').textContent = Store.faDateShort(iso);
+    $('#habitTodayList').innerHTML = active.map(h => {
+      const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
+      const st = habitStreak(h);
+      return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-label="انجام عادت">' + ICON('i-check') + '</button>' +
+        '<div class="t-main"><div class="t-title"><span class="proj-dot" style="background:' + h.color + '"></span>' + esc(h.name) + '</div>' +
+        '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' +
+        (st > 0 ? '<span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز زنجیره</span>' : '<span class="muted small">زنجیره شروع نشده</span>') + '</div></div></div>';
+    }).join('') || '<div class="empty-box"><strong>عادتی ثبت نشده</strong>با «عادت جدید» اولین عادت را بساز.</div>';
+    $$('#habitTodayList [data-habit-toggle]').forEach(b => b.addEventListener('click', () => {
+      const h = S.habits.find(x => x.id === b.dataset.habitToggle);
+      S.habitLog[h.id] = S.habitLog[h.id] || {};
+      if (S.habitLog[h.id][iso]) { delete S.habitLog[h.id][iso]; toast('انجام عادت «' + h.name + '» برگردانده شد'); }
+      else { S.habitLog[h.id][iso] = true; toast('آفرین! «' + h.name + '» برای امروز ثبت شد (زنجیره: ' + Store.fn(habitStreak(h)) + ' روز)'); }
+      Store.save(); renderHabits();
+    }));
+    // روتین‌ها
+    $('#routinesWrap').innerHTML = S.routines.map(r => {
+      const key = r.id + '@' + iso;
+      const inst = S.routineDays[key];
+      const checks = (inst && inst.checks) || {};
+      const doneCount = (r.items || []).filter((_, i) => checks[i]).length;
+      const whenLabel = r.when === 'morning' ? 'صبح' : 'شب';
+      return '<div class="card"><div class="card-head"><h3>' + esc(r.name) + ' <span class="chip blue">' + whenLabel + '</span></h3>' +
+        (inst ? '<span class="muted small">' + Store.fn(doneCount) + '/' + Store.fn(r.items.length) + ' انجام شده</span>' : '<button class="mini-btn" data-routine-apply="' + r.id + '">اعمال برای امروز</button>') +
+        '</div>' +
+        (inst ? r.items.map((it, i) => '<div class="routine-item' + (checks[i] ? ' done' : '') + '"><button class="t-check" data-routine-check="' + r.id + ':' + i + '" aria-label="تیک">' + ICON('i-check') + '</button><span class="rt-title">' + esc(it) + '</span></div>').join('')
+          : '<p class="muted small" style="margin:0">' + esc(r.items.join(' · ')) + '</p>') +
+        '</div>';
+    }).join('');
+    $$('#routinesWrap [data-routine-apply]').forEach(b => b.addEventListener('click', () => {
+      S.routineDays[b.dataset.routineApply + '@' + iso] = { checks: {} };
+      Store.save(); renderHabits();
+      toast('روتین امروز فعال شد');
+    }));
+    $$('#routinesWrap [data-routine-check]').forEach(b => b.addEventListener('click', () => {
+      const [rid, idx] = b.dataset.routineCheck.split(':');
+      const key = rid + '@' + iso;
+      const inst = S.routineDays[key] || { checks: {} };
+      inst.checks[idx] = !inst.checks[idx];
+      S.routineDays[key] = inst;
+      Store.save(); renderHabits();
+    }));
+    // کارت‌های عادت
+    $('#habitGrid').innerHTML = active.map(h => {
+      const adh = habitAdherence(h, 30);
+      const st = habitStreak(h);
+      return '<div class="card habit-card"><div class="proj-top"><span class="proj-ic" style="background:' + h.color + '">' + ICON('i-flame') + '</span><div><h3>' + esc(h.name) + '</h3><small class="muted">پایبندی ۳۰ روز اخیر: ' + Store.fn(adh) + '٪</small></div>' +
+        '<span style="margin-inline-start:auto;display:flex;gap:5px"><button class="t-act" data-habitedit="' + h.id + '">' + ICON('i-pencil') + '</button><button class="t-act" data-habitdel="' + h.id + '">' + ICON('i-trash') + '</button></span></div>' +
+        '<div class="adherence-bar"><span data-w="' + adh + '" style="width:0;background:' + h.color + '"></span></div>' +
+        '<div class="proj-meta"><span>هدف هفتگی: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار') + '</span><span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز</span></div></div>';
+    }).join('') || '';
+    requestAnimationFrame(() => $$('#habitGrid .adherence-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+    $$('#habitGrid [data-habitedit]').forEach(b => b.addEventListener('click', () => openHabitModal(b.dataset.habitedit)));
+    $$('#habitGrid [data-habitdel]').forEach(b => b.addEventListener('click', () => {
+      const h = S.habits.find(x => x.id === b.dataset.habitdel);
+      confirmModal('حذف عادت', 'عادت «' + h.name + '» و سوابقش حذف شود؟', 'حذف کن', () => {
+        S.habits = S.habits.filter(x => x.id !== h.id);
+        delete S.habitLog[h.id];
+        Store.save(); renderHabits(); toast('عادت حذف شد');
       });
     }));
   }
-  let selResult = null;
-  function renderResults() {
-    const rows = S.campResults;
-    if (!rows.length) { $('#resBody').innerHTML = '<tr><td colspan="7" class="muted">داده‌ای نیست</td></tr>'; return; }
-    if (!selResult || !rows.find(r => r.id === selResult)) selResult = rows[0].id;
-    const cur = rows.find(r => r.id === selResult);
-    const tSent = rows.reduce((s, r) => s + r.sent, 0);
-    const tOpen = rows.reduce((s, r) => s + r.opened, 0);
-    const tClick = rows.reduce((s, r) => s + r.clicked, 0);
-    const tConv = rows.reduce((s, r) => s + r.converted, 0);
-    const tRev = rows.reduce((s, r) => s + r.revenue, 0);
-    $('#resTitle').textContent = 'همه کمپین‌های این فصل';
-    $('#resStats').innerHTML =
-      '<div class="res-stat"><strong>' + Store.money(tRev) + '</strong><span>درآمد منتسب</span></div>' +
-      '<div class="res-stat"><strong>' + Store.fn(tSent) + '</strong><span>ارسال</span></div>' +
-      '<div class="res-stat"><strong>' + Store.pct(tOpen / tSent * 100) + '</strong><span>نرخ باز شدن</span></div>' +
-      '<div class="res-stat"><strong>' + Store.pct(tClick / tSent * 100) + '</strong><span>نرخ کلیک</span></div>' +
-      '<div class="res-stat"><strong>' + Store.fn(tConv) + '</strong><span>تبدیل‌شده</span></div>';
-    const maxV = cur.funnel[0].value || 1;
-    $('#resFunnel').innerHTML = '<h4 class="sec-title" style="margin-top:4px">' + esc(cur.title) + '</h4><div class="res-funnel">' + cur.funnel.map((s, i) => {
-      const share = s.value / maxV * 100;
-      const pctOfSent = s.value / maxV * 100;
-      const label = i === 0 ? Store.fn(s.value) : Store.fn(s.value) + ' (' + Store.pct(pctOfSent) + ')';
-      return '<div class="res-step"><span class="lbl">' + esc(s.label) + '</span><div class="res-track"><div class="res-fill" data-w="' + share + '" style="background:linear-gradient(90deg,#38bdf8,#34d399)"></div></div><span class="val">' + label + '</span></div>';
-    }).join('') + '</div>';
-    requestAnimationFrame(() => $$('#resFunnel .res-fill').forEach(el => el.style.width = el.dataset.w + '%'));
-    drawBars($('#resChart'), rows.map(r => ({ label: r.title.length > 16 ? r.title.slice(0, 16) + '…' : r.title, value: r.revenue })), '#34d399');
-    $('#resBody').innerHTML = rows.map(r =>
-      '<tr class="clickable' + (r.id === selResult ? ' sel-row' : '') + '" data-res="' + r.id + '"><td><b>' + esc(r.title) + '</b></td><td>' + esc(r.channel) + '</td><td>' + Store.fn(r.sent) + '</td><td>' + Store.pct(r.opened / r.sent * 100) + '</td><td>' + Store.pct(r.clicked / r.sent * 100) + '</td><td>' + Store.fn(r.converted) + '</td><td><b>' + Store.money(r.revenue) + '</b></td></tr>'
-    ).join('');
-    $$('#resBody tr[data-res]').forEach(tr => tr.addEventListener('click', () => { selResult = tr.dataset.res; renderResults(); }));
-  }
-
-  /* ----- کوهورت‌ها ----- */
-  let selCohort = null;
-  function weightedAvg(rows, monthIdx) {
-    let sw = 0, sv = 0;
-    rows.forEach(r => { if (r.values[monthIdx] != null) { sw += r.clinics; sv += r.values[monthIdx] * r.clinics; } });
-    return sw ? sv / sw : 0;
-  }
-  function renderCohorts() {
-    const { rows, avgCurve } = S.cohorts;
-    const totalClinics = rows.reduce((s, r) => s + r.clinics, 0);
-    $('#cohHeadMeta').textContent = Store.fn(totalClinics) + ' کلینیک در ' + Store.fn(rows.length) + ' کوهورت ماهانه · سهمی که هنوز پرداخت می‌کنند';
-    const m1 = weightedAvg(rows, 0), m6 = weightedAvg(rows, 5), m12 = weightedAvg(rows, 11);
-    countUp($('#cohM1'), m1, v => Store.pct(v));
-    countUp($('#cohM6'), m6, v => Store.pct(v));
-    countUp($('#cohM12'), m12, v => Store.pct(v));
-    const lastRow = rows[rows.length - 1];
-    $('#cohM12Note').textContent = 'کوهورت ' + Store.faMonth(Date.parse(lastRow.dateISO));
-    let strong = rows[0];
-    rows.forEach(r => { if (r.values[2] != null && (strong.values[2] == null || r.values[2] > strong.values[2])) strong = r; });
-    $('#cohStrong').textContent = Store.faMonth(Date.parse(strong.dateISO));
-    $('#cohStrongNote').textContent = Store.pct(strong.values[2]) + ' در ماه سوم';
-    if (!selCohort || !rows.find(r => r.id === selCohort)) selCohort = rows[3] ? rows[3].id : rows[0].id;
-    let html = '<table class="cohort-tbl"><thead><tr><th>کوهورت</th><th>کلینیک</th>';
-    for (let m = 1; m <= 12; m++) html += '<th>M' + Store.fn(m) + '</th>';
-    html += '</tr></thead><tbody>';
-    rows.forEach(r => {
-      html += '<tr><td class="rowname" data-coh="' + r.id + '">' + Store.faMonth(Date.parse(r.dateISO)) + '</td><td class="n">' + Store.fn(r.clinics) + '</td>';
-      for (let m = 0; m < 12; m++) {
-        const v = r.values[m];
-        if (v == null) html += '<td class="empty">·</td>';
-        else {
-          const a = Math.max(0.05, Math.min(0.55, (v - 65) / 70));
-          html += '<td style="background:rgba(52,211,153,' + a.toFixed(2) + ')" data-coh="' + r.id + '">' + Store.pct(v, 0) + '</td>';
-        }
-      }
-      html += '</tr>';
+  function openHabitModal(id) {
+    const h = id ? S.habits.find(x => x.id === id) : null;
+    openModal(h ? 'ویرایش عادت' : 'عادت جدید',
+      '<form id="habitForm">' +
+      '<label class="fld"><span>نام عادت</span><input id="hbName" type="text" required value="' + esc(h ? h.name : '') + '" placeholder="مثلاً: ۱۰ دقیقه کشش"></label>' +
+      '<label class="fld"><span>هدف هفتگی</span><select id="hbTarget" class="sel full">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (h && h.targetPerWeek === n ? ' selected' : '') + '>' + (n === 7 ? 'هر روز' : Store.fn(n) + ' بار در هفته') + '</option>').join('') + '</select></label>' +
+      '<div class="fld"><span>رنگ</span><div class="accent-row" id="hbColors">' + PROJ_COLORS.map(c => '<button type="button" class="accent-dot' + (h && h.color === c ? ' on' : (!h && c === PROJ_COLORS[0] ? ' on' : '')) + '" data-color="' + c + '" style="background:' + c + '"></button>').join('') + '</div></div>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ذخیره عادت</button><button type="button" class="ghost-btn" id="hbCancel">انصراف</button></div></form>');
+    let color = h ? h.color : PROJ_COLORS[0];
+    $$('#hbColors .accent-dot').forEach(d => d.addEventListener('click', () => { color = d.dataset.color; $$('#hbColors .accent-dot').forEach(x => x.classList.toggle('on', x === d)); }));
+    $('#hbCancel').addEventListener('click', closeModal);
+    $('#habitForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#hbName').value.trim();
+      if (!name) return;
+      if (h) { h.name = name; h.targetPerWeek = +$('#hbTarget').value; h.color = color; toast('عادت به‌روز شد'); }
+      else { const nh = { id: Store.uid('h'), name, targetPerWeek: +$('#hbTarget').value, color, createdAt: Date.now() }; S.habits.push(nh); S.habitLog[nh.id] = {}; toast('عادت «' + name + '» ساخته شد'); }
+      Store.save(); closeModal(); renderHabits();
     });
-    html += '<tr><td class="rowname">میانگین وزنی</td><td class="n">—</td>';
-    for (let m = 0; m < 12; m++) {
-      const v = weightedAvg(rows, m);
-      html += '<td style="background:rgba(96,165,250,.16);font-weight:800">' + Store.pct(v, 0) + '</td>';
+  }
+
+  /* ================= تمرکز / پومودورو ================= */
+  const focus = { mode: 'pomo', running: false, remainingSec: 25 * 60, endAt: null, timer: null, taskId: '', distractions: [], startedAt: null };
+  function focusDurationSec() {
+    if (focus.mode === 'short') return 5 * 60;
+    if (focus.mode === 'long') return 15 * 60;
+    if (focus.mode === 'free') return 0;
+    return (+$('#focusDurSel').value || 25) * 60;
+  }
+  function renderFocus() {
+    $$('#focusModeTabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === focus.mode));
+    const sel = $('#focusTaskSel');
+    const cur = sel.value;
+    const today = Store.todayISO();
+    const opts = liveTasks().filter(t => Store.occursOn(t, today) && !Store.isDoneOn(t, today))
+      .sort((a, b) => Store.taskScore(b, today) - Store.taskScore(a, today));
+    sel.innerHTML = '<option value="">بدون کار مشخص</option>' + opts.map(t => '<option value="' + t.id + '">' + esc(t.title) + '</option>').join('');
+    if (cur && taskById(cur)) sel.value = cur;
+    if (focus.taskId && taskById(focus.taskId) && !sel.value) sel.value = focus.taskId;
+    const todayMin = S.focusSessions.filter(s => isoDayOfTs(s.ts) === today).reduce((x, s) => x + s.minutes, 0);
+    $('#focusTodayTotal').textContent = 'مجموع تمرکز امروز: ' + Store.fn(todayMin) + ' دقیقه در ' + Store.fn(S.focusSessions.filter(s => isoDayOfTs(s.ts) === today).length) + ' جلسه';
+    $('#focusHistory').innerHTML = S.focusSessions.filter(s => isoDayOfTs(s.ts) === today).slice(0, 8).map(s => {
+      const t = s.taskId ? taskById(s.taskId) : null;
+      return '<li>' + ICON('i-zap') + '<div><p>' + (t ? esc(t.title) : 'جلسه تمرکز آزاد') + ' — ' + Store.fn(s.minutes) + ' دقیقه</p><small>' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date(s.ts)) + (s.distractions.length ? ' · ' + Store.fn(s.distractions.length) + ' حواس‌پرتی ثبت شد' : '') + '</small></div></li>';
+    }).join('') || '<li class="muted">هنوز جلسه‌ای امروز ثبت نشده است</li>';
+    $('#distractList').innerHTML = focus.distractions.map((d, i) => '<li><span>' + esc(d) + '</span><button class="mini-btn" data-distract-del="' + i + '">حذف</button></li>').join('') || '<li class="muted">حواس‌پرتی‌ای ثبت نشده — آفرین!</li>';
+    $$('#distractList [data-distract-del]').forEach(b => b.addEventListener('click', () => { focus.distractions.splice(+b.dataset.distractDel, 1); renderFocus(); }));
+    updateFocusDisplay();
+  }
+  function isoDayOfTs(ts) { return Store.isoDay(new Date(ts)); }
+  function updateFocusDisplay() {
+    const total = focus.mode === 'free' ? null : focusDurationSec();
+    const rem = focus.mode === 'free' ? (focus.running ? Math.floor((Date.now() - (focus.startedAt || Date.now())) / 1000) : focus.remainingSec) : focus.remainingSec;
+    const mm = Math.floor(rem / 60), ss = rem % 60;
+    $('#focusTime').textContent = Store.faDigits(String(mm).padStart(2, '0')) + ':' + Store.faDigits(String(ss).padStart(2, '0'));
+    const circ = 2 * Math.PI * 98;
+    const fg = $('#focusRingFg');
+    if (fg) {
+      fg.style.strokeDasharray = circ;
+      if (focus.mode === 'free') fg.style.strokeDashoffset = circ * 0.25;
+      else fg.style.strokeDashoffset = circ * (1 - (total ? rem / total : 1));
     }
-    html += '</tr></tbody></table>';
-    $('#cohMatrix').innerHTML = html;
-    $$('#cohMatrix [data-coh]').forEach(el => el.addEventListener('click', () => { selCohort = el.dataset.coh; renderCohorts(); }));
-    const sel = rows.find(r => r.id === selCohort);
-    const obs = sel.values.length;
-    const latest = sel.values[obs - 1];
-    const avgAt = weightedAvg(rows, obs - 1);
-    const gap = latest - avgAt;
-    const avgRow = [];
-    for (let m = 0; m < obs; m++) avgRow.push(weightedAvg(rows, m));
-    drawLine($('#cohChart'), sel.values, { color: '#34d399', second: avgRow });
-    $('#cohRead').innerHTML = '<div class="card-head"><h3>خوانش ' + Store.faMonth(Date.parse(sel.dateISO)) + '</h3></div>' +
-      '<p class="muted small">' + Store.fn(sel.clinics) + ' کلینیک ثبت‌نام کردند</p>' +
-      '<div class="read-grid">' +
-      '<div><span>ماه‌های مشاهده‌شده</span><b>' + Store.fn(obs) + '</b></div>' +
-      '<div><span>آخرین مقدار</span><b>' + Store.pct(latest, 0) + '</b></div>' +
-      '<div><span>میانگین در این ماه</span><b>' + Store.pct(avgAt, 0) + '</b></div>' +
-      '<div><span>شکاف</span><b style="color:' + (gap >= 0 ? 'var(--green-t)' : 'var(--red)') + '">' + (gap >= 0 ? '+' : '−') + Store.pct(Math.abs(gap), 0).replace('٪', '') + ' واحد درصد</b></div>' +
-      '</div>' +
-      '<p class="muted small" style="margin-top:12px">' + (gap >= -2 ? 'این کوهورت تقریباً هم‌سطح میانگین حرکت می‌کند؛ شکاف بزرگی دیده نمی‌شود.' : 'این کوهورت پایین‌تر از میانگین افت کرده و ارزش پیگیری دارد.') + '</p>';
+    $('#focusStateLabel').textContent = focus.running ? (focus.mode === 'free' ? 'در حال تمرکز آزاد…' : 'در حال تمرکز…') : (focus.remainingSec === (total || 0) && focus.startedAt ? 'پایان یافته' : 'آماده شروع');
+    const t = focus.taskId ? taskById(focus.taskId) : null;
+    $('#focusTaskLabel').textContent = t ? 'تمرکز روی: ' + t.title : '';
+    $('#focusPauseBtn').hidden = !focus.running;
+    $('#focusStartBtn').hidden = focus.running;
+    $('#focusStartBtn').innerHTML = ICON('i-play') + (focus.remainingSec !== (total || 0) && focus.startedAt ? ' ادامه' : ' شروع تمرکز');
   }
-
-  /* ----- بینش‌ها ----- */
-  function renderInsights() {
-    const visible = S.insights.filter(i => !S.dismissedInsights.includes(i.id));
-    $('#insHeadMeta').textContent = 'بررسی‌های قانون‌محور روی داده‌های زنده · ' + Store.fn(visible.length) + ' بینش جدید';
-    $('#insRestoreBtn').hidden = !S.dismissedInsights.length;
-    const chipCls = { risk: 'red', up: 'green', warn: 'amber' };
-    $('#insList').innerHTML = visible.map(i =>
-      '<div class="card ins-card"><div class="ins-top"><span class="chip ' + chipCls[i.kind] + '">' + esc(i.tag) + '</span><SPAN class="muted small">' + esc(i.metric) + '</span></div><h3>' + esc(i.title) + '</h3><p>' + esc(i.body) + '</p><div class="ins-foot"><a class="ins-link" href="' + esc(i.link) + '">' + esc(i.linkLabel) + ' ' + ICON('i-arrow') + '</a><button class="mini-btn" data-dismiss="' + i.id + '">بستن</button></div></div>'
-    ).join('') || '<div class="card"><p class="muted" style="margin:0">همه بینش‌ها خوانده شده‌اند.</p></div>';
-    $$('#insList [data-dismiss]').forEach(b => b.addEventListener('click', () => {
-      S.dismissedInsights.push(b.dataset.dismiss);
-      Store.save(); updateBadges(); renderInsights();
-      toast('بینش بسته شد (از تنظیمات قابل بازگردانی است)');
-    }));
+  function startFocusTimer() {
+    if (focus.running) return;
+    focus.taskId = $('#focusTaskSel').value || '';
+    if (!focus.startedAt) focus.startedAt = Date.now();
+    const now = Date.now();
+    if (focus.mode !== 'free') focus.endAt = now + focus.remainingSec * 1000;
+    focus.running = true;
+    focus.timer = setInterval(tickFocus, 250);
+    updateFocusDisplay(); renderFocusHistOnly();
+    toast('تمرکز شروع شد — موفق باشی');
   }
-
-  /* ----- کاربران ----- */
-  let usersShown = 25, usersQ = '';
-  function filteredUsers() {
-    const clinicName = id => { const c = S.clinics.find(x => x.id === id); return c ? c.name : ''; };
-    return S.users.filter(u => !usersQ || u.name.includes(usersQ) || clinicName(u.clinicId).includes(usersQ))
-      .map(u => ({ ...u, clinicName: clinicName(u.clinicId) || u.clinicName }));
+  function tickFocus() {
+    if (focus.mode === 'free') { updateFocusDisplay(); return; }
+    const rem = Math.round((focus.endAt - Date.now()) / 1000);
+    if (rem <= 0) { focus.remainingSec = 0; completeFocusSession(); return; }
+    focus.remainingSec = rem;
+    updateFocusDisplay();
   }
-  function renderUsers() {
-    const list = filteredUsers();
-    const active = S.users.filter(u => u.status === 'فعال').length;
-    const avgSessions = S.users.length ? (S.users.reduce((s, u) => s + u.sessions, 0) / S.users.length) : 0;
-    $('#usersMeta').textContent = Store.fn(S.users.length) + ' نفر در ' + Store.fn(S.clinics.length) + ' کلینیک · ' + Store.fn(active) + ' نفر این ماه وارد شده‌اند · میانگین ' + Store.pct(avgSessions * 100 / 100, 0).replace('٪', '') + ' جلسه به‌ازای هر کاربر فعال';
-    $('#usersCount').textContent = Store.fn(Math.min(usersShown, list.length)) + ' از ' + Store.fn(list.length) + ' نفر';
-    const chipCls = u => u.status === 'فعال' ? 'green' : u.status === 'دعوت‌شده' ? 'blue' : 'red';
-    $('#usersBody').innerHTML = list.slice(0, usersShown).map(u =>
-      '<tr><td><span class="name-cell">' + avatar(u.name) + '<span>' + esc(u.name) + '</span></span></td><td>' + esc(u.clinicName) + '</td><td>' + esc(u.role) + '</td><td><span class="chip ' + chipCls(u) + '">' + esc(u.status) + '</span></td><td>' + Store.relDay(u.lastLoginDays) + '</td><td>' + Store.fn(u.sessions) + '</td></tr>'
-    ).join('') || '<tr><td colspan="6" class="muted">کاربری پیدا نشد</td></tr>';
-    $('#usersMore').style.display = list.length > usersShown ? '' : 'none';
+  function pauseFocus() {
+    if (!focus.running) return;
+    clearInterval(focus.timer);
+    focus.running = false;
+    if (focus.mode !== 'free') focus.remainingSec = Math.max(0, Math.round((focus.endAt - Date.now()) / 1000));
+    updateFocusDisplay();
   }
-
-  /* ----- کلینیک‌ها ----- */
-  let accQ = '', accPlan = '', accStatus = '', accShown = 25, accRiskMode = false;
-  function filteredClinics() {
-    let list = S.clinics;
-    if (accRiskMode) list = list.filter(c => Store.isPayingLike(c) && c.health < 50);
-    if (accQ) list = list.filter(c => (c.name + ' ' + c.owner + ' ' + c.city).includes(accQ));
-    if (accPlan) list = list.filter(c => c.plan === accPlan);
-    if (accStatus) list = list.filter(c => c.status === accStatus);
-    return [...list].sort((a, b) => (b.mrr || 0) - (a.mrr || 0));
+  function resetFocus() {
+    if (focus.mode === 'free' && focus.startedAt && Date.now() - focus.startedAt >= 60000) { completeFocusSession(); return; }
+    clearInterval(focus.timer);
+    focus.running = false; focus.startedAt = null; focus.endAt = null;
+    focus.distractions = [];
+    focus.remainingSec = focusDurationSec();
+    updateFocusDisplay(); renderFocus();
   }
-  function renderAccounts() {
-    const risk = Store.atRisk();
-    if (accRiskMode) {
-      $('#accTitle').textContent = 'کلینیک‌های در معرض خطر';
-      $('#accMeta').textContent = Store.fn(risk.length) + ' کلینیک پرداخت‌کننده · ' + Store.money(risk.reduce((s, c) => s + c.mrr, 0)) + ' MRR در معرض خطر';
-    } else {
-      $('#accTitle').textContent = 'همه کلینیک‌ها';
-      $('#accMeta').textContent = Store.fn(Store.payingClinics().length) + ' پرداخت‌کننده · ' + Store.money(Store.totalMRR()) + ' MRR · ' + Store.fn(risk.length) + ' در معرض خطر';
+  function completeFocusSession() {
+    clearInterval(focus.timer);
+    focus.running = false;
+    let minutes;
+    if (focus.mode === 'free') minutes = Math.max(1, Math.round((Date.now() - (focus.startedAt || Date.now())) / 60000));
+    else minutes = Math.round(focusDurationSec() / 60);
+    const taskId = focus.taskId || $('#focusTaskSel').value || '';
+    S.focusSessions.unshift({ id: Store.uid('f'), taskId, minutes, ts: Date.now(), type: focus.mode === 'pomo' ? 'pomo' : 'free', distractions: [...focus.distractions] });
+    if (taskId && taskById(taskId)) {
+      const t = taskById(taskId);
+      t.spentMin = (t.spentMin || 0) + minutes;
+      Store.pushHistory(t, 'جلسه تمرکز ' + Store.fn(minutes) + ' دقیقه‌ای ثبت شد');
     }
-    renderAccountRows();
+    Store.logActivity('auto', 'جلسه تمرکز ' + Store.fn(minutes) + ' دقیقه‌ای تکمیل شد');
+    Store.save();
+    notifyBrowser('جلسه تمرکز تمام شد', minutes + ' دقیقه تمرکز ثبت شد.');
+    const wasBreak = focus.mode === 'short' || focus.mode === 'long';
+    toast(wasBreak ? 'استراحت تمام شد؛ آماده تمرکز بعدی هستی' : 'جلسه تمرکز کامل شد — ' + Store.fn(minutes) + ' دقیقه ثبت شد', { undo: null });
+    focus.distractions = [];
+    focus.startedAt = null; focus.endAt = null;
+    focus.mode = wasBreak ? 'pomo' : 'short';
+    focus.remainingSec = focusDurationSec();
+    renderFocus();
+    if (currentRoute().page === 'today') renderToday();
   }
-  function renderAccountRows() {
-    const list = filteredClinics();
-    $('#accCount').textContent = Store.fn(Math.min(accShown, list.length)) + ' از ' + Store.fn(list.length) + ' کلینیک';
-    $('#accMore').style.display = list.length > accShown ? '' : 'none';
-    $('#accBody').innerHTML = list.slice(0, accShown).map(c =>
-      '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '<span class="sub-cell">' + esc(c.city || '') + '</span></span></span></td>' +
-      '<td>' + planChip(c.plan) + '</td><td>' + Store.fn(c.seats) + '</td><td>' + healthCell(c) + '</td><td>' + Store.fn(c.usage) + '٪</td><td>' + esc(c.owner || '—') + '</td><td>' + statusChip(c.status) + '</td><td><b>' + Store.money(c.mrr) + '</b></td>' +
-      '<td><button class="row-btn" data-edit="' + c.id + '" aria-label="ویرایش">' + ICON('i-pencil') + '</button></td></tr>'
-    ).join('') || '<tr><td colspan="9" class="muted">کلینیکی با این فیلترها پیدا نشد</td></tr>';
-    $$('#accBody tr[data-clinic]').forEach(tr => tr.addEventListener('click', () => openDrawer(tr.dataset.clinic)));
-    $$('#accBody [data-edit]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); openDrawer(b.dataset.edit); }));
+  function renderFocusHistOnly() { /* به‌روزرسانی سبک هنگام اجرا لازم نیست */ }
+  function startFocusOnTask(taskId) {
+    location.hash = '#/focus';
+    focus.taskId = taskId;
+    setTimeout(() => {
+      const sel = $('#focusTaskSel');
+      if (sel) sel.value = taskId;
+      startFocusTimer();
+    }, 60);
   }
 
-  /* ----- سگمنت‌ها ----- */
-  function renderSegments() {
-    $('#segHeadMeta').textContent = Store.fn(S.segments.length) + ' گروه ذخیره‌شده · اندازه‌ها با تغییر کلینیک‌ها به‌روز می‌شوند';
-    $('#segList').innerHTML = S.segments.map(sg => {
-      const m = Store.matchSeg(sg);
-      const sum = m.reduce((x, c) => x + (+c.mrr || 0), 0);
-      return '<div class="card seg-card" data-seg="' + sg.id + '"><h3>' + esc(sg.name) + '</h3><p>' + esc(sg.desc || '') + '</p><div class="seg-stats"><div><strong>' + Store.fn(m.length) + '</strong><span>کلینیک</span></div><div><strong>' + Store.money(sum) + '</strong><span>MRR</span></div><div><strong>' + Store.fn((sg.rules || []).length) + '</strong><span>قاعده</span></div></div></div>';
-    }).join('') || '<div class="card"><p class="muted" style="margin:0">هنوز سگمنتی نیست. از دکمه «سگمنت جدید» شروع کن.</p></div>';
-    $$('#segList [data-seg]').forEach(el => el.addEventListener('click', () => { location.hash = '#/segments/' + el.dataset.seg; }));
+  /* ================= اهداف ================= */
+  function periodRange(period) {
+    const today = Store.todayISO();
+    if (period === 'daily') return [today, today];
+    if (period === 'weekly') { const s = Store.startOfWeekSat(today); return [s, Store.addDaysISO(s, 6)]; }
+    const p = Store.jalaliParts(new Date());
+    const first = Store.isoDay(Store.gregorianFromJalali(p.jy, p.jm, 1));
+    const nextFirst = Store.isoDay(Store.gregorianFromJalali(p.jm === 12 ? p.jy + 1 : p.jy, p.jm === 12 ? 1 : p.jm + 1, 1));
+    return [first, Store.addDaysISO(nextFirst, -1)];
   }
-  const RULE_FIELDS = [
-    { key: 'plan', label: 'پلن', type: 'enum', options: () => Store.PLANS.map(p => ({ v: p.key, t: p.label })) },
-    { key: 'status', label: 'وضعیت', type: 'enum', options: () => Object.entries(Store.STATUS).map(([k, v]) => ({ v: k, t: v.label })) },
-    { key: 'health', label: 'سلامت', type: 'number' },
-    { key: 'mrr', label: 'MRR', type: 'number' },
-    { key: 'seats', label: 'صندلی', type: 'number' },
-    { key: 'usage', label: 'استفاده (٪)', type: 'number' },
-    { key: 'city', label: 'شهر', type: 'text' },
-    { key: 'lastActiveDays', label: 'آخرین فعالیت (روز پیش)', type: 'number' },
-  ];
-  const RULE_OPS = {
-    enum: [{ v: 'is', t: 'است' }],
-    number: [{ v: 'gte', t: 'حداقل' }, { v: 'lte', t: 'حداکثر' }, { v: 'gt', t: 'بیشتر از' }, { v: 'lt', t: 'کمتر از' }, { v: 'is', t: 'دقیقاً' }],
-    text: [{ v: 'is', t: 'است' }, { v: 'contains', t: 'شامل' }],
-  };
-  let builderRules = [{ field: 'plan', op: 'is', value: 'Practice' }, { field: 'health', op: 'gte', value: 60 }];
-  function renderRuleRows() {
-    $('#segRules').innerHTML = builderRules.map((r, i) => {
-      const f = RULE_FIELDS.find(x => x.key === r.field) || RULE_FIELDS[0];
-      const ops = RULE_OPS[f.type];
-      const valCtrl = f.type === 'enum'
-        ? '<select class="sel" data-rf="value" data-i="' + i + '">' + f.options().map(o => '<option value="' + o.v + '"' + (String(r.value) === o.v ? ' selected' : '') + '>' + esc(o.t) + '</option>').join('') + '</select>'
-        : '<input type="' + (f.type === 'number' ? 'number' : 'text') + '" data-rf="value" data-i="' + i + '" value="' + esc(r.value) + '">';
-      return '<div class="rule-row">' +
-        '<select class="sel" data-rf="field" data-i="' + i + '">' + RULE_FIELDS.map(x => '<option value="' + x.key + '"' + (x.key === r.field ? ' selected' : '') + '>' + x.label + '</option>').join('') + '</select>' +
-        '<select class="sel rule-op" data-rf="op" data-i="' + i + '">' + ops.map(o => '<option value="' + o.v + '"' + (o.v === r.op ? ' selected' : '') + '>' + o.t + '</option>').join('') + '</select>' +
-        valCtrl +
-        '<button class="rule-del" data-rdel="' + i + '" aria-label="حذف قاعده">' + ICON('i-x') + '</button></div>';
-    }).join('');
-    $$('#segRules [data-rf]').forEach(el => el.addEventListener('change', () => {
-      const i = +el.dataset.i, k = el.dataset.rf;
-      builderRules[i][k] = el.value;
-      if (k === 'field') {
-        const f = RULE_FIELDS.find(x => x.key === el.value);
-        if (f.type === 'enum') builderRules[i].value = f.options()[0].v;
-        builderRules[i].op = RULE_OPS[f.type][0].v;
-        renderRuleRows(); return;
+  function goalProgress(g) {
+    const [from, to] = periodRange(g.period);
+    let done = 0;
+    S.tasks.filter(t => t.goalId === g.id && !t.archived).forEach(t => {
+      if (!Store.isRecurring(t)) {
+        if (t.status === 'done' && t.date && t.date >= from && t.date <= to) done++;
+        else if (t.status === 'done' && t.doneAt && isoDayOfTs(t.doneAt) >= from && isoDayOfTs(t.doneAt) <= to) done++;
+      } else {
+        Store.occurrencesInRange(t, from, to).forEach(iso => { if (Store.isDoneOn(t, iso)) done++; });
       }
-      updateSegPreview();
-    }));
-    $$('#segRules [data-rdel]').forEach(b => b.addEventListener('click', () => {
-      if (builderRules.length <= 1) { toast('حداقل یک قاعده لازم است', 'err'); return; }
-      builderRules.splice(+b.dataset.rdel, 1);
-      renderRuleRows();
+    });
+    return done;
+  }
+  function renderGoals() {
+    $('#goalGrid').innerHTML = S.goals.map(g => {
+      const done = goalProgress(g);
+      const pctv = g.target ? Math.min(100, Math.round(done / g.target * 100)) : 0;
+      const circ = 2 * Math.PI * 30;
+      const perLabel = { daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه' }[g.period];
+      return '<div class="card goal-card"><div class="card-head"><h3>' + esc(g.title) + '</h3><span class="chip blue">' + perLabel + '</span>' +
+        '<button class="t-act" data-goaldel="' + g.id + '" aria-label="حذف هدف">' + ICON('i-trash') + '</button></div>' +
+        '<div class="goal-ring-wrap"><span style="position:relative;width:76px;height:76px;flex:0 0 auto"><svg class="mini-ring" viewBox="0 0 76 76"><circle class="ring-bg" cx="38" cy="38" r="30"></circle><circle class="ring-fg" cx="38" cy="38" r="30" style="stroke-dasharray:' + circ + ';stroke-dashoffset:' + circ * (1 - pctv / 100) + '"></circle></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:900">' + Store.fn(pctv) + '٪</span></span>' +
+        '<div><div style="font-size:15px;font-weight:800">' + Store.fn(done) + ' از ' + Store.fn(g.target) + ' ' + esc(g.unit || 'کار') + (done >= g.target ? ' · کامل شد' : '') + '</div><div class="muted small">کارهای مرتبط با این هدف در بازه: ' + Store.fn(S.tasks.filter(t => t.goalId === g.id).length) + ' کار</div></div></div></div>';
+    }).join('') || '<div class="empty-box"><strong>هدفی ثبت نشده</strong>با فرم سمت راست اولین هدف را تعریف کن.</div>';
+    $$('#goalGrid [data-goaldel]').forEach(b => b.addEventListener('click', () => {
+      const g = S.goals.find(x => x.id === b.dataset.goaldel);
+      confirmModal('حذف هدف', 'هدف «' + g.title + '» حذف شود؟', 'حذف کن', () => {
+        S.goals = S.goals.filter(x => x.id !== g.id);
+        S.tasks.forEach(t => { if (t.goalId === g.id) t.goalId = null; });
+        Store.save(); renderGoals(); fillGoalSelect();
+        toast('هدف حذف شد');
+      });
     }));
   }
-  function updateSegPreview() {
-    const m = S.clinics.filter(c => builderRules.every(r => Store.matchRule(c, r)));
-    countUp($('#segCount'), m.length, v => Store.fn(v));
-    $('#segMrr').textContent = Store.money(m.reduce((s, c) => s + (+c.mrr || 0), 0)) + ' MRR';
-    $('#segSummary').innerHTML = Store.segRulesText(builderRules).map(t => '<div class="rule-line"><span class="dot2"></span><span>' + esc(t) + '</span></div>').join('') || '<p class="muted small">قاعده‌ای تعریف نشده</p>';
-  }
-  function renderSegNew() { renderRuleRows(); updateSegPreview(); }
-  function renderSegDetail(id) {
-    const sg = S.segments.find(x => x.id === id);
-    if (!sg) { location.hash = '#/segments'; return; }
-    $('#segdTitle').textContent = sg.name;
-    $('#segdDesc').textContent = sg.desc || '';
-    $('#segdRules').innerHTML = Store.segRulesText(sg.rules).map(t => '<div class="rule-line"><span class="dot2"></span><span>' + esc(t) + '</span></div>').join('');
-    const m = Store.matchSeg(sg);
-    const series = (sg.series && sg.series.length === 12) ? [...sg.series] : Array.from({ length: 12 }, () => m.length);
-    series[11] = m.length;
-    drawLine($('#segdChart'), series, { color: '#60a5fa' });
-    const top = [...m].sort((a, b) => b.mrr - a.mrr).slice(0, 25);
-    $('#segdBody').innerHTML = top.map(c => '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '</span></span></td><td>' + esc(Store.planLabel(c.plan)) + '</td><td>' + healthCell(c) + '</td><td><b>' + Store.money(c.mrr) + '</b></td></tr>').join('') || '<tr><td colspan="4" class="muted">کلینیکی مطابق نیست</td></tr>';
-    $$('#segdBody tr[data-clinic]').forEach(tr => tr.addEventListener('click', () => openDrawer(tr.dataset.clinic)));
+  function fillGoalSelect() {
+    const el = $('#tGoal');
+    if (el) el.innerHTML = '<option value="">بدون هدف</option>' + S.goals.map(g => '<option value="' + g.id + '">' + esc(g.title) + '</option>').join('');
   }
 
-  /* ----- گزارش‌ها ----- */
-  const METRICS = { mrr: 'درآمد تکرارشونده (MRR)', clinics: 'تعداد کلینیک‌ها', trials: 'آزمایش‌های جدید', risk: 'کلینیک‌های در معرض خطر' };
-  const GROUPS = { plan: 'پلن', channel: 'کانال', status: 'وضعیت' };
-  const SCHED = { manual: 'دستی', weekly: 'هفتگی (دوشنبه)', monthly: 'ماهانه (روز اول)' };
-  function reportBreakdown(metric, group) {
-    if (group === 'plan') {
-      const totals = Store.planTotals();
-      if (metric === 'mrr') return totals.map(p => ({ label: p.label, value: p.mrr }));
-      if (metric === 'clinics') return totals.map(p => ({ label: p.label, value: p.count }));
-      if (metric === 'risk') return totals.map(p => ({ label: p.label, value: Store.atRisk().filter(c => c.plan === p.key).length }));
-      const w = { Solo: 0.18, Practice: 0.42, Group: 0.24, Enterprise: 0.16 };
-      return totals.map(p => ({ label: p.label, value: Math.round(849 * w[p.key]) }));
-    }
-    if (group === 'channel') {
-      if (metric === 'trials' || metric === 'clinics') return S.trialChannels.map(c => ({ label: c.label, value: c.curr }));
-      const total = metric === 'mrr' ? Store.totalMRR() : Store.atRisk().reduce((s, c) => s + c.mrr, 0);
-      const w = [0.30, 0.22, 0.20, 0.16, 0.12];
-      return S.trialChannels.map((c, i) => ({ label: c.label, value: Math.round(total * w[i]) }));
-    }
-    // وضعیت
-    const counts = {};
-    S.clinics.forEach(c => { counts[c.status] = counts[c.status] || { n: 0, m: 0 }; counts[c.status].n++; if (Store.isPayingLike(c)) counts[c.status].m += +c.mrr || 0; });
-    return Object.entries(Store.STATUS).map(([k, v]) => ({
-      label: v.label,
-      value: metric === 'mrr' ? (counts[k] ? counts[k].m : 0) : metric === 'risk' ? (k === 'paying' || k === 'pastdue' ? Store.atRisk().length : 0) : (counts[k] ? counts[k].n : 0),
-    }));
+  /* ================= مرور و ژورنال ================= */
+  function renderReview() {
+    const iso = $('#revDate').value || Store.todayISO();
+    const j = S.journal[iso] || {};
+    $('#revDayTitle').textContent = 'ژورنال ' + Store.faDateShort(iso) + (iso === Store.todayISO() ? ' (امروز)' : '');
+    $('#revDayMeta').textContent = Store.weekdayFa(Store.parseISO(iso));
+    if (document.activeElement.id !== 'revWins') $('#revWins').value = j.wins || '';
+    if (document.activeElement.id !== 'revBlockers') $('#revBlockers').value = j.blockers || '';
+    if (document.activeElement.id !== 'revNotes') $('#revNotes').value = j.notes || '';
+    $('#revMood').value = j.mood || '';
+    // آمار هفته (شنبه تا جمعه جاری)
+    const sat = Store.startOfWeekSat(Store.todayISO());
+    const fri = Store.addDaysISO(sat, 6);
+    let doneWeek = 0;
+    S.tasks.forEach(t => {
+      if (Store.isRecurring(t)) Store.occurrencesInRange(t, sat, fri).forEach(x => { if (Store.isDoneOn(t, x)) doneWeek++; });
+      else if (t.doneAt && isoDayOfTs(t.doneAt) >= sat && isoDayOfTs(t.doneAt) <= fri) doneWeek++;
+    });
+    const focusWeek = S.focusSessions.filter(s => isoDayOfTs(s.ts) >= sat && isoDayOfTs(s.ts) <= fri).reduce((x, s) => x + s.minutes, 0);
+    let habitChecked = 0, habitTotal = 0;
+    S.habits.filter(h => !h.archived).forEach(h => {
+      for (let i = 0; i < 7; i++) { habitTotal++; if (S.habitLog[h.id] && S.habitLog[h.id][Store.addDaysISO(sat, i)]) habitChecked++; }
+    });
+    $('#weekStats').innerHTML =
+      '<div class="read-row"><span>کارهای انجام‌شده این هفته</span><b>' + Store.fn(doneWeek) + '</b></div>' +
+      '<div class="read-row"><span>دقایق تمرکز این هفته</span><b>' + Store.fn(focusWeek) + '</b></div>' +
+      '<div class="read-row"><span>پایبندی عادت‌ها</span><b>' + (habitTotal ? Store.fn(Math.round(habitChecked / habitTotal * 100)) + '٪' : '—') + '</b></div>' +
+      '<div class="read-row"><span>جلسات تمرکز</span><b>' + Store.fn(S.focusSessions.filter(s => isoDayOfTs(s.ts) >= sat && isoDayOfTs(s.ts) <= fri).length) + '</b></div>';
+    const entries = Object.entries(S.journal).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
+    $('#revEntries').innerHTML = entries.map(([dIso, e]) =>
+      '<div class="rule-line" style="align-items:flex-start"><span class="dot2" style="margin-top:7px"></span><span style="flex:1"><b>' + Store.faDateShort(dIso) + '</b>' + (e.mood ? ' · حس: ' + esc(e.mood) : '') + '<br><span class="muted small">' + esc((e.wins || '').slice(0, 110)) + '</span></span><button class="mini-btn" data-revopen="' + dIso + '">بازکردن</button></div>'
+    ).join('') || '<p class="muted small">هنوز مروری ثبت نشده است</p>';
+    $$('#revEntries [data-revopen]').forEach(b => b.addEventListener('click', () => { $('#revDate').value = b.dataset.revopen; renderReview(); }));
+  }
+
+  /* ================= گزارش‌ها ================= */
+  function completionsOn(iso) {
+    let n = 0;
+    S.tasks.forEach(t => {
+      if (Store.isRecurring(t)) { if (Store.isDoneOn(t, iso)) n++; }
+      else if (t.status === 'done' && t.doneAt && isoDayOfTs(t.doneAt) === iso) n++;
+    });
+    return n;
   }
   function renderReports() {
-    const scheduled = S.reports.filter(r => r.sched !== 'manual').length;
-    $('#repHeadMeta').textContent = Store.fn(S.reports.length) + ' گزارش ذخیره‌شده · ' + Store.fn(scheduled) + ' با زمان‌بندی ارسال';
-    $('#repBody').innerHTML = S.reports.map(r =>
-      '<tr class="clickable" data-rep="' + r.id + '"><td><b>' + esc(r.name) + '</b></td><td>' + METRICS[r.metric] + '</td><td>' + GROUPS[r.group] + '</td><td>' + SCHED[r.sched] + '</td><td>' + Store.relDay(r.lastRunDays) + '</td>' +
-      '<td><span class="camp-actions"><button class="mini-btn" data-runrep="' + r.id + '">' + ICON('i-play') + 'اجرا</button><button class="mini-btn" data-delrep="' + r.id + '">' + ICON('i-trash') + '</button></span></td></tr>'
-    ).join('') || '<tr><td colspan="6" class="muted">گزارشی نیست</td></tr>';
-    $$('#repBody tr[data-rep]').forEach(tr => tr.addEventListener('click', ev => {
-      if (ev.target.closest('button')) return;
-      location.hash = '#/reports/builder/' + tr.dataset.rep;
-    }));
-    $$('#repBody [data-runrep]').forEach(b => b.addEventListener('click', () => {
-      const r = S.reports.find(x => x.id === b.dataset.runrep);
-      r.lastRunDays = 0; Store.save(); renderReports(); toast('گزارش «' + r.name + '» اجرا شد');
-    }));
-    $$('#repBody [data-delrep]').forEach(b => b.addEventListener('click', () => {
-      const r = S.reports.find(x => x.id === b.dataset.delrep);
-      confirmModal('حذف گزارش', 'گزارش «' + r.name + '» حذف شود؟', 'حذف کن', () => {
-        S.reports = S.reports.filter(x => x.id !== r.id);
-        Store.save(); renderReports(); toast('گزارش حذف شد');
-      });
-    }));
-  }
-  let editingReport = null;
-  function renderRepBuilder(id) {
-    editingReport = id ? (S.reports.find(r => r.id === id) || null) : null;
-    $('#repName').value = editingReport ? editingReport.name : '';
-    $('#repMetric').value = editingReport ? editingReport.metric : 'mrr';
-    $('#repGroup').value = editingReport ? editingReport.group : 'plan';
-    $('#repSched').value = editingReport ? editingReport.sched : 'monthly';
-    $('#repDeleteBtn').hidden = !editingReport;
-    const totalScheduled = S.reports.filter(r => r.sched !== 'manual').length;
-    $('#repBuilderMeta').textContent = Store.fn(S.reports.length) + ' گزارش ذخیره‌شده · ' + Store.fn(totalScheduled) + ' با زمان‌بندی ارسال';
-    updateRepPreview();
-  }
-  function updateRepPreview() {
-    const metric = $('#repMetric').value, group = $('#repGroup').value;
-    const rows = reportBreakdown(metric, group);
-    const total = rows.reduce((s, r) => s + r.value, 0);
-    const name = $('#repName').value.trim();
-    $('#repPreviewTitle').textContent = name || (METRICS[metric] + ' بر اساس ' + GROUPS[group]);
-    countUp($('#repPreviewVal'), total, v => metric === 'mrr' ? Store.money(v) : Store.fn(v));
-    drawBars($('#repChart'), rows, '#60a5fa');
-    $('#repBreakdown').innerHTML = rows.map(r => '<div class="rule-line"><span class="dot2"></span><span style="flex:1">' + esc(r.label) + '</span><b>' + (metric === 'mrr' ? Store.money(r.value) : Store.fn(r.value)) + '</b></div>').join('');
+    const sat = Store.startOfWeekSat(Store.todayISO());
+    let doneWeek = 0;
+    for (let i = 0; i < 7; i++) doneWeek += completionsOn(Store.addDaysISO(sat, i));
+    let doneMonth = 0;
+    for (let i = 0; i < 30; i++) doneMonth += completionsOn(Store.addDaysISO(Store.todayISO(), -i));
+    const focusWeek = S.focusSessions.filter(s => isoDayOfTs(s.ts) >= sat).reduce((x, s) => x + s.minutes, 0);
+    const openNow = instancesOn(Store.todayISO()).filter(x => !x.done).length;
+    $('#repCards').innerHTML =
+      '<div class="card kpi"><div class="card-label">انجام‌شده امروز</div><div class="kpi-val">' + Store.fn(completionsOn(Store.todayISO())) + '</div><div class="kpi-note">' + Store.fn(openNow) + ' کار باز امروز</div></div>' +
+      '<div class="card kpi"><div class="card-label">انجام‌شده این هفته</div><div class="kpi-val">' + Store.fn(doneWeek) + '</div><div class="kpi-note">از شنبه تا امروز</div></div>' +
+      '<div class="card kpi"><div class="card-label">انجام‌شده ۳۰ روز اخیر</div><div class="kpi-val">' + Store.fn(doneMonth) + '</div><div class="kpi-note">روند کلی تکمیل</div></div>' +
+      '<div class="card kpi"><div class="card-label">تمرکز این هفته</div><div class="kpi-val">' + Store.fn(focusWeek) + ' <small style="font-size:13px">دقیقه</small></div><div class="kpi-note">' + Store.fn(S.focusSessions.length) + ' جلسه در کل</div></div>';
+    const days14 = Array.from({ length: 14 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 13));
+    drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
+    const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
+    drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFa(Store.parseISO(iso)).slice(0, 4), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
+    // زمان per پروژه
+    const rows = S.projects.map(p => {
+      const ts = S.tasks.filter(t => t.projectId === p.id);
+      const mins = ts.reduce((x, t) => x + (t.spentMin || 0), 0);
+      const open = ts.filter(t => t.status !== 'done' && !t.archived).length;
+      return { p, mins, open, total: ts.length };
+    }).sort((a, b) => b.mins - a.mins);
+    const maxMin = Math.max(1, ...rows.map(r => r.mins));
+    $('#repProjects').innerHTML = rows.map(r =>
+      '<div style="margin-bottom:12px"><div class="plan-row-top" style="display:flex;justify-content:space-between;font-size:13px"><span><span class="proj-dot" style="background:' + r.p.color + '"></span> <b>' + esc(r.p.title) + '</b></span><span class="muted">' + Store.fn(r.mins) + ' دقیقه · ' + Store.fn(r.open) + ' کار باز</span></div><div class="bar-line"><span data-w="' + (r.mins / maxMin * 100) + '" style="width:0;background:' + r.p.color + '"></span></div></div>'
+    ).join('') || '<p class="muted small">پروژه‌ای نیست</p>';
+    requestAnimationFrame(() => $$('#repProjects .bar-line span').forEach(s => s.style.width = s.dataset.w + '%'));
+    // ساعت‌های پربازده
+    const hourCount = new Array(24).fill(0);
+    S.focusSessions.forEach(s => { hourCount[new Date(s.ts).getHours()] += s.minutes; });
+    S.tasks.forEach(t => { if (t.doneAt) hourCount[new Date(t.doneAt).getHours()] += 5; });
+    Object.values(S.doneMap).forEach(ts => { hourCount[new Date(ts).getHours()] += 5; });
+    const topHours = hourCount.map((v, h) => ({ h, v })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+    const habitsHtml = S.habits.filter(h => !h.archived).map(h =>
+      '<div class="read-row"><span>' + esc(h.name) + '</span><b>' + Store.fn(habitAdherence(h, 30)) + '٪</b></div>').join('');
+    $('#repHours').innerHTML = (topHours.length ? '<p class="muted small" style="margin-top:0">پربازده‌ترین ساعت‌های تو:</p>' + topHours.map(x => '<span class="chip blue" style="margin:0 0 8px 6px">' + Store.faDigits(String(x.h).padStart(2, '0')) + ':۰۰</span>').join('') : '<p class="muted small" style="margin-top:0">داده کافی برای تحلیل ساعت‌ها نیست؛ چند جلسه تمرکز ثبت کن.</p>') +
+      '<h4 class="sec-title" style="margin-top:14px">پایبندی عادت‌ها (۳۰ روز)</h4>' + (habitsHtml || '<p class="muted small">عادتی ثبت نشده است</p>');
   }
 
-  /* ----- فعالیت‌ها ----- */
-  const ACT_FILTERS = [
-    { key: 'all', label: 'همه' }, { key: 'pay', label: 'پرداخت‌ها' }, { key: 'trial', label: 'آزمایش‌ها' },
-    { key: 'up', label: 'ارتقاها' }, { key: 'risk', label: 'خطرها' }, { key: 'auto', label: 'اتوماسیون' }, { key: 'other', label: 'سایر اقدامات من' },
-  ];
-  let actFilter = 'all', actShown = 40;
-  function renderActivity() {
-    $('#actHeadMeta').textContent = 'رویدادهای اخیر فضای کاری · ' + Store.fn(S.events.filter(e => Date.now() - e.ts < 864e5).length) + ' رویداد امروز';
-    $('#actFilters').innerHTML = ACT_FILTERS.map(f => '<button data-af="' + f.key + '" class="' + (actFilter === f.key ? 'on' : '') + '">' + f.label + '</button>').join('');
-    $$('#actFilters [data-af]').forEach(b => b.addEventListener('click', () => { actFilter = b.dataset.af; actShown = 40; renderActivity(); }));
-    const list = S.events.filter(e => actFilter === 'all' ? true : actFilter === 'other' ? !['pay', 'trial', 'up', 'risk', 'auto', 'note'].includes(e.type) : e.type === actFilter);
-    $('#actCount').textContent = Store.fn(Math.min(actShown, list.length)) + ' از ' + Store.fn(list.length) + ' رویداد';
-    $('#actList').innerHTML = list.slice(0, actShown).map(e => '<li>' + evIcon(e.type) + '<div><p>' + esc(e.text) + '</p><small>' + ago(e.ts) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date(e.ts)) + '</small></div></li>').join('') || '<li class="muted">رویدادی نیست</li>';
-    $('#actMore').style.display = list.length > actShown ? '' : 'none';
-  }
-
-  /* ----- یکپارچه‌سازی‌ها ----- */
-  function syncText(it) {
-    if (!it.connected) return 'متصل نیست';
-    const m = it.lastSyncMin;
-    if (m < 60) return Store.fn(m) + ' دقیقه پیش همگام شد';
-    if (m < 1440) return Store.fn(Math.round(m / 60)) + ' ساعت پیش همگام شد';
-    return Store.relDay(Math.round(m / 1440)) + ' همگام شد';
-  }
-  function renderIntegrations() {
-    const conn = S.integrations.filter(i => i.connected);
-    const avail = S.integrations.filter(i => !i.connected);
-    const need = conn.filter(i => i.status !== 'سالم').length;
-    $('#intHeadMeta').textContent = Store.fn(conn.length) + ' ابزار متصل · ' + (need ? Store.fn(need) + ' ابزار نیاز به توجه دارد' : 'همه سالم‌اند');
-    const card = it => '<div class="card seg-card"><h3>' + esc(it.name) + '</h3><p>' + esc(it.fa) + '<br><span class="muted small">' + esc(it.records) + ' رکورد در حال جریان · ' + syncText(it) + '</span></p><div class="seg-stats"><div style="flex:1">' + (it.connected ? '<span class="chip ' + (it.status === 'سالم' ? 'green' : 'amber') + '">' + esc(it.status) + '</span>' : '<span class="chip">قطع</span>') + '</div><button class="' + (it.connected ? 'ghost-btn' : 'primary-btn') + '" data-int="' + it.id + '" style="height:34px">' + (it.connected ? 'قطع اتصال' : 'اتصال') + '</button></div></div>';
-    $('#intConn').innerHTML = conn.map(card).join('') || '<div class="card"><p class="muted" style="margin:0">ابزار متصلی نیست</p></div>';
-    $('#intAvail').innerHTML = avail.map(card).join('') || '<div class="card"><p class="muted" style="margin:0">همه ابزارهای در دسترس متصل شده‌اند</p></div>';
-    $$('#page-integrations [data-int]').forEach(b => b.addEventListener('click', () => {
-      const it = S.integrations.find(x => x.id === b.dataset.int);
-      it.connected = !it.connected;
-      if (it.connected) { it.status = 'سالم'; it.lastSyncMin = 1; it.records = it.records === '—' ? Store.fn(120 + Math.floor(Math.random() * 800)) + 'K' : it.records; }
-      Store.logEvent('integration', 'یکپارچه‌سازی «' + it.name + '» ' + (it.connected ? 'متصل شد' : 'قطع شد'));
-      Store.save(); renderIntegrations();
-      toast(it.connected ? '«' + it.name + '» متصل شد' : '«' + it.name + '» قطع شد');
+  /* ================= آرشیو ================= */
+  function renderArchive() {
+    const list = S.tasks.filter(t => t.archived || t.status === 'done' || t.status === 'cancelled')
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    $('#archList').innerHTML = list.length ? '<div class="task-list">' + list.map(t => {
+      const st = t.archived ? '<span class="chip">بایگانی</span>' : t.status === 'done' ? '<span class="chip green">انجام‌شده</span>' : '<span class="chip red">لغوشده</span>';
+      return '<div class="task-row"><div class="t-main"><div class="t-title">' + esc(t.title) + '</div><div class="t-meta">' + st + (t.date ? '<span class="chip">' + Store.faDateShort(t.date) + '</span>' : '') + '</div></div>' +
+        '<div class="t-actions"><button class="mini-btn" data-restore="' + t.id + '">بازیابی</button><button class="mini-btn danger" data-archdel="' + t.id + '">حذف دائمی</button></div></div>';
+    }).join('') + '</div>' : '<div class="empty-box"><svg><use href="#i-archive"/></svg><strong>آرشیو خالی است</strong>کارهای انجام‌شده و بایگانی‌شده اینجا قابل بازیابی می‌مانند.</div>';
+    $$('#archList [data-restore]').forEach(b => b.addEventListener('click', () => {
+      const t = taskById(b.dataset.restore);
+      t.archived = false;
+      if (t.status === 'done' || t.status === 'cancelled') t.status = 'todo';
+      Store.save(); renderArchive();
+      toast('کار بازیابی شد');
     }));
-  }
-
-  /* ----- اتوماسیون‌ها ----- */
-  function hoursText(h) {
-    if (h < 1) return 'همین الان';
-    if (h < 24) return Store.fn(Math.round(h)) + ' ساعت پیش';
-    return Store.relDay(Math.round(h / 24));
-  }
-  function renderAutomations() {
-    const running = S.automations.filter(a => a.running).length;
-    const runs = S.automations.reduce((s, a) => s + a.runs, 0);
-    $('#autoHeadMeta').textContent = Store.fn(running) + ' از ' + Store.fn(S.automations.length) + ' ورک‌فلو در حال اجرا · مجموعاً ' + Store.fn(runs) + ' اجرا';
-    $('#autoBody').innerHTML = S.automations.map(a =>
-      '<tr class="clickable" data-auto="' + a.id + '"><td><b>' + esc(a.name) + '</b><span class="sub-cell">' + esc(a.desc) + '</span></td><td>' + Store.fn(a.runs) + '</td><td>' + Store.pct(a.goalPct, 0) + '</td><td>' + hoursText(a.lastRunH) + '</td><td><span class="chip ' + (a.running ? 'green' : 'red') + '">' + (a.running ? 'فعال' : 'متوقف') + '</span></td>' +
-      '<td><button class="mini-btn" data-autotoggle="' + a.id + '">' + ICON(a.running ? 'i-pause' : 'i-play') + (a.running ? 'توقف' : 'اجرا') + '</button></td></tr>'
-    ).join('');
-    $$('#autoBody tr[data-auto]').forEach(tr => tr.addEventListener('click', ev => { if (!ev.target.closest('button')) location.hash = '#/automations/' + tr.dataset.auto; }));
-    $$('#autoBody [data-autotoggle]').forEach(b => b.addEventListener('click', () => toggleAutomation(b.dataset.autotoggle)));
-  }
-  function toggleAutomation(id) {
-    const a = S.automations.find(x => x.id === id);
-    a.running = !a.running;
-    if (a.running) { a.runs++; a.lastRunH = 0; }
-    Store.logEvent('auto', 'اتوماسیون «' + a.name + '» ' + (a.running ? 'فعال شد' : 'متوقف شد'));
-    Store.save();
-    const route = currentRoute();
-    if (route.page === 'autodetail') renderAutoDetail(id); else renderAutomations();
-    toast('اتوماسیون «' + a.name + '» ' + (a.running ? 'فعال شد' : 'متوقف شد'));
-  }
-  function renderAutoDetail(id) {
-    const a = S.automations.find(x => x.id === id);
-    if (!a) { location.hash = '#/automations'; return; }
-    $('#autoTitle').textContent = a.name;
-    $('#autoMeta').textContent = Store.fn(a.runs) + ' اجرا · ' + Store.pct(a.goalPct, 0) + ' به هدف رسیدند · آخرین اجرا ' + hoursText(a.lastRunH);
-    const btn = $('#autoToggleBtn');
-    btn.innerHTML = ICON(a.running ? 'i-pause' : 'i-play') + (a.running ? 'توقف اتوماسیون' : 'فعال‌کردن اتوماسیون');
-    btn.onclick = () => toggleAutomation(a.id);
-    $('#autoFlow').innerHTML = (a.flow || []).map(s =>
-      '<div class="flow-step"><span class="flow-ic">' + ICON(s.icon) + '</span><div><h4>' + esc(s.title) + '</h4><p>' + esc(s.desc) + '</p></div></div>'
-    ).join('');
-  }
-
-  /* ----- تیم‌ها ----- */
-  function renderTeams() {
-    const active = S.team.filter(m => m.status === 'فعال').length;
-    $('#teamHeadMeta').textContent = Store.fn(S.team.length) + ' نفر · ' + Store.fn(active) + ' فعال';
-    const teams = [...new Set(S.team.map(m => m.team))];
-    $('#teamGroups').innerHTML = teams.map(t => {
-      const members = S.team.filter(m => m.team === t);
-      const chipCls = s => s === 'فعال' ? 'green' : s === 'دعوت‌شده' ? 'blue' : 'amber';
-      return '<div class="card"><div class="card-head"><h3>' + esc(t) + '</h3><span class="muted small">' + Store.fn(members.length) + ' نفر</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>فرد</th><th>نقش</th><th>دسترسی</th><th>آخرین فعالیت</th><th>وضعیت</th><th></th></tr></thead><tbody>' +
-        members.map(m => '<tr><td><span class="name-cell">' + avatar(m.name) + '<span>' + esc(m.name) + '</span></span></td><td>' + esc(m.role) + '</td><td><span class="chip blue">' + esc(m.access) + '</span></td><td>' + Store.relDay(m.lastActiveDays) + '</td><td><span class="chip ' + chipCls(m.status) + '">' + esc(m.status) + '</span></td><td><button class="row-btn" data-delmember="' + m.id + '" aria-label="حذف عضو">' + ICON('i-trash') + '</button></td></tr>').join('') +
-        '</tbody></table></div></div>';
-    }).join('');
-    $$('#teamGroups [data-delmember]').forEach(b => b.addEventListener('click', () => {
-      const m = S.team.find(x => x.id === b.dataset.delmember);
-      confirmModal('حذف عضو', '«' + m.name + '» از تیم حذف شود؟', 'حذف کن', () => {
-        S.team = S.team.filter(x => x.id !== m.id);
-        Store.logEvent('team', 'عضویت «' + m.name + '» حذف شد');
-        Store.save(); renderTeams(); toast('عضو حذف شد');
+    $$('#archList [data-archdel]').forEach(b => b.addEventListener('click', () => {
+      const t = taskById(b.dataset.archdel);
+      confirmModal('حذف دائمی', '«' + t.title + '» برای همیشه حذف شود؟', 'حذف کن', () => {
+        S.tasks = S.tasks.filter(x => x.id !== t.id);
+        Store.save(); renderArchive(); toast('حذف شد');
       });
     }));
   }
 
-  /* ----- تنظیمات و صورتحساب ----- */
-  const BILL_PLANS = {
-    growth: { name: 'رشد', price: 149, limit: 5, features: ['۱M رویداد رهگیری‌شده', '۵ صندلی', 'همگام‌سازی زنده', 'بینش‌های پایه'] },
-    scale: { name: 'مقیاس', price: 344, limit: 10, features: ['۴M رویداد رهگیری‌شده', '۱۰ صندلی', 'همگام‌سازی زنده + انبار داده', 'بینش‌های قانون‌محور'] },
-    enterprise: { name: 'سازمانی', price: 990, limit: 50, features: ['۲۰M رویداد رهگیری‌شده', '۵۰ صندلی', 'SSO و ممیزی پیشرفته', 'پشتیبانی اختصاصی'] },
-  };
-  function renderBilling() {
-    const bp = BILL_PLANS[S.billing.plan] || BILL_PLANS.scale;
-    const seatsUsed = Math.max(S.team.filter(m => m.status !== 'دعوت‌شده').length, 1);
-    const seatsLimit = bp.limit;
-    const over = 288;
-    $('#billHeadMeta').textContent = 'پلن ' + bp.name + ' · تمدید اول ماه بعد · ' + Store.money(bp.price + over) + ' سررسید';
-    $('#billPlanName').textContent = bp.name;
-    $('#billPlanPrice').textContent = '— ' + Store.money(bp.price) + '/ماه';
-    $('#billFeatures').innerHTML = bp.features.map(f => '<li>' + ICON('i-check') + esc(f) + '</li>').join('');
-    $('#planSelect').value = S.billing.plan;
-    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1);
-    $('#billNext').innerHTML =
-      '<div class="row"><span>فاکتور بعدی · ' + Store.faMonth(d.getTime()) + ' (روز ۱)</span><b>' + Store.money(bp.price + over) + '</b></div>' +
-      '<div class="row muted"><span>پلن</span><span>' + Store.money(bp.price) + '</span></div>' +
-      '<div class="row muted"><span>' + Store.fn(seatsLimit) + ' صندلی × ۳۹</span><span>' + Store.money(seatsLimit * 39) + '</span></div>' +
-      '<div class="row muted"><span>رویداد مازاد بر پلن</span><span>' + Store.money(over) + '</span></div>';
-    const usage = [
-      { label: 'رویدادهای رهگیری‌شده', val: '۳٫۵M', limit: '۴٫۰M', pctv: 87, note: '۱۶٪ بالاتر از سقف — حدود ' + Store.money(over) + ' با نرخ ۰٫۴۶۵ به‌ازای هر هزار', over: true },
-      { label: 'فراخوانی API', val: '۱۴۰k', limit: '۵۰۰k', pctv: 28, note: '۲۸٪ از سهمیه ماهانه', over: false },
-      { label: 'صندلی‌ها', val: Store.fn(seatsUsed), limit: Store.fn(seatsLimit), pctv: seatsUsed / seatsLimit * 100, note: seatsUsed >= seatsLimit ? 'ظرفیت تکمیل است — پلن را ارتقا بده' : 'جای خالی برای دعوت عضو جدید هست', over: seatsUsed >= seatsLimit },
-    ];
-    $('#billUsage').innerHTML = usage.map(u =>
-      '<div class="usage-row"><div class="top"><span>' + esc(u.label) + '</span><span><b>' + u.val + '</b> / ' + u.limit + '</span></div><div class="usage-bar"><span class="' + (u.over ? 'over' : '') + '" data-w="' + Math.min(100, u.pctv) + '"></span></div><div class="muted small" style="margin-top:5px">' + esc(u.note) + '</div></div>'
-    ).join('');
-    requestAnimationFrame(() => $$('#billUsage .usage-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
-    $('#billHolder').textContent = S.settings.legal;
-  }
-
-  /* ================= دراور کلینیک ================= */
-  let editingClinic = null;
-  function clinicReason(c) {
-    if (c.status === 'cancelled') return 'اشتراک این کلینیک لغو شده است.';
-    if (c.status === 'pastdue') return 'یک پرداخت ناموفق وجود دارد و هنوز پرداخت نشده است.';
-    if (c.status === 'trial') return 'این کلینیک در دوره آزمایش است.';
-    if (c.health < 50) return c.lastActiveDays > 7 ? Store.fn(c.lastActiveDays) + ' روز است کسی وارد نشده است.' : 'استفاده در ۱۰ هفته اخیر پایین آمده است.';
-    return 'وضعیت سلامت این کلینیک خوب است.';
-  }
-  function openDrawer(id) {
-    editingClinic = id ? (S.clinics.find(c => c.id === id) || null) : null;
-    const c = editingClinic;
-    $('#drawerTitle').textContent = c ? 'ویرایش کلینیک' : 'کلینیک جدید';
-    $('#dName').value = c ? c.name : '';
-    $('#dPlan').value = c ? c.plan : 'Practice';
-    $('#dStatus').value = c ? c.status : 'paying';
-    $('#dOwner').value = c ? (c.owner || '') : '';
-    $('#dSeats').value = c ? c.seats : 5;
-    $('#dMrr').value = c ? (c.mrr || 0) : 150;
-    $('#dHealth').value = c ? c.health : 75;
-    $('#dHealthVal').textContent = Store.fn(c ? c.health : 75);
-    $('#dCity').value = c ? (c.city || '') : '';
-    $('#dDelete').style.display = c ? '' : 'none';
-    updateDrawerHealth(c ? { ...c, health: +$('#dHealth').value } : null);
+  /* ================= دراور کار ================= */
+  let editingTask = null;
+  let draftSubs = [], draftAttach = [], draftComments = [];
+  function openDrawer(taskId, presetDate) {
+    const t = taskId ? taskById(taskId) : null;
+    editingTask = t;
+    $('#drawerTitle').textContent = t ? 'ویرایش کار' : 'کار جدید';
+    fillProjectSelects();
+    fillGoalSelect();
+    const depSel = $('#tDepends');
+    depSel.innerHTML = '<option value="">بدون وابستگی</option>' + S.tasks.filter(x => !t || x.id !== t.id).slice(0, 200).map(x => '<option value="' + x.id + '">' + esc(x.title) + '</option>').join('');
+    $('#tTitle').value = t ? t.title : '';
+    $('#tNotes').value = t ? (t.notes || '') : '';
+    $('#tProject').value = t ? (t.projectId || '') : '';
+    $('#tAssignee').value = t ? (t.assignee || '') : '';
+    $('#tTags').value = t ? (t.tags || []).join('، ') : '';
+    const prio = t ? t.priority : 4;
+    $$('#tPriority input').forEach(r => { r.checked = +r.value === prio; });
+    $('#tDate').value = t ? (t.date || '') : (presetDate || '');
+    $('#tStart').value = t ? (t.start || '') : '';
+    $('#tEnd').value = t ? (t.end || '') : '';
+    $('#tEstimate').value = t ? (t.estimateMin || '') : '';
+    $('#tReminder').value = t ? String(t.reminderMin) : '-1';
+    $('#tStatus').value = t ? t.status : 'todo';
+    const rec = t ? (t.rec || { type: 'none', every: 1, weekdays: [] }) : { type: 'none', every: 1, weekdays: [] };
+    $('#tRecType').value = rec.type;
+    $('#tRecEvery').value = rec.every || 1;
+    $('#tGoal').value = t ? (t.goalId || '') : '';
+    $('#tDepends').value = t ? (t.dependsOn || '') : '';
+    draftSubs = t ? (t.subtasks || []).map(s => ({ ...s })) : [];
+    draftAttach = t ? (t.attachments || []).map(a => ({ ...a })) : [];
+    draftComments = t ? (t.comments || []).map(c => ({ ...c })) : [];
+    renderDrawerSubs(); renderDrawerAttach(); renderDrawerComments(); renderRecDays(rec.weekdays || []);
+    toggleRecUi();
+    $('#tHistoryWrap').hidden = !(t && t.history && t.history.length);
+    if (t) $('#tHistory').innerHTML = (t.history || []).slice(0, 12).map(h => '<li><span>' + esc(h.text) + '</span><small>' + new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(h.ts)) + '</small></li>').join('');
+    $('#tDate').value = t ? (t.date || '') : (presetDate || '');
+    $('#tDeleteBtn').style.display = t ? '' : 'none';
+    $('#tArchiveBtn').style.display = t ? '' : 'none';
     const wrap = $('#drawerWrap');
     wrap.hidden = false;
     requestAnimationFrame(() => wrap.classList.add('open'));
-    setTimeout(() => $('#dName').focus(), 120);
+    setTimeout(() => $('#tTitle').focus(), 120);
   }
-  function updateDrawerHealth(preview) {
-    const box = $('#dHealthBox');
-    if (!preview) { box.innerHTML = '<span class="muted small">کلینیک جدید — سلامت اولیه ۷۵ در نظر گرفته می‌شود و با فعالیت واقعی به‌روز خواهد شد.</span>'; return; }
-    const h = preview.health;
-    const col = h < 50 ? 'var(--red)' : h < 75 ? 'var(--amber)' : 'var(--green-t)';
-    box.innerHTML = '<span class="big" style="color:' + col + '">' + Store.fn(h) + '</span><div><b>امتیاز سلامت</b><div class="muted small">' + esc(clinicReason(preview)) + '</div></div>';
+  function renderRecDays(selected) {
+    const order = [6, 0, 1, 2, 3, 4, 5];
+    const names = { 6: 'ش', 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج' };
+    const full = { 6: 'شنبه', 0: 'یکشنبه', 1: 'دوشنبه', 2: 'سه‌شنبه', 3: 'چهارشنبه', 4: 'پنجشنبه', 5: 'جمعه' };
+    $('#tRecDays').innerHTML = order.map(d => '<label title="' + full[d] + '"><input type="checkbox" value="' + d + '"' + ((selected || []).includes(d) ? ' checked' : '') + '><span>' + names[d] + '</span></label>').join('');
+  }
+  function toggleRecUi() {
+    const type = $('#tRecType').value;
+    $('#tRecEveryWrap').hidden = !(type === 'daily' || type === 'weekly' || type === 'monthly');
+    $('#tRecDays').hidden = !(type === 'weekly' || type === 'custom');
+    if ((type === 'weekly' || type === 'custom') && !$('#tRecDays').innerHTML) renderRecDays([]);
+  }
+  function renderDrawerSubs() {
+    $('#tSubList').innerHTML = draftSubs.map((s, i) =>
+      '<div class="sub-row' + (s.done ? ' done' : '') + '"><input type="checkbox" data-subdone="' + i + '"' + (s.done ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:var(--acc)"><input type="text" class="sub-title" data-subtitle="' + i + '" value="' + esc(s.title) + '"><button type="button" class="t-act" data-subdel="' + i + '">' + ICON('i-x') + '</button></div>'
+    ).join('');
+    $$('#tSubList [data-subdone]').forEach(c => c.addEventListener('change', () => { draftSubs[+c.dataset.subdone].done = c.checked; renderDrawerSubs(); }));
+    $$('#tSubList [data-subtitle]').forEach(inp => inp.addEventListener('input', () => { draftSubs[+inp.dataset.subtitle].title = inp.value; }));
+    $$('#tSubList [data-subdel]').forEach(b => b.addEventListener('click', () => { draftSubs.splice(+b.dataset.subdel, 1); renderDrawerSubs(); }));
+  }
+  function renderDrawerAttach() {
+    $('#tAttachList').innerHTML = draftAttach.map((a, i) =>
+      '<div class="attach-item">' + ICON('i-link') + '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + '</a><button type="button" class="t-act" data-attdel="' + i + '">' + ICON('i-x') + '</button></div>'
+    ).join('');
+    $$('#tAttachList [data-attdel]').forEach(b => b.addEventListener('click', () => { draftAttach.splice(+b.dataset.attdel, 1); renderDrawerAttach(); }));
+  }
+  function renderDrawerComments() {
+    $('#tComments').innerHTML = draftComments.map(c =>
+      '<div class="comment">' + esc(c.text) + '<small>' + esc(c.author) + ' · ' + new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(c.ts)) + '</small></div>'
+    ).join('') || '<p class="muted small" style="margin:0">نظری ثبت نشده است</p>';
   }
   function closeDrawer() {
     const wrap = $('#drawerWrap');
     wrap.classList.remove('open');
     setTimeout(() => { wrap.hidden = true; }, 380);
   }
+  function saveDrawer(e) {
+    e.preventDefault();
+    const title = $('#tTitle').value.trim();
+    if (!title) { toast('عنوان کار را وارد کن', { type: 'err' }); return; }
+    const prioEl = document.querySelector('#tPriority input:checked');
+    const recType = $('#tRecType').value;
+    let weekdays = [];
+    if (recType === 'weekly' || recType === 'custom') weekdays = $$('#tRecDays input:checked').map(i => +i.value);
+    const data = {
+      title,
+      notes: $('#tNotes').value.trim(),
+      projectId: $('#tProject').value || '',
+      assignee: $('#tAssignee').value.trim(),
+      tags: $('#tTags').value.split(/[،,]/).map(x => x.trim()).filter(Boolean),
+      priority: prioEl ? +prioEl.value : 4,
+      date: $('#tDate').value || '',
+      start: $('#tStart').value || '',
+      end: $('#tEnd').value || '',
+      estimateMin: Math.max(0, parseInt($('#tEstimate').value, 10) || 0),
+      reminderMin: parseInt($('#tReminder').value, 10),
+      status: $('#tStatus').value,
+      rec: { type: recType, every: Math.max(1, parseInt($('#tRecEvery').value, 10) || 1), weekdays },
+      goalId: $('#tGoal').value || null,
+      dependsOn: $('#tDepends').value || null,
+      subtasks: draftSubs.filter(s => s.title.trim()).map(s => ({ id: s.id || Store.uid('s'), title: s.title.trim(), done: !!s.done })),
+      attachments: draftAttach,
+      comments: draftComments,
+      updatedAt: Date.now(),
+    };
+    if (editingTask) {
+      const t = editingTask;
+      const changes = [];
+      if (t.title !== data.title) changes.push('عنوان تغییر کرد');
+      if (t.date !== data.date) changes.push('تاریخ تغییر کرد');
+      if (t.priority !== data.priority) changes.push('اولویت تغییر کرد');
+      if (t.status === 'done' && data.status !== 'done') changes.push('وضعیت برگشت');
+      if (t.projectId !== data.projectId) changes.push('پروژه تغییر کرد');
+      const wasDone = t.status === 'done';
+      Object.assign(t, data);
+      if (data.status === 'done' && !wasDone) t.doneAt = Date.now();
+      if (data.status !== 'done') t.doneAt = null;
+      changes.forEach(c => Store.pushHistory(t, c));
+      if (!changes.length) Store.pushHistory(t, 'ویرایش شد');
+      Store.logActivity('edit', 'کار «' + title + '» ویرایش شد');
+      toast('کار «' + title + '» ذخیره شد');
+    } else {
+      const nt = {
+        id: Store.uid('t'), ...data,
+        archived: false, order: planNextOrder(), spentMin: 0,
+        history: [{ ts: Date.now(), text: 'کار ساخته شد' }],
+        createdAt: Date.now(), doneAt: data.status === 'done' ? Date.now() : null,
+      };
+      S.tasks.push(nt);
+      Store.logActivity('add', 'کار «' + title + '» اضافه شد');
+      toast('کار «' + title + '» ساخته شد');
+    }
+    Store.save(); closeDrawer(); rerenderCurrent();
+  }
+  function planNextOrder() { return S.tasks.reduce((m, t) => Math.max(m, t.order || 0), 0) + 1; }
 
   /* ================= مودال ================= */
   function openModal(title, bodyHTML) {
@@ -895,197 +1085,117 @@
     $('#cfYes').addEventListener('click', () => { closeModal(); onYes(); });
     $('#cfNo').addEventListener('click', closeModal);
   }
-  function openCampaignModal() {
-    openModal('کمپین جدید',
-      '<form id="campForm">' +
-      '<label class="fld"><span>عنوان کمپین</span><input id="cpTitle" type="text" required placeholder="مثلاً: کمپین یادآوری زمستانی"></label>' +
-      '<label class="fld"><span>کانال</span><select id="cpChannel" class="sel full"><option>ایمیل</option><option>پیامک</option><option>پوش</option><option>درون‌برنامه‌ای</option><option>تماس مستقیم</option></select></label>' +
-      '<label class="fld"><span>مرحله شروع</span><select id="cpStage" class="sel full">' + STAGES.map(s => '<option value="' + s.key + '">' + s.label + '</option>').join('') + '</select></label>' +
-      '<label class="fld"><span>هدف کمپین</span><input id="cpGoal" type="text" placeholder="این کمپین چه چیزی را باید محقق کند؟"></label>' +
-      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ساخت کمپین</button><button type="button" class="ghost-btn" id="cpCancel">انصراف</button></div></form>');
-    $('#cpCancel').addEventListener('click', closeModal);
-    $('#campForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const title = $('#cpTitle').value.trim();
-      if (!title) { toast('عنوان کمپین را وارد کن', 'err'); return; }
-      const stage = $('#cpStage').value;
-      S.campaigns.push({ id: Store.uid('cp'), title, channel: $('#cpChannel').value, stage, goal: $('#cpGoal').value.trim() || 'بدون هدف مشخص', sent: 0, revenue: 0, updatedDays: 0 });
-      Store.logEvent('campaign', 'کمپین «' + title + '» ساخته شد');
-      Store.save(); closeModal();
-      if (currentRoute().page !== 'campaigns') location.hash = '#/campaigns';
-      renderCampaigns(); updateBadges();
-      toast('کمپین «' + title + '» ساخته شد');
-    });
+
+  /* ================= افزودن سریع + زبان طبیعی ================= */
+  function nlChips(p) {
+    const chips = [];
+    if (p.date) chips.push('<span class="chip blue">' + Store.faDateShort(p.date) + ' · ' + Store.weekdayFa(Store.parseISO(p.date)) + '</span>');
+    if (p.start) chips.push('<span class="chip blue">' + ICON('i-clock') + ' ' + Store.fmtTime(p.start) + (p.end ? ' تا ' + Store.fmtTime(p.end) : '') + '</span>');
+    if (p.priority <= 2) chips.push(prioChip(p.priority));
+    else if (p.priority === 3) chips.push(prioChip(3));
+    if (p.estimateMin) chips.push('<span class="chip">' + Store.fn(p.estimateMin) + ' دقیقه</span>');
+    if (p.recurrence.type !== 'none') chips.push('<span class="chip">' + ICON('i-repeat') + ' ' + ({ daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه', custom: 'سفارشی' }[p.recurrence.type]) + '</span>');
+    p.tags.forEach(tg => chips.push('<span class="tag-chip">#' + esc(tg) + '</span>'));
+    if (p.projectId) { const pr = projById(p.projectId); if (pr) chips.push('<span class="chip"><span class="proj-dot" style="background:' + pr.color + '"></span>' + esc(pr.title) + '</span>'); }
+    return chips.join('');
   }
-  function openMemberModal() {
-    const teams = [...new Set(S.team.map(m => m.team))];
-    openModal('افزودن عضو تیم',
-      '<form id="memForm">' +
-      '<label class="fld"><span>نام و نام خانوادگی</span><input id="mmName" type="text" required placeholder="مثلاً: سارا محمدی"></label>' +
-      '<label class="fld"><span>نقش</span><input id="mmRole" type="text" placeholder="مثلاً: طراح محصول"></label>' +
-      '<label class="fld"><span>تیم</span><select id="mmTeam" class="sel full">' + teams.map(t => '<option>' + esc(t) + '</option>').join('') + '<option>تیم جدید</option></select></label>' +
-      '<label class="fld"><span>سطح دسترسی</span><select id="mmAccess" class="sel full"><option>ویرایشگر</option><option>مشاهده‌گر</option><option>ادمین</option></select></label>' +
-      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' افزودن عضو</button><button type="button" class="ghost-btn" id="mmCancel">انصراف</button></div></form>');
-    $('#mmCancel').addEventListener('click', closeModal);
-    $('#memForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const name = $('#mmName').value.trim();
-      if (!name) { toast('نام عضو را وارد کن', 'err'); return; }
-      S.team.push({ id: Store.uid('m'), name, role: $('#mmRole').value.trim() || 'عضو تیم', team: $('#mmTeam').value, access: $('#mmAccess').value, lastActiveDays: 0, status: 'دعوت‌شده' });
-      Store.logEvent('team', 'عضو جدید «' + name + '» به تیم دعوت شد');
-      Store.save(); closeModal();
-      if (currentRoute().page !== 'teams') location.hash = '#/teams';
-      renderTeams(); renderBilling();
-      toast('دعوت برای «' + name + '» ارسال شد');
-    });
+  function refreshNlPreview() {
+    const v = $('#quickInput').value.trim();
+    $('#nlPreview').innerHTML = v ? nlChips(Store.parseQuickAdd(v, S.projects)) : '';
+  }
+  function quickAddSubmit() {
+    const v = $('#quickInput').value.trim();
+    if (!v) { toast('متن کار را بنویس', { type: 'err' }); return; }
+    const p = Store.parseQuickAdd(v, S.projects);
+    if (!p.title) { toast('عنوان کار را هم بنویس', { type: 'err' }); return; }
+    const nt = {
+      id: Store.uid('t'), title: p.title, notes: '', projectId: p.projectId, tags: p.tags,
+      priority: p.priority, date: p.date, start: p.start, end: p.end, estimateMin: p.estimateMin,
+      reminderMin: -1, rec: p.recurrence, status: 'todo', archived: false,
+      subtasks: [], dependsOn: null, attachments: [], assignee: '', goalId: null,
+      comments: [], history: [{ ts: Date.now(), text: 'از افزودن سریع ساخته شد' }],
+      order: planNextOrder(), spentMin: 0, createdAt: Date.now(), updatedAt: Date.now(), doneAt: null,
+    };
+    S.tasks.push(nt);
+    Store.logActivity('add', 'کار «' + p.title + '» اضافه شد');
+    Store.save();
+    $('#quickInput').value = '';
+    $('#nlPreview').innerHTML = '';
+    toast('کار «' + p.title + '» اضافه شد', { undo: () => { S.tasks = S.tasks.filter(x => x.id !== nt.id); Store.save(); rerenderCurrent(); } });
+    if (currentRoute().page !== 'today') location.hash = '#/';
+    rerenderCurrent();
   }
 
-  /* ================= روتر ================= */
-  function parseRoute() {
-    const h = (location.hash || '#/').replace(/^#\/?/, '');
-    const parts = h.split('/').filter(Boolean);
-    return parts;
-  }
-  function currentRoute() { return routeInfo(parseRoute()); }
-  function routeInfo(parts) {
-    if (!parts.length) return { page: 'overview', nav: '', title: 'پیشخوان' };
-    const [a, b, c] = parts;
-    if (a === 'funnels') return { page: 'funnels', nav: 'funnels', title: 'قیف‌ها', param: b || 'trial' };
-    if (a === 'campaigns' && b === 'results') return { page: 'results', nav: 'results', title: 'نتایج کمپین' };
-    if (a === 'campaigns') return { page: 'campaigns', nav: 'campaigns', title: 'کمپین‌ها' };
-    if (a === 'cohorts') return { page: 'cohorts', nav: 'cohorts', title: 'کوهورت‌ها' };
-    if (a === 'insights') return { page: 'insights', nav: 'insights', title: 'بینش‌ها' };
-    if (a === 'users') return { page: 'users', nav: 'users', title: 'کاربران' };
-    if (a === 'accounts') return b === 'risk'
-      ? { page: 'accounts', nav: 'risk', title: 'در معرض خطر', risk: true }
-      : { page: 'accounts', nav: 'accounts', title: 'کلینیک‌ها' };
-    if (a === 'segments' && b === 'new') return { page: 'segnew', nav: 'segments', title: 'سگمنت جدید' };
-    if (a === 'segments' && b) return { page: 'segdetail', nav: 'segments', title: 'جزئیات سگمنت', param: b };
-    if (a === 'segments') return { page: 'segments', nav: 'segments', title: 'سگمنت‌ها' };
-    if (a === 'reports' && b === 'builder') return { page: 'repbuilder', nav: 'reports', title: 'سازنده گزارش', param: c || null };
-    if (a === 'reports') return { page: 'reports', nav: 'reports', title: 'گزارش‌ها' };
-    if (a === 'activity') return { page: 'activity', nav: 'activity', title: 'فعالیت‌ها' };
-    if (a === 'integrations') return { page: 'integrations', nav: 'integrations', title: 'یکپارچه‌سازی‌ها' };
-    if (a === 'automations' && b) return { page: 'autodetail', nav: 'automations', title: 'جزئیات اتوماسیون', param: b };
-    if (a === 'automations') return { page: 'automations', nav: 'automations', title: 'اتوماسیون‌ها' };
-    if (a === 'teams') return { page: 'teams', nav: 'teams', title: 'تیم‌ها' };
-    if (a === 'settings') return { page: 'settings', nav: 'settings', title: 'تنظیمات' };
-    if (a === 'billing') return { page: 'billing', nav: 'billing', title: 'صورتحساب' };
-    return { page: 'overview', nav: '', title: 'پیشخوان' };
-  }
-  const PAGE_EL = { overview: 'page-overview', funnels: 'page-funnels', campaigns: 'page-campaigns', results: 'page-results', cohorts: 'page-cohorts', insights: 'page-insights', users: 'page-users', accounts: 'page-accounts', segments: 'page-segments', segnew: 'page-segnew', segdetail: 'page-segdetail', reports: 'page-reports', repbuilder: 'page-repbuilder', activity: 'page-activity', integrations: 'page-integrations', automations: 'page-automations', autodetail: 'page-autodetail', teams: 'page-teams', settings: 'page-settings', billing: 'page-billing' };
-  function renderRoute(r) {
-    switch (r.page) {
-      case 'overview': renderOverview(); break;
-      case 'funnels': if (r.param && S.funnels.find(f => f.id === r.param)) selFunnel = r.param; renderFunnels(); break;
-      case 'campaigns': renderCampaigns(); break;
-      case 'results': renderResults(); break;
-      case 'cohorts': renderCohorts(); break;
-      case 'insights': renderInsights(); break;
-      case 'users': renderUsers(); break;
-      case 'accounts': accRiskMode = !!r.risk; accShown = 25; renderAccounts(); break;
-      case 'segments': renderSegments(); break;
-      case 'segnew': renderSegNew(); break;
-      case 'segdetail': renderSegDetail(r.param); break;
-      case 'reports': renderReports(); break;
-      case 'repbuilder': renderRepBuilder(r.param); break;
-      case 'activity': renderActivity(); break;
-      case 'integrations': renderIntegrations(); break;
-      case 'automations': renderAutomations(); break;
-      case 'autodetail': renderAutoDetail(r.param); break;
-      case 'teams': renderTeams(); break;
-      case 'settings': break; // فرم از قبل پر شده
-      case 'billing': renderBilling(); break;
-    }
-  }
-  function navigate() {
-    const r = currentRoute();
-    Object.entries(PAGE_EL).forEach(([k, id]) => {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('active', k === r.page);
+  /* ================= اعلان‌ها/یادآورها ================= */
+  function buildAlerts() {
+    const out = [];
+    const today = Store.todayISO();
+    const overdue = liveTasks().filter(t => lastMissed(t));
+    if (overdue.length) out.push({ icon: 'i-clock', cls: '', text: Store.fn(overdue.length) + ' کار عقب‌افتاده داری', sub: overdue.slice(0, 2).map(t => t.title).join(' · '), href: '#/' });
+    const soon = instancesOn(today).filter(x => !x.done && x.t.start && x.t.reminderMin >= 0);
+    soon.slice(0, 3).forEach(x => out.push({
+      icon: 'i-bell', cls: 'info',
+      text: '«' + x.t.title + '» ساعت ' + Store.fmtTime(x.t.start),
+      sub: x.t.reminderMin === 0 ? 'یادآور در زمان شروع' : Store.fn(x.t.reminderMin) + ' دقیقه قبل یادآوری می‌شود',
+      href: '#/',
+    }));
+    S.habits.filter(h => !h.archived).forEach(h => {
+      const st = habitStreak(h);
+      const doneToday = S.habitLog[h.id] && S.habitLog[h.id][today];
+      if (st >= 3 && !doneToday) out.push({ icon: 'i-flame', cls: '', text: 'زنجیره «' + h.name + '» در خطر است (' + Store.fn(st) + ' روز)', sub: 'امروز انجامش بده تا زنجیره قطع نشود', href: '#/habits' });
     });
-    $('#crumbTitle').textContent = r.title;
-    const ic = document.querySelector('.crumb-ic use');
-    if (ic) ic.setAttribute('href', '#' + (crumbIcons[r.page] || 'i-grid'));
-    slidePill(r.nav);
-    const active = document.querySelector('.nav-item.active');
-    if (active && window.innerWidth <= 760) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    const main = $('.main'); if (main) main.scrollTop = 0;
-    renderRoute(r);
-    updateBadges();
-  }
-  function rerenderCurrent() { renderRoute(currentRoute()); updateBadges(); }
-
-  /* ================= تنظیمات اعمال ================= */
-  function applySettingsMeta() {
-    const st = S.settings;
-    $('#wsName').textContent = st.workspace || 'نیم‌برا';
-    $('#wsSub').textContent = 'فضای کاری ' + (st.legal || '');
-    document.title = (st.workspace || 'نیم‌برا') + ' — پیشخوان';
-    document.documentElement.setAttribute('data-accent', st.accent || 'blue');
-    $$('.accent-dot').forEach(d => d.classList.toggle('on', d.dataset.accent === st.accent));
-    $$('.cur-name').forEach(el => el.textContent = st.currency);
-    renderGoal(Store.totalMRR());
-  }
-  function fillSettings() {
-    const st = S.settings;
-    $('#setWs').value = st.workspace || '';
-    $('#setLegal').value = st.legal || '';
-    $('#setWeb').value = st.website || '';
-    $('#setUser').value = st.user || '';
-    $('#setCurrency').value = st.currency;
-    $('#setFiscal').value = String(st.fiscalMonth || 1);
-    $('#setTz').value = st.tz || 'Asia/Tehran';
-    $('#setGoal').value = st.goal;
-    applySettingsMeta();
-  }
-
-  /* ================= اعلان‌ها (زنگوله) ================= */
-  function alerts() {
-    const risk = Store.atRisk();
-    const riskSum = risk.reduce((s, c) => s + c.mrr, 0);
-    const pastdue = S.clinics.filter(c => c.status === 'pastdue');
-    const out = [
-      { icon: 'i-heart', cls: '', text: Store.fn(risk.length) + ' کلینیک در معرض خطر است · ' + Store.money(riskSum) + ' MRR در خطر', sub: 'کمترین سلامت را اول ببین', href: '#/accounts/risk' },
-      { icon: 'i-card', cls: '', text: Store.fn(pastdue.length) + ' پرداخت معوق · ' + Store.money(pastdue.reduce((s, c) => s + c.mrr, 0)), sub: 'پیگیری پرداخت‌های برگشتی', href: '#/accounts/all' },
-      { icon: 'i-zap', cls: 'ok', text: 'اتوماسیون «نجات پرداخت‌ها» امروز ' + Store.fn(6) + ' پرداخت را بازیابی کرد', sub: 'آخرین اجرا چند ساعت پیش', href: '#/automations/au1' },
-    ];
-    const stopped = S.automations.find(a => !a.running);
-    if (stopped) out.push({ icon: 'i-pause', cls: '', text: 'اتوماسیون «' + stopped.name + '» متوقف است', sub: 'برای فعال‌کردن کلیک کن', href: '#/automations/' + stopped.id });
+    const pausedAuto = S.automations && S.automations.find(a => !a.running);
     return out;
   }
   function renderBell() {
-    $('#bellList').innerHTML = alerts().map(a =>
-      '<div class="bell-item" data-href="' + a.href + '"><span class="bell-ic ' + a.cls + '">' + ICON(a.icon) + '</span><div><p>' + esc(a.text) + '</p><small>' + esc(a.sub) + '</small></div></div>'
-    ).join('');
-    $$('#bellList .bell-item').forEach(el => el.addEventListener('click', () => {
-      closePops(); location.hash = el.dataset.href;
-    }));
+    const list = buildAlerts();
+    $('#bellList').innerHTML = list.length ? list.map(a =>
+      '<div class="bell-item" data-href="' + a.href + '"><span class="bell-ic ' + a.cls + '">' + ICON(a.icon) + '</span><div><p>' + esc(a.text) + '</p><small>' + esc(a.sub || '') + '</small></div></div>'
+    ).join('') : '<div class="sr-empty">هشدار فعالی نیست</div>';
+    $$('#bellList .bell-item').forEach(el => el.addEventListener('click', () => { closePops(); location.hash = el.dataset.href; }));
+  }
+  function notifyBrowser(title, body) {
+    try {
+      if (S.settings.notifications && 'Notification' in window && Notification.permission === 'granted') new Notification(title, { body });
+    } catch (e) {}
+  }
+  function reminderTick() {
+    const now = new Date();
+    const today = Store.todayISO();
+    instancesOn(today).forEach(x => {
+      const t = x.t;
+      if (x.done || !t.start || t.reminderMin < 0) return;
+      const [h, mi] = t.start.split(':').map(Number);
+      const fireAt = new Date(now); fireAt.setHours(h, mi, 0, 0); fireAt.setMinutes(fireAt.getMinutes() - t.reminderMin);
+      const key = t.id + '@' + today;
+      if (now >= fireAt && now < new Date(fireAt.getTime() + 3 * 60000) && !S.notified[key]) {
+        S.notified[key] = Date.now();
+        Store.save();
+        toast('یادآور: «' + t.title + '» ساعت ' + Store.fmtTime(t.start));
+        notifyBrowser('یادآور', t.title);
+      }
+    });
   }
 
-  /* ================= جستجوی سراسری ================= */
+  /* ================= جستجو ================= */
   let searchTimer = null;
   function renderSearch(q) {
     const panel = $('#searchPanel');
     if (!q || q.length < 2) { panel.classList.remove('open'); return; }
     const items = [];
-    S.clinics.filter(c => (c.name + ' ' + c.owner + ' ' + c.city).includes(q)).slice(0, 4)
-      .forEach(c => items.push({ icon: 'i-building', t: c.name, s: Store.planLabel(c.plan) + ' · ' + (c.owner || ''), act: () => openDrawer(c.id) }));
-    S.users.filter(u => u.name.includes(q)).slice(0, 3)
-      .forEach(u => items.push({ icon: 'i-user', t: u.name, s: u.role + ' · ' + u.clinicName, act: () => { usersQ = q; const inp = $('#usersSearch'); if (inp) inp.value = q; location.hash = '#/users'; } }));
-    S.segments.filter(s => s.name.includes(q)).slice(0, 2)
-      .forEach(s => items.push({ icon: 'i-filter', t: s.name, s: 'سگمنت', act: () => { location.hash = '#/segments/' + s.id; } }));
-    S.campaigns.filter(c => c.title.includes(q)).slice(0, 2)
-      .forEach(c => items.push({ icon: 'i-mega', t: c.title, s: 'کمپین · ' + c.channel, act: () => { location.hash = '#/campaigns'; } }));
-    panel.innerHTML = items.length ? items.map((it, i) => '<button class="sr-item" data-sri="' + i + '"><span class="bell-ic" style="background:color-mix(in srgb,var(--acc) 16%,transparent);color:#93c5fd">' + ICON(it.icon) + '</span><span><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></button>').join('') : '<div class="sr-empty">نتیجه‌ای پیدا نشد</div>';
+    S.tasks.filter(t => !t.archived && (t.title.includes(q) || (t.notes || '').includes(q) || (t.tags || []).some(x => x.includes(q)))).slice(0, 5)
+      .forEach(t => items.push({ icon: 'i-check', t: t.title, s: (projById(t.projectId) || {}).title || 'بدون پروژه', act: () => openDrawer(t.id) }));
+    S.projects.filter(p => p.title.includes(q)).slice(0, 2)
+      .forEach(p => items.push({ icon: 'i-folder', t: p.title, s: 'پروژه', act: () => { selProject = p.id; location.hash = '#/projects'; } }));
+    S.habits.filter(h => h.name.includes(q)).slice(0, 2)
+      .forEach(h => items.push({ icon: 'i-repeat', t: h.name, s: 'عادت', act: () => { location.hash = '#/habits'; } }));
+    panel.innerHTML = items.length ? items.map((it, i) => '<button class="sr-item" data-sri="' + i + '"><span class="bell-ic info">' + ICON(it.icon) + '</span><span><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></button>').join('') : '<div class="sr-empty">نتیجه‌ای پیدا نشد</div>';
     panel.classList.add('open');
     $$('#searchPanel [data-sri]').forEach((b, i) => b.addEventListener('click', () => { panel.classList.remove('open'); items[i].act(); }));
   }
 
-  /* ================= پاپ‌اورها ================= */
-  function closePops(except) {
-    $$('.pop').forEach(p => { if (p !== except) p.classList.remove('open'); });
-  }
+  /* ================= پاپ‌اور ================= */
+  function closePops(except) { $$('.pop').forEach(p => { if (p !== except) p.classList.remove('open'); }); }
   function togglePop(panel) {
     const was = panel.classList.contains('open');
     closePops(panel);
@@ -1093,258 +1203,568 @@
     if (!was && panel.id === 'bellPanel') renderBell();
   }
 
+  /* ================= تم/فونت/قفل ================= */
+  function applyTheme() {
+    const mode = S.settings.theme || 'system';
+    const dark = mode === 'dark' || (mode === 'system' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    const ic = $('#themeIcon'); if (ic) ic.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+  }
+  async function hashPin(pin) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nimbra-planner:' + pin));
+        return 's:' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (e) {}
+    let h = 0x811c9dc5; const str = 'nimbra-planner:' + pin;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return 'f:' + (h >>> 0).toString(16);
+  }
+  let unlocked = !S.settings.pinHash;
+  function showLock() {
+    if (!S.settings.pinHash) return;
+    unlocked = false;
+    $('#lockWrap').hidden = false;
+    $('#lockPin').value = '';
+    $('#lockError').textContent = '';
+    setTimeout(() => $('#lockPin').focus(), 80);
+  }
+  function hideLock() {
+    unlocked = true;
+    $('#lockWrap').hidden = true;
+  }
+  async function tryUnlock() {
+    const v = $('#lockPin').value.trim();
+    const h = await hashPin(v);
+    if (h === S.settings.pinHash) { hideLock(); toast('خوش آمدی'); }
+    else {
+      $('#lockError').textContent = 'پین اشتباه است';
+      const card = document.querySelector('.lock-card');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    }
+  }
+
+  /* ================= آنبوردینگ ================= */
+  const OB_STEPS = [
+    { icon: 'i-grid', title: 'به برنامه‌ریز روزانه خوش آمدی', body: 'همه کارها، عادت‌ها و تمرکزت اینجا یکجا مدیریت می‌شه — و همه‌چیز روی همین دستگاه ذخیره می‌شه، حتی آفلاین.' },
+    { icon: 'i-plus', title: 'افزودن سریع با زبان طبیعی', body: 'فقط بنویس: <code>فردا ساعت ۹ جلسه !فوری #کاری</code><br>تاریخ، ساعت، اولویت و برچسب خودکار تشخیص داده می‌شه. با میکروفون هم می‌تونی بگی.' },
+    { icon: 'i-zap', title: 'تمرکز و عادت‌ها', body: 'از بخش «تمرکز» پومودورو شروع کن و زنجیره عادت‌ها رو در «عادت‌ها» بساز. آخر روز هم یک مرور کوتاه در «مرور و ژورنال» ثبت کن.' },
+  ];
+  let obIdx = 0;
+  function renderOb() {
+    const s = OB_STEPS[obIdx];
+    $('#obBody').innerHTML = '<span class="ob-ic">' + ICON(s.icon) + '</span><h3>' + s.title + '</h3><p>' + s.body + '</p>';
+    $('#obDots').innerHTML = OB_STEPS.map((_, i) => '<span class="' + (i === obIdx ? 'on' : '') + '"></span>').join('');
+    $('#obNext').textContent = obIdx === OB_STEPS.length - 1 ? 'شروع کنیم' : 'ادامه';
+  }
+  function showOnboarding() {
+    if (S.settings.onboarded) return;
+    obIdx = 0; renderOb();
+    $('#onboardWrap').hidden = false;
+  }
+
+  /* ================= روتر ================= */
+  function parseRoute() { return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean); }
+  function currentRoute() { return routeInfo(parseRoute()); }
+  function routeInfo(parts) {
+    const a = parts[0];
+    const map = {
+      '': ['today', 'امروز'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
+      review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
+    };
+    const m = map[a || ''] || map[''];
+    return { page: m[0], nav: m[0], title: m[1] };
+  }
+  const PAGE_EL = { today: 'page-today', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
+  function renderRoute(r) {
+    switch (r.page) {
+      case 'today': renderToday(); break;
+      case 'calendar': renderCalendar(); break;
+      case 'projects': renderProjects(); break;
+      case 'habits': renderHabits(); break;
+      case 'focus': renderFocus(); break;
+      case 'goals': renderGoals(); break;
+      case 'review': renderReview(); break;
+      case 'reports': renderReports(); break;
+      case 'archive': renderArchive(); break;
+      case 'settings': break;
+    }
+  }
+  function navigate() {
+    if (!unlocked) return;
+    const r = currentRoute();
+    Object.entries(PAGE_EL).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', k === r.page); });
+    $('#crumbTitle').textContent = r.title;
+    const ic = document.querySelector('.crumb-ic use'); if (ic) ic.setAttribute('href', '#' + (crumbIcons[r.page] || 'i-grid'));
+    slidePill(r.nav);
+    const active = document.querySelector('.nav-item.active');
+    if (active && window.innerWidth <= 760) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const main = $('#mainCol'); if (main) main.scrollTop = 0;
+    renderRoute(r);
+    updateBadges();
+  }
+  function rerenderCurrent() { if (!unlocked) return; renderRoute(currentRoute()); updateBadges(); }
+  function updateBadges() {
+    const overdue = liveTasks().filter(t => lastMissed(t)).length;
+    const bd = $('#bdToday');
+    if (bd) { bd.hidden = !overdue; bd.textContent = Store.fn(overdue); }
+    const dot = $('#bellBadge');
+    if (dot) dot.classList.toggle('on', buildAlerts().length > 0 && S.bellReadTs !== Store.todayISO());
+  }
+
+  /* ================= تنظیمات ================= */
+  function fillSettings() {
+    const st = S.settings;
+    $('#setTheme').value = st.theme;
+    $('#setFontSize').value = st.fontSize;
+    $('#setDefaultView').value = st.defaultView;
+    $('#setUser').value = st.user || '';
+    $('#setWorkStart').value = st.workStart;
+    $('#setWorkEnd').value = st.workEnd;
+    $('#setTz').value = st.tz;
+    $('#setMorningSummary').checked = !!st.morningSummary;
+    $('#setNotifications').checked = !!st.notifications;
+    $('#webhookInput').value = st.webhookUrl || '';
+    const tpl = $('#setDayTemplate');
+    tpl.innerHTML = '<option value="">هیچ‌کدام</option>' + S.routines.filter(r => r.when === 'morning').map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
+    tpl.value = st.dayTemplate || '';
+    $$('#setAccentRow .accent-dot').forEach(d => d.classList.toggle('on', d.dataset.accent === st.accent));
+    $('#pinRemoveBtn').hidden = !st.pinHash;
+    $('#pinCurWrap').hidden = !st.pinHash;
+    const last = (S.backups && S.backups[0]) ? new Date(S.backups[0].ts) : null;
+    $('#backupInfo').textContent = last ? 'آخرین پشتیبان خودکار: ' + new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(last) + ' (' + Store.fn(S.backups.length) + ' نسخه نگه داشته شده)' : 'هنوز پشتیبان خودکاری گرفته نشده است';
+    applyTheme();
+    document.documentElement.setAttribute('data-accent', st.accent || 'blue');
+    document.documentElement.setAttribute('data-font', st.fontSize || 'm');
+  }
+  function applyVisualSettings() {
+    applyTheme();
+    document.documentElement.setAttribute('data-accent', S.settings.accent || 'blue');
+    document.documentElement.setAttribute('data-font', S.settings.fontSize || 'm');
+    $$('#setAccentRow .accent-dot').forEach(d => d.classList.toggle('on', d.dataset.accent === S.settings.accent));
+  }
+
   /* ================= اتصال رویدادها ================= */
   function bindGlobal() {
-    // زنگوله و منوی جدید
+    // هدر
     $('#bellBtn').addEventListener('click', e => { e.stopPropagation(); togglePop($('#bellPanel')); });
-    $('#newBtn').addEventListener('click', e => { e.stopPropagation(); togglePop($('#newMenu')); });
-    $('#bellRead').addEventListener('click', () => {
-      S.bellRead = true; Store.save(); updateBadges(); toast('همه اعلان‌ها خوانده شدند');
+    $('#bellRead').addEventListener('click', () => { S.bellReadTs = Store.todayISO(); Store.save(); updateBadges(); toast('همه خوانده شدند'); });
+    $('#themeBtn').addEventListener('click', () => {
+      S.settings.theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      Store.save(); applyVisualSettings(); fillSettingsThemeOnly();
+      toast('تم تغییر کرد');
     });
-    $$('#newMenu [data-new]').forEach(b => b.addEventListener('click', () => {
-      closePops();
-      const k = b.dataset.new;
-      if (k === 'clinic') openDrawer(null);
-      else if (k === 'campaign') openCampaignModal();
-      else if (k === 'segment') location.hash = '#/segments/new';
-      else if (k === 'report') location.hash = '#/reports/builder';
-      else if (k === 'member') openMemberModal();
-    }));
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.pop-wrap') && !e.target.closest('.searchbox')) closePops();
+    $('#lockBtn').addEventListener('click', showLock);
+    $('#quickTopBtn').addEventListener('click', () => {
+      if (currentRoute().page !== 'today') location.hash = '#/';
+      setTimeout(() => $('#quickInput').focus(), 80);
     });
-    // جستجو
-    $('#globalSearch').addEventListener('input', e => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => renderSearch(e.target.value.trim()), 140);
-    });
+    document.addEventListener('click', e => { if (!e.target.closest('.pop-wrap') && !e.target.closest('.searchbox')) closePops(); });
+    $('#globalSearch').addEventListener('input', e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderSearch(e.target.value.trim()), 140); });
     $('#globalSearch').addEventListener('focus', e => renderSearch(e.target.value.trim()));
-    // بازه پیشخوان
-    $$('#ovRange button').forEach(b => b.addEventListener('click', () => {
-      ovRange = b.dataset.range;
-      $$('#ovRange button').forEach(x => x.classList.toggle('on', x === b));
-      drawHeroChart(Store.totalMRR());
+    // امروز
+    $('#todayFilters').addEventListener('click', e => {
+      const b = e.target.closest('[data-tf]'); if (!b) return;
+      todayTab = b.dataset.tf;
+      $$('#todayFilters button').forEach(x => x.classList.toggle('on', x === b));
+      renderToday();
+    });
+    $('#todayProjectFilter').addEventListener('change', e => { todayProj = e.target.value; renderToday(); });
+    $('#quickInput').addEventListener('input', refreshNlPreview);
+    $('#quickInput').addEventListener('keydown', e => { if (e.key === 'Enter') quickAddSubmit(); });
+    $('#quickAddBtn').addEventListener('click', quickAddSubmit);
+    $('#voiceBtn').addEventListener('click', startVoice);
+    $('#todayPlanBtn').addEventListener('click', smartPlanDay);
+    // تقویم
+    $$('#calViewBtns button').forEach(b => b.addEventListener('click', () => { calView = b.dataset.cv; renderCalendar(); }));
+    $('#calPrev').addEventListener('click', () => shiftCal(-1));
+    $('#calNext').addEventListener('click', () => shiftCal(1));
+    $('#calTodayBtn').addEventListener('click', () => { calCursor = Store.todayISO(); selDay = Store.todayISO(); renderCalendar(); });
+    // پروژه‌ها
+    $('#projAddBtn').addEventListener('click', () => openProjectModal(null));
+    // عادت‌ها
+    $('#habitAddBtn').addEventListener('click', () => openHabitModal(null));
+    // تمرکز
+    $$('#focusModeTabs button').forEach(b => b.addEventListener('click', () => {
+      if (focus.running) pauseFocus();
+      focus.mode = b.dataset.mode;
+      focus.startedAt = null;
+      focus.remainingSec = focusDurationSec();
+      renderFocus();
     }));
-    // دراور
-    $('#dClose').addEventListener('click', closeDrawer);
-    $('#drawerWrap').addEventListener('click', e => { if (e.target === e.currentTarget) closeDrawer(); });
-    $('#dHealth').addEventListener('input', e => {
-      $('#dHealthVal').textContent = Store.fn(e.target.value);
-      const base = editingClinic || { status: 'paying', lastActiveDays: 0, health: +e.target.value };
-      updateDrawerHealth({ ...base, health: +e.target.value });
+    $('#focusDurSel').addEventListener('change', () => { if (!focus.running) { focus.remainingSec = focusDurationSec(); updateFocusDisplay(); } });
+    $('#focusStartBtn').addEventListener('click', startFocusTimer);
+    $('#focusPauseBtn').addEventListener('click', pauseFocus);
+    $('#focusResetBtn').addEventListener('click', resetFocus);
+    $('#focusModeToggle').addEventListener('change', e => {
+      document.body.classList.toggle('focus-mode', e.target.checked);
+      $('#focusBanner').hidden = !e.target.checked;
+      if (e.target.checked) toast('حالت تمرکز فعال شد — ناوبری پنهان است');
     });
-    $('#drawerForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const name = $('#dName').value.trim();
-      if (!name) { toast('نام کلینیک را وارد کن', 'err'); return; }
-      const data = {
-        name,
-        plan: $('#dPlan').value,
-        status: $('#dStatus').value,
-        owner: $('#dOwner').value.trim(),
-        city: $('#dCity').value.trim(),
-        seats: Math.max(1, parseInt($('#dSeats').value, 10) || 1),
-        mrr: Math.max(0, parseInt($('#dMrr').value, 10) || 0),
-        health: Math.max(0, Math.min(100, parseInt($('#dHealth').value, 10) || 50)),
-      };
-      if (editingClinic) {
-        Object.assign(editingClinic, data);
-        Store.logEvent('clinic', 'کلینیک «' + name + '» ویرایش شد');
-        toast('تغییرات «' + name + '» ذخیره شد');
-      } else {
-        const nc = { id: Store.uid('c'), ...data, usage: 50, lastActiveDays: 0, createdDays: 0 };
-        S.clinics.push(nc);
-        Store.logEvent('clinic', 'کلینیک جدید «' + name + '» اضافه شد');
-        toast('کلینیک «' + name + '» ساخته شد');
-      }
-      Store.save(); closeDrawer(); rerenderCurrent();
+    $('#focusExit').addEventListener('click', () => {
+      document.body.classList.remove('focus-mode');
+      $('#focusBanner').hidden = true;
+      $('#focusModeToggle').checked = false;
     });
-    $('#dDelete').addEventListener('click', () => {
-      if (!editingClinic) return;
-      const c = editingClinic;
-      confirmModal('حذف کلینیک', 'کلینیک «' + c.name + '» برای همیشه حذف شود؟ همه آمارها لحظه‌ای به‌روز می‌شوند.', 'حذف کن', () => {
-        S.clinics = S.clinics.filter(x => x.id !== c.id);
-        Store.logEvent('clinic', 'کلینیک «' + c.name + '» حذف شد');
-        Store.save(); closeDrawer(); rerenderCurrent();
-        toast('کلینیک حذف شد');
+    $('#distractAdd').addEventListener('click', addDistraction);
+    $('#distractInput').addEventListener('keydown', e => { if (e.key === 'Enter') addDistraction(); });
+    // اهداف
+    $('#gAddBtn').addEventListener('click', () => {
+      const title = $('#gTitle').value.trim();
+      if (!title) { toast('عنوان هدف را بنویس', { type: 'err' }); return; }
+      S.goals.push({ id: Store.uid('g'), title, period: $('#gPeriod').value, target: Math.max(1, parseInt($('#gTarget').value, 10) || 1), unit: $('#gUnit').value.trim() || 'کار', createdAt: Date.now() });
+      Store.save(); fillGoalSelect();
+      $('#gTitle').value = ''; $('#gUnit').value = '';
+      renderGoals();
+      toast('هدف ساخته شد');
+    });
+    // مرور
+    $('#revDate').addEventListener('change', renderReview);
+    $('#revSave').addEventListener('click', () => {
+      const iso = $('#revDate').value || Store.todayISO();
+      S.journal[iso] = { wins: $('#revWins').value.trim(), blockers: $('#revBlockers').value.trim(), notes: $('#revNotes').value.trim(), mood: $('#revMood').value, ts: Date.now() };
+      Store.logActivity('journal', 'مرور ' + Store.faDateShort(iso) + ' ثبت شد');
+      Store.save(); renderReview();
+      toast('مرور ذخیره شد');
+    });
+    $$('#page-review [data-nt]').forEach(b => b.addEventListener('click', () => {
+      const field = b.dataset.nt;
+      const el = $('#rev' + (field === 'wins' ? 'Wins' : field === 'blockers' ? 'Blockers' : 'Notes'));
+      const line = (el.value.split('\n').map(x => x.trim()).find(x => x) || '').replace(/^[-•\s]+/, '');
+      if (!line) { toast('اول یک خط در کادر بالا بنویس', { type: 'err' }); return; }
+      const iso = $('#revDate').value || Store.todayISO();
+      S.tasks.push(defaultTask({ title: line, date: iso, priority: 3 }));
+      Store.save();
+      toast('از یادداشت، کار ساخته شد');
+    }));
+    $('#planNextWeekBtn').addEventListener('click', planNextWeek);
+    // گزارش‌ها
+    $('#repExport').addEventListener('click', exportReportCSV);
+    // آرشیو
+    $('#archClear').addEventListener('click', () => {
+      confirmModal('خالی‌کردن آرشیو', 'همه کارهای انجام‌شده، لغوشده و بایگانی‌شده برای همیشه حذف شوند؟', 'حذف کن', () => {
+        S.tasks = S.tasks.filter(t => !(t.archived || t.status === 'done' || t.status === 'cancelled'));
+        Store.save(); renderArchive(); toast('آرشیو خالی شد');
       });
+    });
+    // دراور
+    $('#tClose').addEventListener('click', closeDrawer);
+    $('#drawerWrap').addEventListener('click', e => { if (e.target === e.currentTarget) closeDrawer(); });
+    $('#tRecType').addEventListener('change', toggleRecUi);
+    $('#tSubAdd').addEventListener('click', addSubFromInput);
+    $('#tSubNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSubFromInput(); } });
+    $('#tAttachAdd').addEventListener('click', () => {
+      const u = $('#tAttachUrl').value.trim();
+      if (!u) return;
+      draftAttach.push({ url: u, name: u });
+      $('#tAttachUrl').value = '';
+      renderDrawerAttach();
+    });
+    $('#tCommentAdd').addEventListener('click', addComment);
+    $('#tCommentText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addComment(); } });
+    $('#drawerForm').addEventListener('submit', saveDrawer);
+    $('#tDeleteBtn').addEventListener('click', () => {
+      if (!editingTask) return;
+      const t = editingTask;
+      const copy = JSON.parse(JSON.stringify(t));
+      S.tasks = S.tasks.filter(x => x.id !== t.id);
+      Store.save(); closeDrawer(); rerenderCurrent();
+      toast('کار «' + t.title + '» حذف شد', { undo: () => { S.tasks.push(copy); Store.save(); rerenderCurrent(); } });
+    });
+    $('#tArchiveBtn').addEventListener('click', () => {
+      if (!editingTask) return;
+      const t = editingTask;
+      t.archived = true;
+      Store.save(); closeDrawer(); rerenderCurrent();
+      toast('کار بایگانی شد', { undo: () => { t.archived = false; Store.save(); rerenderCurrent(); } });
+    });
+    $('#tFocusBtn').addEventListener('click', () => {
+      if (!editingTask) { toast('اول کار را ذخیره کن', { type: 'err' }); return; }
+      closeDrawer();
+      startFocusOnTask(editingTask.id);
     });
     // مودال
     $('#mClose').addEventListener('click', closeModal);
     $('#modalWrap').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeModal(); closePops(); }
-    });
-    // فیلترها و دکمه‌های صفحات
-    $('#accAddBtn').addEventListener('click', () => openDrawer(null));
-    $('#campAddBtn').addEventListener('click', openCampaignModal);
-    $('#memberAddBtn').addEventListener('click', openMemberModal);
-    $('#accSearch').addEventListener('input', e => { accQ = e.target.value.trim(); accShown = 25; renderAccountRows(); });
-    $('#accPlan').addEventListener('change', e => { accPlan = e.target.value; accShown = 25; renderAccountRows(); });
-    $('#accStatus').addEventListener('change', e => { accStatus = e.target.value; accShown = 25; renderAccountRows(); });
-    $('#accMore').addEventListener('click', () => { accShown += 25; renderAccountRows(); });
-    $('#accExport').addEventListener('click', () => {
-      const rows = [['نام', 'پلن', 'صندلی', 'سلامت', 'استفاده', 'مالک', 'شهر', 'وضعیت', 'MRR']];
-      filteredClinics().forEach(c => rows.push([c.name, Store.planLabel(c.plan), c.seats, c.health, c.usage, c.owner, c.city, Store.STATUS[c.status].label, c.mrr]));
-      download('clinics.csv', csv(rows), 'text/csv;charset=utf-8');
-      toast('خروجی کلینیک‌ها دانلود شد');
-    });
-    $('#usersSearch').addEventListener('input', e => { usersQ = e.target.value.trim(); usersShown = 25; renderUsers(); });
-    $('#usersMore').addEventListener('click', () => { usersShown += 25; renderUsers(); });
-    $('#usersExport').addEventListener('click', () => {
-      const rows = [['نام', 'کلینیک', 'نقش', 'وضعیت', 'آخرین ورود (روز پیش)', 'جلسات']];
-      filteredUsers().forEach(u => rows.push([u.name, u.clinicName, u.role, u.status, u.lastLoginDays, u.sessions]));
-      download('users.csv', csv(rows), 'text/csv;charset=utf-8');
-      toast('خروجی کاربران دانلود شد');
-    });
-    $('#actMore').addEventListener('click', () => { actShown += 40; renderActivity(); });
-    $('#actExport').addEventListener('click', () => {
-      const rows = [['زمان', 'رویداد']];
-      S.events.forEach(e => rows.push([new Date(e.ts).toLocaleString('fa-IR'), e.text]));
-      download('activity.csv', csv(rows), 'text/csv;charset=utf-8');
-      toast('خروجی فعالیت‌ها دانلود شد');
-    });
-    $('#insRestoreBtn').addEventListener('click', () => {
-      S.dismissedInsights = [];
-      Store.save(); updateBadges(); renderInsights();
-      toast('بینش‌های حذف‌شده بازگردانده شدند');
-    });
-    // سگمنت ساز
-    $('#segAddRule').addEventListener('click', () => {
-      builderRules.push({ field: 'health', op: 'gte', value: 50 });
-      renderRuleRows();
-    });
-    $('#segSaveBtn').addEventListener('click', () => {
-      const name = $('#segName').value.trim();
-      if (!name) { toast('نام سگمنت را وارد کن', 'err'); $('#segName').focus(); return; }
-      const m = S.clinics.filter(c => builderRules.every(r => Store.matchRule(c, r)));
-      const series = []; let v = Math.max(1, Math.round(m.length * 0.72));
-      for (let i = 0; i < 11; i++) { series.push(v); v = Math.max(1, v + Math.round((m.length - v) * 0.25) + (Math.random() * 4 - 2)); }
-      series.push(m.length);
-      const sg = { id: Store.uid('sg'), name, desc: $('#segDesc').value.trim(), rules: JSON.parse(JSON.stringify(builderRules)), series };
-      S.segments.push(sg);
-      Store.logEvent('segment', 'سگمنت «' + name + '» ساخته شد (' + Store.fn(m.length) + ' کلینیک)');
-      Store.save();
-      toast('سگمنت «' + name + '» ذخیره شد');
-      location.hash = '#/segments/' + sg.id;
-    });
-    $('#segdDelete').addEventListener('click', () => {
-      const parts = parseRoute();
-      const sg = S.segments.find(x => x.id === parts[1]);
-      if (!sg) return;
-      confirmModal('حذف سگمنت', 'سگمنت «' + sg.name + '» حذف شود؟', 'حذف کن', () => {
-        S.segments = S.segments.filter(x => x.id !== sg.id);
-        Store.logEvent('segment', 'سگمنت «' + sg.name + '» حذف شد');
-        Store.save();
-        location.hash = '#/segments';
-        toast('سگمنت حذف شد');
-      });
-    });
-    $('#segdExport').addEventListener('click', () => {
-      const parts = parseRoute();
-      const sg = S.segments.find(x => x.id === parts[1]);
-      if (!sg) return;
-      const rows = [['نام', 'پلن', 'سلامت', 'MRR']];
-      Store.matchSeg(sg).forEach(c => rows.push([c.name, Store.planLabel(c.plan), c.health, c.mrr]));
-      download('segment.csv', csv(rows), 'text/csv;charset=utf-8');
-      toast('خروجی سگمنت دانلود شد');
-    });
-    // گزارش‌ساز
-    ['repMetric', 'repGroup'].forEach(id => $('#' + id).addEventListener('change', updateRepPreview));
-    $('#repName').addEventListener('input', updateRepPreview);
-    $('#repSaveBtn').addEventListener('click', () => {
-      const name = $('#repName').value.trim() || (METRICS[$('#repMetric').value] + ' بر اساس ' + GROUPS[$('#repGroup').value]);
-      if (editingReport) {
-        editingReport.name = name;
-        editingReport.metric = $('#repMetric').value;
-        editingReport.group = $('#repGroup').value;
-        editingReport.sched = $('#repSched').value;
-        Store.logEvent('report', 'گزارش «' + name + '» ویرایش شد');
-        toast('گزارش به‌روز شد');
-      } else {
-        S.reports.push({ id: Store.uid('rp'), name, metric: $('#repMetric').value, group: $('#repGroup').value, sched: $('#repSched').value, lastRunDays: 0 });
-        Store.logEvent('report', 'گزارش «' + name + '» ساخته شد');
-        toast('گزارش «' + name + '» ذخیره شد');
-      }
-      Store.save();
-      location.hash = '#/reports';
-    });
-    $('#repDeleteBtn').addEventListener('click', () => {
-      if (!editingReport) return;
-      const r = editingReport;
-      confirmModal('حذف گزارش', 'گزارش «' + r.name + '» حذف شود؟', 'حذف کن', () => {
-        S.reports = S.reports.filter(x => x.id !== r.id);
-        Store.save();
-        location.hash = '#/reports';
-        toast('گزارش حذف شد');
-      });
+    // قفل
+    $('#lockBtn2').addEventListener('click', tryUnlock);
+    $('#lockPin').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+    // آنبوردینگ
+    $('#obNext').addEventListener('click', () => {
+      if (obIdx < OB_STEPS.length - 1) { obIdx++; renderOb(); }
+      else { S.settings.onboarded = true; Store.save(); $('#onboardWrap').hidden = true; }
     });
     // تنظیمات
-    const monthNames = [];
-    for (let m = 0; m < 12; m++) monthNames.push(new Intl.DateTimeFormat('fa-IR', { month: 'long' }).format(new Date(2026, m, 1)));
-    $('#setFiscal').innerHTML = monthNames.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
-    $('#setFiscal').value = String(S.settings.fiscalMonth || 1);
-    const bindText = (id, key, after) => {
-      const el = $('#' + id);
-      el.addEventListener('input', () => { S.settings[key] = el.value; Store.save(); applySettingsMeta(); if (after) after(); });
-    };
-    bindText('setWs', 'workspace');
-    bindText('setLegal', 'legal', () => renderBilling());
-    bindText('setWeb', 'website');
-    bindText('setUser', 'user', () => { if (currentRoute().page === 'overview') renderOverview(); });
-    $('#setGoal').addEventListener('input', e => {
-      S.settings.goal = Math.max(0, parseInt(e.target.value, 10) || 0);
-      Store.save(); applySettingsMeta();
-      if (currentRoute().page === 'overview') renderOverview();
-    });
-    $('#setCurrency').addEventListener('change', e => {
-      S.settings.currency = e.target.value;
-      Store.save(); applySettingsMeta();
-      toast('واحد پول به «' + e.target.value + '» تغییر کرد');
-      rerenderCurrent();
-    });
-    $('#setFiscal').addEventListener('change', e => { S.settings.fiscalMonth = +e.target.value; Store.save(); toast('شروع سال مالی ذخیره شد'); });
+    $('#setTheme').addEventListener('change', e => { S.settings.theme = e.target.value; Store.save(); applyVisualSettings(); toast('تم ذخیره شد'); });
+    $('#setFontSize').addEventListener('change', e => { S.settings.fontSize = e.target.value; Store.save(); applyVisualSettings(); });
+    $$('#setAccentRow .accent-dot').forEach(d => d.addEventListener('click', () => { S.settings.accent = d.dataset.accent; Store.save(); applyVisualSettings(); toast('رنگ تم تغییر کرد'); }));
+    $('#setDefaultView').addEventListener('change', e => { S.settings.defaultView = e.target.value; Store.save(); toast('نمای پیش‌فرض ذخیره شد'); });
+    $('#setUser').addEventListener('input', e => { S.settings.user = e.target.value.trim(); Store.save(); });
+    $('#setWorkStart').addEventListener('change', e => { S.settings.workStart = e.target.value || '08:00'; Store.save(); });
+    $('#setWorkEnd').addEventListener('change', e => { S.settings.workEnd = e.target.value || '18:00'; Store.save(); });
     $('#setTz').addEventListener('change', e => { S.settings.tz = e.target.value; Store.save(); toast('منطقه زمانی ذخیره شد'); });
-    $$('.accent-dot').forEach(d => d.addEventListener('click', () => {
-      S.settings.accent = d.dataset.accent;
-      Store.save(); applySettingsMeta();
-      toast('تم رنگی اعمال شد');
-    }));
-    $('#dataExport').addEventListener('click', () => {
-      download('nimbra-backup.json', JSON.stringify(S, null, 2), 'application/json');
-      toast('نسخه پشتیبان دانلود شد');
+    $('#setDayTemplate').addEventListener('change', e => { S.settings.dayTemplate = e.target.value; Store.save(); toast('قالب روزانه ذخیره شد'); });
+    $('#setMorningSummary').addEventListener('change', e => { S.settings.morningSummary = e.target.checked; Store.save(); });
+    $('#setNotifications').addEventListener('change', async e => {
+      S.settings.notifications = e.target.checked;
+      Store.save();
+      if (e.target.checked && 'Notification' in window) {
+        const perm = await Notification.requestPermission().catch(() => 'denied');
+        if (perm !== 'granted') { toast('اجازه اعلان داده نشد؛ یادآورها داخل برنامه نمایش داده می‌شوند', { type: 'err' }); }
+        else toast('اعلان‌ها فعال شدند');
+      }
     });
-    $('#dataReset').addEventListener('click', () => {
-      confirmModal('بازنشانی همه داده‌ها', 'همه کلینیک‌ها، کمپین‌ها، سگمنت‌ها و تنظیمات به حالت اولیه (داده‌های نمونه) برمی‌گردد. این کار قابل بازگشت نیست مگر اینکه نسخه پشتیبان گرفته باشی.', 'بله، بازنشانی کن', () => {
+    $('#webhookSave').addEventListener('click', () => { S.settings.webhookUrl = $('#webhookInput').value.trim(); Store.save(); toast('وب‌هوک ذخیره شد'); });
+    $('#pinSetBtn').addEventListener('click', setPinFlow);
+    $('#pinRemoveBtn').addEventListener('click', removePinFlow);
+    $('#lockNowBtn').addEventListener('click', showLock);
+    $('#dataExport').addEventListener('click', exportJSON);
+    $('#dataImport').addEventListener('change', importJSON);
+    $('#icsExport').addEventListener('click', () => {
+      download('planner.ics', Store.toICS(), 'text/calendar;charset=utf-8');
+      toast('خروجی تقویم (ICS) دانلود شد');
+    });
+    $('#icsImport').addEventListener('change', importICS);
+    $('#backupRestore').addEventListener('click', () => {
+      const b = S.backups && S.backups[0];
+      if (!b) { toast('پشتیبان خودکاری نیست', { type: 'err' }); return; }
+      confirmModal('بازیابی پشتیبان', 'آخرین پشتیبان خودکار (' + new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(b.ts)) + ') جایگزین داده‌های فعلی شود؟', 'بازیابی کن', () => {
+        try {
+          const data = JSON.parse(b.data);
+          const backups = S.backups;
+          Object.keys(S).forEach(k => delete S[k]);
+          Object.assign(S, data);
+          S.backups = backups;
+          Store.save();
+          location.reload();
+        } catch (e) { toast('بازیابی ناموفق بود', { type: 'err' }); }
+      });
+    });
+    $('#dataDelete').addEventListener('click', () => {
+      confirmModal('حذف همه داده‌ها', 'همه کارها، عادت‌ها، ژورنال‌ها و تنظیمات پاک می‌شود و برنامه به حالت اولیه برمی‌گردد. مطمئنی؟', 'بله، حذف کن', () => {
         Store.resetAll();
-        toast('داده‌ها بازنشانی شدند');
+        toast('همه داده‌ها پاک شدند');
         setTimeout(() => location.reload(), 500);
       });
     });
-    // صورتحساب
-    $('#planSelect').addEventListener('change', e => {
-      S.billing.plan = e.target.value;
-      Store.save(); renderBilling();
-      toast('پلن به «' + BILL_PLANS[e.target.value].name + '» تغییر کرد');
+    // میانبرها
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeDrawer(); closeModal(); closePops(); return; }
+      const tag = (e.target.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+      if (typing) return;
+      if (/locked/i.test(document.body.className)) return;
+      if ($('#lockWrap') && !$('#lockWrap').hidden) return;
+      const k = e.key.toLowerCase();
+      if (k === 'n') { e.preventDefault(); if (currentRoute().page !== 'today') location.hash = '#/'; setTimeout(() => $('#quickInput').focus(), 60); }
+      else if (k === '/' || ((e.ctrlKey || e.metaKey) && k === 'k')) { e.preventDefault(); $('#globalSearch').focus(); }
+      else if (k === 't') location.hash = '#/';
+      else if (k === 'c') location.hash = '#/calendar';
+      else if (k === 'h') location.hash = '#/habits';
+      else if (k === 'f') location.hash = '#/focus';
     });
-    // تغییر اندازه: جای pill
-    let rsz;
-    window.addEventListener('resize', () => {
-      clearTimeout(rsz);
-      rsz = setTimeout(() => slidePill(currentRoute().nav, true), 150);
+    window.addEventListener('resize', () => { setTimeout(() => slidePill(currentRoute().nav, true), 120); });
+    if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+  }
+  function fillSettingsThemeOnly() { $('#setTheme').value = S.settings.theme; }
+  function shiftCal(dir) {
+    if (calView === 'month') {
+      const p = Store.jalaliParts(Store.parseISO(calCursor));
+      let jy = p.jy, jm = p.jm + dir;
+      if (jm > 12) { jm = 1; jy++; } if (jm < 1) { jm = 12; jy--; }
+      calCursor = Store.isoDay(Store.gregorianFromJalali(jy, jm, 15));
+    } else if (calView === 'week') calCursor = Store.addDaysISO(calCursor, dir * 7);
+    else calCursor = Store.addDaysISO(calCursor, dir * 7);
+    renderCalendar();
+  }
+  function addSubFromInput() {
+    const v = $('#tSubNew').value.trim();
+    if (!v) return;
+    draftSubs.push({ id: Store.uid('s'), title: v, done: false });
+    $('#tSubNew').value = '';
+    renderDrawerSubs();
+  }
+  function addComment() {
+    const v = $('#tCommentText').value.trim();
+    if (!v) return;
+    draftComments.push({ id: Store.uid('cm'), author: S.settings.user || 'من', text: v, ts: Date.now() });
+    $('#tCommentText').value = '';
+    renderDrawerComments();
+  }
+  function addDistraction() {
+    const v = $('#distractInput').value.trim();
+    if (!v) return;
+    focus.distractions.push(v);
+    $('#distractInput').value = '';
+    renderFocus();
+  }
+  function defaultTask(o) {
+    return Object.assign({
+      id: Store.uid('t'), title: '', notes: '', projectId: '', tags: [], priority: 4, date: Store.todayISO(),
+      start: '', end: '', estimateMin: 0, reminderMin: -1, rec: { type: 'none', every: 1, weekdays: [] },
+      status: 'todo', archived: false, subtasks: [], dependsOn: null, attachments: [],
+      assignee: '', goalId: null, comments: [], history: [{ ts: Date.now(), text: 'ساخته شد' }],
+      order: planNextOrder(), spentMin: 0, createdAt: Date.now(), updatedAt: Date.now(), doneAt: null,
+    }, o || {});
+  }
+  function smartPlanDay() {
+    const iso = Store.todayISO();
+    const inbox = liveTasks().filter(t => !t.date && !Store.isRecurring(t) && t.status !== 'done')
+      .sort((a, b) => Store.taskScore(b, iso) - Store.taskScore(a, iso));
+    if (!inbox.length) { toast('کار بدون تاریخی برای برنامه‌ریزی نیست؛ روزت کامل است'); return; }
+    let moved = 0;
+    inbox.slice(0, 3).forEach(t => { t.date = iso; Store.pushHistory(t, 'با برنامه‌ریزی هوشمند به امروز منتقل شد'); moved++; });
+    Store.save(); renderToday();
+    toast(Store.fn(moved) + ' کار مهم از «بعداً» به امروز آورده شد');
+  }
+  function planNextWeek() {
+    const today = Store.todayISO();
+    const weekEnd = Store.addDaysISO(today, 6);
+    const candidates = liveTasks().filter(t => !Store.isRecurring(t) && t.status !== 'done' && t.date && t.date >= today && t.date <= weekEnd);
+    if (!candidates.length) { toast('کار بازی در هفته جاری برای مهاجرت نیست'); return; }
+    candidates.forEach(t => {
+      const copy = JSON.parse(JSON.stringify(t));
+      copy.id = Store.uid('t');
+      copy.date = Store.addDaysISO(t.date, 7);
+      copy.order = planNextOrder();
+      copy.createdAt = Date.now(); copy.updatedAt = Date.now();
+      copy.history = [{ ts: Date.now(), text: 'کپی برای برنامه‌ریزی هفته آینده' }];
+      S.tasks.push(copy);
     });
+    Store.save();
+    toast(Store.fn(candidates.length) + ' کار برای هفته آینده برنامه‌ریزی شد');
+  }
+  function download(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type || 'text/plain;charset=utf-8' }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function csvEscape(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function exportReportCSV() {
+    const rows = [['عنوان', 'پروژه', 'اولویت', 'تاریخ', 'وضعیت', 'تخمین (دقیقه)', 'تمرکز (دقیقه)']];
+    S.tasks.filter(t => !t.archived).forEach(t => rows.push([
+      t.title, (projById(t.projectId) || {}).title || '', (Store.PRIOS[t.priority] || {}).label || '',
+      t.date || '', t.status === 'done' ? 'انجام‌شده' : t.status === 'cancelled' ? 'لغوشده' : 'باز',
+      t.estimateMin || 0, t.spentMin || 0,
+    ]));
+    download('planner-report.csv', '\ufeff' + rows.map(r => r.map(csvEscape).join(',')).join('\n'), 'text/csv;charset=utf-8');
+    toast('گزارش دانلود شد');
+  }
+  function exportJSON() {
+    download('planner-backup.json', JSON.stringify(S, null, 2), 'application/json');
+    toast('خروجی کامل داده‌ها دانلود شد');
+  }
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || data.v !== 1 || !Array.isArray(data.tasks)) throw new Error('invalid');
+        confirmModal('ورود داده', 'داده‌های فایل (' + Store.fn(data.tasks.length) + ' کار) جایگزین داده‌های فعلی شود؟ اول یک پشتیبان خودکار گرفته می‌شود.', 'بله، جایگزین کن', () => {
+          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          Store.save();
+          const backups = S.backups;
+          Object.keys(S).forEach(k => delete S[k]);
+          Object.assign(S, data);
+          S.backups = backups;
+          try { localStorage.setItem('nimbra.planner.v1', JSON.stringify(S)); } catch (err) {}
+          location.reload();
+        });
+      } catch (err) { toast('فایل نامعتبر است', { type: 'err' }); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+  function importICS(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const items = Store.parseICS(String(reader.result));
+      if (!items.length) { toast('رویدادی در فایل پیدا نشد', { type: 'err' }); return; }
+      items.forEach(it => S.tasks.push(defaultTask({ title: it.title, date: it.date, start: it.start, end: it.end })));
+      Store.save();
+      toast(Store.fn(items.length) + ' رویداد از تقویم وارد شد');
+      rerenderCurrent();
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+  async function setPinFlow() {
+    const nv = $('#pinNew').value.trim();
+    if (!/^\d{4,}$/.test(nv)) { toast('پین باید حداقل ۴ رقم باشد', { type: 'err' }); return; }
+    if (S.settings.pinHash) {
+      const cur = await hashPin($('#pinCurrent').value.trim());
+      if (cur !== S.settings.pinHash) { toast('پین فعلی اشتباه است', { type: 'err' }); return; }
+    }
+    S.settings.pinHash = await hashPin(nv);
+    Store.save();
+    $('#pinNew').value = ''; $('#pinCurrent').value = '';
+    fillSettings();
+    toast('قفل پین فعال شد');
+  }
+  async function removePinFlow() {
+    if (!S.settings.pinHash) return;
+    const cur = await hashPin($('#pinCurrent').value.trim());
+    if (cur !== S.settings.pinHash) { toast('پین فعلی اشتباه است', { type: 'err' }); return; }
+    S.settings.pinHash = null;
+    Store.save();
+    $('#pinCurrent').value = '';
+    fillSettings();
+    toast('قفل حذف شد');
+  }
+  function startVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('ورودی صوتی در این مرورگر پشتیبانی نمی‌شود؛ تایپ کن', { type: 'err' }); return; }
+    try {
+      const rec = new SR();
+      rec.lang = 'fa-IR';
+      rec.interimResults = false;
+      rec.onresult = ev => {
+        const txt = ev.results[0][0].transcript;
+        $('#quickInput').value = txt;
+        refreshNlPreview();
+        toast('گفته شد: «' + txt + '»');
+      };
+      rec.onerror = () => toast('خطا در تشخیص صدا', { type: 'err' });
+      rec.start();
+      toast('در حال گوش‌دادن… بگو!');
+    } catch (e) { toast('ورودی صوتی در دسترس نیست', { type: 'err' }); }
   }
 
   /* ================= شروع ================= */
   function init() {
+    applyVisualSettings();
     fillSettings();
     bindGlobal();
-    updateBadges();
+    fillProjectSelects();
+    fillGoalSelect();
+    $('#revDate').value = Store.todayISO();
+    // میانبرها در تنظیمات
+    $('#shortcutList').innerHTML = [
+      ['N', 'کار جدید (تمرکز روی افزودن سریع)'], ['/', 'جستجو'], ['T', 'نمای امروز'],
+      ['C', 'تقویم'], ['H', 'عادت‌ها'], ['F', 'تمرکز'], ['Esc', 'بستن'],
+    ].map(([k, v]) => '<div><span>' + v + '</span><kbd>' + k + '</kbd></div>').join('');
     window.addEventListener('hashchange', navigate);
+    // نمای پیش‌فرض
+    const dv = S.settings.defaultView || 'today';
+    if (dv !== 'today' && !location.hash) location.hash = '#/' + dv;
+    if (S.settings.pinHash) showLock();
     navigate();
-    // pill بعد از چیدمان اولیه
     setTimeout(() => slidePill(currentRoute().nav, true), 60);
-    if (!Store.storageOK) setTimeout(() => toast('هشدار: ذخیره‌سازی مرورگر در دسترس نیست؛ تغییرات فقط در همین نشست می‌مانند', 'err'), 800);
+    showOnboarding();
+    reminderTick();
+    setInterval(reminderTick, 20000);
+    if (!Store.storageOK) setTimeout(() => toast('هشدار: ذخیره‌سازی مرورگر در دسترس نیست؛ تغییرات فقط در همین نشست می‌مانند', { type: 'err' }), 900);
+    if (S.settings.morningSummary) setTimeout(() => {
+      const alerts = buildAlerts();
+      if (alerts.length) toast('خلاصه صبح: ' + alerts[0].text);
+    }, 1200);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
