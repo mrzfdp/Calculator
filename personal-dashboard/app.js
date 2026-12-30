@@ -3455,7 +3455,7 @@
       '<g class="wa-phone"><g transform="translate(47 27) scale(2.4)"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="#ffffff"/></g></g></svg>';
   }
   const WO_IMG_BASE = 'https://raw.githubusercontent.com/mrzfdp/Calculator/arena/5fd40b5e-calculator/personal-dashboard/img/';
-  const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike', 'والیبال': 'volleyball', 'بسکتبال': 'basketball', 'تنیس': 'tennis', 'بوکس': 'boxing' };
+  const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike', 'والیبال': 'volleyball', 'بسکتبال': 'basketball', 'تنیس': 'tennis', 'بوکس': 'boxing', 'تکواندو': 'taekwondo', 'کشتی': 'wrestling', 'کاراته': 'karate', 'پیلاتس': 'pilates', 'کراس‌فیت': 'crossfit' };
   function woImgErr(img) {
     const slug = img.dataset.slug;
     if (!img.dataset.fbk && slug) { img.dataset.fbk = '1'; img.src = WO_IMG_BASE + 'wo-' + slug + '.jpg'; return; }
