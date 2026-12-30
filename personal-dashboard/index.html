@@ -45,6 +45,8 @@
     <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.3 4.3L19 7.6"/></g></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M7.5 15.5 12 10l3.5 3L19.5 8"/></g></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8V12l2.9 1.7"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-14m0 0 5.5-5.5M5.5 12 11 17.5"/></g></symbol>
   </defs>
 </svg>
 
@@ -64,55 +66,55 @@
 
     <nav class="sidenav" id="sideNav">
       <div class="nav-pill" id="navPill"></div>
-      <button type="button" class="nav-item active" data-page="overview" data-crumb="Nimbra|Overview">
+      <button type="button" class="nav-item active" data-nav="overview" data-route="#/">
         <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Overview</span>
       </button>
       <p class="nav-cap">ANALYTICS</p>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Reports" data-parent="Analytics">
+      <button type="button" class="nav-item" data-nav="reports" data-route="#/reports">
         <svg class="ic"><use href="#i-doc"/></svg><span class="nav-label">Reports</span>
       </button>
-      <button type="button" class="nav-item" data-page="funnels" data-crumb="Analytics|Funnels">
+      <button type="button" class="nav-item" data-nav="funnels" data-route="#/funnels/trial">
         <svg class="ic"><use href="#i-funnel"/></svg><span class="nav-label">Funnels</span>
       </button>
-      <button type="button" class="nav-item" data-page="cohorts" data-crumb="Analytics|Cohorts">
+      <button type="button" class="nav-item" data-nav="cohorts" data-route="#/cohorts">
         <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Cohorts</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Insights" data-parent="Analytics">
+      <button type="button" class="nav-item" data-nav="insights" data-route="#/insights">
         <svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">Insights</span>
         <span class="nav-badge">5</span>
       </button>
       <p class="nav-cap">ENGAGEMENT</p>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Users" data-parent="Engagement">
+      <button type="button" class="nav-item" data-nav="users" data-route="#/users">
         <svg class="ic"><use href="#i-user"/></svg><span class="nav-label">Users</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Accounts" data-parent="Engagement">
+      <button type="button" class="nav-item" data-nav="accounts" data-route="#/accounts/all">
         <svg class="ic"><use href="#i-building"/></svg><span class="nav-label">Accounts</span>
         <span class="nav-badge">24</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Segments" data-parent="Engagement">
+      <button type="button" class="nav-item" data-nav="segments" data-route="#/segments">
         <svg class="ic"><use href="#i-layers"/></svg><span class="nav-label">Segments</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Activity" data-parent="Engagement">
+      <button type="button" class="nav-item" data-nav="activity" data-route="#/activity">
         <svg class="ic"><use href="#i-pulse"/></svg><span class="nav-label">Activity</span>
       </button>
       <p class="nav-cap">OPERATIONS</p>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Integrations" data-parent="Operations">
+      <button type="button" class="nav-item" data-nav="integrations" data-route="#/integrations">
         <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Integrations</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Automations" data-parent="Operations">
+      <button type="button" class="nav-item" data-nav="automations" data-route="#/automations">
         <svg class="ic"><use href="#i-zap"/></svg><span class="nav-label">Automations</span>
       </button>
-      <button type="button" class="nav-item" data-page="campaigns" data-crumb="Operations|Campaigns|Board">
+      <button type="button" class="nav-item" data-nav="campaigns" data-route="#/campaigns">
         <svg class="ic"><use href="#i-mega"/></svg><span class="nav-label">Campaigns</span>
       </button>
       <p class="nav-cap">WORKSPACE</p>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Teams" data-parent="Workspace">
+      <button type="button" class="nav-item" data-nav="teams" data-route="#/teams">
         <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Teams</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Settings" data-parent="Workspace">
+      <button type="button" class="nav-item" data-nav="settings" data-route="#/settings">
         <svg class="ic"><use href="#i-gear"/></svg><span class="nav-label">Settings</span>
       </button>
-      <button type="button" class="nav-item" data-page="stub" data-stub="Billing" data-parent="Workspace">
+      <button type="button" class="nav-item" data-nav="billing" data-route="#/billing">
         <svg class="ic"><use href="#i-card"/></svg><span class="nav-label">Billing</span>
       </button>
     </nav>
@@ -139,11 +141,22 @@
       <div class="topbar-spacer"></div>
       <span class="live-pill top-live"><i class="dot"></i>Live</span>
       <button type="button" class="icon-btn" id="accentBtn" title="Toggle theme glow"><svg class="ic"><use href="#i-sun"/></svg></button>
-      <button type="button" class="icon-btn has-badge" id="bellBtn" title="Notifications">
-        <svg class="ic"><use href="#i-bell"/></svg>
-        <span class="bell-badge">3</span>
-      </button>
-      <button type="button" class="btn-blue btn-sm" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New</span></button>
+      <div class="bell-wrap">
+        <button type="button" class="icon-btn has-badge" id="bellBtn" title="Notifications">
+          <svg class="ic"><use href="#i-bell"/></svg>
+          <span class="bell-badge">3</span>
+        </button>
+        <div class="bell-panel" id="bellPanel"></div>
+      </div>
+      <div class="new-wrap">
+        <button type="button" class="btn-blue btn-sm" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New</span></button>
+        <div class="new-menu" id="newMenu">
+          <button type="button" data-goto="#/campaigns"><svg class="ic"><use href="#i-mega"/></svg>Campaign</button>
+          <button type="button" data-goto="#/segments/new"><svg class="ic"><use href="#i-layers"/></svg>Segment</button>
+          <button type="button" data-goto="#/reports/builder/new"><svg class="ic"><use href="#i-doc"/></svg>Report</button>
+          <button type="button" data-goto="#/automations"><svg class="ic"><use href="#i-zap"/></svg>Automation</button>
+        </div>
+      </div>
       <span class="avatar">AO</span>
     </header>
 
@@ -254,7 +267,7 @@
                 <span class="dname"><span class="cdot" style="background:#34d399"></span>Solo</span>
                 <span class="dcount">66 clinics</span>
                 <span class="dmins">$5,478</span><span class="dpct">11.2%</span>
-                <span class="delta-pill up">↑ 0.6%</span>
+                <span class="delta-pill down">↓ 0.6%</span>
               </div>
               <div class="dist-row">
                 <span class="dname"><span class="cdot" style="background:#5b8cff"></span>Practice</span>
@@ -315,26 +328,7 @@
               </div>
               <button type="button" class="link-arrow" id="streamBtn">Stream<svg class="ic"><use href="#i-arrowr"/></svg></button>
             </div>
-            <ul class="activity-list">
-              <li class="activity-item"><span class="a-dot" style="background:#6ea8ff"></span>
-                <div class="a-body"><div class="a-text"><b>Bayside Dental Clinic</b> invited new teammates</div>
-                <div class="a-meta">7 min ago · Practice · Cardiff</div></div></li>
-              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-                <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
-                <div class="a-meta">27 min ago · Practice · Leeds</div></div></li>
-              <li class="activity-item"><span class="a-dot" style="background:#f87171"></span>
-                <div class="a-body"><div class="a-text"><b>Silverbirch Orthodontics</b> cancelled</div>
-                <div class="a-meta">53 min ago · Group · $389 · Manchester</div></div></li>
-              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-                <div class="a-body"><div class="a-text"><b>Silverbirch Dental Care</b> paid their invoice</div>
-                <div class="a-meta">54 min ago · Solo · $107 · Manchester</div></div></li>
-              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-                <div class="a-body"><div class="a-text"><b>Brightwater Dental</b> paid their invoice</div>
-                <div class="a-meta">1 h ago · Solo · $83 · York</div></div></li>
-              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-                <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
-                <div class="a-meta">1 h ago · Practice · Leeds</div></div></li>
-            </ul>
+            <ul class="activity-list" id="ovActivityList"></ul>
           </div>
         </section>
 
@@ -353,7 +347,7 @@
           <div class="card goal-card" id="goalCard">
             <div class="card-head">
               <div class="card-titles">
-                <h3>Road to $60k MRR</h3>
+                <h3 id="goalTitle">Road to $60k MRR</h3>
                 <p class="card-sub">The 2026 target, set in Settings</p>
               </div>
             </div>
@@ -364,15 +358,15 @@
                   <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="50"/>
                 </svg>
                 <div class="goal-ring-center">
-                  <strong>81%</strong>
+                  <strong id="goalPct">81%</strong>
                   <small>of goal</small>
                 </div>
               </div>
               <div class="goal-stats">
-                <div class="goal-stat"><span>Now</span><strong>$48,785</strong></div>
-                <div class="goal-stat"><span>Still to add</span><strong>$11,215</strong></div>
-                <div class="goal-stat"><span>Growth a month</span><strong>2.5%</strong></div>
-                <div class="goal-stat"><span>On pace for</span><strong>July 2027</strong></div>
+                <div class="goal-stat"><span>Now</span><strong id="goalNow">$48,785</strong></div>
+                <div class="goal-stat"><span>Still to add</span><strong id="goalRemain">$11,215</strong></div>
+                <div class="goal-stat"><span>Growth a month</span><strong id="goalGrowth">2.5%</strong></div>
+                <div class="goal-stat"><span>On pace for</span><strong id="goalEta">July 2027</strong></div>
               </div>
             </div>
           </div>
@@ -423,22 +417,40 @@
               <div class="funnel-steps big" id="fnSteps"></div>
               <div class="funnel-bars big" id="fnBars"></div>
               <div class="funnel-foot">
-                <span>Trial to paid <strong id="fnOverall">18.9%</strong></span>
-                <span class="faint" id="fnLastNote">Last period 17.3% · Started 50.2k last period</span>
-                <span class="faint foot-right">Click a step to see the detail</span>
+                <span>Overall <strong id="fnOverall">3.83%</strong></span>
+                <span class="faint" id="fnLastNote">Last period 3.72% · Dashed ticks: last period</span>
+                <span class="faint foot-right">Click a step for its detail</span>
               </div>
             </div>
 
             <div class="card step-detail-card">
-              <h3 id="stepDetailTitle">2. Started trial</h3>
-              <p class="card-sub" id="stepDetailSub">Clinics that started a trial, any channel</p>
-              <div class="step-detail-row">
-                <div class="ch-track big-track">
-                  <div class="ch-cur" id="stepDetailFill"></div>
+              <div class="step-detail-grid">
+                <div class="step-detail-main">
+                  <h3 id="stepDetailTitle">2. Started trial</h3>
+                  <p class="card-sub" id="stepDetailSub">38,605 left after “Visited pricing”</p>
+                  <div id="stepChannelRows"></div>
                 </div>
-                <strong id="stepDetailVal">9.6k</strong>
+                <div class="leak-card">
+                  <p class="card-cap">BIGGEST LEAK</p>
+                  <h4 id="leakTitle">Visited pricing → Started trial</h4>
+                  <p id="leakText"></p>
+                </div>
               </div>
-              <p class="faint-note" id="stepDetailNote">20.0% of the 48k who visited pricing</p>
+            </div>
+
+            <div class="card bychannel-card">
+              <div class="card-head">
+                <div class="card-titles">
+                  <h3>By channel</h3>
+                  <p class="card-sub">Start to finish, best first</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="byChannelTable">
+                  <thead><tr><th>Channel</th><th>Started</th><th>Finished</th><th>Conversion</th></tr></thead>
+                  <tbody id="byChannelBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -449,7 +461,7 @@
         <div class="pagehead">
           <div class="pagehead-text">
             <h1>Campaigns</h1>
-            <p><b>3 live</b> · <b>$11,131</b> of revenue attributed this quarter</p>
+            <p><b>3 live</b> · <b>$11,158</b> of revenue attributed this quarter</p>
           </div>
           <div class="head-actions">
             <button type="button" class="btn-blue" id="newCampaignBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New campaign</span></button>
@@ -463,108 +475,7 @@
         </div>
 
         <div class="camp-view active" id="campBoard">
-          <div class="board-grid">
-            <div class="board-col">
-              <div class="board-col-head"><svg class="ic"><use href="#i-pencil"/></svg><h4>Draft</h4><span class="col-count">3</span></div>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-app"/></svg>In-app</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Online deposits launch</h5>
-                <p class="camp-sub">No SMS reminders · 448 people</p>
-                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Planned for 6 Nov</span></div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Turn on deposits</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Referral program refresh</h5>
-                <p class="camp-sub">Referral champions · 80 people</p>
-                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Draft · not scheduled</span></div>
-                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-action">Review copy</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Churn-save sequence</h5>
-                <p class="camp-sub">At-risk clinics · 24 people</p>
-                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Planned for 12 Nov</span></div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Write step 2</span></div>
-              </article>
-            </div>
-
-            <div class="board-col">
-              <div class="board-col-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Scheduled</h4><span class="col-count">1</span></div>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Group plan for two-site practices</h5>
-                <p class="camp-sub">Upgrade candidates · 28 people</p>
-                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-cal"/></svg>Sends 30 Oct</span></div>
-                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-action">Upgrade to Group</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Weekend appointment fillers</h5>
-                <p class="camp-sub">Practices with open weekend slots</p>
-                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-cal"/></svg>Sends 3 Nov</span></div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Fill weekend diary</span></div>
-              </article>
-            </div>
-
-            <div class="board-col">
-              <div class="board-col-head"><svg class="ic"><use href="#i-zap"/></svg><h4>Live</h4><span class="col-count">3</span></div>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Recall season: winter check-ups</h5>
-                <p class="camp-sub">No SMS reminders · 448 people</p>
-                <div class="camp-metrics">
-                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:59%;background:#34d399"></i></div><b>59%</b></div>
-                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:15%;background:#5b8cff"></i></div><b>15%</b></div>
-                </div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$1,122</span><span class="camp-action">Turn on recall add-on</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-app"/></svg>In-app</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Connect your diary (in-app)</h5>
-                <p class="camp-sub">New trials · 19 people</p>
-                <div class="camp-metrics">
-                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:71%;background:#34d399"></i></div><b>71%</b></div>
-                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:22%;background:#5b8cff"></i></div><b>22%</b></div>
-                </div>
-                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-amt">$486</span><span class="camp-action">Connect calendar</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Card update reminder</h5>
-                <p class="camp-sub">Cards expiring this month · 41 people</p>
-                <div class="camp-metrics">
-                  <div class="camp-metric"><span>Delivered</span><div class="cm-bar"><i style="width:98%;background:#34d399"></i></div><b>98%</b></div>
-                  <div class="camp-metric"><span>Updated</span><div class="cm-bar"><i style="width:34%;background:#5b8cff"></i></div><b>34%</b></div>
-                </div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$640</span><span class="camp-action">Saved revenue</span></div>
-              </article>
-            </div>
-
-            <div class="board-col">
-              <div class="board-col-head"><svg class="ic"><use href="#i-check"/></svg><h4>Done</h4><span class="col-count">3</span></div>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Autumn referral bonus</h5>
-                <p class="camp-sub">Referral champions · 80 people</p>
-                <div class="camp-metrics">
-                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:66%;background:#34d399"></i></div><b>66%</b></div>
-                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:15%;background:#5b8cff"></i></div><b>15%</b></div>
-                </div>
-                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-amt">$8,940</span><span class="camp-action">Refer a clinic</span></div>
-              </article>
-              <article class="camp-card">
-                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
-                <h5>Irish VAT change notice</h5>
-                <p class="camp-sub">Irish clinics · 31 people</p>
-                <div class="camp-metrics">
-                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:71%;background:#34d399"></i></div><b>71%</b></div>
-                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:24%;background:#5b8cff"></i></div><b>24%</b></div>
-                </div>
-                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$250</span><span class="camp-action">Send VAT help</span></div>
-              </article>
-            </div>
-          </div>
+          <div class="board-grid" id="boardGrid"></div>
         </div>
 
         <div class="camp-view" id="campResults">
@@ -572,8 +483,8 @@
             <div class="card res-main">
               <div class="card-head">
                 <div class="card-titles">
-                  <h3>Recall season: winter check-ups</h3>
-                  <p class="card-sub">Email · sent 22 Oct · goal: turn-on recall add-on</p>
+                  <h3 id="resTitle">Recall season: winter check-ups</h3>
+                  <p class="card-sub" id="resSub">Email · sent 22 Oct · goal: turn on recall add-on</p>
                 </div>
                 <span class="live-pill"><i class="dot"></i>Live</span>
               </div>
@@ -582,14 +493,13 @@
             </div>
             <div class="card res-side">
               <p class="card-cap">ALL CAMPAIGNS THIS QUARTER</p>
-              <div class="res-big">$11,131</div>
+              <div class="res-big">$10,532</div>
               <p class="card-sub">attributed revenue</p>
               <div class="res-rows">
                 <div class="res-row"><span>Sent</span><strong>9,141</strong></div>
                 <div class="res-row"><span>Open rate</span><strong>66.3%</strong></div>
-                <div class="res-row"><span>Clicked</span><strong>1,286</strong></div>
-                <div class="res-row"><span>Converted</span><strong>212</strong></div>
-                <div class="res-row"><span>Revenue</span><strong>$11,131</strong></div>
+                <div class="res-row"><span>Click rate</span><strong>17.7%</strong></div>
+                <div class="res-row"><span>Converted</span><strong>320</strong></div>
               </div>
             </div>
           </div>
@@ -597,10 +507,24 @@
             <div class="card-head">
               <div class="card-titles">
                 <h3>Revenue by campaign</h3>
-                <p class="card-sub">Attributed revenue by campaign, this quarter</p>
+                <p class="card-sub">First paid month after a click, per campaign</p>
               </div>
             </div>
             <div class="rev-bars" id="revBars"></div>
+          </div>
+          <div class="card every-card">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Every campaign</h3>
+                <p class="card-sub">Pick a row to see its funnel above</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table clickable-table" id="everyTable">
+                <thead><tr><th>Campaign</th><th>Channel</th><th>Sent</th><th>Opened</th><th>Clicked</th><th>Converted</th><th>Revenue</th></tr></thead>
+                <tbody id="everyBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -610,7 +534,7 @@
         <div class="pagehead">
           <div class="pagehead-text">
             <h1>Cohorts</h1>
-            <p><b>1,721 clinics</b> in 12 monthly cohorts · share still paying</p>
+            <p><b>1,731 clinics</b> in 12 monthly cohorts · share still paying</p>
           </div>
           <div class="head-actions">
             <div class="seg-tabs" id="cohortMode">
@@ -660,27 +584,526 @@
             </table>
           </div>
         </div>
-      </section>
 
-      <!-- ================= STUB ================= -->
-      <section class="page" data-page="stub">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1 id="stubTitle">Reports</h1>
-            <p id="stubSub">Analytics</p>
+        <div class="card trace-card" id="traceCard">
+          <div class="trace-grid">
+            <div class="trace-chart-wrap">
+              <div class="card-head">
+                <div class="card-titles">
+                  <h3 id="traceTitle">Feb 2026 against the average</h3>
+                  <p class="card-sub">Share of clinics still paying, month by month</p>
+                </div>
+                <div class="trace-legend">
+                  <span><i class="sw" style="background:#5b8cff"></i><span id="traceLegendName">Feb 2026</span></span>
+                  <span><i class="sw" style="background:#8ea3c0"></i>Average</span>
+                </div>
+              </div>
+              <div class="chart-box small"><canvas id="traceChart"></canvas></div>
+            </div>
+            <div class="trace-reading">
+              <h3 id="readingTitle">Reading Feb 2026</h3>
+              <p class="card-sub" id="readingCount">126 clinics signed up</p>
+              <div class="res-rows">
+                <div class="res-row"><span>Months observed</span><strong id="readingMonths">8</strong></div>
+                <div class="res-row"><span>Latest</span><strong id="readingLatest">77%</strong></div>
+                <div class="res-row"><span>Average at that month</span><strong id="readingAvg">79%</strong></div>
+                <div class="res-row"><span>Gap</span><strong id="readingGap">−2.0 pts</strong></div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="card stub-card">
-          <span class="stub-icon"><svg class="ic ic-lg"><use href="#i-sparkles"/></svg></span>
-          <h3 id="stubCardTitle">Reports</h3>
-          <p>This section is part of the full Nimbra template. The reel tour covers Overview, Funnels, Campaigns and Cohorts — those pages are fully built in this clone.</p>
-          <div class="stub-skel"><span></span><span></span><span></span></div>
+      </section>
+
+      <!-- ================= INSIGHTS ================= -->
+      <section class="page" data-page="insights">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Insights</h1>
+            <p>Rule-based checks over your live numbers · <b>5 new</b> since yesterday</p>
+          </div>
+        </div>
+        <div class="insights-list" id="insightsList"></div>
+      </section>
+
+      <!-- ================= USERS ================= -->
+      <section class="page" data-page="users">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Users</h1>
+            <p><b>664 people</b> at 212 clinics · <b>570</b> signed in this month</p>
+          </div>
+          <div class="head-actions">
+            <div class="card mini-stat"><span>Sessions per active user</span><strong>20.3</strong><small>last 30 days</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-scroll">
+            <table class="data-table users-table" id="usersTable">
+              <thead><tr><th></th><th></th><th></th><th>Role</th><th>Status</th><th></th><th></th></tr></thead>
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+          <div class="load-more-row">
+            <span id="usersCount">25 of 664 people</span>
+            <button type="button" class="btn-glass btn-sm" id="usersMore">Load more</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ACCOUNTS ================= -->
+      <section class="page" data-page="accounts">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1 id="accTitle">All clinics</h1>
+            <p>185 paying clinics · $48,785 MRR · <b>24 at risk</b></p>
+          </div>
+          <div class="head-actions">
+            <div class="seg-tabs" id="accTabs">
+              <button type="button" class="seg-tab active" data-view="all">All clinics</button>
+              <button type="button" class="seg-tab" data-view="risk">At risk</button>
+            </div>
+            <button type="button" class="btn-blue" id="newSegmentBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New segment</span></button>
+          </div>
+        </div>
+
+        <div class="acc-stats" id="accStats"></div>
+
+        <div class="card" id="accAllWrap">
+          <div class="table-scroll">
+            <table class="data-table accounts-table" id="accTable">
+              <thead><tr><th></th><th></th><th>Seats</th><th>Health</th><th>Usage</th><th></th><th>Owner</th><th>Status</th><th></th></tr></thead>
+              <tbody id="accBody"></tbody>
+            </table>
+          </div>
+          <div class="load-more-row">
+            <span id="accCount">25 of 212 clinics</span>
+            <button type="button" class="btn-glass btn-sm" id="accMore">Load more</button>
+          </div>
+        </div>
+
+        <div id="accRiskWrap" hidden>
+          <div class="risk-summary card">
+            <span class="risk-summary-big">$6,863</span>
+            <span>of MRR across 24 clinics</span>
+          </div>
+          <div class="risk-cards" id="riskCards"></div>
+        </div>
+      </section>
+
+      <!-- ================= SEGMENTS ================= -->
+      <section class="page" data-page="segments">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Segments</h1>
+            <p><b>6 saved</b> groups of clinics · sizes update as clinics change</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-blue" id="newSegmentBtn2"><svg class="ic"><use href="#i-plus"/></svg><span>New segment</span></button>
+          </div>
+        </div>
+        <div class="segments-grid" id="segmentsGrid"></div>
+      </section>
+
+      <!-- ================= SEGMENT BUILDER ================= -->
+      <section class="page" data-page="segbuilder">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1 id="segBuilderTitle">New segment</h1>
+            <p>Every rule must match. The answer updates as you type.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-glass" id="segCancelBtn">Cancel</button>
+            <button type="button" class="btn-blue" id="segSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save segment</span></button>
+          </div>
+        </div>
+        <div class="builder-grid">
+          <div class="card">
+            <div class="form-row">
+              <label for="segName">Name</label>
+              <input type="text" id="segName" placeholder="Segment name" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label for="segDesc">Description</label>
+              <input type="text" id="segDesc" placeholder="What is this group for?" autocomplete="off">
+            </div>
+            <p class="card-cap" style="margin-top:20px">RULES</p>
+            <div id="segRules"></div>
+            <button type="button" class="btn-glass btn-sm" id="segAddRule"><svg class="ic"><use href="#i-plus"/></svg><span>Add rule</span></button>
+          </div>
+          <div class="card seg-live-card">
+            <p class="card-cap">MATCHING CLINICS</p>
+            <div class="res-big" id="segLiveCount">0</div>
+            <p class="card-sub" id="segLiveMrr">$0 MRR</p>
+            <p class="card-cap" style="margin-top:20px">RULES SUMMARY</p>
+            <div id="segSummary" class="seg-summary-lines"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEGMENT DETAIL ================= -->
+      <section class="page" data-page="segdetail">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1 id="segDetailName">Enterprise at risk</h1>
+            <p id="segDetailDesc">Big accounts whose health has dropped under 50.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-glass" id="segEditBtn"><svg class="ic"><use href="#i-pencil"/></svg><span>Edit rules</span></button>
+            <button type="button" class="btn-blue" id="segCsvBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export CSV</span></button>
+          </div>
+        </div>
+        <div class="acc-stats" id="segDetailStats"></div>
+        <div class="card">
+          <p class="card-cap">RULES — ALL MUST MATCH</p>
+          <div id="segDetailRules" class="seg-rules-lines"></div>
+          <p class="card-cap" style="margin-top:22px">SIZE OVER THE LAST 12 MONTHS</p>
+          <div class="chart-box small"><canvas id="segSizeChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-titles"><h3>Clinics</h3><p class="card-sub">Largest first</p></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="segClinicsTable">
+              <thead><tr><th>Clinic</th><th>Plan</th><th>Health</th><th>MRR</th></tr></thead>
+              <tbody id="segClinicsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REPORTS LIBRARY ================= -->
+      <section class="page" data-page="reports">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Reports</h1>
+            <p><b>7 saved reports</b> · 5 delivered on a schedule</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-blue" id="newReportBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New report</span></button>
+          </div>
+        </div>
+        <div class="reports-grid" id="reportsGrid"></div>
+      </section>
+
+      <!-- ================= REPORT BUILDER ================= -->
+      <section class="page" data-page="repbuilder">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Report builder</h1>
+            <p>7 saved reports · 5 delivered on a schedule</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-glass" id="rbBackBtn">Back to library</button>
+            <button type="button" class="btn-blue" id="rbSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save report</span></button>
+          </div>
+        </div>
+        <div class="builder-grid">
+          <div class="card">
+            <div class="form-row">
+              <label for="rbName">Report name</label>
+              <input type="text" id="rbName" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label for="rbMetric">Metric</label>
+              <select id="rbMetric">
+                <option value="mrr">Monthly recurring revenue</option>
+                <option value="nrr">Net revenue retention</option>
+                <option value="trials">New trials</option>
+                <option value="churned">Churned MRR</option>
+                <option value="arpa">Average revenue per account</option>
+                <option value="clinics">Paying clinics</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="rbGroup">Group by</label>
+              <select id="rbGroup">
+                <option value="plan">Plan</option>
+                <option value="channel">Channel</option>
+                <option value="country">Country</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="rbSchedule">Schedule</label>
+              <select id="rbSchedule">
+                <option value="">Not scheduled</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+          <div class="card">
+            <p class="card-cap">PREVIEW</p>
+            <h3 id="rbPreviewTitle">MRR · October by plan</h3>
+            <div class="res-big" id="rbBig">$48,785</div>
+            <div id="rbBreakdown" class="rb-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ACTIVITY ================= -->
+      <section class="page" data-page="activity">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Activity</h1>
+            <p>Streaming from Trailmark and Ledgerline · <b>24 events today</b></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>Every event</h3>
+              <p class="card-sub">140 events · newest first</p>
+            </div>
+            <div class="seg-tabs small" id="actFilters">
+              <button type="button" class="seg-tab active" data-cat="all">All</button>
+              <button type="button" class="seg-tab" data-cat="Payments">Payments</button>
+              <button type="button" class="seg-tab" data-cat="Failed payments">Failed</button>
+              <button type="button" class="seg-tab" data-cat="Trials started">Trials</button>
+              <button type="button" class="seg-tab" data-cat="Cancellations">Cancellations</button>
+              <button type="button" class="seg-tab" data-cat="Invites">Invites</button>
+            </div>
+          </div>
+          <div id="activityGroups"></div>
+          <div class="load-more-row">
+            <span id="actCount">40 of 140</span>
+            <button type="button" class="btn-glass btn-sm" id="actMore">Load more</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= INTEGRATIONS ================= -->
+      <section class="page" data-page="integrations">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Integrations</h1>
+            <p>6 tools connected · 4.3M records flowing into Nimbra · <b>1 needs a look</b></p>
+          </div>
+        </div>
+        <div class="acc-stats" id="intStats"></div>
+        <p class="card-cap">CONNECTED</p>
+        <div class="int-grid" id="intConnectedGrid"></div>
+        <p class="card-cap" style="margin-top:26px">AVAILABLE</p>
+        <div class="int-grid" id="intAvailableGrid"></div>
+      </section>
+
+      <!-- ================= AUTOMATIONS ================= -->
+      <section class="page" data-page="automations">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Automations</h1>
+            <p>5 of 6 workflows running · <b>1,849 runs</b> so far</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-blue" id="newAutoBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New automation</span></button>
+          </div>
+        </div>
+        <div class="acc-stats" id="autoStats"></div>
+        <div class="auto-list" id="autoList"></div>
+      </section>
+
+      <!-- ================= AUTOMATION DETAIL ================= -->
+      <section class="page" data-page="autodetail">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <button type="button" class="link-arrow back-link" id="autoBackBtn"><svg class="ic"><use href="#i-back"/></svg>All automations</button>
+            <h1 id="autoDetailTitle">Rescue failed payments</h1>
+            <p id="autoDetailSub">214 runs · 71% reached the goal · last 6 h ago</p>
+          </div>
+          <div class="head-actions">
+            <label class="switch-wrap">
+              <button type="button" class="switch on" id="autoDetailToggle" role="switch" aria-checked="true"><span class="knob"></span></button>
+              <span id="autoDetailState">Running</span>
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="auto-flow" id="autoFlow"></div>
+        </div>
+      </section>
+
+      <!-- ================= TEAMS ================= -->
+      <section class="page" data-page="teams">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Teams</h1>
+            <p><b>10 people</b> in 4 teams · 1 invited or away</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-titles"><h3>Everyone</h3><p class="card-sub" id="teamCount">10 people</p></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table teams-table" id="teamsTable">
+              <thead><tr><th>Person</th><th>Access</th><th>Team</th><th>Last active</th><th></th></tr></thead>
+              <tbody id="teamsBody"></tbody>
+            </table>
+          </div>
+          <form class="invite-form" id="inviteForm">
+            <input type="text" id="inviteName" placeholder="Name" autocomplete="off">
+            <input type="email" id="inviteEmail" placeholder="Email" autocomplete="off">
+            <select id="inviteTeam">
+              <option>Revenue</option><option>Growth</option><option>Customer success</option><option>Data</option><option>Finance</option><option>Sales</option>
+            </select>
+            <button type="submit" class="btn-blue btn-sm"><svg class="ic"><use href="#i-plus"/></svg><span>Invite</span></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="page" data-page="settings">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Settings</h1>
+            <p>Brightfold Software Ltd · changes apply to everyone in the workspace</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-blue" id="settingsSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save changes</span></button>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="card">
+            <h3>Company</h3>
+            <p class="card-sub">How Brightfold shows up in reports and exports</p>
+            <div class="form-row">
+              <label for="setWorkspace">Workspace name</label>
+              <input type="text" id="setWorkspace" value="Brightfold">
+            </div>
+            <div class="form-row">
+              <label for="setLegal">Legal name</label>
+              <input type="text" id="setLegal" value="Brightfold Software Ltd">
+            </div>
+            <div class="form-row">
+              <label for="setWebsite">Website</label>
+              <input type="text" id="setWebsite" value="brightfold.io">
+            </div>
+          </div>
+          <div class="card">
+            <h3>Reporting</h3>
+            <p class="card-sub">Money, calendar and the year’s target</p>
+            <div class="form-row">
+              <label for="setCurrency">Currency</label>
+              <select id="setCurrency">
+                <option value="$" selected>USD ($)</option>
+                <option value="£">GBP (£)</option>
+                <option value="€">EUR (€)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="setFiscal">Fiscal year starts</label>
+              <select id="setFiscal">
+                <option selected>January</option><option>April</option><option>July</option><option>October</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="setTz">Time zone</label>
+              <select id="setTz">
+                <option selected>Europe/London (GMT)</option>
+                <option>Europe/Berlin (CET)</option>
+                <option>America/New_York (ET)</option>
+                <option>America/Toronto (ET)</option>
+                <option>Australia/Sydney (AEST)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="setGoal">MRR goal for 2026</label>
+              <div class="money-input"><span id="setGoalSymbol">$</span><input type="number" id="setGoal" value="60000" step="1000" min="1000"></div>
+              <p class="faint-note">The Overview’s “Road to” ring tracks this. Now <span id="setGoalNow">$60,000</span>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BILLING ================= -->
+      <section class="page" data-page="billing">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Billing</h1>
+            <p>Nimbra Scale · renews 1 Nov 2026 · <b>$1,127.00</b> due</p>
+          </div>
+        </div>
+        <div class="billing-grid">
+          <div class="card">
+            <p class="card-cap">CURRENT PLAN</p>
+            <div class="plan-line"><strong>Scale</strong><span>$344 / month</span></div>
+            <ul class="plan-feats">
+              <li><svg class="ic"><use href="#i-check"/></svg>4M tracked events</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>10 seats included</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Live syncs + warehouse</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Rule-based insights</li>
+            </ul>
+            <div class="res-rows" style="margin-top:16px">
+              <div class="res-row"><span>Next invoice · 1 Nov 2026</span><strong>$863</strong></div>
+              <div class="res-row"><span>Plan</span><strong>$449</strong></div>
+              <div class="res-row res-sub"><span>10 seats × $39</span><strong>$390</strong></div>
+              <div class="res-row res-sub"><span>Events over plan</span><strong>$288</strong></div>
+            </div>
+          </div>
+          <div class="billing-right">
+            <div class="card">
+              <h3>Usage this month</h3>
+              <p class="card-sub">October 1 – 31 · resets on the 1st</p>
+              <div class="usage-row">
+                <div class="usage-head"><span>Tracked events</span><strong>3.5M / 4.0M</strong></div>
+                <div class="ch-track big-track"><div class="ch-cur" style="width:87.5%;background:linear-gradient(90deg,#5b8cffcc,#5b8cff)"></div></div>
+                <p class="faint-note">16% over · about $288 at $0.465 per 1,000</p>
+              </div>
+              <div class="usage-row">
+                <div class="usage-head"><span>API calls</span><strong>140k / 500k</strong></div>
+                <div class="ch-track big-track"><div class="ch-cur" style="width:28%;background:linear-gradient(90deg,#2dd4bfcc,#2dd4bf)"></div></div>
+                <p class="faint-note">36% of the monthly allowance</p>
+              </div>
+              <div class="usage-row">
+                <div class="usage-head"><span>Seats</span><strong>8 / 10</strong></div>
+                <div class="ch-track big-track"><div class="ch-cur" style="width:80%;background:linear-gradient(90deg,#34d399cc,#34d399)"></div></div>
+                <p class="faint-note">0 free · <button type="button" class="link-arrow sm" data-goto="#/teams">Manage</button></p>
+              </div>
+            </div>
+            <div class="card pay-card">
+              <div class="pay-row">
+                <span class="pay-brand">VISA</span>
+                <span class="pay-num">•••• •••• •••• 4417</span>
+              </div>
+              <div class="res-rows">
+                <div class="res-row"><span>Card holder</span><strong>Brightfold Software Ltd</strong></div>
+                <div class="res-row"><span>Expires</span><strong>08/28</strong></div>
+                <div class="res-row"><span>Payment method</span><strong>Charged on the 1st of each month</strong></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
     </main>
   </div>
 </div>
+
+<!-- ===== Account drawer ===== -->
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="account-drawer" id="accountDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-title">
+      <span class="avatar" id="drawerAvatar">HD</span>
+      <div>
+        <h3 id="drawerName">Clinic</h3>
+        <p class="card-sub" id="drawerLoc">—</p>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="drawerClose" title="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-chips" id="drawerChips"></div>
+  <div class="drawer-stats" id="drawerStats"></div>
+  <p class="card-cap" style="margin-top:22px">HEALTH TREND</p>
+  <div class="chart-box small"><canvas id="drawerTrend"></canvas></div>
+  <div id="drawerReasonsWrap">
+    <p class="card-cap" style="margin-top:20px">WHY IT'S AT RISK</p>
+    <ul class="drawer-reasons" id="drawerReasons"></ul>
+  </div>
+  <p class="card-cap" style="margin-top:20px">RECENT ACTIVITY</p>
+  <ul class="activity-list drawer-activity" id="drawerActivity"></ul>
+</aside>
 
 <div class="toasts" id="toasts"></div>
 
