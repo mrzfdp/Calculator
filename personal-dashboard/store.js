@@ -99,6 +99,27 @@
     for (let i = 0; i < 8; i++) { const c = mk(pick(PLANS).key, 'cancelled'); c.health = ri(3, 25); clinics.push(c); }
     // تنظیم دقیق مجموع MRR هر پلن روی اعداد دمو
     rebalancePlans(clinics);
+    // دقیقاً ۲۴ کلینیک در معرض خطر با مجموع MRR‏ ‏۶٬۸۶۳ (عدد دموی اصلی) — فقط پرچم سلامت عوض می‌شود، MRR پلن‌ها دست نمی‌خورد
+    const paying = clinics.filter(c => c.status === 'paying' || c.status === 'pastdue');
+    const chosen = new Set();
+    for (let i = 0; i < 24; i++) chosen.add(paying[(i * 7) % paying.length]);
+    let rsum = [...chosen].reduce((s, c) => s + c.mrr, 0);
+    let guard = 0;
+    while (Math.abs(rsum - 6863) > 40 && guard++ < 600) {
+      const arr = [...chosen];
+      if (rsum < 6863) {
+        const low = arr.reduce((m, c) => (c.mrr < m.mrr ? c : m), arr[0]);
+        const cand = paying.filter(c => !chosen.has(c) && c.mrr > low.mrr + 20).sort((a, b) => a.mrr - b.mrr)[0];
+        if (!cand) break;
+        chosen.delete(low); chosen.add(cand); rsum += cand.mrr - low.mrr;
+      } else {
+        const high = arr.reduce((m, c) => (c.mrr > m.mrr ? c : m), arr[0]);
+        const cand = paying.filter(c => !chosen.has(c) && c.mrr < high.mrr - 20).sort((a, b) => b.mrr - a.mrr)[0];
+        if (!cand) break;
+        chosen.delete(high); chosen.add(cand); rsum += cand.mrr - high.mrr;
+      }
+    }
+    chosen.forEach(c => { c.health = ri(14, 48); });
     return clinics;
   }
   function rebalancePlans(clinics) {

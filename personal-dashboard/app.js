@@ -25,7 +25,7 @@
     if (!el) return;
     const from = 0, dur = 700, t0 = performance.now();
     (function step(t) {
-      const p = Math.min(1, (t - t0) / dur);
+      const p = Math.max(0, Math.min(1, (t - t0) / dur));
       const e = 1 - Math.pow(1 - p, 3);
       el.textContent = fmt(from + (to - from) * e);
       if (p < 1) requestAnimationFrame(step);
@@ -54,7 +54,7 @@
     const Y = v => h - 16 - ((v - min) / (max - min)) * (h - 38);
     const t0 = performance.now();
     function frame(t) {
-      const p = Math.min(1, (t - t0) / 750);
+      const p = Math.max(0, Math.min(1, (t - t0) / 750));
       const e = 1 - Math.pow(1 - p, 3);
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1; ctx.setLineDash([]);
@@ -93,7 +93,7 @@
     const bw = Math.min(26, slot * 0.3);
     const t0 = performance.now();
     function frame(t) {
-      const p = Math.max(0, Math.min(1, (t - t0) / 750)); const e = 1 - Math.pow(1 - p, 3);
+      const p = Math.max(0, Math.max(0, Math.min(1, (t - t0) / 750))); const e = 1 - Math.pow(1 - p, 3);
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(8, base); ctx.lineTo(w - 8, base); ctx.stroke();
       groups.forEach((g, i) => {

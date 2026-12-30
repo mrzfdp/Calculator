@@ -1243,6 +1243,27 @@ input[type=range]{width:100%;accent-color:var(--acc);height:auto;padding:0;borde
     for (let i = 0; i < 8; i++) { const c = mk(pick(PLANS).key, 'cancelled'); c.health = ri(3, 25); clinics.push(c); }
     // تنظیم دقیق مجموع MRR هر پلن روی اعداد دمو
     rebalancePlans(clinics);
+    // دقیقاً ۲۴ کلینیک در معرض خطر با مجموع MRR‏ ‏۶٬۸۶۳ (عدد دموی اصلی) — فقط پرچم سلامت عوض می‌شود، MRR پلن‌ها دست نمی‌خورد
+    const paying = clinics.filter(c => c.status === 'paying' || c.status === 'pastdue');
+    const chosen = new Set();
+    for (let i = 0; i < 24; i++) chosen.add(paying[(i * 7) % paying.length]);
+    let rsum = [...chosen].reduce((s, c) => s + c.mrr, 0);
+    let guard = 0;
+    while (Math.abs(rsum - 6863) > 40 && guard++ < 600) {
+      const arr = [...chosen];
+      if (rsum < 6863) {
+        const low = arr.reduce((m, c) => (c.mrr < m.mrr ? c : m), arr[0]);
+        const cand = paying.filter(c => !chosen.has(c) && c.mrr > low.mrr + 20).sort((a, b) => a.mrr - b.mrr)[0];
+        if (!cand) break;
+        chosen.delete(low); chosen.add(cand); rsum += cand.mrr - low.mrr;
+      } else {
+        const high = arr.reduce((m, c) => (c.mrr > m.mrr ? c : m), arr[0]);
+        const cand = paying.filter(c => !chosen.has(c) && c.mrr < high.mrr - 20).sort((a, b) => b.mrr - a.mrr)[0];
+        if (!cand) break;
+        chosen.delete(high); chosen.add(cand); rsum += cand.mrr - high.mrr;
+      }
+    }
+    chosen.forEach(c => { c.health = ri(14, 48); });
     return clinics;
   }
   function rebalancePlans(clinics) {
@@ -1648,7 +1669,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:auto;padding:0;borde
     if (!el) return;
     const from = 0, dur = 700, t0 = performance.now();
     (function step(t) {
-      const p = Math.min(1, (t - t0) / dur);
+      const p = Math.max(0, Math.min(1, (t - t0) / dur));
       const e = 1 - Math.pow(1 - p, 3);
       el.textContent = fmt(from + (to - from) * e);
       if (p < 1) requestAnimationFrame(step);
@@ -1677,7 +1698,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:auto;padding:0;borde
     const Y = v => h - 16 - ((v - min) / (max - min)) * (h - 38);
     const t0 = performance.now();
     function frame(t) {
-      const p = Math.min(1, (t - t0) / 750);
+      const p = Math.max(0, Math.min(1, (t - t0) / 750));
       const e = 1 - Math.pow(1 - p, 3);
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1; ctx.setLineDash([]);
@@ -1716,7 +1737,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:auto;padding:0;borde
     const bw = Math.min(26, slot * 0.3);
     const t0 = performance.now();
     function frame(t) {
-      const p = Math.max(0, Math.min(1, (t - t0) / 750)); const e = 1 - Math.pow(1 - p, 3);
+      const p = Math.max(0, Math.max(0, Math.min(1, (t - t0) / 750))); const e = 1 - Math.pow(1 - p, 3);
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(8, base); ctx.lineTo(w - 8, base); ctx.stroke();
       groups.forEach((g, i) => {
