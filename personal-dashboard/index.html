@@ -70,6 +70,8 @@
       <span class="nav-pill" id="navPill"></span>
       <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
       <a class="nav-item" data-route="dayplan" href="#/dayplan"><svg><use href="#i-clock"/></svg><span>برنامه روز</span></a>
+      <a class="nav-item" data-route="nutrition" href="#/nutrition"><svg><use href="#i-bowl"/></svg><span>کالری و ورزش</span></a>
+      <a class="nav-item" data-route="calls" href="#/calls"><svg><use href="#i-phone"/></svg><span>تماس‌ها</span></a>
       <a class="nav-item" data-route="calendar" href="#/calendar"><svg><use href="#i-cal"/></svg><span>تقویم</span></a>
       <a class="nav-item" data-route="projects" href="#/projects"><svg><use href="#i-folder"/></svg><span>پروژه‌ها</span></a>
       <a class="nav-item" data-route="habits" href="#/habits"><svg><use href="#i-repeat"/></svg><span>عادت‌ها و روتین‌ها</span></a>
@@ -362,39 +364,91 @@
           </div>
           <div>
             <div class="card">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3>
-              <div class="bar-line" style="margin:10px 0 6px"><span id="calBarFill" style="width:0"></span></div>
-              <p class="muted small" id="calInfo" style="margin:0 0 10px"></p>
-              <div class="qa-row">
-                <input id="calName" type="text" placeholder="غذا؛ مثلاً ناهار">
-                <input id="calVal" type="number" min="1" placeholder="کالری" style="max-width:110px">
-                <button class="primary-btn" id="calAddBtn">افزودن</button>
-              </div>
-              <div id="mealList" style="margin-top:8px"></div>
-              <p class="muted small">هدف کالری روزانه را در «تنظیمات» می‌توانی تغییر بدهی.</p>
-            </div>
-            <div class="card" style="margin-top:16px">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3>
-              <p class="muted small" id="woInfo" style="margin-top:0"></p>
-              <div class="qa-row">
-                <input id="woName" type="text" placeholder="نوع ورزش؛ مثلاً پیاده‌روی">
-                <input id="woMins" type="number" min="1" placeholder="دقیقه" style="max-width:110px">
-                <button class="primary-btn" id="woAddBtn">ثبت ورزش</button>
-              </div>
-              <div id="woList" style="margin-top:8px"></div>
-            </div>
-            <div class="card" style="margin-top:16px">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-phone"/></svg> تماس‌های امروز</h3>
-              <div class="qa-row">
-                <input id="callName" type="text" placeholder="تماس با…">
-                <input id="callTime" type="time" style="max-width:120px">
-                <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
-              </div>
-              <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
-              <div id="callList" style="margin-top:8px"></div>
+              <h3>خلاصه امروز</h3>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-bowl"/></svg></span><span style="flex:1">کالری امروز</span><b id="dpCalSum">۰</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-flame"/></svg></span><span style="flex:1">ورزش امروز</span><b id="dpWoSum">۰ دقیقه</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-phone"/></svg></span><span style="flex:1">تماس‌های باقی‌مانده</span><b id="dpCallSum">۰</b><a class="ghost-btn" href="#/calls">جزئیات</a></div>
+              <p class="muted small">خوردن و ورزش در بخش «کالری و ورزش» و تماس‌ها در بخش جدا ثبت می‌شوند؛ خط زمانی این صفحه همه را کنار هم نشان می‌دهد.</p>
             </div>
           </div>
         </div>
+      </section>
+
+
+      <!-- ===== کالری و ورزش ===== -->
+      <section class="page" id="page-nutrition">
+        <div class="page-head">
+          <div><h1>کالری و ورزش</h1><p class="sub">غذا را انتخاب کن، مقدارش را با چشم ببین، بعد ثبت کن</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3><span class="muted small" id="nutDate"></span></div>
+            <div class="nut-ringwrap" id="nutRingWrap">
+              <svg class="nut-ring" viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"></circle><circle class="fgc" id="nutRingFg" cx="60" cy="60" r="52"></circle></svg>
+              <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
+            </div>
+            <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
+            <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
+            <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
+            <div id="foodResults" class="food-grid"></div>
+            <div id="foodPicker" class="food-picker" hidden>
+              <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
+              <div id="foodVisual" class="food-visual"></div>
+              <p class="fp-q" id="fpQ">چند واحد؟</p>
+              <div class="stepper">
+                <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
+                <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
+                <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
+                <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
+              </div>
+              <div class="chip-row meal-chips" id="fpMeals">
+                <button type="button" data-meal="breakfast">صبحانه</button>
+                <button type="button" data-meal="lunch" class="on">ناهار</button>
+                <button type="button" data-meal="dinner">شام</button>
+                <button type="button" data-meal="snack">میان‌وعده</button>
+              </div>
+              <div class="head-actions">
+                <button type="button" class="primary-btn" id="fpAdd">افزودن به امروز</button>
+                <button type="button" class="ghost-btn" id="fpCancel">انصراف</button>
+              </div>
+            </div>
+            <h4 style="margin:16px 0 8px">دفترچه غذایی امروز</h4>
+            <div id="nutDiary"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
+            <p class="muted small" id="woTotalText" style="margin-top:0"></p>
+            <div id="woWeekBars" class="wo-week"></div>
+            <div class="fld"><span>نوع ورزش</span><div class="chip-row" id="woTypeChips"></div></div>
+            <div class="fld"><span>مدت تمرین</span>
+              <div class="stepper">
+                <button type="button" class="icon-btn" id="woMinMinus" aria-label="کمتر">−</button>
+                <b id="woMinVal" class="wo-minval">۲۰ دقیقه</b>
+                <button type="button" class="icon-btn" id="woMinPlus" aria-label="بیشتر">+</button>
+                <span class="muted small" id="woBurnText"></span>
+              </div>
+            </div>
+            <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
+            <div id="woTodayList" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== تماس‌ها ===== -->
+      <section class="page" id="page-calls">
+        <div class="page-head">
+          <div><h1>تماس‌ها</h1><p class="sub">تماس‌های کاری و فوری امروز — هیچ تماسی جا نمی‌ماند</p></div>
+        </div>
+        <div class="card">
+          <p class="muted small" id="callsSummary" style="margin-top:0"></p>
+          <div class="qa-row">
+            <input id="callName" type="text" placeholder="تماس با…">
+            <input id="callTime" type="time" style="max-width:130px">
+            <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
+          </div>
+          <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
+        </div>
+        <div id="callListFull" style="margin-top:14px"></div>
       </section>
 
       <section class="page" id="page-settings">
@@ -591,6 +645,7 @@
     <form id="signupForm" class="auth-form">
       <label class="fld"><span>نام کامل</span><input id="suName" type="text" autocomplete="name" placeholder="مثلاً: سارا محمدی"></label>
       <label class="fld"><span>ایمیل (جیمیل)</span><input id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
+      <label class="fld"><span>تلفن همراه (اختیاری؛ برای کد پیامکی)</span><input id="suPhone" type="tel" dir="ltr" autocomplete="tel" placeholder="09xxxxxxxxx"></label>
       <label class="fld"><span>رمز عبور</span><input id="suPass" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></label>
       <button class="primary-btn big" type="submit" id="signupBtn">ثبت‌نام و شروع</button>
     </form>
@@ -598,6 +653,19 @@
       <label class="fld"><span>ایمیل</span><input id="liEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
       <label class="fld"><span>رمز عبور</span><input id="liPass" type="password" autocomplete="current-password"></label>
       <button class="primary-btn big" type="submit" id="loginBtn">ورود</button>
+    </form>
+    <form id="verifyForm" class="auth-form" hidden>
+      <p class="muted small" id="verifyDest" style="margin:0"></p>
+      <label class="fld"><span>کد تأیید ۶ رقمی</span><input id="vcCode" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="vc-input"></label>
+      <p class="muted small" id="verifyTimer" style="margin:0"></p>
+      <button class="primary-btn big" type="submit" id="verifyBtn">تأیید و ورود</button>
+      <div class="head-actions" style="justify-content:space-between">
+        <button type="button" class="ghost-btn" id="resendBtn">ارسال دوباره کد</button>
+        <button type="button" class="ghost-btn" id="verifyBack">بازگشت</button>
+      </div>
+      <p class="lock-err" id="verifyErr"></p>
+      <div id="codePreview"></div>
+      <p class="muted small">در این نسخه آزمایشی، پیام دریافتی همین‌جا نمایش داده می‌شود؛ در نسخه متصل به سرور، کد واقعاً به ایمیل و تلفنت ارسال می‌شود.</p>
     </form>
     <p class="lock-err" id="authErr"></p>
   </div>

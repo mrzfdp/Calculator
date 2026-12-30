@@ -338,18 +338,18 @@
     load();
     return S;
   }
-  function signup(name, email, pass) {
+  function signup(name, email, pass, phone) {
     name = String(name || '').trim();
     email = String(email || '').trim().toLowerCase();
     pass = String(pass || '');
+    phone = String(phone || '').trim();
     if (name.length < 2) return { error: 'نام را کامل بنویس' };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'ایمیل معتبر نیست؛ مثلاً you@gmail.com' };
     if (pass.length < 4) return { error: 'رمز عبور باید حداقل ۴ کاراکتر باشد' };
     const a = loadAccounts();
     if (a.users.some(u => u.email === email)) return { error: 'با این ایمیل قبلاً ثبت‌نام شده؛ از بخش ورود وارد شو' };
     const firstEver = a.users.length === 0;
-    a.users.push({ name, email, passHash: hashPass(pass), created: Date.now() });
-    a.session = email;
+    a.users.push({ name, email, phone, passHash: hashPass(pass), verified: false, created: Date.now() });
     saveAccounts(a);
     if (firstEver) {
       try {
@@ -362,9 +362,7 @@
         }
       } catch (e) {}
     }
-    useUser(email);
-    if (S.settings.user !== name) { S.settings.user = name; save(); }
-    return { ok: true, user: { name, email } };
+    return { ok: true, needVerify: true, user: { name, email, phone } };
   }
   function login(email, pass) {
     email = String(email || '').trim().toLowerCase();
@@ -373,11 +371,46 @@
     const u = a.users.find(x => x.email === email);
     if (!u) return { error: 'حسابی با این ایمیل پیدا نشد؛ اول ثبت‌نام کن' };
     if (u.passHash !== hashPass(pass)) return { error: 'رمز عبور اشتباه است' };
+    if (!u.verified) return { error: 'این حساب هنوز تأیید نشده؛ کد تأیید را وارد کن', needVerify: true, user: { name: u.name, email: u.email, phone: u.phone || '' } };
     a.session = email;
     saveAccounts(a);
     useUser(email);
     if (S.settings.user !== u.name) { S.settings.user = u.name; save(); }
     return { ok: true, user: { name: u.name, email: u.email } };
+  }
+
+  /* ---------- کد تأیید ایمیل/پیامک ---------- */
+  const VFY_KEY = 'nimbra.planner.verify';
+  function loadPending() { try { return JSON.parse(localStorage.getItem(VFY_KEY) || 'null'); } catch (e) { return null; } }
+  function savePending(p) { try { if (p) localStorage.setItem(VFY_KEY, JSON.stringify(p)); else localStorage.removeItem(VFY_KEY); } catch (e) {} }
+  function sendCode(email) {
+    email = String(email || '').trim().toLowerCase();
+    const now = Date.now();
+    const prev = loadPending();
+    if (prev && prev.email === email && now - prev.lastSent < 60000)
+      return { error: 'کد جدید تا ' + fn(Math.ceil((60000 - (now - prev.lastSent)) / 1000)) + ' ثانیه دیگر قابل ارسال است', cooldown: Math.ceil((60000 - (now - prev.lastSent)) / 1000) };
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    savePending({ email, code, expires: now + 120000, lastSent: now, tries: 5 });
+    return { ok: true, code, expiresIn: 120 };
+  }
+  function verifyCode(email, code) {
+    email = String(email || '').trim().toLowerCase();
+    code = String(code || '').trim();
+    const a = loadAccounts();
+    const u = a.users.find(x => x.email === email);
+    if (!u) return { error: 'کاربری با این ایمیل پیدا نشد' };
+    const p = loadPending();
+    if (!p || p.email !== email) return { error: 'کدی برای این ایمیل صادر نشده؛ کد جدید بگیر' };
+    if (Date.now() > p.expires) { savePending(null); return { error: 'کد منقضی شده؛ کد جدید بگیر', expired: true }; }
+    if (p.tries <= 0) return { error: 'تعداد تلاش‌ها تمام شد؛ کد جدید بگیر' };
+    if (code !== p.code) { p.tries--; savePending(p); return { error: 'کد درست نیست؛ ' + fn(Math.max(0, p.tries)) + ' تلاش باقی مانده' }; }
+    u.verified = true;
+    savePending(null);
+    a.session = email;
+    saveAccounts(a);
+    useUser(email);
+    if (S.settings.user !== u.name) { S.settings.user = u.name; save(); }
+    return { ok: true, user: { name: u.name, email: u.email, phone: u.phone || '' } };
   }
   function logout() {
     const a = loadAccounts();
@@ -398,7 +431,7 @@
     relFromISO, weekdayFa, WEEKDAY_NAMES_FA, startOfWeekSat,
     PRIOS, occursOn, isRecurring, isDoneOn, isCancelled, setDone, occurrencesInRange, taskScore,
     parseQuickAdd, toICS, parseICS,
-    currentUser, signup, login, logout, useUser, loadAccounts,
+    currentUser, signup, login, logout, useUser, loadAccounts, sendCode, verifyCode, loadPending,
     get storageOK() { return storageOK; },
   };
 })();

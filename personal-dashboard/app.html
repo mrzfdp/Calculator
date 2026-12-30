@@ -637,6 +637,53 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 .email-subj{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #calBarFill{background:linear-gradient(90deg,var(--acc),var(--green));transition:width .6s cubic-bezier(.22,1,.36,1)}
 
+/* ===== کد تأیید و پیش‌نمایش پیام ===== */
+.vc-input{font-size:24px!important;letter-spacing:8px;text-align:center;font-weight:800;padding:10px!important}
+.code-preview{display:grid;gap:9px;margin-top:12px;text-align:right}
+.cp-mail,.cp-sms{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--input-bg);font-size:13px;line-height:1.8;animation:cpIn .5s cubic-bezier(.22,1,.36,1) both}
+.cp-sms{background:rgba(52,211,153,.08)}
+.cp-from{display:block;font-weight:800;font-size:12.5px;margin-bottom:2px}
+.cp-code{font-size:19px;letter-spacing:3px;color:var(--acc)}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== حلقه کالری و انتخاب غذا ===== */
+.nut-ringwrap{position:relative;width:150px;height:150px;margin:8px auto 2px}
+.nut-ring{width:150px;height:150px;transform:rotate(-90deg)}
+.nut-ring .bgc{fill:none;stroke:var(--line);stroke-width:11}
+.nut-ring .fgc{fill:none;stroke:var(--green);stroke-width:11;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1),stroke .4s}
+.nut-ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.nut-ringc b{font-size:27px;line-height:1.1}
+.nut-ringc small{color:var(--muted);font-size:11px}
+.nut-ringwrap.pulse{animation:nutPulse .6s cubic-bezier(.22,1,.36,1)}
+@keyframes nutPulse{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:6px}
+.food-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);cursor:pointer;font-family:inherit;text-align:right;transition:transform .15s,border-color .15s}
+.food-btn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.food-btn b{font-size:13.5px}
+.food-btn span{font-size:11.5px;color:var(--muted)}
+.food-btn.sel{border-color:var(--acc);background:rgba(59,130,246,.13)}
+.food-picker{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--hover-bg);animation:cpIn .35s cubic-bezier(.22,1,.36,1) both}
+.fp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fp-head b{font-size:16px}
+.food-visual{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:56px;padding:12px 4px 4px}
+.food-visual svg{width:38px;height:42px;flex:none}
+.food-unit{animation:foodPop .45s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes foodPop{from{opacity:0;transform:scale(.3) translateY(8px)}to{opacity:1;transform:none}}
+.food-more{align-self:center;font-weight:800;color:var(--acc);font-size:13px}
+.fp-q{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.stepper .icon-btn{width:38px;height:38px;font-size:19px;font-weight:800;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text);cursor:pointer}
+.stepper input{width:74px;text-align:center;font-size:16px;font-weight:800}
+.fp-total{font-size:15px}
+.fp-total b{color:var(--green);font-size:17px}
+.meal-chips{margin:12px 0}
+.wo-minval{font-size:17px;min-width:76px;text-align:center}
+.wo-week{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 14px}
+.wo-week .wk{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.wo-week .wk i{display:block;width:100%;max-width:30px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--green),var(--acc));transition:height .7s cubic-bezier(.22,1,.36,1)}
+.wo-week .wk small{font-size:10px;color:var(--muted)}
+.wo-week .wk.today i{outline:2px solid var(--green-t)}
+
 </style>
 </head>
 <body>
@@ -700,6 +747,8 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       <span class="nav-pill" id="navPill"></span>
       <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
       <a class="nav-item" data-route="dayplan" href="#/dayplan"><svg><use href="#i-clock"/></svg><span>برنامه روز</span></a>
+      <a class="nav-item" data-route="nutrition" href="#/nutrition"><svg><use href="#i-bowl"/></svg><span>کالری و ورزش</span></a>
+      <a class="nav-item" data-route="calls" href="#/calls"><svg><use href="#i-phone"/></svg><span>تماس‌ها</span></a>
       <a class="nav-item" data-route="calendar" href="#/calendar"><svg><use href="#i-cal"/></svg><span>تقویم</span></a>
       <a class="nav-item" data-route="projects" href="#/projects"><svg><use href="#i-folder"/></svg><span>پروژه‌ها</span></a>
       <a class="nav-item" data-route="habits" href="#/habits"><svg><use href="#i-repeat"/></svg><span>عادت‌ها و روتین‌ها</span></a>
@@ -992,39 +1041,91 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
           </div>
           <div>
             <div class="card">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3>
-              <div class="bar-line" style="margin:10px 0 6px"><span id="calBarFill" style="width:0"></span></div>
-              <p class="muted small" id="calInfo" style="margin:0 0 10px"></p>
-              <div class="qa-row">
-                <input id="calName" type="text" placeholder="غذا؛ مثلاً ناهار">
-                <input id="calVal" type="number" min="1" placeholder="کالری" style="max-width:110px">
-                <button class="primary-btn" id="calAddBtn">افزودن</button>
-              </div>
-              <div id="mealList" style="margin-top:8px"></div>
-              <p class="muted small">هدف کالری روزانه را در «تنظیمات» می‌توانی تغییر بدهی.</p>
-            </div>
-            <div class="card" style="margin-top:16px">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3>
-              <p class="muted small" id="woInfo" style="margin-top:0"></p>
-              <div class="qa-row">
-                <input id="woName" type="text" placeholder="نوع ورزش؛ مثلاً پیاده‌روی">
-                <input id="woMins" type="number" min="1" placeholder="دقیقه" style="max-width:110px">
-                <button class="primary-btn" id="woAddBtn">ثبت ورزش</button>
-              </div>
-              <div id="woList" style="margin-top:8px"></div>
-            </div>
-            <div class="card" style="margin-top:16px">
-              <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-phone"/></svg> تماس‌های امروز</h3>
-              <div class="qa-row">
-                <input id="callName" type="text" placeholder="تماس با…">
-                <input id="callTime" type="time" style="max-width:120px">
-                <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
-              </div>
-              <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
-              <div id="callList" style="margin-top:8px"></div>
+              <h3>خلاصه امروز</h3>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-bowl"/></svg></span><span style="flex:1">کالری امروز</span><b id="dpCalSum">۰</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-flame"/></svg></span><span style="flex:1">ورزش امروز</span><b id="dpWoSum">۰ دقیقه</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-phone"/></svg></span><span style="flex:1">تماس‌های باقی‌مانده</span><b id="dpCallSum">۰</b><a class="ghost-btn" href="#/calls">جزئیات</a></div>
+              <p class="muted small">خوردن و ورزش در بخش «کالری و ورزش» و تماس‌ها در بخش جدا ثبت می‌شوند؛ خط زمانی این صفحه همه را کنار هم نشان می‌دهد.</p>
             </div>
           </div>
         </div>
+      </section>
+
+
+      <!-- ===== کالری و ورزش ===== -->
+      <section class="page" id="page-nutrition">
+        <div class="page-head">
+          <div><h1>کالری و ورزش</h1><p class="sub">غذا را انتخاب کن، مقدارش را با چشم ببین، بعد ثبت کن</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3><span class="muted small" id="nutDate"></span></div>
+            <div class="nut-ringwrap" id="nutRingWrap">
+              <svg class="nut-ring" viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"></circle><circle class="fgc" id="nutRingFg" cx="60" cy="60" r="52"></circle></svg>
+              <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
+            </div>
+            <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
+            <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
+            <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
+            <div id="foodResults" class="food-grid"></div>
+            <div id="foodPicker" class="food-picker" hidden>
+              <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
+              <div id="foodVisual" class="food-visual"></div>
+              <p class="fp-q" id="fpQ">چند واحد؟</p>
+              <div class="stepper">
+                <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
+                <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
+                <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
+                <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
+              </div>
+              <div class="chip-row meal-chips" id="fpMeals">
+                <button type="button" data-meal="breakfast">صبحانه</button>
+                <button type="button" data-meal="lunch" class="on">ناهار</button>
+                <button type="button" data-meal="dinner">شام</button>
+                <button type="button" data-meal="snack">میان‌وعده</button>
+              </div>
+              <div class="head-actions">
+                <button type="button" class="primary-btn" id="fpAdd">افزودن به امروز</button>
+                <button type="button" class="ghost-btn" id="fpCancel">انصراف</button>
+              </div>
+            </div>
+            <h4 style="margin:16px 0 8px">دفترچه غذایی امروز</h4>
+            <div id="nutDiary"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
+            <p class="muted small" id="woTotalText" style="margin-top:0"></p>
+            <div id="woWeekBars" class="wo-week"></div>
+            <div class="fld"><span>نوع ورزش</span><div class="chip-row" id="woTypeChips"></div></div>
+            <div class="fld"><span>مدت تمرین</span>
+              <div class="stepper">
+                <button type="button" class="icon-btn" id="woMinMinus" aria-label="کمتر">−</button>
+                <b id="woMinVal" class="wo-minval">۲۰ دقیقه</b>
+                <button type="button" class="icon-btn" id="woMinPlus" aria-label="بیشتر">+</button>
+                <span class="muted small" id="woBurnText"></span>
+              </div>
+            </div>
+            <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
+            <div id="woTodayList" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== تماس‌ها ===== -->
+      <section class="page" id="page-calls">
+        <div class="page-head">
+          <div><h1>تماس‌ها</h1><p class="sub">تماس‌های کاری و فوری امروز — هیچ تماسی جا نمی‌ماند</p></div>
+        </div>
+        <div class="card">
+          <p class="muted small" id="callsSummary" style="margin-top:0"></p>
+          <div class="qa-row">
+            <input id="callName" type="text" placeholder="تماس با…">
+            <input id="callTime" type="time" style="max-width:130px">
+            <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
+          </div>
+          <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
+        </div>
+        <div id="callListFull" style="margin-top:14px"></div>
       </section>
 
       <section class="page" id="page-settings">
@@ -1221,6 +1322,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     <form id="signupForm" class="auth-form">
       <label class="fld"><span>نام کامل</span><input id="suName" type="text" autocomplete="name" placeholder="مثلاً: سارا محمدی"></label>
       <label class="fld"><span>ایمیل (جیمیل)</span><input id="suEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
+      <label class="fld"><span>تلفن همراه (اختیاری؛ برای کد پیامکی)</span><input id="suPhone" type="tel" dir="ltr" autocomplete="tel" placeholder="09xxxxxxxxx"></label>
       <label class="fld"><span>رمز عبور</span><input id="suPass" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر"></label>
       <button class="primary-btn big" type="submit" id="signupBtn">ثبت‌نام و شروع</button>
     </form>
@@ -1228,6 +1330,19 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       <label class="fld"><span>ایمیل</span><input id="liEmail" type="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com"></label>
       <label class="fld"><span>رمز عبور</span><input id="liPass" type="password" autocomplete="current-password"></label>
       <button class="primary-btn big" type="submit" id="loginBtn">ورود</button>
+    </form>
+    <form id="verifyForm" class="auth-form" hidden>
+      <p class="muted small" id="verifyDest" style="margin:0"></p>
+      <label class="fld"><span>کد تأیید ۶ رقمی</span><input id="vcCode" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="vc-input"></label>
+      <p class="muted small" id="verifyTimer" style="margin:0"></p>
+      <button class="primary-btn big" type="submit" id="verifyBtn">تأیید و ورود</button>
+      <div class="head-actions" style="justify-content:space-between">
+        <button type="button" class="ghost-btn" id="resendBtn">ارسال دوباره کد</button>
+        <button type="button" class="ghost-btn" id="verifyBack">بازگشت</button>
+      </div>
+      <p class="lock-err" id="verifyErr"></p>
+      <div id="codePreview"></div>
+      <p class="muted small">در این نسخه آزمایشی، پیام دریافتی همین‌جا نمایش داده می‌شود؛ در نسخه متصل به سرور، کد واقعاً به ایمیل و تلفنت ارسال می‌شود.</p>
     </form>
     <p class="lock-err" id="authErr"></p>
   </div>
@@ -1617,18 +1732,18 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     load();
     return S;
   }
-  function signup(name, email, pass) {
+  function signup(name, email, pass, phone) {
     name = String(name || '').trim();
     email = String(email || '').trim().toLowerCase();
     pass = String(pass || '');
+    phone = String(phone || '').trim();
     if (name.length < 2) return { error: 'نام را کامل بنویس' };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'ایمیل معتبر نیست؛ مثلاً you@gmail.com' };
     if (pass.length < 4) return { error: 'رمز عبور باید حداقل ۴ کاراکتر باشد' };
     const a = loadAccounts();
     if (a.users.some(u => u.email === email)) return { error: 'با این ایمیل قبلاً ثبت‌نام شده؛ از بخش ورود وارد شو' };
     const firstEver = a.users.length === 0;
-    a.users.push({ name, email, passHash: hashPass(pass), created: Date.now() });
-    a.session = email;
+    a.users.push({ name, email, phone, passHash: hashPass(pass), verified: false, created: Date.now() });
     saveAccounts(a);
     if (firstEver) {
       try {
@@ -1641,9 +1756,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
         }
       } catch (e) {}
     }
-    useUser(email);
-    if (S.settings.user !== name) { S.settings.user = name; save(); }
-    return { ok: true, user: { name, email } };
+    return { ok: true, needVerify: true, user: { name, email, phone } };
   }
   function login(email, pass) {
     email = String(email || '').trim().toLowerCase();
@@ -1652,11 +1765,46 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     const u = a.users.find(x => x.email === email);
     if (!u) return { error: 'حسابی با این ایمیل پیدا نشد؛ اول ثبت‌نام کن' };
     if (u.passHash !== hashPass(pass)) return { error: 'رمز عبور اشتباه است' };
+    if (!u.verified) return { error: 'این حساب هنوز تأیید نشده؛ کد تأیید را وارد کن', needVerify: true, user: { name: u.name, email: u.email, phone: u.phone || '' } };
     a.session = email;
     saveAccounts(a);
     useUser(email);
     if (S.settings.user !== u.name) { S.settings.user = u.name; save(); }
     return { ok: true, user: { name: u.name, email: u.email } };
+  }
+
+  /* ---------- کد تأیید ایمیل/پیامک ---------- */
+  const VFY_KEY = 'nimbra.planner.verify';
+  function loadPending() { try { return JSON.parse(localStorage.getItem(VFY_KEY) || 'null'); } catch (e) { return null; } }
+  function savePending(p) { try { if (p) localStorage.setItem(VFY_KEY, JSON.stringify(p)); else localStorage.removeItem(VFY_KEY); } catch (e) {} }
+  function sendCode(email) {
+    email = String(email || '').trim().toLowerCase();
+    const now = Date.now();
+    const prev = loadPending();
+    if (prev && prev.email === email && now - prev.lastSent < 60000)
+      return { error: 'کد جدید تا ' + fn(Math.ceil((60000 - (now - prev.lastSent)) / 1000)) + ' ثانیه دیگر قابل ارسال است', cooldown: Math.ceil((60000 - (now - prev.lastSent)) / 1000) };
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    savePending({ email, code, expires: now + 120000, lastSent: now, tries: 5 });
+    return { ok: true, code, expiresIn: 120 };
+  }
+  function verifyCode(email, code) {
+    email = String(email || '').trim().toLowerCase();
+    code = String(code || '').trim();
+    const a = loadAccounts();
+    const u = a.users.find(x => x.email === email);
+    if (!u) return { error: 'کاربری با این ایمیل پیدا نشد' };
+    const p = loadPending();
+    if (!p || p.email !== email) return { error: 'کدی برای این ایمیل صادر نشده؛ کد جدید بگیر' };
+    if (Date.now() > p.expires) { savePending(null); return { error: 'کد منقضی شده؛ کد جدید بگیر', expired: true }; }
+    if (p.tries <= 0) return { error: 'تعداد تلاش‌ها تمام شد؛ کد جدید بگیر' };
+    if (code !== p.code) { p.tries--; savePending(p); return { error: 'کد درست نیست؛ ' + fn(Math.max(0, p.tries)) + ' تلاش باقی مانده' }; }
+    u.verified = true;
+    savePending(null);
+    a.session = email;
+    saveAccounts(a);
+    useUser(email);
+    if (S.settings.user !== u.name) { S.settings.user = u.name; save(); }
+    return { ok: true, user: { name: u.name, email: u.email, phone: u.phone || '' } };
   }
   function logout() {
     const a = loadAccounts();
@@ -1677,7 +1825,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     relFromISO, weekdayFa, WEEKDAY_NAMES_FA, startOfWeekSat,
     PRIOS, occursOn, isRecurring, isDoneOn, isCancelled, setDone, occurrencesInRange, taskScore,
     parseQuickAdd, toICS, parseICS,
-    currentUser, signup, login, logout, useUser, loadAccounts,
+    currentUser, signup, login, logout, useUser, loadAccounts, sendCode, verifyCode, loadPending,
     get storageOK() { return storageOK; },
   };
 })();
@@ -1696,7 +1844,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -2970,8 +3118,55 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 
   /* ================= ورود / ثبت‌نام ================= */
   function authError(msg) { const el = $('#authErr'); if (el) el.textContent = msg || ''; }
+  function verifyErr(msg) { const el = $('#verifyErr'); if (el) el.textContent = msg || ''; }
+  function maskEmail(email) { const p = String(email || '').split('@'); return (p[0] ? p[0].slice(0, 2) : '*') + '•••@' + (p[1] || ''); }
+  function maskPhone(ph) { ph = String(ph || ''); return ph.length > 4 ? ph.slice(0, 2) + '•••' + ph.slice(-4) : ph; }
+  let currentVerify = null;
+  let verifyTimerInt = null;
+  function stopVerifyTicker() { if (verifyTimerInt) { clearInterval(verifyTimerInt); verifyTimerInt = null; } }
+  function startVerifyTicker() {
+    stopVerifyTicker();
+    const tick = () => {
+      const p = Store.loadPending();
+      const tEl = $('#verifyTimer'), rB = $('#resendBtn');
+      if (!p || !currentVerify || p.email !== currentVerify.email) { if (tEl) tEl.textContent = 'کد منقضی شده؛ کد جدید بگیر.'; if (rB) rB.disabled = false; return; }
+      const now = Date.now();
+      const left = Math.max(0, p.expires - now);
+      const mm = Math.floor(left / 60000), ss = Math.floor((left % 60000) / 1000);
+      if (tEl) tEl.textContent = left > 0 ? ('کد تا ' + Store.faDigits(pad(mm) + ':' + pad(ss)) + ' معتبر است.') : 'کد منقضی شده؛ کد جدید بگیر.';
+      if (rB) {
+        const cool = Math.ceil((60000 - (now - p.lastSent)) / 1000);
+        if (cool > 0) { rB.disabled = true; rB.textContent = 'ارسال دوباره (' + Store.fn(cool) + ')'; }
+        else { rB.disabled = false; rB.textContent = 'ارسال دوباره کد'; }
+      }
+    };
+    tick();
+    verifyTimerInt = setInterval(tick, 300);
+  }
+  function codePreviewHtml(code, email, phone) {
+    let h = '<div class="code-preview"><div class="cp-mail"><span class="cp-from">ایمیل دریافتی — برنامه‌ریز روزانه</span>کد تأیید حسابت: <b class="cp-code" dir="ltr">' + code + '</b><br><small class="muted">این کد تا ۲ دقیقه معتبر است؛ اگر خودت ثبت‌نام نکرده‌ای، نادیده بگیر.</small></div>';
+    if (phone) h += '<div class="cp-sms"><span class="cp-from">پیامک — ' + maskPhone(phone) + '</span>کد تأیید شما: <b class="cp-code" dir="ltr">' + code + '</b></div>';
+    return h + '</div>';
+  }
+  function showVerifyPanel(email, phone, code) {
+    currentVerify = { email, phone: phone || '' };
+    const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.hidden = true;
+    const sf = $('#signupForm'), lf = $('#loginForm'), vf = $('#verifyForm');
+    if (sf) sf.hidden = true;
+    if (lf) lf.hidden = true;
+    if (vf) vf.hidden = false;
+    const dest = $('#verifyDest');
+    if (dest) dest.textContent = 'کد تأیید به ایمیل ' + maskEmail(email) + (phone ? ' و پیامک ' + maskPhone(phone) : '') + ' ارسال شد.';
+    const pv = $('#codePreview'); if (pv) pv.innerHTML = code ? codePreviewHtml(code, email, phone) : '';
+    const vc = $('#vcCode'); if (vc) { vc.value = ''; setTimeout(() => vc.focus(), 120); }
+    verifyErr('');
+    startVerifyTicker();
+  }
   function authTab(tab) {
     const su = tab === 'signup';
+    const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.hidden = false;
+    const vf = $('#verifyForm'); if (vf) vf.hidden = true;
+    stopVerifyTicker();
     const bS = $('#authTabSignup'), bL = $('#authTabLogin'), fS = $('#signupForm'), fL = $('#loginForm');
     if (bS) bS.classList.toggle('on', su);
     if (bL) bL.classList.toggle('on', !su);
@@ -3013,17 +3208,56 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     const sf = $('#signupForm');
     if (sf) sf.addEventListener('submit', e => {
       e.preventDefault();
-      const r = Store.signup($('#suName').value, $('#suEmail').value, $('#suPass').value);
-      if (r.error) { authError(r.error); return; }
-      afterAuth(r.user);
+      const name = $('#suName').value;
+      const email = $('#suEmail').value.trim().toLowerCase();
+      const phone = ($('#suPhone') ? $('#suPhone').value : '').trim();
+      const r0 = Store.signup(name, email, $('#suPass').value, phone);
+      if (r0.error) { authError(r0.error); return; }
+      const btn = $('#signupBtn');
+      btn.disabled = true; btn.textContent = 'در حال ارسال کد تأیید…';
+      setTimeout(() => {
+        btn.disabled = false; btn.textContent = 'ثبت‌نام و شروع';
+        const r = Store.sendCode(email);
+        if (r.error && !r.code) { authError(r.error); return; }
+        showVerifyPanel(email, phone, r.code);
+      }, 900);
     });
     const lf = $('#loginForm');
     if (lf) lf.addEventListener('submit', e => {
       e.preventDefault();
       const r = Store.login($('#liEmail').value, $('#liPass').value);
+      if (r.needVerify) {
+        const sr = Store.sendCode(r.user.email);
+        const code = sr.ok ? sr.code : ((Store.loadPending() || {}).code || '');
+        showVerifyPanel(r.user.email, r.user.phone || '', code);
+        return;
+      }
       if (r.error) { authError(r.error); return; }
       afterAuth(r.user);
     });
+    const vf = $('#verifyForm');
+    if (vf) vf.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!currentVerify) return;
+      const r = Store.verifyCode(currentVerify.email, $('#vcCode').value);
+      if (r.error) { verifyErr(r.error); return; }
+      stopVerifyTicker();
+      afterAuth(r.user);
+    });
+    const rb = $('#resendBtn');
+    if (rb) rb.addEventListener('click', () => {
+      if (!currentVerify) return;
+      const r = Store.sendCode(currentVerify.email);
+      if (r.error) { verifyErr(r.error); startVerifyTicker(); return; }
+      const pv = $('#codePreview');
+      if (pv) pv.innerHTML = codePreviewHtml(r.code, currentVerify.email, currentVerify.phone);
+      const vc = $('#vcCode'); if (vc) vc.value = '';
+      verifyErr('');
+      startVerifyTicker();
+      toast('کد جدید ارسال شد');
+    });
+    const vb = $('#verifyBack');
+    if (vb) vb.addEventListener('click', () => { stopVerifyTicker(); authTab('login'); });
   }
 
   /* ================= آنبوردینگ ================= */
@@ -3149,12 +3383,28 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     },
     dayplan: {
       title: 'برنامه کامل روز: از بیداری تا خواب',
-      desc: 'ساعت بیداری و خوابت را بگذار؛ خط زمانی روزت از صبحانه و ورزش تا تماس‌های کاری و خواب کنار هم ساخته می‌شود.',
+      desc: 'ساعت بیداری و خوابت را مشخص کن؛ روزت از صبحانه تا خواب، کنار کارها و تماس‌ها، در یک خط زمانی چیده می‌شود.',
       html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>برنامه روز</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip sm">۰۷:۰۰</span><span class="mock-line" style="width:30%"></span><span class="mock-chip green sm demo-pop" style="--d:.9s">بیداری</span></div>' +
-        '<div class="mock-row sm demo-rowin" style="--d:.45s"><span class="mock-chip sm">۱۷:۳۰</span><span class="mock-line" style="width:36%"></span><span class="mock-chip amber sm demo-pop" style="--d:1.2s">ورزش</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.45s"><span class="mock-chip sm">۰۸:۰۰</span><span class="mock-line" style="width:36%"></span><span class="mock-chip blue sm demo-pop" style="--d:1.2s">شروع کار</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.75s"><span class="mock-chip sm">۱۱:۰۰</span><span class="mock-line" style="width:28%"></span><span class="mock-chip red sm demo-pop" style="--d:1.5s">تماس فوری</span></div>' +
-        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">کالری امروز <b data-countto="1350">۰</b> از <b data-countto="2000">۰</b></div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:67%;background:#34d399"></i></div></div></div>',
+        '<div class="mock-row sm demo-rowin" style="--d:1.05s"><span class="mock-chip sm">۲۳:۳۰</span><span class="mock-line" style="width:24%"></span><span class="mock-chip demo-pop" style="--d:1.9s">خواب</span></div></div>',
+    },
+    nutrition: {
+      title: 'کالری با چشم: اسلایس و قاشق',
+      desc: 'غذا را انتخاب کن و بگو چند اسلایس یا چند قاشق خوردی؛ کالری همان لحظه با انیمیشن حساب می‌شود و دفترچه‌ات پر می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و ورزش</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip amber sm">پیتزا</span><span style="font-size:12px"><b data-countto="3">۰</b> اسلایس</span><span class="mock-chip red sm demo-pop" style="--d:1.4s"><b data-countto="810">۰</b> کالری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> کفگیر</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
+        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">ورزش امروز <b data-countto="30">۰</b> دقیقه</div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:60%;background:#34d399"></i></div></div></div>',
+    },
+    calls: {
+      title: 'تماس‌های امروز و فوری‌ها',
+      desc: 'تماس کاری یا فوری را با ساعت ثبت کن؛ تماس‌های فوری بالای فهرست می‌آیند تا هیچ‌کدام جا نماند.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>تماس‌ها</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip red sm">۱۱:۰۰</span><span class="mock-line" style="width:38%"></span><span class="mock-chip red sm demo-pop" style="--d:1s">فوری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip sm">۱۴:۰۰</span><span class="mock-line" style="width:30%"></span><span class="mock-chip demo-pop" style="--d:1.5s">تماس کاری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.85s"><span class="mock-check demo-tick" style="--d:1.6s"></span><span class="mock-line" style="width:34%"></span><span class="mock-chip green sm demo-pop" style="--d:2.2s">انجام شد</span></div></div>',
     },
   };
   const DEMO_INFO = {
@@ -3225,9 +3475,23 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     dayplan: { sec: 'برنامه روز', items: [
       'تعیین ساعت بیداری و خواب و دیدن مدت خواب شبانه',
       'خط زمانی کامل روز از صبحانه و ورزش تا پایان کار و شام',
-      'ثبت وعده‌های غذایی و کالری امروز با نوار پیشرفت نسبت به هدف',
-      'ثبت ورزش روزانه و مجموع دقیقه‌های حرکت امروز',
-      'تماس‌های امروز، با علامت «فوری» برای تماس‌های اداری مهم',
+      'میان‌بُر به کالری و ورزش امروز و تماس‌های باقی‌مانده',
+      'کارهای ساعت‌دار و تماس‌ها خودکار داخل خط زمانی می‌آیند',
+    ]},
+    nutrition: { sec: 'کالری و ورزش', items: [
+      'جستجوی غذای ایرانی و جهانی؛ از قورمه‌سبزی تا پیتزا',
+      'مشخص‌کردن مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
+      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه',
+      'دفترچه غذایی جداگانه برای صبحانه، ناهار، شام و میان‌وعده',
+      'ثبت ورزش با نوع و مدت، کالری سوزانده‌شده و نمودار هفته',
+      'زنجیره روزهای ورزشی برای حفظ انگیزه',
+    ]},
+    calls: { sec: 'تماس‌ها', items: [
+      'ثبت تماس کاری با نام و ساعت',
+      'علامت «فوری» برای تماس‌های اداری مهم',
+      'بالا آمدن تماس‌های فوری انجام‌نشده در بالای فهرست',
+      'تیک‌زدن تماس انجام‌شده و حذف سریع',
+      'خلاصه تعداد تماس امروز و فوری‌های باقی‌مانده',
     ]},
   };
   const DEMO_ORDER = Object.keys(DEMOS);
@@ -3365,18 +3629,20 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   function routeInfo(parts) {
     const a = parts[0];
     const map = {
-      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['nutrition', 'کالری و ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
       review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
+      case 'nutrition': renderNutrition(); break;
+      case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
       case 'habits': renderHabits(); break;
@@ -3721,6 +3987,48 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       const ct = e.target.closest ? e.target.closest('[data-call-toggle]') : null;
       if (ct) { const c = (S.calls || []).find(x => x.id === ct.dataset.callToggle); if (c) { c.done = ct.checked; Store.save(); rerenderCurrent(); } }
     });
+    // کالری و ورزش
+    const fsEl = $('#foodSearch');
+    if (fsEl) fsEl.addEventListener('input', e => { foodQuery = e.target.value.trim(); renderFoodResults(); });
+    document.addEventListener('click', e => {
+      const fb = e.target.closest ? e.target.closest('[data-food]') : null;
+      if (fb) { selectFood(fb.dataset.food); return; }
+      const mc = e.target.closest ? e.target.closest('[data-meal]') : null;
+      if (mc) { selMeal = mc.dataset.meal; updatePicker(); return; }
+      const wc = e.target.closest ? e.target.closest('[data-wo-type]') : null;
+      if (wc) { selWoType = wc.dataset.woType; renderExercise(); }
+    });
+    const fpM = $('#fpMinus'), fpP = $('#fpPlus'), fpQin = $('#fpQty');
+    if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
+    if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
+    if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
+    const fpA = $('#fpAdd');
+    if (fpA) fpA.addEventListener('click', () => {
+      if (!selFood) return;
+      const foodName = selFood.name;
+      S.meals = S.meals || [];
+      S.meals.push({ id: Store.uid('meal'), name: foodName, kcal: selFood.kcal * selQty, qty: selQty, unit: selFood.unit, meal: selMeal, foodId: selFood.id, date: Store.todayISO() });
+      Store.save();
+      toast('«' + foodName + '» ثبت شد؛ نوش جان!');
+      selFood = null;
+      const pk = $('#foodPicker'); if (pk) pk.hidden = true;
+      renderNutrition();
+      const rw = $('#nutRingWrap'); if (rw) { rw.classList.remove('pulse'); void rw.offsetWidth; rw.classList.add('pulse'); }
+    });
+    const fpC = $('#fpCancel');
+    if (fpC) fpC.addEventListener('click', () => { selFood = null; const pk = $('#foodPicker'); if (pk) pk.hidden = true; renderFoodResults(); });
+    const wmM = $('#woMinMinus'), wmP = $('#woMinPlus');
+    if (wmM) wmM.addEventListener('click', () => { woSelMins = Math.max(5, woSelMins - 5); renderExercise(); });
+    if (wmP) wmP.addEventListener('click', () => { woSelMins = Math.min(300, woSelMins + 5); renderExercise(); });
+    const woS = $('#woSaveBtn');
+    if (woS) woS.addEventListener('click', () => {
+      const t = WO_TYPES.find(x => x.name === selWoType) || WO_TYPES[0];
+      S.workouts = S.workouts || [];
+      S.workouts.push({ id: Store.uid('wo'), name: selWoType, mins: woSelMins, kcal: Math.round(woSelMins * t.rate), date: Store.todayISO() });
+      Store.save();
+      toast(selWoType + ' ثبت شد؛ آفرین!');
+      renderExercise();
+    });
     // میانبرها
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { const awE = $('#authWrap'); if (awE && !awE.hidden) { return; } const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } const dwE = $('#demoWrap'); if (dwE && !dwE.hidden) { closeDemo(true); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
@@ -3945,29 +4253,212 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     if (tl) tl.innerHTML = blocks.map(b =>
       '<div class="dp-row' + (b.done ? ' done' : '') + '"><span class="dp-time">' + fmtMin(b.t) + '</span><span class="dp-ic">' + ICON(b.icon) + '</span><span style="flex:1">' + esc(b.label) + '</span></div>'
     ).join('');
+    const mealsT = (S.meals || []).filter(m => m.date === today).reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const cs = $('#dpCalSum'); if (cs) cs.textContent = Store.fn(mealsT) + ' کالری';
+    const woT = (S.workouts || []).filter(w2 => w2.date === today).reduce((s2, w2) => s2 + (+w2.mins || 0), 0);
+    const ws = $('#dpWoSum'); if (ws) ws.textContent = Store.fn(woT) + ' دقیقه';
+    const pendC = (S.calls || []).filter(c => c.date === today && !c.done).length;
+    const cs2 = $('#dpCallSum'); if (cs2) cs2.textContent = Store.fn(pendC);
+  }
+  /* ================= کالری و ورزش (بانک غذا + انیمیشن مقدار) ================= */
+  const FOODS = [
+    { id: 'rice', name: 'برنج پخته', kcal: 25, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'rice برنج' },
+    { id: 'ghormeh', name: 'قورمه‌سبزی', kcal: 175, unit: 'کفگیر', kind: 'bowl', aliases: 'ghormeh sabzi خورشت' },
+    { id: 'gheimeh', name: 'خورشت قیمه', kcal: 160, unit: 'کفگیر', kind: 'bowl', aliases: 'gheimeh خورشت' },
+    { id: 'fesenjan', name: 'خورشت فسنجان', kcal: 210, unit: 'کفگیر', kind: 'bowl', aliases: 'fesenjan خورشت' },
+    { id: 'joojeh', name: 'جوجه‌کباب', kcal: 220, unit: 'سیخ', kind: 'piece', aliases: 'joojeh kabab جوجه' },
+    { id: 'koobideh', name: 'کباب کوبیده', kcal: 300, unit: 'سیخ', kind: 'piece', aliases: 'koobideh کباب' },
+    { id: 'kababBarg', name: 'کباب برگ', kcal: 320, unit: 'سیخ', kind: 'piece', aliases: 'kabab برگ کباب' },
+    { id: 'friedChicken', name: 'مرغ سوخاری', kcal: 250, unit: 'عدد', kind: 'piece', aliases: 'fried chicken مرغ' },
+    { id: 'fries', name: 'سیب‌زمینی سرخ‌کرده', kcal: 310, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'fries potato سیب زمینی' },
+    { id: 'pizza', name: 'پیتزا', kcal: 270, unit: 'اسلایس', kind: 'slice', aliases: 'pizza' },
+    { id: 'burger', name: 'برگر', kcal: 550, unit: 'عدد', kind: 'piece', aliases: 'burger hamburger همبرگر' },
+    { id: 'chickenSand', name: 'ساندویچ مرغ', kcal: 450, unit: 'عدد', kind: 'piece', aliases: 'sandwich ساندویچ' },
+    { id: 'pasta', name: 'ماکارونی پخته', kcal: 160, unit: '۱۰۰ گرم', kind: 'bowl', aliases: 'pasta spaghetti ماکارونی اسپاگتی' },
+    { id: 'egg', name: 'تخم‌مرغ آب‌پز', kcal: 78, unit: 'عدد', kind: 'piece', aliases: 'egg تخم مرغ' },
+    { id: 'nimroo', name: 'نیمرو', kcal: 90, unit: 'عدد', kind: 'piece', aliases: 'fried egg نیمرو تخم مرغ' },
+    { id: 'sangak', name: 'نان سنگک', kcal: 75, unit: 'یک کف دست', kind: 'piece', aliases: 'sangak نان سنگک' },
+    { id: 'lavash', name: 'نان لواش', kcal: 180, unit: 'عدد', kind: 'piece', aliases: 'lavash نان لواش' },
+    { id: 'baguette', name: 'نان باگت', kcal: 140, unit: '۳۰ گرم', kind: 'piece', aliases: 'baguette نان باگت' },
+    { id: 'apple', name: 'سیب', kcal: 95, unit: 'عدد', kind: 'piece', aliases: 'apple سیب' },
+    { id: 'banana', name: 'موز', kcal: 105, unit: 'عدد', kind: 'piece', aliases: 'banana موز' },
+    { id: 'orange', name: 'پرتقال', kcal: 62, unit: 'عدد', kind: 'piece', aliases: 'orange پرتقال' },
+    { id: 'yogurt', name: 'ماست', kcal: 120, unit: 'لیوان', kind: 'cup', aliases: 'yogurt ماست' },
+    { id: 'milk', name: 'شیر', kcal: 150, unit: 'لیوان', kind: 'cup', aliases: 'milk شیر' },
+    { id: 'cheese', name: 'پنیر', kcal: 90, unit: '۳۰ گرم', kind: 'piece', aliases: 'cheese پنیر' },
+    { id: 'butter', name: 'کره', kcal: 35, unit: 'قاشق چای‌خوری', kind: 'spoon', aliases: 'butter کره' },
+    { id: 'honey', name: 'عسل', kcal: 64, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'honey عسل' },
+    { id: 'soda', name: 'نوشابه', kcal: 140, unit: 'لیوان', kind: 'cup', aliases: 'soda cola coke نوشابه کوکاکولا' },
+    { id: 'juice', name: 'آبمیوه', kcal: 110, unit: 'لیوان', kind: 'cup', aliases: 'juice آبمیوه' },
+    { id: 'cake', name: 'کیک و شیرینی', kcal: 250, unit: 'عدد', kind: 'piece', aliases: 'cake شیرینی کیک' },
+    { id: 'choc', name: 'شکلات', kcal: 45, unit: 'یک حبه', kind: 'piece', aliases: 'chocolate شکلات' },
+    { id: 'nuts', name: 'پسته و آجیل', kcal: 160, unit: 'یک مشت', kind: 'piece', aliases: 'nuts پسته آجیل' },
+    { id: 'soup', name: 'سوپ', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'soup سوپ' },
+    { id: 'ash', name: 'آش رشته', kcal: 280, unit: 'کاسه', kind: 'bowl', aliases: 'ash رشته آش' },
+    { id: 'adasi', name: 'عدسی', kcal: 230, unit: 'کاسه', kind: 'bowl', aliases: 'adasi عدسی' },
+    { id: 'halim', name: 'حلیم', kcal: 270, unit: 'کاسه', kind: 'bowl', aliases: 'halim حلیم' },
+    { id: 'mastKhiar', name: 'ماست و خیار', kcal: 120, unit: 'کاسه', kind: 'bowl', aliases: 'ماست خیار' },
+    { id: 'doogh', name: 'دوغ', kcal: 60, unit: 'لیوان', kind: 'cup', aliases: 'doogh دوغ' },
+    { id: 'boiledPotato', name: 'سیب‌زمینی آب‌پز', kcal: 110, unit: 'عدد', kind: 'piece', aliases: 'potato سیب زمینی' },
+    { id: 'olivieh', name: 'سالاد الویه', kcal: 90, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'الویه سالاد' },
+    { id: 'tea', name: 'چای بدون قند', kcal: 0, unit: 'لیوان', kind: 'cup', aliases: 'tea چای' },
+    { id: 'coffee', name: 'قهوه', kcal: 2, unit: 'فنجان', kind: 'cup', aliases: 'coffee قهوه' },
+    { id: 'grilledFish', name: 'ماهی کبابی', kcal: 180, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'fish ماهی' },
+    { id: 'falafel', name: 'فلافل', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'falafel فلافل' },
+    { id: 'kashk', name: 'کشک بادمجان', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'کشک بادمجان' },
+    { id: 'tuna', name: 'تن ماهی', kcal: 200, unit: 'نصف قوطی', kind: 'piece', aliases: 'tuna تن ماهی' },
+  ];
+  const FOOD_POPULAR = ['pizza', 'rice', 'ghormeh', 'burger', 'egg', 'sangak', 'apple', 'soda'];
+  const WO_TYPES = [
+    { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
+    { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
+    { name: 'طناب زدن', rate: 11 }, { name: 'فوتبال', rate: 9 },
+  ];
+  let foodQuery = '', selFood = null, selQty = 1, selMeal = 'lunch';
+  let selWoType = 'پیاده‌روی', woSelMins = 20;
+  let fpAnim = null;
+  function foodById(id) { return FOODS.find(f => f.id === id); }
+  function animateNum(el, to) {
+    if (!el) return;
+    if (fpAnim) clearInterval(fpAnim);
+    const t0 = Date.now();
+    fpAnim = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / 300);
+      el.textContent = Store.fn(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p >= 1) clearInterval(fpAnim);
+    }, 30);
+  }
+  function unitSvg(kind, i) {
+    const st = 'style="--i:' + i + '"';
+    if (kind === 'slice') return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 44"><path d="M6 9 L34 9 L20 39 Z" fill="#f7c948" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><path d="M6 9 Q20 3 34 9 L31 13 Q20 8 9 13 Z" fill="#b45309"/><circle cx="17" cy="17" r="2.4" fill="#dc2626"/><circle cx="23" cy="22" r="2.4" fill="#dc2626"/><circle cx="19" cy="28" r="2.2" fill="#16a34a"/></svg>';
+    if (kind === 'spoon') return '<svg class="food-unit" ' + st + ' viewBox="0 0 24 44"><ellipse cx="12" cy="10" rx="7" ry="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.6"/><ellipse cx="12" cy="10" rx="4.4" ry="5.2" fill="#f59e0b"/><rect x="10.6" y="16" width="2.8" height="25" rx="1.4" fill="#9ca3af"/></svg>';
+    if (kind === 'cup') return '<svg class="food-unit" ' + st + ' viewBox="0 0 32 44"><path d="M7 8 h18 l-2 29 a3 3 0 0 1-3 3 h-8 a3 3 0 0 1-3-3 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 16 h14.8" stroke="#e0f2fe" stroke-width="3"/></svg>';
+    if (kind === 'bowl') return '<svg class="food-unit" ' + st + ' viewBox="0 0 44 36"><path d="M4 12 h36 a18 14 0 0 1-36 0Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><path d="M5 12 q17 -6 34 0" fill="#92400e"/><path d="M14 6 q2 -3 0 -5 M22 5 q2 -3 0 -5 M30 6 q2 -3 0 -5" stroke="#9ca3af" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+    return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="15" cy="16" r="3" fill="#fff7ed" opacity=".75"/></svg>';
+  }
+  function renderFoodResults() {
+    const box = $('#foodResults'); if (!box) return;
+    const q = foodQuery.trim().toLowerCase();
+    const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => (f.name + ' ' + (f.aliases || '')).toLowerCase().includes(q));
+    box.innerHTML = list.length ? list.map(f =>
+      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '"><b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
+    ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
+    const qc = $('#foodQuick');
+    if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
+  }
+  function selectFood(id) {
+    const f = foodById(id); if (!f) return;
+    selFood = f; selQty = 1;
+    const hr = new Date().getHours();
+    selMeal = hr < 10 ? 'breakfast' : hr < 15 ? 'lunch' : hr < 20 ? 'dinner' : 'snack';
+    const pk = $('#foodPicker'); if (pk) pk.hidden = false;
+    updatePicker();
+    renderFoodResults();
+  }
+  function updatePicker() {
+    const pk = $('#foodPicker'); if (!pk || !selFood) return;
+    $('#fpName').textContent = selFood.name;
+    $('#fpUnitKcal').textContent = Store.fn(selFood.kcal) + ' کالری / ' + selFood.unit;
+    const qi = $('#fpQty'); if (qi) qi.value = selQty;
+    const unitLbl = /^\d/.test(selFood.unit) ? 'واحد (' + selFood.unit + ')' : selFood.unit;
+    $('#fpQ').textContent = 'چند ' + unitLbl + ' خوردی؟';
+    const show = Math.min(selQty, 10);
+    let vis = '';
+    for (let i = 0; i < show; i++) vis += unitSvg(selFood.kind, i);
+    if (selQty > 10) vis += '<span class="food-more">+' + Store.faDigits(String(selQty - 10)) + '</span>';
+    const fv = $('#foodVisual'); if (fv) fv.innerHTML = vis;
+    animateNum($('#fpTotal'), selFood.kcal * selQty);
+    $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
+  }
+  function renderNutrition() {
+    const today = Store.todayISO();
+    const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
     const meals = (S.meals || []).filter(m => m.date === today);
-    const totalCal = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const total = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
     const goal = +S.settings.calGoal || 2000;
-    const pct = Math.min(100, Math.round(totalCal / goal * 100));
-    const fill = $('#calBarFill'); if (fill) fill.style.width = pct + '%';
-    const ci = $('#calInfo'); if (ci) ci.textContent = Store.fn(totalCal) + ' از ' + Store.fn(goal) + ' کالری (' + Store.fn(pct) + '٪)' + (totalCal > goal ? ' — از هدف روزانه رد شدی' : '');
-    const ml = $('#mealList');
-    if (ml) ml.innerHTML = meals.length ? meals.map(m =>
-      '<div class="dp-row"><span style="flex:1">' + esc(m.name) + '</span><b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('') : '<p class="muted small">هنوز غذایی ثبت نشده؛ اولین وعده‌ات را اضافه کن.</p>';
-    const wos = (S.workouts || []).filter(w => w.date === today);
-    const totalMin = wos.reduce((s2, w) => s2 + (+w.mins || 0), 0);
-    const wi = $('#woInfo');
-    if (wi) wi.textContent = wos.length ? 'امروز ' + Store.fn(totalMin) + ' دقیقه حرکت کردی — آفرین!' : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
-    const wl = $('#woList');
-    if (wl) wl.innerHTML = wos.map(w =>
-      '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w.name) + '</span><b>' + Store.fn(w.mins) + ' دقیقه</b><button class="icon-btn" data-wo-del="' + w.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('');
-    const calls = (S.calls || []).filter(c => c.date === today).sort((a, b) => minOf(a.time) - minOf(b.time));
-    const cl = $('#callList');
-    if (cl) cl.innerHTML = calls.length ? calls.map(c =>
-      '<div class="dp-row' + (c.done ? ' done' : '') + '"><input type="checkbox" data-call-toggle="' + c.id + '"' + (c.done ? ' checked' : '') + ' aria-label="تماس انجام شد"><span class="dp-time">' + (c.time ? Store.fmtTime(c.time) : '—') + '</span><span class="dp-ic">' + ICON('i-phone') + '</span><span style="flex:1">' + esc(c.name) + (c.urgent ? ' <span class="mock-chip red sm" style="position:static">فوری</span>' : '') + '</span><button class="icon-btn" data-call-del="' + c.id + '" aria-label="حذف تماس"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('') : '<p class="muted small">تماسی برای امروز نداری؛ تماس اول را اضافه کن.</p>';
+    const remain = goal - total;
+    const pct = Math.min(100, Math.round(total / goal * 100));
+    const remEl = $('#nutRemain');
+    animateNum(remEl, Math.abs(remain));
+    const lbl = $('#nutRemainLbl'); if (lbl) lbl.textContent = remain >= 0 ? 'کالری باقی‌مانده' : 'کالری اضافه مصرف شد';
+    const fg = $('#nutRingFg');
+    if (fg) { fg.style.strokeDashoffset = (326.7 * (1 - Math.min(1, total / goal))).toFixed(1); fg.style.stroke = remain < 0 ? 'var(--red)' : 'var(--green)'; }
+    const gt = $('#nutGoalText');
+    if (gt) gt.textContent = Store.fn(total) + ' از ' + Store.fn(goal) + ' کالری مصرف شده (' + Store.fn(pct) + '٪)';
+    renderFoodResults();
+    if (selFood) updatePicker();
+    const MEALS = [['breakfast', 'صبحانه'], ['lunch', 'ناهار'], ['dinner', 'شام'], ['snack', 'میان‌وعده']];
+    let dh = '';
+    MEALS.forEach(([key, label]) => {
+      const rows = meals.filter(m => (m.meal || 'lunch') === key);
+      if (!rows.length) return;
+      const sub = rows.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+      dh += '<div class="muted small" style="margin:10px 0 5px;font-weight:800">' + label + ' · ' + Store.fn(sub) + ' کالری</div>';
+      dh += rows.map(m => '<div class="dp-row"><span class="dp-ic">' + ICON('i-bowl') + '</span><span style="flex:1">' + esc(m.name) + (m.qty ? ' <span class="muted small">(' + Store.fn(m.qty) + ' ' + esc(m.unit || '') + ')</span>' : '') + '</span><b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>').join('');
+    });
+    const dy = $('#nutDiary');
+    if (dy) dy.innerHTML = dh || '<p class="muted small">هنوز چیزی ثبت نشده؛ یک غذا انتخاب کن و مقدارش را مشخص کن.</p>';
+    renderExercise();
+  }
+  function woStreak() {
+    const days = new Set((S.workouts || []).map(w2 => w2.date));
+    let cur = Store.todayISO();
+    if (!days.has(cur)) cur = Store.addDaysISO(cur, -1);
+    let n = 0, guard = 0;
+    while (days.has(cur) && guard++ < 365) { n++; cur = Store.addDaysISO(cur, -1); }
+    return n;
+  }
+  function renderExercise() {
+    const today = Store.todayISO();
+    const wos = (S.workouts || []).filter(w2 => w2.date === today);
+    const totMin = wos.reduce((s2, w2) => s2 + (+w2.mins || 0), 0);
+    const totKcal = wos.reduce((s2, w2) => s2 + (+w2.kcal || Math.round((+w2.mins || 0) * 4)), 0);
+    const wt = $('#woTotalText');
+    if (wt) wt.textContent = wos.length ? ('امروز ' + Store.fn(totMin) + ' دقیقه ورزش کردی و حدود ' + Store.fn(totKcal) + ' کالری سوزوندی.') : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
+    const chip = $('#woStreakChip');
+    const st = woStreak();
+    if (chip) {
+      if (st >= 2) { chip.hidden = false; chip.innerHTML = '<svg style="width:12px;height:12px;vertical-align:-1px"><use href="#i-flame"/></svg> زنجیره ' + Store.fn(st) + ' روزه'; }
+      else chip.hidden = true;
+    }
+    const wb = $('#woWeekBars');
+    if (wb) {
+      const dayMins = {};
+      (S.workouts || []).forEach(w2 => { dayMins[w2.date] = (dayMins[w2.date] || 0) + (+w2.mins || 0); });
+      const maxM = Math.max(30, ...Object.values(dayMins));
+      let bh = '';
+      for (let i = 6; i >= 0; i--) {
+        const iso = Store.addDaysISO(today, -i);
+        const mins = dayMins[iso] || 0;
+        const h = mins ? Math.max(14, Math.round(mins / maxM * 100)) : 5;
+        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFa(Store.parseISO(iso)).slice(0, 2) + '</small></div>';
+      }
+      wb.innerHTML = bh;
+    }
+    const tc = $('#woTypeChips');
+    if (tc) tc.innerHTML = WO_TYPES.map(t => '<button type="button" data-wo-type="' + esc(t.name) + '" class="' + (t.name === selWoType ? 'on' : '') + '">' + esc(t.name) + '</button>').join('');
+    const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
+    const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
+    const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
+    const wl = $('#woTodayList');
+    if (wl) wl.innerHTML = wos.length ? wos.map(w2 => '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w2.name) + '</span><b>' + Store.fn(w2.mins) + ' دقیقه · ' + Store.fn(w2.kcal || Math.round(w2.mins * 4)) + ' کالری</b><button class="icon-btn" data-wo-del="' + w2.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>').join('') : '<p class="muted small">تمرینی برای امروز ثبت نشده است.</p>';
+  }
+  function renderCallsPage() {
+    const today = Store.todayISO();
+    const calls = (S.calls || []).filter(c => c.date === today);
+    const pend = calls.filter(c => !c.done);
+    const urg = pend.filter(c => c.urgent);
+    const sum = $('#callsSummary');
+    if (sum) sum.textContent = calls.length ? ('امروز ' + Store.fn(calls.length) + ' تماس ثبت شده؛ ' + Store.fn(urg.length) + ' تماس فوری انجام‌نشده باقی مانده.') : 'برای امروز تماسی ثبت نشده؛ تماس اول را اضافه کن.';
+    const row = c => '<div class="dp-row' + (c.done ? ' done' : '') + '"><input type="checkbox" data-call-toggle="' + c.id + '"' + (c.done ? ' checked' : '') + ' aria-label="تماس انجام شد"><span class="dp-time">' + (c.time ? Store.fmtTime(c.time) : '—') + '</span><span class="dp-ic">' + ICON('i-phone') + '</span><span style="flex:1">' + esc(c.name) + (c.urgent ? ' <span class="mock-chip red sm" style="position:static">فوری</span>' : '') + '</span><button class="icon-btn" data-call-del="' + c.id + '" aria-label="حذف تماس"><svg><use href="#i-trash"/></svg></button></div>';
+    const byTime = (a, b) => minOf(a.time) - minOf(b.time);
+    const groups = [];
+    const g1 = pend.filter(c => c.urgent).sort(byTime), g2 = pend.filter(c => !c.urgent).sort(byTime), g3 = calls.filter(c => c.done).sort(byTime);
+    if (g1.length) groups.push('<div class="muted small" style="margin:8px 0 6px;font-weight:800;color:var(--red)">تماس‌های فوری</div>' + g1.map(row).join(''));
+    if (g2.length) groups.push('<div class="muted small" style="margin:10px 0 6px;font-weight:800">بقیه تماس‌های امروز</div>' + g2.map(row).join(''));
+    if (g3.length) groups.push('<div class="muted small" style="margin:10px 0 6px;font-weight:800">انجام‌شده‌ها</div>' + g3.map(row).join(''));
+    const box = $('#callListFull');
+    if (box) box.innerHTML = groups.join('') || '<p class="muted small">تماسی برای امروز نداری.</p>';
   }
   function extractEmailTasks(em) {
     const lines = em.body.split(/\n+/).map(s => s.trim().replace(/^[-•*>\s]+/, '')).filter(s => s.length > 1);

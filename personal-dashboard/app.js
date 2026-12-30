@@ -10,7 +10,7 @@
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -1284,8 +1284,55 @@
 
   /* ================= ورود / ثبت‌نام ================= */
   function authError(msg) { const el = $('#authErr'); if (el) el.textContent = msg || ''; }
+  function verifyErr(msg) { const el = $('#verifyErr'); if (el) el.textContent = msg || ''; }
+  function maskEmail(email) { const p = String(email || '').split('@'); return (p[0] ? p[0].slice(0, 2) : '*') + '•••@' + (p[1] || ''); }
+  function maskPhone(ph) { ph = String(ph || ''); return ph.length > 4 ? ph.slice(0, 2) + '•••' + ph.slice(-4) : ph; }
+  let currentVerify = null;
+  let verifyTimerInt = null;
+  function stopVerifyTicker() { if (verifyTimerInt) { clearInterval(verifyTimerInt); verifyTimerInt = null; } }
+  function startVerifyTicker() {
+    stopVerifyTicker();
+    const tick = () => {
+      const p = Store.loadPending();
+      const tEl = $('#verifyTimer'), rB = $('#resendBtn');
+      if (!p || !currentVerify || p.email !== currentVerify.email) { if (tEl) tEl.textContent = 'کد منقضی شده؛ کد جدید بگیر.'; if (rB) rB.disabled = false; return; }
+      const now = Date.now();
+      const left = Math.max(0, p.expires - now);
+      const mm = Math.floor(left / 60000), ss = Math.floor((left % 60000) / 1000);
+      if (tEl) tEl.textContent = left > 0 ? ('کد تا ' + Store.faDigits(pad(mm) + ':' + pad(ss)) + ' معتبر است.') : 'کد منقضی شده؛ کد جدید بگیر.';
+      if (rB) {
+        const cool = Math.ceil((60000 - (now - p.lastSent)) / 1000);
+        if (cool > 0) { rB.disabled = true; rB.textContent = 'ارسال دوباره (' + Store.fn(cool) + ')'; }
+        else { rB.disabled = false; rB.textContent = 'ارسال دوباره کد'; }
+      }
+    };
+    tick();
+    verifyTimerInt = setInterval(tick, 300);
+  }
+  function codePreviewHtml(code, email, phone) {
+    let h = '<div class="code-preview"><div class="cp-mail"><span class="cp-from">ایمیل دریافتی — برنامه‌ریز روزانه</span>کد تأیید حسابت: <b class="cp-code" dir="ltr">' + code + '</b><br><small class="muted">این کد تا ۲ دقیقه معتبر است؛ اگر خودت ثبت‌نام نکرده‌ای، نادیده بگیر.</small></div>';
+    if (phone) h += '<div class="cp-sms"><span class="cp-from">پیامک — ' + maskPhone(phone) + '</span>کد تأیید شما: <b class="cp-code" dir="ltr">' + code + '</b></div>';
+    return h + '</div>';
+  }
+  function showVerifyPanel(email, phone, code) {
+    currentVerify = { email, phone: phone || '' };
+    const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.hidden = true;
+    const sf = $('#signupForm'), lf = $('#loginForm'), vf = $('#verifyForm');
+    if (sf) sf.hidden = true;
+    if (lf) lf.hidden = true;
+    if (vf) vf.hidden = false;
+    const dest = $('#verifyDest');
+    if (dest) dest.textContent = 'کد تأیید به ایمیل ' + maskEmail(email) + (phone ? ' و پیامک ' + maskPhone(phone) : '') + ' ارسال شد.';
+    const pv = $('#codePreview'); if (pv) pv.innerHTML = code ? codePreviewHtml(code, email, phone) : '';
+    const vc = $('#vcCode'); if (vc) { vc.value = ''; setTimeout(() => vc.focus(), 120); }
+    verifyErr('');
+    startVerifyTicker();
+  }
   function authTab(tab) {
     const su = tab === 'signup';
+    const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.hidden = false;
+    const vf = $('#verifyForm'); if (vf) vf.hidden = true;
+    stopVerifyTicker();
     const bS = $('#authTabSignup'), bL = $('#authTabLogin'), fS = $('#signupForm'), fL = $('#loginForm');
     if (bS) bS.classList.toggle('on', su);
     if (bL) bL.classList.toggle('on', !su);
@@ -1327,17 +1374,56 @@
     const sf = $('#signupForm');
     if (sf) sf.addEventListener('submit', e => {
       e.preventDefault();
-      const r = Store.signup($('#suName').value, $('#suEmail').value, $('#suPass').value);
-      if (r.error) { authError(r.error); return; }
-      afterAuth(r.user);
+      const name = $('#suName').value;
+      const email = $('#suEmail').value.trim().toLowerCase();
+      const phone = ($('#suPhone') ? $('#suPhone').value : '').trim();
+      const r0 = Store.signup(name, email, $('#suPass').value, phone);
+      if (r0.error) { authError(r0.error); return; }
+      const btn = $('#signupBtn');
+      btn.disabled = true; btn.textContent = 'در حال ارسال کد تأیید…';
+      setTimeout(() => {
+        btn.disabled = false; btn.textContent = 'ثبت‌نام و شروع';
+        const r = Store.sendCode(email);
+        if (r.error && !r.code) { authError(r.error); return; }
+        showVerifyPanel(email, phone, r.code);
+      }, 900);
     });
     const lf = $('#loginForm');
     if (lf) lf.addEventListener('submit', e => {
       e.preventDefault();
       const r = Store.login($('#liEmail').value, $('#liPass').value);
+      if (r.needVerify) {
+        const sr = Store.sendCode(r.user.email);
+        const code = sr.ok ? sr.code : ((Store.loadPending() || {}).code || '');
+        showVerifyPanel(r.user.email, r.user.phone || '', code);
+        return;
+      }
       if (r.error) { authError(r.error); return; }
       afterAuth(r.user);
     });
+    const vf = $('#verifyForm');
+    if (vf) vf.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!currentVerify) return;
+      const r = Store.verifyCode(currentVerify.email, $('#vcCode').value);
+      if (r.error) { verifyErr(r.error); return; }
+      stopVerifyTicker();
+      afterAuth(r.user);
+    });
+    const rb = $('#resendBtn');
+    if (rb) rb.addEventListener('click', () => {
+      if (!currentVerify) return;
+      const r = Store.sendCode(currentVerify.email);
+      if (r.error) { verifyErr(r.error); startVerifyTicker(); return; }
+      const pv = $('#codePreview');
+      if (pv) pv.innerHTML = codePreviewHtml(r.code, currentVerify.email, currentVerify.phone);
+      const vc = $('#vcCode'); if (vc) vc.value = '';
+      verifyErr('');
+      startVerifyTicker();
+      toast('کد جدید ارسال شد');
+    });
+    const vb = $('#verifyBack');
+    if (vb) vb.addEventListener('click', () => { stopVerifyTicker(); authTab('login'); });
   }
 
   /* ================= آنبوردینگ ================= */
@@ -1463,12 +1549,28 @@
     },
     dayplan: {
       title: 'برنامه کامل روز: از بیداری تا خواب',
-      desc: 'ساعت بیداری و خوابت را بگذار؛ خط زمانی روزت از صبحانه و ورزش تا تماس‌های کاری و خواب کنار هم ساخته می‌شود.',
+      desc: 'ساعت بیداری و خوابت را مشخص کن؛ روزت از صبحانه تا خواب، کنار کارها و تماس‌ها، در یک خط زمانی چیده می‌شود.',
       html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>برنامه روز</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip sm">۰۷:۰۰</span><span class="mock-line" style="width:30%"></span><span class="mock-chip green sm demo-pop" style="--d:.9s">بیداری</span></div>' +
-        '<div class="mock-row sm demo-rowin" style="--d:.45s"><span class="mock-chip sm">۱۷:۳۰</span><span class="mock-line" style="width:36%"></span><span class="mock-chip amber sm demo-pop" style="--d:1.2s">ورزش</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.45s"><span class="mock-chip sm">۰۸:۰۰</span><span class="mock-line" style="width:36%"></span><span class="mock-chip blue sm demo-pop" style="--d:1.2s">شروع کار</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.75s"><span class="mock-chip sm">۱۱:۰۰</span><span class="mock-line" style="width:28%"></span><span class="mock-chip red sm demo-pop" style="--d:1.5s">تماس فوری</span></div>' +
-        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">کالری امروز <b data-countto="1350">۰</b> از <b data-countto="2000">۰</b></div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:67%;background:#34d399"></i></div></div></div>',
+        '<div class="mock-row sm demo-rowin" style="--d:1.05s"><span class="mock-chip sm">۲۳:۳۰</span><span class="mock-line" style="width:24%"></span><span class="mock-chip demo-pop" style="--d:1.9s">خواب</span></div></div>',
+    },
+    nutrition: {
+      title: 'کالری با چشم: اسلایس و قاشق',
+      desc: 'غذا را انتخاب کن و بگو چند اسلایس یا چند قاشق خوردی؛ کالری همان لحظه با انیمیشن حساب می‌شود و دفترچه‌ات پر می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و ورزش</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip amber sm">پیتزا</span><span style="font-size:12px"><b data-countto="3">۰</b> اسلایس</span><span class="mock-chip red sm demo-pop" style="--d:1.4s"><b data-countto="810">۰</b> کالری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> کفگیر</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
+        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">ورزش امروز <b data-countto="30">۰</b> دقیقه</div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:60%;background:#34d399"></i></div></div></div>',
+    },
+    calls: {
+      title: 'تماس‌های امروز و فوری‌ها',
+      desc: 'تماس کاری یا فوری را با ساعت ثبت کن؛ تماس‌های فوری بالای فهرست می‌آیند تا هیچ‌کدام جا نماند.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>تماس‌ها</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip red sm">۱۱:۰۰</span><span class="mock-line" style="width:38%"></span><span class="mock-chip red sm demo-pop" style="--d:1s">فوری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip sm">۱۴:۰۰</span><span class="mock-line" style="width:30%"></span><span class="mock-chip demo-pop" style="--d:1.5s">تماس کاری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.85s"><span class="mock-check demo-tick" style="--d:1.6s"></span><span class="mock-line" style="width:34%"></span><span class="mock-chip green sm demo-pop" style="--d:2.2s">انجام شد</span></div></div>',
     },
   };
   const DEMO_INFO = {
@@ -1539,9 +1641,23 @@
     dayplan: { sec: 'برنامه روز', items: [
       'تعیین ساعت بیداری و خواب و دیدن مدت خواب شبانه',
       'خط زمانی کامل روز از صبحانه و ورزش تا پایان کار و شام',
-      'ثبت وعده‌های غذایی و کالری امروز با نوار پیشرفت نسبت به هدف',
-      'ثبت ورزش روزانه و مجموع دقیقه‌های حرکت امروز',
-      'تماس‌های امروز، با علامت «فوری» برای تماس‌های اداری مهم',
+      'میان‌بُر به کالری و ورزش امروز و تماس‌های باقی‌مانده',
+      'کارهای ساعت‌دار و تماس‌ها خودکار داخل خط زمانی می‌آیند',
+    ]},
+    nutrition: { sec: 'کالری و ورزش', items: [
+      'جستجوی غذای ایرانی و جهانی؛ از قورمه‌سبزی تا پیتزا',
+      'مشخص‌کردن مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
+      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه',
+      'دفترچه غذایی جداگانه برای صبحانه، ناهار، شام و میان‌وعده',
+      'ثبت ورزش با نوع و مدت، کالری سوزانده‌شده و نمودار هفته',
+      'زنجیره روزهای ورزشی برای حفظ انگیزه',
+    ]},
+    calls: { sec: 'تماس‌ها', items: [
+      'ثبت تماس کاری با نام و ساعت',
+      'علامت «فوری» برای تماس‌های اداری مهم',
+      'بالا آمدن تماس‌های فوری انجام‌نشده در بالای فهرست',
+      'تیک‌زدن تماس انجام‌شده و حذف سریع',
+      'خلاصه تعداد تماس امروز و فوری‌های باقی‌مانده',
     ]},
   };
   const DEMO_ORDER = Object.keys(DEMOS);
@@ -1679,18 +1795,20 @@
   function routeInfo(parts) {
     const a = parts[0];
     const map = {
-      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['nutrition', 'کالری و ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
       review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
+      case 'nutrition': renderNutrition(); break;
+      case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
       case 'habits': renderHabits(); break;
@@ -2035,6 +2153,48 @@
       const ct = e.target.closest ? e.target.closest('[data-call-toggle]') : null;
       if (ct) { const c = (S.calls || []).find(x => x.id === ct.dataset.callToggle); if (c) { c.done = ct.checked; Store.save(); rerenderCurrent(); } }
     });
+    // کالری و ورزش
+    const fsEl = $('#foodSearch');
+    if (fsEl) fsEl.addEventListener('input', e => { foodQuery = e.target.value.trim(); renderFoodResults(); });
+    document.addEventListener('click', e => {
+      const fb = e.target.closest ? e.target.closest('[data-food]') : null;
+      if (fb) { selectFood(fb.dataset.food); return; }
+      const mc = e.target.closest ? e.target.closest('[data-meal]') : null;
+      if (mc) { selMeal = mc.dataset.meal; updatePicker(); return; }
+      const wc = e.target.closest ? e.target.closest('[data-wo-type]') : null;
+      if (wc) { selWoType = wc.dataset.woType; renderExercise(); }
+    });
+    const fpM = $('#fpMinus'), fpP = $('#fpPlus'), fpQin = $('#fpQty');
+    if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
+    if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
+    if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
+    const fpA = $('#fpAdd');
+    if (fpA) fpA.addEventListener('click', () => {
+      if (!selFood) return;
+      const foodName = selFood.name;
+      S.meals = S.meals || [];
+      S.meals.push({ id: Store.uid('meal'), name: foodName, kcal: selFood.kcal * selQty, qty: selQty, unit: selFood.unit, meal: selMeal, foodId: selFood.id, date: Store.todayISO() });
+      Store.save();
+      toast('«' + foodName + '» ثبت شد؛ نوش جان!');
+      selFood = null;
+      const pk = $('#foodPicker'); if (pk) pk.hidden = true;
+      renderNutrition();
+      const rw = $('#nutRingWrap'); if (rw) { rw.classList.remove('pulse'); void rw.offsetWidth; rw.classList.add('pulse'); }
+    });
+    const fpC = $('#fpCancel');
+    if (fpC) fpC.addEventListener('click', () => { selFood = null; const pk = $('#foodPicker'); if (pk) pk.hidden = true; renderFoodResults(); });
+    const wmM = $('#woMinMinus'), wmP = $('#woMinPlus');
+    if (wmM) wmM.addEventListener('click', () => { woSelMins = Math.max(5, woSelMins - 5); renderExercise(); });
+    if (wmP) wmP.addEventListener('click', () => { woSelMins = Math.min(300, woSelMins + 5); renderExercise(); });
+    const woS = $('#woSaveBtn');
+    if (woS) woS.addEventListener('click', () => {
+      const t = WO_TYPES.find(x => x.name === selWoType) || WO_TYPES[0];
+      S.workouts = S.workouts || [];
+      S.workouts.push({ id: Store.uid('wo'), name: selWoType, mins: woSelMins, kcal: Math.round(woSelMins * t.rate), date: Store.todayISO() });
+      Store.save();
+      toast(selWoType + ' ثبت شد؛ آفرین!');
+      renderExercise();
+    });
     // میانبرها
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { const awE = $('#authWrap'); if (awE && !awE.hidden) { return; } const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } const dwE = $('#demoWrap'); if (dwE && !dwE.hidden) { closeDemo(true); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
@@ -2259,29 +2419,212 @@
     if (tl) tl.innerHTML = blocks.map(b =>
       '<div class="dp-row' + (b.done ? ' done' : '') + '"><span class="dp-time">' + fmtMin(b.t) + '</span><span class="dp-ic">' + ICON(b.icon) + '</span><span style="flex:1">' + esc(b.label) + '</span></div>'
     ).join('');
+    const mealsT = (S.meals || []).filter(m => m.date === today).reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const cs = $('#dpCalSum'); if (cs) cs.textContent = Store.fn(mealsT) + ' کالری';
+    const woT = (S.workouts || []).filter(w2 => w2.date === today).reduce((s2, w2) => s2 + (+w2.mins || 0), 0);
+    const ws = $('#dpWoSum'); if (ws) ws.textContent = Store.fn(woT) + ' دقیقه';
+    const pendC = (S.calls || []).filter(c => c.date === today && !c.done).length;
+    const cs2 = $('#dpCallSum'); if (cs2) cs2.textContent = Store.fn(pendC);
+  }
+  /* ================= کالری و ورزش (بانک غذا + انیمیشن مقدار) ================= */
+  const FOODS = [
+    { id: 'rice', name: 'برنج پخته', kcal: 25, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'rice برنج' },
+    { id: 'ghormeh', name: 'قورمه‌سبزی', kcal: 175, unit: 'کفگیر', kind: 'bowl', aliases: 'ghormeh sabzi خورشت' },
+    { id: 'gheimeh', name: 'خورشت قیمه', kcal: 160, unit: 'کفگیر', kind: 'bowl', aliases: 'gheimeh خورشت' },
+    { id: 'fesenjan', name: 'خورشت فسنجان', kcal: 210, unit: 'کفگیر', kind: 'bowl', aliases: 'fesenjan خورشت' },
+    { id: 'joojeh', name: 'جوجه‌کباب', kcal: 220, unit: 'سیخ', kind: 'piece', aliases: 'joojeh kabab جوجه' },
+    { id: 'koobideh', name: 'کباب کوبیده', kcal: 300, unit: 'سیخ', kind: 'piece', aliases: 'koobideh کباب' },
+    { id: 'kababBarg', name: 'کباب برگ', kcal: 320, unit: 'سیخ', kind: 'piece', aliases: 'kabab برگ کباب' },
+    { id: 'friedChicken', name: 'مرغ سوخاری', kcal: 250, unit: 'عدد', kind: 'piece', aliases: 'fried chicken مرغ' },
+    { id: 'fries', name: 'سیب‌زمینی سرخ‌کرده', kcal: 310, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'fries potato سیب زمینی' },
+    { id: 'pizza', name: 'پیتزا', kcal: 270, unit: 'اسلایس', kind: 'slice', aliases: 'pizza' },
+    { id: 'burger', name: 'برگر', kcal: 550, unit: 'عدد', kind: 'piece', aliases: 'burger hamburger همبرگر' },
+    { id: 'chickenSand', name: 'ساندویچ مرغ', kcal: 450, unit: 'عدد', kind: 'piece', aliases: 'sandwich ساندویچ' },
+    { id: 'pasta', name: 'ماکارونی پخته', kcal: 160, unit: '۱۰۰ گرم', kind: 'bowl', aliases: 'pasta spaghetti ماکارونی اسپاگتی' },
+    { id: 'egg', name: 'تخم‌مرغ آب‌پز', kcal: 78, unit: 'عدد', kind: 'piece', aliases: 'egg تخم مرغ' },
+    { id: 'nimroo', name: 'نیمرو', kcal: 90, unit: 'عدد', kind: 'piece', aliases: 'fried egg نیمرو تخم مرغ' },
+    { id: 'sangak', name: 'نان سنگک', kcal: 75, unit: 'یک کف دست', kind: 'piece', aliases: 'sangak نان سنگک' },
+    { id: 'lavash', name: 'نان لواش', kcal: 180, unit: 'عدد', kind: 'piece', aliases: 'lavash نان لواش' },
+    { id: 'baguette', name: 'نان باگت', kcal: 140, unit: '۳۰ گرم', kind: 'piece', aliases: 'baguette نان باگت' },
+    { id: 'apple', name: 'سیب', kcal: 95, unit: 'عدد', kind: 'piece', aliases: 'apple سیب' },
+    { id: 'banana', name: 'موز', kcal: 105, unit: 'عدد', kind: 'piece', aliases: 'banana موز' },
+    { id: 'orange', name: 'پرتقال', kcal: 62, unit: 'عدد', kind: 'piece', aliases: 'orange پرتقال' },
+    { id: 'yogurt', name: 'ماست', kcal: 120, unit: 'لیوان', kind: 'cup', aliases: 'yogurt ماست' },
+    { id: 'milk', name: 'شیر', kcal: 150, unit: 'لیوان', kind: 'cup', aliases: 'milk شیر' },
+    { id: 'cheese', name: 'پنیر', kcal: 90, unit: '۳۰ گرم', kind: 'piece', aliases: 'cheese پنیر' },
+    { id: 'butter', name: 'کره', kcal: 35, unit: 'قاشق چای‌خوری', kind: 'spoon', aliases: 'butter کره' },
+    { id: 'honey', name: 'عسل', kcal: 64, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'honey عسل' },
+    { id: 'soda', name: 'نوشابه', kcal: 140, unit: 'لیوان', kind: 'cup', aliases: 'soda cola coke نوشابه کوکاکولا' },
+    { id: 'juice', name: 'آبمیوه', kcal: 110, unit: 'لیوان', kind: 'cup', aliases: 'juice آبمیوه' },
+    { id: 'cake', name: 'کیک و شیرینی', kcal: 250, unit: 'عدد', kind: 'piece', aliases: 'cake شیرینی کیک' },
+    { id: 'choc', name: 'شکلات', kcal: 45, unit: 'یک حبه', kind: 'piece', aliases: 'chocolate شکلات' },
+    { id: 'nuts', name: 'پسته و آجیل', kcal: 160, unit: 'یک مشت', kind: 'piece', aliases: 'nuts پسته آجیل' },
+    { id: 'soup', name: 'سوپ', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'soup سوپ' },
+    { id: 'ash', name: 'آش رشته', kcal: 280, unit: 'کاسه', kind: 'bowl', aliases: 'ash رشته آش' },
+    { id: 'adasi', name: 'عدسی', kcal: 230, unit: 'کاسه', kind: 'bowl', aliases: 'adasi عدسی' },
+    { id: 'halim', name: 'حلیم', kcal: 270, unit: 'کاسه', kind: 'bowl', aliases: 'halim حلیم' },
+    { id: 'mastKhiar', name: 'ماست و خیار', kcal: 120, unit: 'کاسه', kind: 'bowl', aliases: 'ماست خیار' },
+    { id: 'doogh', name: 'دوغ', kcal: 60, unit: 'لیوان', kind: 'cup', aliases: 'doogh دوغ' },
+    { id: 'boiledPotato', name: 'سیب‌زمینی آب‌پز', kcal: 110, unit: 'عدد', kind: 'piece', aliases: 'potato سیب زمینی' },
+    { id: 'olivieh', name: 'سالاد الویه', kcal: 90, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'الویه سالاد' },
+    { id: 'tea', name: 'چای بدون قند', kcal: 0, unit: 'لیوان', kind: 'cup', aliases: 'tea چای' },
+    { id: 'coffee', name: 'قهوه', kcal: 2, unit: 'فنجان', kind: 'cup', aliases: 'coffee قهوه' },
+    { id: 'grilledFish', name: 'ماهی کبابی', kcal: 180, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'fish ماهی' },
+    { id: 'falafel', name: 'فلافل', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'falafel فلافل' },
+    { id: 'kashk', name: 'کشک بادمجان', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'کشک بادمجان' },
+    { id: 'tuna', name: 'تن ماهی', kcal: 200, unit: 'نصف قوطی', kind: 'piece', aliases: 'tuna تن ماهی' },
+  ];
+  const FOOD_POPULAR = ['pizza', 'rice', 'ghormeh', 'burger', 'egg', 'sangak', 'apple', 'soda'];
+  const WO_TYPES = [
+    { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
+    { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
+    { name: 'طناب زدن', rate: 11 }, { name: 'فوتبال', rate: 9 },
+  ];
+  let foodQuery = '', selFood = null, selQty = 1, selMeal = 'lunch';
+  let selWoType = 'پیاده‌روی', woSelMins = 20;
+  let fpAnim = null;
+  function foodById(id) { return FOODS.find(f => f.id === id); }
+  function animateNum(el, to) {
+    if (!el) return;
+    if (fpAnim) clearInterval(fpAnim);
+    const t0 = Date.now();
+    fpAnim = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / 300);
+      el.textContent = Store.fn(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p >= 1) clearInterval(fpAnim);
+    }, 30);
+  }
+  function unitSvg(kind, i) {
+    const st = 'style="--i:' + i + '"';
+    if (kind === 'slice') return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 44"><path d="M6 9 L34 9 L20 39 Z" fill="#f7c948" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><path d="M6 9 Q20 3 34 9 L31 13 Q20 8 9 13 Z" fill="#b45309"/><circle cx="17" cy="17" r="2.4" fill="#dc2626"/><circle cx="23" cy="22" r="2.4" fill="#dc2626"/><circle cx="19" cy="28" r="2.2" fill="#16a34a"/></svg>';
+    if (kind === 'spoon') return '<svg class="food-unit" ' + st + ' viewBox="0 0 24 44"><ellipse cx="12" cy="10" rx="7" ry="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.6"/><ellipse cx="12" cy="10" rx="4.4" ry="5.2" fill="#f59e0b"/><rect x="10.6" y="16" width="2.8" height="25" rx="1.4" fill="#9ca3af"/></svg>';
+    if (kind === 'cup') return '<svg class="food-unit" ' + st + ' viewBox="0 0 32 44"><path d="M7 8 h18 l-2 29 a3 3 0 0 1-3 3 h-8 a3 3 0 0 1-3-3 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 16 h14.8" stroke="#e0f2fe" stroke-width="3"/></svg>';
+    if (kind === 'bowl') return '<svg class="food-unit" ' + st + ' viewBox="0 0 44 36"><path d="M4 12 h36 a18 14 0 0 1-36 0Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><path d="M5 12 q17 -6 34 0" fill="#92400e"/><path d="M14 6 q2 -3 0 -5 M22 5 q2 -3 0 -5 M30 6 q2 -3 0 -5" stroke="#9ca3af" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+    return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="15" cy="16" r="3" fill="#fff7ed" opacity=".75"/></svg>';
+  }
+  function renderFoodResults() {
+    const box = $('#foodResults'); if (!box) return;
+    const q = foodQuery.trim().toLowerCase();
+    const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => (f.name + ' ' + (f.aliases || '')).toLowerCase().includes(q));
+    box.innerHTML = list.length ? list.map(f =>
+      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '"><b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
+    ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
+    const qc = $('#foodQuick');
+    if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
+  }
+  function selectFood(id) {
+    const f = foodById(id); if (!f) return;
+    selFood = f; selQty = 1;
+    const hr = new Date().getHours();
+    selMeal = hr < 10 ? 'breakfast' : hr < 15 ? 'lunch' : hr < 20 ? 'dinner' : 'snack';
+    const pk = $('#foodPicker'); if (pk) pk.hidden = false;
+    updatePicker();
+    renderFoodResults();
+  }
+  function updatePicker() {
+    const pk = $('#foodPicker'); if (!pk || !selFood) return;
+    $('#fpName').textContent = selFood.name;
+    $('#fpUnitKcal').textContent = Store.fn(selFood.kcal) + ' کالری / ' + selFood.unit;
+    const qi = $('#fpQty'); if (qi) qi.value = selQty;
+    const unitLbl = /^\d/.test(selFood.unit) ? 'واحد (' + selFood.unit + ')' : selFood.unit;
+    $('#fpQ').textContent = 'چند ' + unitLbl + ' خوردی؟';
+    const show = Math.min(selQty, 10);
+    let vis = '';
+    for (let i = 0; i < show; i++) vis += unitSvg(selFood.kind, i);
+    if (selQty > 10) vis += '<span class="food-more">+' + Store.faDigits(String(selQty - 10)) + '</span>';
+    const fv = $('#foodVisual'); if (fv) fv.innerHTML = vis;
+    animateNum($('#fpTotal'), selFood.kcal * selQty);
+    $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
+  }
+  function renderNutrition() {
+    const today = Store.todayISO();
+    const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
     const meals = (S.meals || []).filter(m => m.date === today);
-    const totalCal = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const total = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
     const goal = +S.settings.calGoal || 2000;
-    const pct = Math.min(100, Math.round(totalCal / goal * 100));
-    const fill = $('#calBarFill'); if (fill) fill.style.width = pct + '%';
-    const ci = $('#calInfo'); if (ci) ci.textContent = Store.fn(totalCal) + ' از ' + Store.fn(goal) + ' کالری (' + Store.fn(pct) + '٪)' + (totalCal > goal ? ' — از هدف روزانه رد شدی' : '');
-    const ml = $('#mealList');
-    if (ml) ml.innerHTML = meals.length ? meals.map(m =>
-      '<div class="dp-row"><span style="flex:1">' + esc(m.name) + '</span><b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('') : '<p class="muted small">هنوز غذایی ثبت نشده؛ اولین وعده‌ات را اضافه کن.</p>';
-    const wos = (S.workouts || []).filter(w => w.date === today);
-    const totalMin = wos.reduce((s2, w) => s2 + (+w.mins || 0), 0);
-    const wi = $('#woInfo');
-    if (wi) wi.textContent = wos.length ? 'امروز ' + Store.fn(totalMin) + ' دقیقه حرکت کردی — آفرین!' : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
-    const wl = $('#woList');
-    if (wl) wl.innerHTML = wos.map(w =>
-      '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w.name) + '</span><b>' + Store.fn(w.mins) + ' دقیقه</b><button class="icon-btn" data-wo-del="' + w.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('');
-    const calls = (S.calls || []).filter(c => c.date === today).sort((a, b) => minOf(a.time) - minOf(b.time));
-    const cl = $('#callList');
-    if (cl) cl.innerHTML = calls.length ? calls.map(c =>
-      '<div class="dp-row' + (c.done ? ' done' : '') + '"><input type="checkbox" data-call-toggle="' + c.id + '"' + (c.done ? ' checked' : '') + ' aria-label="تماس انجام شد"><span class="dp-time">' + (c.time ? Store.fmtTime(c.time) : '—') + '</span><span class="dp-ic">' + ICON('i-phone') + '</span><span style="flex:1">' + esc(c.name) + (c.urgent ? ' <span class="mock-chip red sm" style="position:static">فوری</span>' : '') + '</span><button class="icon-btn" data-call-del="' + c.id + '" aria-label="حذف تماس"><svg><use href="#i-trash"/></svg></button></div>'
-    ).join('') : '<p class="muted small">تماسی برای امروز نداری؛ تماس اول را اضافه کن.</p>';
+    const remain = goal - total;
+    const pct = Math.min(100, Math.round(total / goal * 100));
+    const remEl = $('#nutRemain');
+    animateNum(remEl, Math.abs(remain));
+    const lbl = $('#nutRemainLbl'); if (lbl) lbl.textContent = remain >= 0 ? 'کالری باقی‌مانده' : 'کالری اضافه مصرف شد';
+    const fg = $('#nutRingFg');
+    if (fg) { fg.style.strokeDashoffset = (326.7 * (1 - Math.min(1, total / goal))).toFixed(1); fg.style.stroke = remain < 0 ? 'var(--red)' : 'var(--green)'; }
+    const gt = $('#nutGoalText');
+    if (gt) gt.textContent = Store.fn(total) + ' از ' + Store.fn(goal) + ' کالری مصرف شده (' + Store.fn(pct) + '٪)';
+    renderFoodResults();
+    if (selFood) updatePicker();
+    const MEALS = [['breakfast', 'صبحانه'], ['lunch', 'ناهار'], ['dinner', 'شام'], ['snack', 'میان‌وعده']];
+    let dh = '';
+    MEALS.forEach(([key, label]) => {
+      const rows = meals.filter(m => (m.meal || 'lunch') === key);
+      if (!rows.length) return;
+      const sub = rows.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+      dh += '<div class="muted small" style="margin:10px 0 5px;font-weight:800">' + label + ' · ' + Store.fn(sub) + ' کالری</div>';
+      dh += rows.map(m => '<div class="dp-row"><span class="dp-ic">' + ICON('i-bowl') + '</span><span style="flex:1">' + esc(m.name) + (m.qty ? ' <span class="muted small">(' + Store.fn(m.qty) + ' ' + esc(m.unit || '') + ')</span>' : '') + '</span><b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>').join('');
+    });
+    const dy = $('#nutDiary');
+    if (dy) dy.innerHTML = dh || '<p class="muted small">هنوز چیزی ثبت نشده؛ یک غذا انتخاب کن و مقدارش را مشخص کن.</p>';
+    renderExercise();
+  }
+  function woStreak() {
+    const days = new Set((S.workouts || []).map(w2 => w2.date));
+    let cur = Store.todayISO();
+    if (!days.has(cur)) cur = Store.addDaysISO(cur, -1);
+    let n = 0, guard = 0;
+    while (days.has(cur) && guard++ < 365) { n++; cur = Store.addDaysISO(cur, -1); }
+    return n;
+  }
+  function renderExercise() {
+    const today = Store.todayISO();
+    const wos = (S.workouts || []).filter(w2 => w2.date === today);
+    const totMin = wos.reduce((s2, w2) => s2 + (+w2.mins || 0), 0);
+    const totKcal = wos.reduce((s2, w2) => s2 + (+w2.kcal || Math.round((+w2.mins || 0) * 4)), 0);
+    const wt = $('#woTotalText');
+    if (wt) wt.textContent = wos.length ? ('امروز ' + Store.fn(totMin) + ' دقیقه ورزش کردی و حدود ' + Store.fn(totKcal) + ' کالری سوزوندی.') : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
+    const chip = $('#woStreakChip');
+    const st = woStreak();
+    if (chip) {
+      if (st >= 2) { chip.hidden = false; chip.innerHTML = '<svg style="width:12px;height:12px;vertical-align:-1px"><use href="#i-flame"/></svg> زنجیره ' + Store.fn(st) + ' روزه'; }
+      else chip.hidden = true;
+    }
+    const wb = $('#woWeekBars');
+    if (wb) {
+      const dayMins = {};
+      (S.workouts || []).forEach(w2 => { dayMins[w2.date] = (dayMins[w2.date] || 0) + (+w2.mins || 0); });
+      const maxM = Math.max(30, ...Object.values(dayMins));
+      let bh = '';
+      for (let i = 6; i >= 0; i--) {
+        const iso = Store.addDaysISO(today, -i);
+        const mins = dayMins[iso] || 0;
+        const h = mins ? Math.max(14, Math.round(mins / maxM * 100)) : 5;
+        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFa(Store.parseISO(iso)).slice(0, 2) + '</small></div>';
+      }
+      wb.innerHTML = bh;
+    }
+    const tc = $('#woTypeChips');
+    if (tc) tc.innerHTML = WO_TYPES.map(t => '<button type="button" data-wo-type="' + esc(t.name) + '" class="' + (t.name === selWoType ? 'on' : '') + '">' + esc(t.name) + '</button>').join('');
+    const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
+    const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
+    const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
+    const wl = $('#woTodayList');
+    if (wl) wl.innerHTML = wos.length ? wos.map(w2 => '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w2.name) + '</span><b>' + Store.fn(w2.mins) + ' دقیقه · ' + Store.fn(w2.kcal || Math.round(w2.mins * 4)) + ' کالری</b><button class="icon-btn" data-wo-del="' + w2.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>').join('') : '<p class="muted small">تمرینی برای امروز ثبت نشده است.</p>';
+  }
+  function renderCallsPage() {
+    const today = Store.todayISO();
+    const calls = (S.calls || []).filter(c => c.date === today);
+    const pend = calls.filter(c => !c.done);
+    const urg = pend.filter(c => c.urgent);
+    const sum = $('#callsSummary');
+    if (sum) sum.textContent = calls.length ? ('امروز ' + Store.fn(calls.length) + ' تماس ثبت شده؛ ' + Store.fn(urg.length) + ' تماس فوری انجام‌نشده باقی مانده.') : 'برای امروز تماسی ثبت نشده؛ تماس اول را اضافه کن.';
+    const row = c => '<div class="dp-row' + (c.done ? ' done' : '') + '"><input type="checkbox" data-call-toggle="' + c.id + '"' + (c.done ? ' checked' : '') + ' aria-label="تماس انجام شد"><span class="dp-time">' + (c.time ? Store.fmtTime(c.time) : '—') + '</span><span class="dp-ic">' + ICON('i-phone') + '</span><span style="flex:1">' + esc(c.name) + (c.urgent ? ' <span class="mock-chip red sm" style="position:static">فوری</span>' : '') + '</span><button class="icon-btn" data-call-del="' + c.id + '" aria-label="حذف تماس"><svg><use href="#i-trash"/></svg></button></div>';
+    const byTime = (a, b) => minOf(a.time) - minOf(b.time);
+    const groups = [];
+    const g1 = pend.filter(c => c.urgent).sort(byTime), g2 = pend.filter(c => !c.urgent).sort(byTime), g3 = calls.filter(c => c.done).sort(byTime);
+    if (g1.length) groups.push('<div class="muted small" style="margin:8px 0 6px;font-weight:800;color:var(--red)">تماس‌های فوری</div>' + g1.map(row).join(''));
+    if (g2.length) groups.push('<div class="muted small" style="margin:10px 0 6px;font-weight:800">بقیه تماس‌های امروز</div>' + g2.map(row).join(''));
+    if (g3.length) groups.push('<div class="muted small" style="margin:10px 0 6px;font-weight:800">انجام‌شده‌ها</div>' + g3.map(row).join(''));
+    const box = $('#callListFull');
+    if (box) box.innerHTML = groups.join('') || '<p class="muted small">تماسی برای امروز نداری.</p>';
   }
   function extractEmailTasks(em) {
     const lines = em.body.split(/\n+/).map(s => s.trim().replace(/^[-•*>\s]+/, '')).filter(s => s.length > 1);

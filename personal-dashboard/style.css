@@ -626,3 +626,50 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 .dp-ic svg{width:16px;height:16px}
 .email-subj{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #calBarFill{background:linear-gradient(90deg,var(--acc),var(--green));transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+/* ===== کد تأیید و پیش‌نمایش پیام ===== */
+.vc-input{font-size:24px!important;letter-spacing:8px;text-align:center;font-weight:800;padding:10px!important}
+.code-preview{display:grid;gap:9px;margin-top:12px;text-align:right}
+.cp-mail,.cp-sms{border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:var(--input-bg);font-size:13px;line-height:1.8;animation:cpIn .5s cubic-bezier(.22,1,.36,1) both}
+.cp-sms{background:rgba(52,211,153,.08)}
+.cp-from{display:block;font-weight:800;font-size:12.5px;margin-bottom:2px}
+.cp-code{font-size:19px;letter-spacing:3px;color:var(--acc)}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== حلقه کالری و انتخاب غذا ===== */
+.nut-ringwrap{position:relative;width:150px;height:150px;margin:8px auto 2px}
+.nut-ring{width:150px;height:150px;transform:rotate(-90deg)}
+.nut-ring .bgc{fill:none;stroke:var(--line);stroke-width:11}
+.nut-ring .fgc{fill:none;stroke:var(--green);stroke-width:11;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1),stroke .4s}
+.nut-ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.nut-ringc b{font-size:27px;line-height:1.1}
+.nut-ringc small{color:var(--muted);font-size:11px}
+.nut-ringwrap.pulse{animation:nutPulse .6s cubic-bezier(.22,1,.36,1)}
+@keyframes nutPulse{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:6px}
+.food-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--input-bg);color:var(--text);cursor:pointer;font-family:inherit;text-align:right;transition:transform .15s,border-color .15s}
+.food-btn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.food-btn b{font-size:13.5px}
+.food-btn span{font-size:11.5px;color:var(--muted)}
+.food-btn.sel{border-color:var(--acc);background:rgba(59,130,246,.13)}
+.food-picker{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--hover-bg);animation:cpIn .35s cubic-bezier(.22,1,.36,1) both}
+.fp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fp-head b{font-size:16px}
+.food-visual{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:56px;padding:12px 4px 4px}
+.food-visual svg{width:38px;height:42px;flex:none}
+.food-unit{animation:foodPop .45s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes foodPop{from{opacity:0;transform:scale(.3) translateY(8px)}to{opacity:1;transform:none}}
+.food-more{align-self:center;font-weight:800;color:var(--acc);font-size:13px}
+.fp-q{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.stepper .icon-btn{width:38px;height:38px;font-size:19px;font-weight:800;border:1px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--text);cursor:pointer}
+.stepper input{width:74px;text-align:center;font-size:16px;font-weight:800}
+.fp-total{font-size:15px}
+.fp-total b{color:var(--green);font-size:17px}
+.meal-chips{margin:12px 0}
+.wo-minval{font-size:17px;min-width:76px;text-align:center}
+.wo-week{display:flex;gap:6px;align-items:flex-end;height:64px;margin:8px 0 14px}
+.wo-week .wk{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.wo-week .wk i{display:block;width:100%;max-width:30px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--green),var(--acc));transition:height .7s cubic-bezier(.22,1,.36,1)}
+.wo-week .wk small{font-size:10px;color:var(--muted)}
+.wo-week .wk.today i{outline:2px solid var(--green-t)}
