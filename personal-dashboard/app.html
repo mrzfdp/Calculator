@@ -7306,16 +7306,16 @@ img{max-width:100%}
 
   /* ================= مکمل‌های ورزشی ================= */
   const SUPPLEMENTS = [
-    { id: 'whey', name: 'پروتئین وی', img: 'img/sup-whey.jpg', desc: 'زودجذب‌ترین پروتئین؛ بهترین انتخاب بعد تمرین برای ریکاوری و ساخت عضله', dose: '۱ پیمانه بعد تمرین', protein: 24, when: 'بعد تمرین' },
-    { id: 'creatine', name: 'کراتین مونوهیدرات', img: 'img/sup-creatine.jpg', desc: 'پرمطالعه‌ترین مکمل برای قدرت و حجم عضله؛ در روزهای استراحت هم مصرف می‌شود', dose: '۵ گرم هر روز', protein: 0, when: 'بعد تمرین' },
-    { id: 'bcaa', name: 'بی‌سی‌ای‌ای (BCAA)', img: 'img/sup-bcaa.jpg', desc: 'سه اسیدآمینه شاخه‌دار برای کمترکردن خستگی و حفظ عضله در تمرین‌های طولانی', dose: '۲ کپسول قبل یا حین تمرین', protein: 0, when: 'قبل تمرین' },
-    { id: 'casein', name: 'کازئین شبانه', img: 'img/sup-casein.jpg', desc: 'پروتئین آهسته‌جذب؛ قبل خواب مصرف می‌شود تا موقع خواب عضله تغذیه شود', dose: '۱ پیمانه قبل خواب', protein: 24, when: 'شب' },
-    { id: 'gainer', name: 'گینر (جرم‌گیر)', img: 'img/sup-gainer.jpg', desc: 'کالری و پروتئین بالا برای وزن‌گیری؛ مناسب روزهای سنگین تمرین و اشتهای کم', dose: '۱ تا ۲ پیمانه', protein: 30, when: 'بعد تمرین' },
-    { id: 'omega3', name: 'امگا ۳ (روغن ماهی)', img: 'img/sup-omega3.jpg', desc: 'برای سلامت قلب و مفاصل و کمترشدن التهاب بعد تمرین‌های سنگین', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
+    { id: 'whey', name: 'پروتئین وی', img: 'img/sup-whey.jpg', desc: 'زودجذب‌ترین پروتئین؛ بهترین انتخاب بعد تمرین برای ریکاوری و ساخت عضله', dose: '۱ پیمانه بعد تمرین', protein: 24, kcal: 120, equiv: 80, when: 'بعد تمرین' },
+    { id: 'creatine', name: 'کراتین مونوهیدرات', img: 'img/sup-creatine.jpg', desc: 'پرمطالعه‌ترین مکمل برای قدرت و حجم عضله؛ در روزهای استراحت هم مصرف می‌شود', dose: '۵ گرم هر روز', protein: 0, kcal: 0, extra: 'بدون کالری', when: 'بعد تمرین' },
+    { id: 'bcaa', name: 'بی‌سی‌ای‌ای (BCAA)', img: 'img/sup-bcaa.jpg', desc: 'سه اسیدآمینه شاخه‌دار برای کمترکردن خستگی و حفظ عضله در تمرین‌های طولانی', dose: '۲ کپسول قبل یا حین تمرین', protein: 0, kcal: 10, extra: 'نسبت ۲:۱:۱', when: 'قبل تمرین' },
+    { id: 'casein', name: 'کازئین شبانه', img: 'img/sup-casein.jpg', desc: 'پروتئین آهسته‌جذب؛ قبل خواب مصرف می‌شود تا موقع خواب عضله تغذیه شود', dose: '۱ پیمانه قبل خواب', protein: 24, kcal: 110, equiv: 80, when: 'شب' },
+    { id: 'gainer', name: 'گینر (جرم‌گیر)', img: 'img/sup-gainer.jpg', desc: 'کالری و پروتئین بالا برای وزن‌گیری؛ مناسب روزهای سنگین تمرین و اشتهای کم', dose: '۱ تا ۲ پیمانه', protein: 30, kcal: 350, equiv: 100, when: 'بعد تمرین' },
+    { id: 'omega3', name: 'امگا ۳ (روغن ماهی)', img: 'img/sup-omega3.jpg', desc: 'برای سلامت قلب و مفاصل و کمترشدن التهاب بعد تمرین‌های سنگین', dose: '۱ کپسول همراه غذا', protein: 0, kcal: 10, extra: 'EPA + DHA', when: 'همراه غذا' },
     { id: 'multivit', name: 'مولتی‌ویتامین ورزشی', img: 'img/sup-multivit.jpg', desc: 'ریزمغذی‌های روزانه برای انرژی پایدار و جبران کمبودهای رژیم غذایی', dose: '۱ قرص صبحانه', protein: 0, when: 'صبح' },
-    { id: 'vitamind', name: 'ویتامین D3', img: 'img/sup-vitamind.jpg', desc: 'برای استحکام استخوان و عملکرد عضله، مخصوصاً اگر آفتاب زیادی نمی‌گیری', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
-    { id: 'glutamine', name: 'گلوتامین', img: 'img/sup-glutamine.jpg', desc: 'کمک به ریکاوری و تقویت سیستم ایمنی در دوره‌های تمرین سنگین', dose: '۵ گرم قبل خواب', protein: 0, when: 'شب' },
-    { id: 'preworkout', name: 'پری‌ورک‌آوت', img: 'img/sup-preworkout.jpg', desc: 'انرژی و تمرکز قبل تمرین؛ فقط روزهای تمرین و نه نزدیک ساعت خواب', dose: '۱ پیمانه، ۳۰ دقیقه قبل تمرین', protein: 0, when: 'قبل تمرین' },
+    { id: 'vitamind', name: 'ویتامین D3', img: 'img/sup-vitamind.jpg', desc: 'برای استحکام استخوان و عملکرد عضله، مخصوصاً اگر آفتاب زیادی نمی‌گیری', dose: '۱ کپسول همراه غذا', protein: 0, kcal: 0, extra: '۱۰۰۰ IU', when: 'همراه غذا' },
+    { id: 'glutamine', name: 'گلوتامین', img: 'img/sup-glutamine.jpg', desc: 'کمک به ریکاوری و تقویت سیستم ایمنی در دوره‌های تمرین سنگین', dose: '۵ گرم قبل خواب', protein: 0, kcal: 20, when: 'شب' },
+    { id: 'preworkout', name: 'پری‌ورک‌آوت', img: 'img/sup-preworkout.jpg', desc: 'انرژی و تمرکز قبل تمرین؛ فقط روزهای تمرین و نه نزدیک ساعت خواب', dose: '۱ پیمانه، ۳۰ دقیقه قبل تمرین', protein: 0, kcal: 20, extra: '۲۰۰mg کافئین', when: 'قبل تمرین' },
   ];
   const SUP_WHEN_ORDER = ['صبح', 'قبل تمرین', 'بعد تمرین', 'همراه غذا', 'شب'];
   function supTakenOn(iso) { return (S.suppLog && S.suppLog[iso]) || {}; }
@@ -7330,7 +7330,7 @@ img{max-width:100%}
         '<div class="sup-img"><img src="' + s.img + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
         '<div class="sup-body"><b>' + esc(s.name) + '</b>' +
         '<p class="muted small">' + esc(s.desc) + '</p>' +
-        '<div class="chip-row sup-chips" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '</div>' +
+        '<div class="chip-row sup-chips" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + (s.kcal ? '<span class="chip">' + Store.fn(s.kcal) + ' کالری</span>' : '') + (s.equiv ? '<span class="chip">≈ ' + Store.fn(s.equiv) + ' گرم سینه مرغ</span>' : '') + (s.extra ? '<span class="chip">' + esc(s.extra) + '</span>' : '') + '</div>' +
         '<button type="button" class="ghost-btn small sup-toggle' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '">' + (on ? 'امروز خوردی ✓' : 'امروز می‌خورم') + '</button></div></div>';
     }).join('');
     let lh = '';
