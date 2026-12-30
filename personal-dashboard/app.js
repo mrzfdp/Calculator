@@ -4050,8 +4050,8 @@
   /* ---------- C21: الهام از Me+ — آب روزانه، تقویم خلق و عادت، تنفس عمیق ---------- */
   let hcOff = 0, mcOff = 0;
   const MOOD_EMOJI = { 'عالی': '😄', 'خوب': '🙂', 'معمولی': '😐', 'سخت': '😣', 'بد': '😞' };
-  function calMonthBase(off) { const b = new Date(); b.setDate(1); b.setMonth(b.getMonth() + off); return { y: b.getFullYear(), m: b.getMonth(), base: b }; }
-  function isoOfYMD(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+  function jalaliMonthOf(off) { const p = Store.jalaliParts(new Date()); const tot = p.jy * 12 + (p.jm - 1) + off; const jy = Math.floor(tot / 12), jm = tot % 12 + 1; return { jy, jm, first: Store.gregorianFromJalali(jy, jm, 1) }; }
+  function calCells(jy, jm) { const cells = Store.jalaliMonthGrid(jy, jm); let last = cells.length - 1; while (last > 0 && !cells[last].inMonth) last--; return cells.slice(0, last + 1); }
   function bindCalNav(prevId, nextId, fn) {
     const pv = document.getElementById(prevId), nx = document.getElementById(nextId);
     if (pv && !pv.dataset.bound) { pv.dataset.bound = '1'; pv.addEventListener('click', () => fn(-1)); }
@@ -4060,22 +4060,19 @@
   function renderHabitCal() {
     const box = document.getElementById('habitCal'); if (!box) return;
     bindCalNav('habitCalPrev', 'habitCalNext', d => { hcOff += d; renderHabits(); });
-    const cm = calMonthBase(hcOff);
-    const tEl = $('#habitCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
+    const cm = jalaliMonthOf(hcOff);
+    const tEl = $('#habitCalTitle'); if (tEl) tEl.textContent = Store.faMonthNameOf(cm.first);
     const active = S.habits.filter(h => !h.archived);
     if (!active.length) { box.innerHTML = '<p class="muted small">هنوز عادتی نداری؛ با «عادت جدید» اولین را بساز تا تقویمش اینجا دیده شود.</p>'; return; }
-    const days = new Date(cm.y, cm.m + 1, 0).getDate();
-    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const cells = calCells(cm.jy, cm.jm);
     const todayIso = Store.todayISO();
     let html = '<div class="hcal-grid hcal-head"><span class="hcal-name">عادت</span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div>';
     active.forEach(h => {
       html += '<div class="hcal-grid"><span class="hcal-name"><i style="background:' + h.color + '"></i>' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '') + esc(h.name) + '</span>';
-      for (let i = 0; i < off; i++) html += '<span></span>';
-      for (let d = 1; d <= days; d++) {
-        const iso = isoOfYMD(cm.y, cm.m, d);
-        const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
-        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (iso === todayIso ? ' today' : '') + '" data-hcal="' + h.id + '|' + iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(iso) + '">' + Store.fn(d) + '</button>';
-      }
+      cells.forEach(c => {
+        const done = !!(S.habitLog[h.id] && S.habitLog[h.id][c.iso]);
+        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '">' + Store.fn(c.jd) + '</button>';
+      });
       html += '</div>';
     });
     box.innerHTML = html;
@@ -4086,34 +4083,35 @@
       Store.save(); renderHabits();
     }));
   }
+
   function renderMoodCal() {
     const box = document.getElementById('moodCal'); if (!box) return;
     bindCalNav('moodCalPrev', 'moodCalNext', d => { mcOff += d; renderReview(); });
-    const cm = calMonthBase(mcOff);
-    const tEl = $('#moodCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
-    const days = new Date(cm.y, cm.m + 1, 0).getDate();
-    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const cm = jalaliMonthOf(mcOff);
+    const tEl = $('#moodCalTitle'); if (tEl) tEl.textContent = Store.faMonthNameOf(cm.first);
+    const cells = calCells(cm.jy, cm.jm);
     const counts = {};
-    let html = '<div class="hcal-grid mood-grid"><span></span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="hcal-grid mood-grid">';
-    for (let i = 0; i < off; i++) html += '<span></span>';
-    for (let d = 1; d <= days; d++) {
-      const iso = isoOfYMD(cm.y, cm.m, d);
-      const mood = (S.journal[iso] || {}).mood || '';
-      if (mood) counts[mood] = (counts[mood] || 0) + 1;
+    let html = '<div class="hcal-grid mood-grid hcal-head"><span></span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="hcal-grid mood-grid">';
+    cells.forEach(c => {
+      const mood = (S.journal[c.iso] || {}).mood || '';
+      if (mood && c.inMonth) counts[mood] = (counts[mood] || 0) + 1;
       const em = MOOD_EMOJI[mood] || '';
-      html += '<button type="button" class="hcal-day mood-day' + (mood ? ' has' : '') + (iso === Store.todayISO() ? ' today' : '') + '" data-moodday="' + iso + '" title="' + Store.faDateShort(iso) + (mood ? ' — ' + esc(mood) : '') + '">' + (em || Store.fn(d)) + '</button>';
-    }
+      html += '<button type="button" class="hcal-day mood-day' + (mood ? ' has' : '') + (c.iso === Store.todayISO() ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-moodday="' + c.iso + '" title="' + Store.weekdayFa(Store.parseISO(c.iso)) + ' ' + Store.faDateShort(c.iso) + (mood ? ' — حس: ' + esc(mood) : '') + '"><span class="md-num">' + Store.fn(c.jd) + '</span>' + (em ? '<span class="md-em">' + em + '</span>' : '') + '</button>';
+    });
     html += '</div>';
     const stats = Object.keys(MOOD_EMOJI).filter(k => counts[k]).map(k => MOOD_EMOJI[k] + ' ' + esc(k) + ' ×' + Store.fn(counts[k])).join(' · ');
     html += '<p class="muted small" style="margin:8px 0 0">' + (stats || 'این ماه هنوز حسی ثبت نشده است — روی یک روز بزن و حسش را در ژورنال بنویس.') + '</p>';
     box.innerHTML = html;
     $$('#moodCal [data-moodday]').forEach(b => b.addEventListener('click', () => { const rd = $('#revDate'); if (rd) rd.value = b.dataset.moodday; renderReview(); }));
   }
+
   function renderWater() {
     const box = document.getElementById('waterBox'); if (!box) return;
     S.water = S.water || {};
     const iso = Store.todayISO();
     const n = Math.max(0, Math.min(12, +S.water[iso] || 0));
+    const stk = $('#waterSticker'); if (stk) { const src = 'img/water-' + (S.settings.gender === 'male' ? 'm' : 'f') + '.jpg'; if (stk.getAttribute('src') !== src) stk.setAttribute('src', src); }
+    box.classList.toggle('goal', n >= 8);
     const gl = $('#waterGlasses'); if (gl) gl.innerHTML = Array.from({ length: 8 }, (_, i) => '<span class="glass' + (i < n ? ' full' : '') + '">💧</span>').join('');
     const wc = $('#waterCount'); if (wc) wc.textContent = Store.fn(n);
     const wm = $('#waterMl'); if (wm) wm.textContent = Store.fn(n * 250) + ' میلی‌لیتر';
@@ -4125,6 +4123,7 @@
         const cur = Math.max(0, Math.min(12, +S.water[Store.todayISO()] || 0));
         S.water[Store.todayISO()] = Math.max(0, Math.min(12, cur + delta));
         Store.save(); renderWater();
+        if (delta > 0) { const st2 = $('#waterSticker'); if (st2) { st2.classList.remove('sip'); void st2.offsetWidth; st2.classList.add('sip'); } }
         if (delta > 0 && S.water[Store.todayISO()] === 8) toast('هدف آب امروز کامل شد 💧');
       });
     };
@@ -4135,11 +4134,11 @@
     const btn = document.getElementById('breathBtn'); if (!btn || btn.dataset.bound) return; btn.dataset.bound = '1';
     const circle = $('#breathCircle'), lbl = $('#breathLabel'), cnt = $('#breathCountLbl');
     const phases = [{ t: 'دم…', cls: 'in' }, { t: 'نگه دار…', cls: 'hold' }, { t: 'بازدم…', cls: 'out' }];
-    function upd() { if (lbl) lbl.textContent = phases[brPhase].t; if (circle) { circle.classList.remove('in', 'hold', 'out'); circle.classList.add(phases[brPhase].cls); } }
+    function upd() { if (lbl) lbl.textContent = phases[brPhase].t; if (circle) { circle.classList.remove('in', 'hold', 'out'); circle.classList.add('running', phases[brPhase].cls); } }
     function step() { brPhase = (brPhase + 1) % 3; if (brPhase === 0) { brCycles++; if (cnt) cnt.textContent = Store.fn(brCycles) + ' چرخه'; } upd(); }
     btn.addEventListener('click', () => {
       if (!brOn) { brOn = true; btn.textContent = 'توقف'; upd(); brTimer = setInterval(step, 4000); }
-      else { brOn = false; btn.textContent = 'شروع تنفس'; clearInterval(brTimer); if (circle) circle.classList.remove('in', 'hold', 'out'); if (lbl) lbl.textContent = 'آفرین!'; }
+      else { brOn = false; btn.textContent = 'شروع تنفس'; clearInterval(brTimer); if (circle) circle.classList.remove('in', 'hold', 'out', 'running'); if (lbl) lbl.textContent = 'آفرین!'; }
     });
   }
 

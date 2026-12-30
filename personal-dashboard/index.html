@@ -400,10 +400,13 @@
             </div>
             <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
             <div class="water-box" id="waterBox">
+              <div class="water-sticker"><img id="waterSticker" src="img/water-f.jpg" alt="نوشیدن آب" loading="lazy" onerror="this.style.display='none'"></div>
+              <div class="water-main">
               <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
               <div class="water-glasses" id="waterGlasses"></div>
               <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
               <div class="water-bar"><i id="waterBarFill"></i></div>
+              </div>
             </div>
             <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>

@@ -1160,6 +1160,67 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-stage[data-sport="climbing"] .wo-char{animation-name:woWalkBob}
 .wo-stage[data-sport="rowing"] .wo-char{animation-name:woBikeRock}
 .wo-stage[data-sport="skating"] .wo-char{animation-name:woSwimWave}
+
+
+/* ===== C22-MEFIX: استایل کامل بخش‌های Me+ (در C21 ذخیره نشده بود) + استیکر آب + انیمیشن تنفس ===== */
+.quote-card{display:flex;gap:12px;align-items:flex-start;border-inline-start:4px solid var(--acc);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--glass)}
+.quote-card .quote-emoji{font-size:26px;line-height:1.2;flex:none}
+.quote-card p{font-size:17px;font-weight:700;line-height:1.8;margin:0;animation:fadeUp .5s both}
+.habit-emoji{font-size:24px;line-height:1}
+.habit-emoji-sm{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;font-size:13px;margin-inline-end:5px;color:#fff;vertical-align:-6px;flex:none}
+.icon-pick{display:flex;flex-wrap:wrap;gap:8px}
+.icon-pick-btn{width:46px;height:46px;font-size:23px;border-radius:13px;border:1px solid var(--line);background:var(--glass);cursor:pointer;transition:transform .15s,border-color .15s,background .15s;padding:0}
+.icon-pick-btn:hover{transform:translateY(-2px) scale(1.06)}
+.icon-pick-btn.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);transform:scale(1.1);box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.hcal-grid{display:grid;grid-template-columns:minmax(96px,1.4fr) repeat(7,1fr);gap:4px;align-items:center;margin-bottom:6px}
+.hcal-head{color:var(--muted);font-size:11px;font-weight:700;text-align:center}
+.hcal-name{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;min-width:0}
+.hcal-name i{width:9px;height:9px;border-radius:3px;flex:none}
+.hcal-day{aspect-ratio:1;min-height:30px;border-radius:10px;border:1px solid var(--line-soft);background:var(--glass);font-size:12px;color:var(--text);cursor:pointer;transition:transform .12s,background .2s;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
+.hcal-day:hover{transform:scale(1.08)}
+.hcal-day.done{background:var(--hc,var(--acc));border-color:var(--hc,var(--acc));color:#fff;font-weight:800}
+.hcal-day.today{outline:2px solid var(--acc);outline-offset:-1px;font-weight:800}
+.hcal-day.dim{opacity:.3}
+.mood-day{flex-direction:column;gap:0;line-height:1.15;min-height:42px}
+.mood-day .md-num{font-size:11px;font-weight:700}
+.mood-day .md-em{font-size:15px}
+.mood-day.has{background:color-mix(in srgb,var(--acc) 13%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.water-box{display:flex;gap:14px;align-items:center;border:1px solid var(--line-soft);border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,#38bdf8 10%,transparent),transparent 65%),var(--glass)}
+.water-sticker{flex:none;width:104px}
+.water-sticker img{width:104px;height:104px;object-fit:cover;border-radius:16px;border:2px solid color-mix(in srgb,#38bdf8 45%,transparent);animation:waterFloat 3.2s ease-in-out infinite;display:block}
+.water-sticker img.sip{animation:waterSip .55s ease}
+.water-box.goal .water-sticker img{animation:waterCheer 1s ease infinite}
+.water-main{flex:1;min-width:0}
+.water-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.water-emoji{font-size:20px;animation:waterDrop 2.4s ease-in-out infinite;display:inline-block}
+.water-glasses{display:flex;gap:5px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+.glass{font-size:21px;opacity:.22;filter:grayscale(1);transition:all .3s;display:inline-block;line-height:1.2}
+.glass.full{opacity:1;filter:none;transform:scale(1.18);animation:glassPop .45s ease}
+.water-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;flex-wrap:wrap}
+.water-btn{width:40px;height:40px;font-size:20px;font-weight:800;border-radius:50%;border:1px solid color-mix(in srgb,#38bdf8 50%,transparent);background:color-mix(in srgb,#38bdf8 15%,transparent);color:var(--text);cursor:pointer;transition:transform .12s;padding:0;font-family:inherit}
+.water-btn:active{transform:scale(.9)}
+.water-count{text-align:center;line-height:1.15}
+.water-count b{font-size:22px;color:#38bdf8}
+.water-count small{display:block;font-size:10.5px;color:var(--muted)}
+.water-bar{height:9px;border-radius:99px;background:color-mix(in srgb,#38bdf8 15%,transparent);overflow:hidden;margin-top:6px}
+.water-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#38bdf8,#7dd3fc);transition:width .6s cubic-bezier(.22,1,.36,1)}
+@keyframes waterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes waterSip{0%{transform:scale(1)}35%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes waterCheer{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-2deg)}75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes waterDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.12)}}
+@keyframes glassPop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1.18)}}
+.breath-wrap{position:relative;display:grid;place-items:center;height:236px;margin:6px 0 2px}
+.breath-circle{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 55%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#000));box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 16%,transparent),0 18px 44px color-mix(in srgb,var(--acc) 40%,transparent);transition:transform 4s cubic-bezier(.45,0,.25,1),box-shadow 4s ease}
+.breath-circle span{color:#fff;font-weight:800;font-size:17px;text-shadow:0 1px 8px rgba(0,0,0,.35);pointer-events:none}
+.breath-circle.in,.breath-circle.hold{transform:scale(1.38)}
+.breath-circle.hold{animation:breathHold 4s ease-in-out infinite}
+.breath-circle.out{transform:scale(1)}
+.breath-circle::before,.breath-circle::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);opacity:0;pointer-events:none}
+.breath-circle.running::before{animation:breathRipple 4s ease-out infinite}
+.breath-circle.running::after{animation:breathRipple 4s ease-out 2s infinite}
+@keyframes breathHold{0%,100%{transform:scale(1.38)}50%{transform:scale(1.44)}}
+@keyframes breathRipple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+@media (max-width:560px){.water-sticker,.water-sticker img{width:78px;height:78px}.hcal-grid{grid-template-columns:minmax(74px,1.2fr) repeat(7,1fr)}}
 </style>
 </head>
 <body>
@@ -1553,10 +1614,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
             </div>
             <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
             <div class="water-box" id="waterBox">
+              <div class="water-sticker"><img id="waterSticker" src="img/water-f.jpg" alt="نوشیدن آب" loading="lazy" onerror="this.style.display='none'"></div>
+              <div class="water-main">
               <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
               <div class="water-glasses" id="waterGlasses"></div>
               <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
               <div class="water-bar"><i id="waterBarFill"></i></div>
+              </div>
             </div>
             <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
@@ -6397,8 +6461,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   /* ---------- C21: الهام از Me+ — آب روزانه، تقویم خلق و عادت، تنفس عمیق ---------- */
   let hcOff = 0, mcOff = 0;
   const MOOD_EMOJI = { 'عالی': '😄', 'خوب': '🙂', 'معمولی': '😐', 'سخت': '😣', 'بد': '😞' };
-  function calMonthBase(off) { const b = new Date(); b.setDate(1); b.setMonth(b.getMonth() + off); return { y: b.getFullYear(), m: b.getMonth(), base: b }; }
-  function isoOfYMD(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+  function jalaliMonthOf(off) { const p = Store.jalaliParts(new Date()); const tot = p.jy * 12 + (p.jm - 1) + off; const jy = Math.floor(tot / 12), jm = tot % 12 + 1; return { jy, jm, first: Store.gregorianFromJalali(jy, jm, 1) }; }
+  function calCells(jy, jm) { const cells = Store.jalaliMonthGrid(jy, jm); let last = cells.length - 1; while (last > 0 && !cells[last].inMonth) last--; return cells.slice(0, last + 1); }
   function bindCalNav(prevId, nextId, fn) {
     const pv = document.getElementById(prevId), nx = document.getElementById(nextId);
     if (pv && !pv.dataset.bound) { pv.dataset.bound = '1'; pv.addEventListener('click', () => fn(-1)); }
@@ -6407,22 +6471,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function renderHabitCal() {
     const box = document.getElementById('habitCal'); if (!box) return;
     bindCalNav('habitCalPrev', 'habitCalNext', d => { hcOff += d; renderHabits(); });
-    const cm = calMonthBase(hcOff);
-    const tEl = $('#habitCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
+    const cm = jalaliMonthOf(hcOff);
+    const tEl = $('#habitCalTitle'); if (tEl) tEl.textContent = Store.faMonthNameOf(cm.first);
     const active = S.habits.filter(h => !h.archived);
     if (!active.length) { box.innerHTML = '<p class="muted small">هنوز عادتی نداری؛ با «عادت جدید» اولین را بساز تا تقویمش اینجا دیده شود.</p>'; return; }
-    const days = new Date(cm.y, cm.m + 1, 0).getDate();
-    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const cells = calCells(cm.jy, cm.jm);
     const todayIso = Store.todayISO();
     let html = '<div class="hcal-grid hcal-head"><span class="hcal-name">عادت</span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div>';
     active.forEach(h => {
       html += '<div class="hcal-grid"><span class="hcal-name"><i style="background:' + h.color + '"></i>' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '') + esc(h.name) + '</span>';
-      for (let i = 0; i < off; i++) html += '<span></span>';
-      for (let d = 1; d <= days; d++) {
-        const iso = isoOfYMD(cm.y, cm.m, d);
-        const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
-        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (iso === todayIso ? ' today' : '') + '" data-hcal="' + h.id + '|' + iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(iso) + '">' + Store.fn(d) + '</button>';
-      }
+      cells.forEach(c => {
+        const done = !!(S.habitLog[h.id] && S.habitLog[h.id][c.iso]);
+        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '">' + Store.fn(c.jd) + '</button>';
+      });
       html += '</div>';
     });
     box.innerHTML = html;
@@ -6433,34 +6494,35 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       Store.save(); renderHabits();
     }));
   }
+
   function renderMoodCal() {
     const box = document.getElementById('moodCal'); if (!box) return;
     bindCalNav('moodCalPrev', 'moodCalNext', d => { mcOff += d; renderReview(); });
-    const cm = calMonthBase(mcOff);
-    const tEl = $('#moodCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
-    const days = new Date(cm.y, cm.m + 1, 0).getDate();
-    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const cm = jalaliMonthOf(mcOff);
+    const tEl = $('#moodCalTitle'); if (tEl) tEl.textContent = Store.faMonthNameOf(cm.first);
+    const cells = calCells(cm.jy, cm.jm);
     const counts = {};
-    let html = '<div class="hcal-grid mood-grid"><span></span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="hcal-grid mood-grid">';
-    for (let i = 0; i < off; i++) html += '<span></span>';
-    for (let d = 1; d <= days; d++) {
-      const iso = isoOfYMD(cm.y, cm.m, d);
-      const mood = (S.journal[iso] || {}).mood || '';
-      if (mood) counts[mood] = (counts[mood] || 0) + 1;
+    let html = '<div class="hcal-grid mood-grid hcal-head"><span></span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="hcal-grid mood-grid">';
+    cells.forEach(c => {
+      const mood = (S.journal[c.iso] || {}).mood || '';
+      if (mood && c.inMonth) counts[mood] = (counts[mood] || 0) + 1;
       const em = MOOD_EMOJI[mood] || '';
-      html += '<button type="button" class="hcal-day mood-day' + (mood ? ' has' : '') + (iso === Store.todayISO() ? ' today' : '') + '" data-moodday="' + iso + '" title="' + Store.faDateShort(iso) + (mood ? ' — ' + esc(mood) : '') + '">' + (em || Store.fn(d)) + '</button>';
-    }
+      html += '<button type="button" class="hcal-day mood-day' + (mood ? ' has' : '') + (c.iso === Store.todayISO() ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-moodday="' + c.iso + '" title="' + Store.weekdayFa(Store.parseISO(c.iso)) + ' ' + Store.faDateShort(c.iso) + (mood ? ' — حس: ' + esc(mood) : '') + '"><span class="md-num">' + Store.fn(c.jd) + '</span>' + (em ? '<span class="md-em">' + em + '</span>' : '') + '</button>';
+    });
     html += '</div>';
     const stats = Object.keys(MOOD_EMOJI).filter(k => counts[k]).map(k => MOOD_EMOJI[k] + ' ' + esc(k) + ' ×' + Store.fn(counts[k])).join(' · ');
     html += '<p class="muted small" style="margin:8px 0 0">' + (stats || 'این ماه هنوز حسی ثبت نشده است — روی یک روز بزن و حسش را در ژورنال بنویس.') + '</p>';
     box.innerHTML = html;
     $$('#moodCal [data-moodday]').forEach(b => b.addEventListener('click', () => { const rd = $('#revDate'); if (rd) rd.value = b.dataset.moodday; renderReview(); }));
   }
+
   function renderWater() {
     const box = document.getElementById('waterBox'); if (!box) return;
     S.water = S.water || {};
     const iso = Store.todayISO();
     const n = Math.max(0, Math.min(12, +S.water[iso] || 0));
+    const stk = $('#waterSticker'); if (stk) { const src = 'img/water-' + (S.settings.gender === 'male' ? 'm' : 'f') + '.jpg'; if (stk.getAttribute('src') !== src) stk.setAttribute('src', src); }
+    box.classList.toggle('goal', n >= 8);
     const gl = $('#waterGlasses'); if (gl) gl.innerHTML = Array.from({ length: 8 }, (_, i) => '<span class="glass' + (i < n ? ' full' : '') + '">💧</span>').join('');
     const wc = $('#waterCount'); if (wc) wc.textContent = Store.fn(n);
     const wm = $('#waterMl'); if (wm) wm.textContent = Store.fn(n * 250) + ' میلی‌لیتر';
@@ -6472,6 +6534,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         const cur = Math.max(0, Math.min(12, +S.water[Store.todayISO()] || 0));
         S.water[Store.todayISO()] = Math.max(0, Math.min(12, cur + delta));
         Store.save(); renderWater();
+        if (delta > 0) { const st2 = $('#waterSticker'); if (st2) { st2.classList.remove('sip'); void st2.offsetWidth; st2.classList.add('sip'); } }
         if (delta > 0 && S.water[Store.todayISO()] === 8) toast('هدف آب امروز کامل شد 💧');
       });
     };
@@ -6482,11 +6545,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     const btn = document.getElementById('breathBtn'); if (!btn || btn.dataset.bound) return; btn.dataset.bound = '1';
     const circle = $('#breathCircle'), lbl = $('#breathLabel'), cnt = $('#breathCountLbl');
     const phases = [{ t: 'دم…', cls: 'in' }, { t: 'نگه دار…', cls: 'hold' }, { t: 'بازدم…', cls: 'out' }];
-    function upd() { if (lbl) lbl.textContent = phases[brPhase].t; if (circle) { circle.classList.remove('in', 'hold', 'out'); circle.classList.add(phases[brPhase].cls); } }
+    function upd() { if (lbl) lbl.textContent = phases[brPhase].t; if (circle) { circle.classList.remove('in', 'hold', 'out'); circle.classList.add('running', phases[brPhase].cls); } }
     function step() { brPhase = (brPhase + 1) % 3; if (brPhase === 0) { brCycles++; if (cnt) cnt.textContent = Store.fn(brCycles) + ' چرخه'; } upd(); }
     btn.addEventListener('click', () => {
       if (!brOn) { brOn = true; btn.textContent = 'توقف'; upd(); brTimer = setInterval(step, 4000); }
-      else { brOn = false; btn.textContent = 'شروع تنفس'; clearInterval(brTimer); if (circle) circle.classList.remove('in', 'hold', 'out'); if (lbl) lbl.textContent = 'آفرین!'; }
+      else { brOn = false; btn.textContent = 'شروع تنفس'; clearInterval(brTimer); if (circle) circle.classList.remove('in', 'hold', 'out', 'running'); if (lbl) lbl.textContent = 'آفرین!'; }
     });
   }
 

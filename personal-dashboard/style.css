@@ -1150,3 +1150,64 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-stage[data-sport="climbing"] .wo-char{animation-name:woWalkBob}
 .wo-stage[data-sport="rowing"] .wo-char{animation-name:woBikeRock}
 .wo-stage[data-sport="skating"] .wo-char{animation-name:woSwimWave}
+
+
+/* ===== C22-MEFIX: استایل کامل بخش‌های Me+ (در C21 ذخیره نشده بود) + استیکر آب + انیمیشن تنفس ===== */
+.quote-card{display:flex;gap:12px;align-items:flex-start;border-inline-start:4px solid var(--acc);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--glass)}
+.quote-card .quote-emoji{font-size:26px;line-height:1.2;flex:none}
+.quote-card p{font-size:17px;font-weight:700;line-height:1.8;margin:0;animation:fadeUp .5s both}
+.habit-emoji{font-size:24px;line-height:1}
+.habit-emoji-sm{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;font-size:13px;margin-inline-end:5px;color:#fff;vertical-align:-6px;flex:none}
+.icon-pick{display:flex;flex-wrap:wrap;gap:8px}
+.icon-pick-btn{width:46px;height:46px;font-size:23px;border-radius:13px;border:1px solid var(--line);background:var(--glass);cursor:pointer;transition:transform .15s,border-color .15s,background .15s;padding:0}
+.icon-pick-btn:hover{transform:translateY(-2px) scale(1.06)}
+.icon-pick-btn.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);transform:scale(1.1);box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.hcal-grid{display:grid;grid-template-columns:minmax(96px,1.4fr) repeat(7,1fr);gap:4px;align-items:center;margin-bottom:6px}
+.hcal-head{color:var(--muted);font-size:11px;font-weight:700;text-align:center}
+.hcal-name{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;min-width:0}
+.hcal-name i{width:9px;height:9px;border-radius:3px;flex:none}
+.hcal-day{aspect-ratio:1;min-height:30px;border-radius:10px;border:1px solid var(--line-soft);background:var(--glass);font-size:12px;color:var(--text);cursor:pointer;transition:transform .12s,background .2s;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
+.hcal-day:hover{transform:scale(1.08)}
+.hcal-day.done{background:var(--hc,var(--acc));border-color:var(--hc,var(--acc));color:#fff;font-weight:800}
+.hcal-day.today{outline:2px solid var(--acc);outline-offset:-1px;font-weight:800}
+.hcal-day.dim{opacity:.3}
+.mood-day{flex-direction:column;gap:0;line-height:1.15;min-height:42px}
+.mood-day .md-num{font-size:11px;font-weight:700}
+.mood-day .md-em{font-size:15px}
+.mood-day.has{background:color-mix(in srgb,var(--acc) 13%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.water-box{display:flex;gap:14px;align-items:center;border:1px solid var(--line-soft);border-radius:18px;padding:14px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,#38bdf8 10%,transparent),transparent 65%),var(--glass)}
+.water-sticker{flex:none;width:104px}
+.water-sticker img{width:104px;height:104px;object-fit:cover;border-radius:16px;border:2px solid color-mix(in srgb,#38bdf8 45%,transparent);animation:waterFloat 3.2s ease-in-out infinite;display:block}
+.water-sticker img.sip{animation:waterSip .55s ease}
+.water-box.goal .water-sticker img{animation:waterCheer 1s ease infinite}
+.water-main{flex:1;min-width:0}
+.water-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.water-emoji{font-size:20px;animation:waterDrop 2.4s ease-in-out infinite;display:inline-block}
+.water-glasses{display:flex;gap:5px;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
+.glass{font-size:21px;opacity:.22;filter:grayscale(1);transition:all .3s;display:inline-block;line-height:1.2}
+.glass.full{opacity:1;filter:none;transform:scale(1.18);animation:glassPop .45s ease}
+.water-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;flex-wrap:wrap}
+.water-btn{width:40px;height:40px;font-size:20px;font-weight:800;border-radius:50%;border:1px solid color-mix(in srgb,#38bdf8 50%,transparent);background:color-mix(in srgb,#38bdf8 15%,transparent);color:var(--text);cursor:pointer;transition:transform .12s;padding:0;font-family:inherit}
+.water-btn:active{transform:scale(.9)}
+.water-count{text-align:center;line-height:1.15}
+.water-count b{font-size:22px;color:#38bdf8}
+.water-count small{display:block;font-size:10.5px;color:var(--muted)}
+.water-bar{height:9px;border-radius:99px;background:color-mix(in srgb,#38bdf8 15%,transparent);overflow:hidden;margin-top:6px}
+.water-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#38bdf8,#7dd3fc);transition:width .6s cubic-bezier(.22,1,.36,1)}
+@keyframes waterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes waterSip{0%{transform:scale(1)}35%{transform:scale(1.1) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes waterCheer{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-2deg)}75%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes waterDrop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.12)}}
+@keyframes glassPop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1.18)}}
+.breath-wrap{position:relative;display:grid;place-items:center;height:236px;margin:6px 0 2px}
+.breath-circle{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 55%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#000));box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 16%,transparent),0 18px 44px color-mix(in srgb,var(--acc) 40%,transparent);transition:transform 4s cubic-bezier(.45,0,.25,1),box-shadow 4s ease}
+.breath-circle span{color:#fff;font-weight:800;font-size:17px;text-shadow:0 1px 8px rgba(0,0,0,.35);pointer-events:none}
+.breath-circle.in,.breath-circle.hold{transform:scale(1.38)}
+.breath-circle.hold{animation:breathHold 4s ease-in-out infinite}
+.breath-circle.out{transform:scale(1)}
+.breath-circle::before,.breath-circle::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);opacity:0;pointer-events:none}
+.breath-circle.running::before{animation:breathRipple 4s ease-out infinite}
+.breath-circle.running::after{animation:breathRipple 4s ease-out 2s infinite}
+@keyframes breathHold{0%,100%{transform:scale(1.38)}50%{transform:scale(1.44)}}
+@keyframes breathRipple{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.1);opacity:0}}
+@media (max-width:560px){.water-sticker,.water-sticker img{width:78px;height:78px}.hcal-grid{grid-template-columns:minmax(74px,1.2fr) repeat(7,1fr)}}
