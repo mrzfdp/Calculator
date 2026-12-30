@@ -1312,6 +1312,18 @@ img{max-width:100%}
 .sa-examples button:hover{color:var(--text);border-color:var(--acc)}
 @keyframes saUp{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
 @media (max-width:560px){.sa-sheet{width:100vw;left:0;transform:none;border-radius:24px 24px 0 0;bottom:0;animation:saUp .35s cubic-bezier(.34,1.3,.64,1)}}
+
+
+/* ===== C27-SMARTMULTI: چند دستور هم‌زمان در افزودن هوشمند ===== */
+.sa-multi{margin-top:12px}
+.sa-multi-title{font-weight:800;font-size:14px;margin:0 0 8px}
+.sa-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line-soft);border-radius:14px;background:var(--input-bg);margin-bottom:7px;cursor:pointer}
+.sa-row input{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
+.sa-kind-ic.sm{font-size:21px}
+.sa-row-tx{display:flex;flex-direction:column;min-width:0}
+.sa-row-tx b{font-size:13.5px}
+.sa-row-tx small{color:var(--muted);font-size:12px;line-height:1.6}
+.sa-row:has(input:not(:checked)){opacity:.45}
 </style>
 </head>
 <body>
@@ -6608,20 +6620,95 @@ img{max-width:100%}
     rerenderCurrent();
     return true;
   }
-  let saEl = null, saBd = null, saTimer = null, saCur = null;
-  function closeSmartAdd() { if (saEl) { saEl.remove(); saEl = null; } if (saBd) { saBd.remove(); saBd = null; } saCur = null; }
-  function saRenderSuggest() {
-    const box = saEl.querySelector('#saSuggest'); const inp = saEl.querySelector('#saInput');
-    const c = smartClassify(inp.value);
-    saCur = c;
-    if (!c) { box.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم به کدوم بخش می‌خوره و می‌تونی خودت هم انتخاب کنی کجا بره.</p>'; return; }
-    const primary = c.primary, pk = SA_KINDS[primary];
-    const alts = Object.keys(SA_KINDS).filter(k => k !== primary && c.kind[k]).slice(0, 4);
-    box.innerHTML =
-      '<div class="sa-primary"><span class="sa-kind-ic">' + pk.icon + '</span><div class="sa-primary-tx"><b>' + pk.reason + '</b><small>' + esc(c.kind[primary].preview || '') + '</small></div></div>' +
-      '<button type="button" class="primary-btn big sa-add-btn" data-sa-do="' + primary + '">' + pk.btn + '</button>' +
-      (alts.length ? '<div class="sa-alts"><span class="muted small">یا بفرست به:</span>' + alts.map(k => '<button type="button" class="sa-chip" data-sa-do="' + k + '">' + SA_KINDS[k].icon + ' ' + SA_KINDS[k].short + '</button>').join('') + '</div>' : '');
+  let saEl = null, saBd = null, saTimer = null, saCur = null, saActions = [];
+  function closeSmartAdd() { if (saEl) { saEl.remove(); saEl = null; } if (saBd) { saBd.remove(); saBd = null; } saCur = null; saActions = []; }
+  function saSegments(text) {
+    const parts = String(text).split(/،|؛|\+|\n/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    parts.forEach(s => {
+      s.split(/\s+(?:بعدش|بعد از اون|سپس)\s+/).map(x => x.trim()).filter(Boolean).forEach(x => {
+        const w = x.split(/\s+و\s+/);
+        if (w.length > 1 && w.every(p => p.trim().split(/\s+/).length >= 2)) w.forEach(p => out.push(p.trim()));
+        else out.push(x);
+      });
+    });
+    return out.filter(Boolean).slice(0, 6);
   }
+  function saIsNoiseFrag(seg, c) {
+    const t = (c.p.title || '').trim();
+    if (!t || t.length < 2) return true;
+    if (/^ساعت\s*[\d:۰-۹]+\s*(صبح|صب|ظهر|عصر|شب)?$/.test(seg.trim())) return true;
+    if (['امروز', 'فردا', 'و', 'بعدش', 'سپس'].includes(seg.trim())) return true;
+    return false;
+  }
+  function saIsFoodFrag(seg) {
+    const sq = saNorm(seg).replace(/ /g, '');
+    return FOODS.some(f => sq.includes(saNorm(f.name).replace(/ /g, '')) || saNorm(f.name).split(' ').some(tok => { const t2 = saNorm(tok).replace(/ /g, ''); return t2.length >= 4 && sq.includes(t2); }));
+  }
+  function smartActions(raw) {
+    const text = String(raw || '').trim().slice(0, 600);
+    if (!text) return [];
+    const segs = saSegments(text);
+    const acts = [];
+    for (let i = 0; i < segs.length; i++) {
+      let seg = segs[i], c = null;
+      try { c = smartClassify(seg); } catch (e) { c = null; }
+      if (!c) continue;
+      if (c.primary === 'task' && i + 1 < segs.length && saIsFoodFrag(seg) && !/خوردم|کردم|رفتم|خرید|انجام|نوشتم|بخور/.test(seg)) { segs[i + 1] = seg + ' و ' + segs[i + 1]; continue; }
+      if (segs.length > 1 && saIsNoiseFrag(seg, c)) continue;
+      acts.push({ kind: c.primary, data: Object.assign({}, c.kind[c.primary], { p: c.p, text: c.text }), seg, preview: (c.kind[c.primary] || {}).preview || '', classify: c });
+      if (acts.length >= 6) break;
+    }
+    if (acts.length === 1 && segs.length === 1) {
+      const c = acts[0].classify;
+      const strong = ['food', 'water', 'workout', 'call', 'mood', 'focus', 'sleep', 'note', 'project', 'goal'];
+      const extra = strong.filter(k => k !== c.primary && c.kind[k]);
+      if (extra.length) return [c.primary, ...extra].slice(0, 5).map(k => ({ kind: k, data: Object.assign({}, c.kind[k], { p: c.p, text: c.text }), seg: text, preview: (c.kind[k] || {}).preview || '', classify: c }));
+    }
+    return acts;
+  }
+  function saDoMulti() {
+    if (!saEl) return;
+    const picked = [];
+    saEl.querySelectorAll('#saSuggest [data-sa-idx]').forEach(cb => { if (cb.checked) picked.push(saActions[+cb.dataset.saIdx]); });
+    if (!picked.length) return;
+    const navKinds = ['goto', 'search', 'focus'];
+    picked.sort((a, b2) => (navKinds.includes(a.kind) ? 1 : 0) - (navKinds.includes(b2.kind) ? 1 : 0));
+    const _t = toast; let okN = 0;
+    toast = function () {};
+    try { picked.forEach(a => { try { if (smartDo(a.kind, a.data)) okN++; } catch (e) {} }); } catch (e) {}
+    toast = _t;
+    closeSmartAdd();
+    try { toast('«' + Store.fn(okN) + ' مورد انجام شد ✓'); } catch (e) {}
+    rerenderCurrent();
+  }
+  function saRenderSuggest() {
+    try {
+      const box = saEl.querySelector('#saSuggest'); const inp = saEl.querySelector('#saInput');
+      let acts = [];
+      try { acts = smartActions(inp.value); } catch (e) { acts = []; }
+      saActions = acts;
+      if (acts.length >= 2) {
+        saCur = null;
+        box.innerHTML = '<div class="sa-multi"><p class="sa-multi-title">🧠 ' + Store.fn(acts.length) + ' تا کار فهمیدم — هر کدوم رو نمی‌خوای تیکش رو بردار:</p>' +
+          acts.map((a, i) => '<label class="sa-row"><input type="checkbox" checked data-sa-idx="' + i + '"><span class="sa-kind-ic sm">' + SA_KINDS[a.kind].icon + '</span><span class="sa-row-tx"><b>' + SA_KINDS[a.kind].short + '</b><small>' + esc(a.preview || a.seg) + '</small></span></label>').join('') +
+          '<button type="button" class="primary-btn big sa-add-btn" id="saDoAll">انجام همه (' + Store.fn(acts.length) + ' مورد) ✓</button></div>';
+        return;
+      }
+      const c = smartClassify(inp.value);
+      saCur = c;
+      if (!c) { box.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم به کدوم بخش می‌خوره و می‌تونی خودت هم انتخاب کنی کجا بره.</p>'; return; }
+      const primary = c.primary, pk = SA_KINDS[primary];
+      const alts = Object.keys(SA_KINDS).filter(k => k !== primary && c.kind[k]).slice(0, 4);
+      box.innerHTML =
+        '<div class="sa-primary"><span class="sa-kind-ic">' + pk.icon + '</span><div class="sa-primary-tx"><b>' + pk.reason + '</b><small>' + esc(c.kind[primary].preview || '') + '</small></div></div>' +
+        '<button type="button" class="primary-btn big sa-add-btn" data-sa-do="' + primary + '">' + pk.btn + '</button>' +
+        (alts.length ? '<div class="sa-alts"><span class="muted small">یا بفرست به:</span>' + alts.map(k => '<button type="button" class="sa-chip" data-sa-do="' + k + '">' + SA_KINDS[k].icon + ' ' + SA_KINDS[k].short + '</button>').join('') + '</div>' : '');
+    } catch (e) {
+      try { const box2 = saEl && saEl.querySelector('#saSuggest'); if (box2) box2.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم.</p>'; } catch (e2) {}
+    }
+  }
+
   function openSmartAdd() {
     closeSmartAdd();
     saBd = document.createElement('div'); saBd.className = 'tp-backdrop'; saBd.id = 'saBackdrop';
@@ -6637,16 +6724,18 @@ img{max-width:100%}
       '<button type="button" data-sa-ex="رفتن کوه هر روز ساعت ۹ صبح">🏔 رفتن کوه هر روز ۹ صبح</button>' +
       '<button type="button" data-sa-ex="میخوام این ماه ۱۰ کتاب بخونم">🎯 میخوام این ماه ۱۰ کتاب بخونم</button>' +
       '<button type="button" data-sa-ex="تماس با محمد ساعت ۵ عصر">📞 تماس با محمد ساعت ۵ عصر</button>' +
-      '<button type="button" data-sa-ex="یه لیوان آب خوردم">💧 یه لیوان آب خوردم</button></div>';
+      '<button type="button" data-sa-ex="یه لیوان آب خوردم">💧 یه لیوان آب خوردم</button>' +
+      '<button type="button" data-sa-ex="یه ساعت شنا کردم، ۲ لیوان آب خوردم و ناهار قورمه سبزی خوردم">🧠 چندتا با هم: شنا + آب + ناهار</button></div>';
     document.body.appendChild(saEl);
     const inp = saEl.querySelector('#saInput');
     saRenderSuggest();
     setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
     inp.addEventListener('input', () => { clearTimeout(saTimer); saTimer = setTimeout(saRenderSuggest, 140); });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && saCur) { const k = saCur.primary; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { if (saActions && saActions.length >= 2) saDoMulti(); else if (saCur) { const k = saCur.primary; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); } } });
     saEl.querySelector('#saX').addEventListener('click', closeSmartAdd);
     saBd.addEventListener('click', closeSmartAdd);
     saEl.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('#saDoAll')) { saDoMulti(); return; }
       const doBtn = e.target.closest ? e.target.closest('[data-sa-do]') : null;
       if (doBtn && saCur) { const k = doBtn.dataset.saDo; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); return; }
       const exBtn = e.target.closest ? e.target.closest('[data-sa-ex]') : null;
