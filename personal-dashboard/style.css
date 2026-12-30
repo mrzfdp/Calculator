@@ -854,3 +854,76 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .heat-cell.ghost{visibility:hidden}
 .heat-legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted,#94a3b8);margin-top:4px}
 .heat-legend .heat-cell{cursor:default}
+/* ===== Correction 11: کنترل‌های پرمیوم کل سایت + محیط زنده ورزش ===== */
+.wo-hero{position:relative}
+.wo-frame,.wo-ground{position:relative;z-index:1}
+.wo-env{position:absolute;inset:0;overflow:hidden;border-radius:24px;pointer-events:none;z-index:0}
+.env-sun{position:absolute;top:14px;inset-inline-start:16px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fef3c7,#fbbf24 55%,rgba(245,158,11,.0) 75%)}
+.env-sun::before{content:'';position:absolute;inset:-18px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(251,191,36,.4) 0 9deg,transparent 9deg 24deg);-webkit-mask-image:radial-gradient(circle,transparent 52%,#000 58%,transparent 74%);mask-image:radial-gradient(circle,transparent 52%,#000 58%,transparent 74%);animation:waSpin 26s linear infinite}
+.env-cloud{position:absolute;left:0;width:64px;height:20px;border-radius:99px;background:rgba(255,255,255,.85);opacity:.75}
+.env-cloud::before{content:'';position:absolute;top:-12px;left:14px;width:30px;height:26px;border-radius:50%;background:inherit}
+.env-cloud::after{content:'';position:absolute;top:-8px;right:12px;width:22px;height:20px;border-radius:50%;background:inherit}
+.env-cloud.c1{top:24px;animation:envDrift 17s ease-in-out infinite alternate}
+.env-cloud.c2{top:54px;width:44px;height:14px;opacity:.5;animation:envDrift 23s ease-in-out infinite alternate-reverse}
+@keyframes envDrift{from{margin-left:-70px}to{margin-left:calc(100% - 20px)}}
+.env-hills{display:none;position:absolute;left:0;right:0;bottom:0;height:56px;background:radial-gradient(circle at 30px 48px,rgba(52,211,153,.3) 30px,transparent 31px),radial-gradient(circle at 92px 54px,rgba(45,212,191,.22) 36px,transparent 37px);background-size:120px 56px;background-repeat:repeat-x}
+.env-waves{display:none;position:absolute;left:0;right:0;bottom:0;height:44px;background:radial-gradient(circle at 16px 32px,rgba(56,189,248,.4) 16px,transparent 17px),radial-gradient(circle at 48px 36px,rgba(14,165,233,.32) 20px,transparent 21px);background-size:64px 44px;background-repeat:repeat-x}
+.wo-stage[data-sport="run"] .env-hills,.wo-stage[data-sport="walk"] .env-hills{display:block;animation:envParallax 1.3s linear infinite}
+.wo-stage[data-sport="bike"] .env-hills{display:block;animation:envParallax .55s linear infinite}
+.wo-stage[data-sport="hike"] .env-hills{display:block;animation:envParallax 1.7s linear infinite}
+.wo-stage[data-sport="swim"] .env-waves{display:block;animation:envParallax 1.2s linear infinite}
+@keyframes envParallax{to{background-position-x:-120px}}
+.env-bub{position:absolute;bottom:26%;left:50%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,rgba(125,211,252,.55));opacity:0;animation:envRise 2.8s ease-in infinite}
+.env-bub.b1{margin-left:-58px}
+.env-bub.b2{margin-left:36px;width:7px;height:7px;animation-delay:.9s}
+.env-bub.b3{margin-left:62px;width:6px;height:6px;animation-delay:1.7s}
+@keyframes envRise{0%{transform:translateY(10px);opacity:0}25%{opacity:.95}100%{transform:translateY(-66px);opacity:0}}
+.env-drop{display:none;position:absolute;top:27%;left:50%;width:7px;height:11px;border-radius:50% 50% 60% 60%/40% 40% 70% 70%;background:radial-gradient(circle at 35% 30%,#bae6fd,#38bdf8)}
+.env-drop.d1{margin-left:44px}
+.env-drop.d2{margin-left:60px}
+.wo-stage[data-intense="1"] .env-drop{display:block;animation:envDrop 1.1s ease-in infinite}
+.wo-stage[data-intense="1"] .env-drop.d2{animation-delay:.55s}
+@keyframes envDrop{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(28px);opacity:0}}
+/* دکمه ساعت پرمیوم + پیکر چرخان */
+.tp-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;border:1px solid var(--line,#1e293b);background:color-mix(in srgb,var(--acc,#38bdf8) 8%,transparent);font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer;color:inherit;min-height:44px;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,border-color .2s}
+.tp-btn:hover{border-color:var(--acc,#38bdf8);box-shadow:0 6px 18px -6px rgba(56,189,248,.5)}
+.tp-btn:active{transform:scale(.96)}
+.tp-ic{width:18px;height:18px;color:var(--acc,#38bdf8);flex:0 0 auto}
+.tp-chev{color:var(--muted,#94a3b8);font-size:12px}
+.tp-panel{position:fixed;z-index:600;width:268px;max-width:92vw;background:var(--card,#0f172a);border:1px solid var(--line,#1e293b);border-radius:22px;box-shadow:0 28px 60px -12px rgba(0,0,0,.65);padding:14px;animation:woPop .35s cubic-bezier(.34,1.8,.64,1)}
+.tp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tp-x{background:none;border:none;font-size:15px;cursor:pointer;color:inherit;padding:4px 8px}
+.tp-wheels{display:flex;align-items:flex-start;gap:6px;justify-content:center}
+.tp-wheel{height:168px;overflow-y:auto;scroll-snap-type:y proximity;width:84px;border-radius:14px;background:rgba(148,163,184,.08);padding:6px 0;scrollbar-width:none}
+.tp-wheel::-webkit-scrollbar{display:none}
+.tp-colon{font-size:26px;font-weight:900;padding-top:8px}
+.tp-opt{display:block;width:100%;padding:9px 0;text-align:center;background:none;border:none;font-size:17px;font-weight:700;cursor:pointer;border-radius:10px;color:inherit;scroll-snap-align:center;font-variant-numeric:tabular-nums}
+.tp-opt.sel{background:linear-gradient(135deg,var(--acc,#38bdf8),#7c3aed);color:#fff;box-shadow:0 6px 14px -4px rgba(56,189,248,.6)}
+.tp-presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tp-presets button{padding:7px 12px;border-radius:99px;border:1px solid var(--line,#1e293b);background:transparent;font-weight:700;cursor:pointer;color:inherit;font-variant-numeric:tabular-nums}
+.tp-presets button:hover{border-color:var(--acc,#38bdf8)}
+.tp-ok{width:100%}
+/* سلکت‌های پرمیوم */
+select.sel{appearance:none;-webkit-appearance:none;padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;transition:border-color .2s,box-shadow .2s}
+select.sel:hover{border-color:color-mix(in srgb,var(--acc,#38bdf8) 55%,var(--line,#1e293b))}
+select.sel:focus{border-color:var(--acc,#38bdf8);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#38bdf8) 25%,transparent);outline:none}
+/* تیک‌های فنری (کار، عادت، زیرکار، تماس) */
+.t-check,.habit-check{transition:transform .2s cubic-bezier(.34,1.8,.64,1),background .25s,border-color .25s,box-shadow .25s}
+.t-check:active,.habit-check:active{transform:scale(.85)}
+.t-check svg path,.habit-check svg path{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .35s ease .08s}
+.task-row.done .t-check,.habit-row.done .habit-check{animation:tickPop .5s cubic-bezier(.34,1.8,.64,1)}
+.task-row.done .t-check svg path,.habit-row.done .habit-check svg path{stroke-dashoffset:0}
+@keyframes tickPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+input[data-subdone],input[data-call-toggle]{appearance:none;-webkit-appearance:none;width:23px;height:23px;border-radius:50%;border:2px solid var(--faint,#475569);display:inline-grid;place-items:center;cursor:pointer;background:transparent;transition:background .2s,border-color .2s,transform .15s;flex:0 0 auto;padding:0}
+input[data-subdone]:checked,input[data-call-toggle]:checked{background:var(--green,#34d399);border-color:var(--green,#34d399);animation:tickPop .4s cubic-bezier(.34,1.8,.64,1)}
+input[data-subdone]:checked::after,input[data-call-toggle]:checked::after{content:'✓';color:#05281c;font-size:13px;font-weight:900;line-height:1}
+input[data-subdone]:active,input[data-call-toggle]:active{transform:scale(.85)}
+/* کلیدهای تنظیمات (سوییچ فنری) */
+.check-fld input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:rgba(148,163,184,.35);position:relative;cursor:pointer;transition:background .25s;flex:0 0 auto;margin:0}
+.check-fld input[type=checkbox]::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.check-fld input[type=checkbox]:checked{background:var(--acc,#38bdf8)}
+.check-fld input[type=checkbox]:checked::after{transform:translateX(-20px)}
+/* چیپ‌های گزینه گرادیانی */
+.chip-row button{transition:transform .15s cubic-bezier(.34,1.8,.64,1),background .2s,border-color .2s,color .2s,box-shadow .2s}
+.chip-row button.on{background:linear-gradient(135deg,var(--acc,#38bdf8),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 8px 18px -6px rgba(56,189,248,.55)}
+.chip-row button:active{transform:scale(.93)}

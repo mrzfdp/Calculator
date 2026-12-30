@@ -1921,6 +1921,7 @@
     applyTheme();
     document.documentElement.setAttribute('data-accent', st.accent || 'blue');
     document.documentElement.setAttribute('data-font', st.fontSize || 'm');
+    syncTimeBtns();
   }
   function applyVisualSettings() {
     applyTheme();
@@ -3322,7 +3323,7 @@
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
+    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame call-frame"><div class="wo-char">' +
@@ -3486,6 +3487,108 @@
     }
   });
   bindCmd();
+  /* ---------- پیکر ساعت چرخان پرمیوم (جایگزین ساعت ساده مرورگر در همه بخش‌ها) ---------- */
+  let tpEl = null, tpState = { h: 8, m: 0, inp: null, btn: null };
+  function tpFmt(v) {
+    if (!v) return 'انتخاب ساعت';
+    const p = String(v).split(':');
+    return Store.fn((p[0] || '0').padStart(2, '0')) + ':' + Store.fn((p[1] || '0').padStart(2, '0'));
+  }
+  function syncTimeBtns() {
+    $$('.tp-btn[data-for-time]').forEach(b => {
+      const inp = document.getElementById(b.dataset.forTime);
+      if (!inp) return;
+      const s = b.querySelector('.tp-val');
+      if (s) { const t = tpFmt(inp.value); if (s.textContent !== t) s.textContent = t; }
+    });
+  }
+  function enhanceTimeInputs() {
+    $$('input[type="time"]').forEach(inp => {
+      if (inp.dataset.enhanced || !inp.id) return;
+      inp.dataset.enhanced = '1';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tp-btn';
+      btn.dataset.forTime = inp.id;
+      if (inp.getAttribute('style')) btn.setAttribute('style', inp.getAttribute('style'));
+      btn.innerHTML = ICON('i-clock') + '<span class="tp-val">' + esc(tpFmt(inp.value)) + '</span><span class="tp-chev">▾</span>';
+      const svgEl = btn.querySelector('svg');
+      if (svgEl) svgEl.classList.add('tp-ic');
+      inp.parentNode.insertBefore(btn, inp);
+      inp.hidden = true;
+      btn.addEventListener('click', () => openTimePicker(btn, inp));
+    });
+    syncTimeBtns();
+    setInterval(syncTimeBtns, 800);
+  }
+  function tpWheelHTML(kind, sel, vals) {
+    return vals.map(v => '<button type="button" class="tp-opt' + (v === sel ? ' sel' : '') + '" data-tp-' + kind + '="' + v + '">' + Store.fn(String(v).padStart(2, '0')) + '</button>').join('');
+  }
+  function tpOutside(e) {
+    if (tpEl && !tpEl.contains(e.target) && !(tpState.btn && tpState.btn.contains(e.target))) closeTimePicker();
+  }
+  function closeTimePicker() {
+    if (tpEl) { tpEl.remove(); tpEl = null; }
+    document.removeEventListener('mousedown', tpOutside, true);
+  }
+  function openTimePicker(btn, inp) {
+    closeTimePicker();
+    const cur = String(inp.value || '08:00').split(':');
+    tpState = { h: parseInt(cur[0], 10) || 0, m: parseInt(cur[1], 10) || 0, inp, btn };
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const mins = Array.from({ length: 12 }, (_, i) => i * 5);
+    const snappedM = Math.round(tpState.m / 5) * 5;
+    tpState.m = snappedM > 55 ? 55 : snappedM;
+    const panel = document.createElement('div');
+    panel.className = 'tp-panel';
+    panel.id = 'tpPanel';
+    panel.innerHTML =
+      '<div class="tp-head"><b>انتخاب ساعت</b><button type="button" class="tp-x" aria-label="بستن">✕</button></div>' +
+      '<div class="tp-wheels"><div class="tp-wheel" data-wheel="h">' + tpWheelHTML('h', tpState.h, hours) + '</div><span class="tp-colon">:</span><div class="tp-wheel" data-wheel="m">' + tpWheelHTML('m', tpState.m, mins) + '</div></div>' +
+      '<div class="tp-presets">' + ['07:00', '08:00', '12:00', '17:00', '21:00'].map(t => '<button type="button" data-tp-preset="' + t + '">' + Store.fn(t) + '</button>').join('') + '</div>' +
+      '<button type="button" class="primary-btn big tp-ok">تأیید ساعت</button>';
+    document.body.appendChild(panel);
+    tpEl = panel;
+    const r = btn.getBoundingClientRect();
+    const pw = 268, ph = 340;
+    panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8)) + 'px';
+    let top = r.bottom + 8;
+    if (top + ph > window.innerHeight) top = Math.max(8, r.top - ph - 8);
+    panel.style.top = top + 'px';
+    const markSel = () => {
+      panel.querySelectorAll('[data-tp-h]').forEach(b => b.classList.toggle('sel', +b.dataset.tpH === tpState.h));
+      panel.querySelectorAll('[data-tp-m]').forEach(b => b.classList.toggle('sel', +b.dataset.tpM === tpState.m));
+    };
+    const scrollSel = () => {
+      [['h', tpState.h], ['m', tpState.m]].forEach(pair => {
+        const w = panel.querySelector('[data-wheel="' + pair[0] + '"]');
+        const sel = w && w.querySelector('.sel');
+        if (w && sel) w.scrollTop = Math.max(0, sel.offsetTop - w.clientHeight / 2 + sel.clientHeight / 2);
+      });
+    };
+    panel.addEventListener('click', e => {
+      const opt = e.target.closest ? e.target.closest('[data-tp-h],[data-tp-m],[data-tp-preset],.tp-ok,.tp-x') : null;
+      if (!opt) return;
+      if (opt.classList.contains('tp-x')) { closeTimePicker(); return; }
+      if (opt.classList.contains('tp-ok')) {
+        inp.value = String(tpState.h).padStart(2, '0') + ':' + String(tpState.m).padStart(2, '0');
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        inp.dispatchEvent(new Event('change', { bubbles: true }));
+        syncTimeBtns();
+        closeTimePicker();
+        return;
+      }
+      if (opt.dataset.tpPreset) {
+        const pp = opt.dataset.tpPreset.split(':');
+        tpState.h = parseInt(pp[0], 10); tpState.m = parseInt(pp[1], 10);
+      } else if (opt.dataset.tpH !== undefined) tpState.h = +opt.dataset.tpH;
+      else if (opt.dataset.tpM !== undefined) tpState.m = +opt.dataset.tpM;
+      markSel();
+    });
+    markSel(); scrollSel();
+    document.addEventListener('mousedown', tpOutside, true);
+  }
+  enhanceTimeInputs();
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
@@ -3536,6 +3639,7 @@
     if (stg && stg.dataset.forType !== stageKey) { stg.dataset.forType = stageKey; stg.innerHTML = woArt(selWoType); }
     if (stg) {
       stg.dataset.sport = WO_IMG[selWoType] || '';
+      stg.dataset.intense = woSelMins >= 45 ? '1' : '';
       stg.style.setProperty('--wo-dur', Math.max(1.1, 3.4 - woSelMins / 22).toFixed(2) + 's');
       const pf = stg.querySelector('.wo-prog-fg');
       if (pf) pf.style.strokeDashoffset = String(Math.round(289 * (1 - Math.min(1, woSelMins / 60))));
