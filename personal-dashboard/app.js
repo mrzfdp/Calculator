@@ -3842,8 +3842,10 @@
     return '🎯';
   }
   const SA_NUMWORDS = { 'یک': 1, 'یه': 1, 'دو': 2, 'سه': 3, 'چهار': 4, 'پنج': 5, 'شش': 6, 'هفت': 7, 'هشت': 8, 'نه': 9, 'ده': 10, 'یازده': 11, 'دوازده': 12, 'بیست': 20, 'سی': 30, 'چهل': 40, 'پنجاه': 50, 'شصت': 60 };
-  function saNorm(s) { return String(s || '').replace(/[‌]/g, '').replace(/\s+/g, ' ').trim(); }
+  function saNorm(s) { return String(s || '').replace(/\u200C/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+  function nzFa(s) { return String(s || '').replace(/\u200C/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/\s+/g, ' '); }
   function saNumWord(text, unitRe) {
+    text = nzFa(text);
     const t = saFaDigits(text);
     let m = t.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:تا|عدد|دونه|ملاقه|قاشق|لیوان|کاسه|بشقاب|پیمانه)?\\s*(' + unitRe + ')'));
     if (m) return parseFloat(m[1]);
@@ -3869,7 +3871,7 @@
     return 1;
   }
   function saCore(text, p) {
-    let t = (p.title || text || '').trim();
+    let t = nzFa(p.title || text || '').trim();
     t = t.replace(/^(عادت|کار)\s+/, '').replace(/^تماس\s*(با|به)\s*/, '');
     t = t.replace(/\s*(رو|را)?\s*(انجام دادم|انجام شد|تمام کردم|تموم کردم|تیک بزن|کاملش کردم|حذف کن|حذفش کن|پاک کن|بردار|زدی)\s*$/, '').trim();
     t = t.replace(/^(انجام دادم|تمام کردم|تیک بزن|حذف کن)\s*/, '').trim();
@@ -3881,7 +3883,8 @@
     if (!text) return null;
     const p = Store.parseQuickAdd(text, S.projects);
     const numText = saFaDigits(text);
-    const hasDateWord = /فردا|پس[‌ ]?فردا|امروز/.test(text);
+    const nz = nzFa(text);
+    const hasDateWord = /فردا|پس\s?فردا|امروز/.test(nz);
     if (!p.start) {
       const tm = numText.match(/(\d{1,2})(?::(\d{2}))?\s*(صبح|صب|ظهر|عصر|شب)/);
       if (tm) { let h = +tm[1]; const mer = tm[3]; if ((mer === 'عصر' || mer === 'شب') && h < 12) h += 12; if ((mer === 'صبح' || mer === 'صب') && h === 12) h = 0; p.start = String(h).padStart(2, '0') + ':' + (tm[2] || '00'); }
@@ -3890,27 +3893,29 @@
     const out = { text, p, primary: 'task', kind: {} };
     if (/آب/.test(text) && /خوردم|نوشیدم|لیوان/.test(text)) out.kind.water = { preview: 'یه لیوان آب به امروز اضافه می‌شه' };
     let moodHit = '';
-    if (/(حالم|احساس|حس‌ام|حسم)/.test(text)) {
-      if (/عالی|فوق[‌ ]العاده|خیلی خوب/.test(text)) moodHit = 'عالی';
-      else if (/خوبم|خوبه|خوب است/.test(text)) moodHit = 'خوب';
-      else if (/معمولی|بد نیست/.test(text)) moodHit = 'معمولی';
-      else if (/خسته|سخت|استرس/.test(text)) moodHit = 'سخت';
-      else if (/بدم|بدی|ناراحت|افتضاح/.test(text)) moodHit = 'بد';
+    if (/(حالم|احساس|حس\s?ام|حسم)/.test(nz)) {
+      if (/عالی|فوق\s?العاده|خیلی خوب/.test(nz)) moodHit = 'عالی';
+      else if (/خوبم|خوبه|خوب است/.test(nz)) moodHit = 'خوب';
+      else if (/معمولی|بد نیست/.test(nz)) moodHit = 'معمولی';
+      else if (/خسته|سخت|استرس/.test(nz)) moodHit = 'سخت';
+      else if (/بدم|بدی|ناراحت|افتضاح/.test(nz)) moodHit = 'بد';
     }
     if (moodHit) out.kind.mood = { mood: moodHit, preview: 'حس امروز: ' + moodHit };
-    if (/تماس\s*(بگیر|با|به)|زنگ\s*بزن|تلفن\s*بزن/.test(text)) {
+    if (/تماس\s*(بگیر|با|به)|زنگ\s*بزن|تلفن\s*بزن/.test(nz)) {
       let nm = clean.replace(/^تماس\s*(بگیر\s*)?(با|به)?\s*/, '').replace(/^زنگ\s*بزن\s*(به\s*)?/, '').replace(/^تلفن\s*بزن\s*(به\s*)?/, '').trim() || clean;
       out.kind.call = { name: nm, time: p.start || '', preview: 'تماس با «' + nm + '»' + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : '') };
     }
-    let woType = WO_TYPES.find(t => text.includes(t.name)) || null;
+    let woType = WO_TYPES.find(t => saNorm(text).replace(/ /g, '').includes(saNorm(t.name).replace(/ /g, ''))) || null;
     const woKw = /ورزش|باشگاه|تمرین|دویدن|پیاده[‌ ]?روی|شنا|دوچرخه|یوگا|بدنسازی|فوتبال|کوهنوردی|طناب/.test(text);
     if (woType || woKw) {
       if (!woType) woType = WO_TYPES[0];
       let mins = saMinutes(text, p) || 30;
       out.kind.workout = { type: woType.name, rate: woType.rate, mins, preview: woType.name + ' — ' + Store.fn(mins) + ' دقیقه برای امروز' };
     }
-    const dailyWords = /هر\s*روز|روزانه|هر\s*صبح|هر\s*شب/.test(text) || p.recurrence.type === 'daily';
-    const recHit = p.recurrence.type !== 'none' || dailyWords || /هر\s*(شنبه|یکشنبه|دوشنبه|سه[‌ ]?شنبه|چهارشنبه|پنج[‌ ]?شنبه|جمعه|هفته|ماه)/.test(text) || /عادت/.test(text);
+    const dailyWords = /هر\s*روز|روزانه|هر\s*صبح|هر\s*شب/.test(nz) || p.recurrence.type === 'daily';
+    if (dailyWords && p.recurrence.type === 'none') p.recurrence = { type: 'daily', every: 1, weekdays: [] };
+    else if (/هر\s*هفته/.test(nz) && p.recurrence.type === 'none') p.recurrence = { type: 'weekly', every: 1, weekdays: [new Date().getDay()] };
+    const recHit = p.recurrence.type !== 'none' || dailyWords || /هر\s*(شنبه|یکشنبه|دوشنبه|سه\s?شنبه|چهارشنبه|پنج\s?شنبه|جمعه|هفته|ماه)/.test(nz) || /عادت/.test(nz);
     if (recHit) {
       let tpw = 7;
       const bm = numText.match(/(\d+)\s*بار\s*در\s*هفته/);
@@ -3920,11 +3925,11 @@
       let hname = clean.replace(/^عادت\s*/, '').replace(/\s*ساعت\s*[۰-۹\d]{1,2}(:[۰-۹\d]{2})?\s*(صبح|صب|ظهر|عصر|شب)?/g, '').replace(/\s*[۰-۹\d]{1,2}(:[۰-۹\d]{2})?\s*(صبح|صب|ظهر|عصر|شب)\s*$/, '').replace(/\s+/g, ' ').trim() || clean;
       out.kind.habit = { name: hname, tpw, time: p.start || '', preview: '«' + hname + '»' + (tpw >= 7 ? ' · هر روز' : ' · هفته‌ای ' + Store.fn(tpw) + ' بار') + (p.start ? ' · ساعت ' + Store.fmtTime(p.start) : '') };
     }
-    if (/هدفم|میخوام|می‌خوام|میخواهم|قصد\s*دارم|تصمیم\s*دارم/.test(text)) {
-      const title = clean.replace(/^(هدفم|میخوام|می‌خوام|میخواهم|قصد دارم|تصمیم دارم)\s*(این است که|اینه که|که)?\s*/, '').trim() || clean;
+    if (/هدفم|می\s?خوام|می\s?خواهم|قصد\s*دارم|تصمیم\s*دارم/.test(nz)) {
+      const title = clean.replace(/^(هدفم|می\s?خوام|می\s?خواهم|قصد دارم|تصمیم دارم)\s*(این است که|اینه که|که)?\s*/, '').trim() || clean;
       let period = 'monthly';
-      if (/این\s*هفته|هر\s*هفته|هفتگی/.test(text)) period = 'weekly';
-      else if (/روزانه|هر\s*روز|روزی/.test(text)) period = 'daily';
+      if (/این\s*هفته|هر\s*هفته|هفتگی/.test(nz)) period = 'weekly';
+      else if (/روزانه|هر\s*روز|روزی/.test(nz)) period = 'daily';
       const titleNum = saFaDigits(title);
       const nm2 = titleNum.match(/(\d+(?:\.\d+)?)\s*(کیلو|کتاب|صفحه|ساعت|دقیقه|بار|مرتبه|کار|جلسه|لیوان)?/);
       let target = 5, unit = 'کار';
@@ -3932,7 +3937,7 @@
       out.kind.goal = { title, period, target, unit, preview: '«' + title + '» · ' + Store.fn(target) + ' ' + unit + ' · ' + ({ daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه' })[period] };
     }
     // آب: مقدار (۲ لیوان…)
-    const waterHit = /(لیوان\s+آب|آب\s+(خوردم|نوشیدم|خوردمش)|آب\s*خوردم)/.test(text) || (/آب\s/.test(text) && /خوردم|نوشیدم/.test(text));
+    const waterHit = /(لیوان\s+آب|آب\s+(خوردم|نوشیدم|خوردمش)|آب\s*خوردم)/.test(nz) || (/آب\s/.test(nz) && /خوردم|نوشیدم/.test(nz));
     if (out.kind.water && waterHit) { out.kind.water.n = Math.max(1, Math.min(12, Math.round(saNumWord(text, 'آب') || 1))); out.kind.water.preview = Store.fn(out.kind.water.n) + ' لیوان آب به امروز اضافه می‌شه'; }
     // غذا: تطبیق با بانک غذا + تعداد + وعده
     let foundFood = null;
@@ -3947,7 +3952,7 @@
       }
       if (!foundFood) foundFood = FOODS.find(f => saNorm(f.aliases || '').split(' ').some(x => x.length >= 3 && /[^\x00-\x7F]/.test(x) && nt.includes(sq(x)))) || null;
     }
-    const eatHit = /خوردم|نوشیدم|میل کردم|خوردمش|صبحانه|ناهار|شام/.test(text);
+    const eatHit = /خوردم|نوشیدم|میل کردم|خوردمش|صبحانه|ناهار|شام/.test(nz);
     if (foundFood && eatHit && !waterHit) {
       const qty = saFoodQty(text, foundFood.name);
       const meal = /صبحانه/.test(text) ? 'breakfast' : /ناهار/.test(text) ? 'lunch' : /شام/.test(text) ? 'dinner' : (new Date().getHours() < 10 ? 'breakfast' : new Date().getHours() < 15 ? 'lunch' : new Date().getHours() < 20 ? 'dinner' : 'snack');
@@ -3960,12 +3965,13 @@
     }
     // انجام‌شدن / تیک‌زدن / حذف (پیدا کردن آیتم واقعی)
     const core = saCore(text, p);
-    const doneHit = /انجام دادم|تمام کردم|تموم کردم|تیک بزن|انجام شد|کاملش کردم|زدی/.test(text);
-    const delHit = /حذف کن|حذفش کن|پاک کن|بردار/.test(text);
+    const doneHit = /انجام دادم|تمام کردم|تموم کردم|تیک بزن|انجام شد|کاملش کردم|زدی/.test(nz);
+    const delHit = /حذف کن|حذفش کن|پاک کن|بردار/.test(nz);
+    const sq2 = s => saNorm(s).replace(/ /g, '');
     if (core && core.length >= 2 && (doneHit || delHit)) {
-      const tk = S.tasks.find(t => !t.archived && t.status !== 'cancelled' && !Store.isDoneOn(t, Store.todayISO()) && (saNorm(t.title).includes(saNorm(core)) || saNorm(core).includes(saNorm(t.title))));
-      const hb = S.habits.find(h => !h.archived && (saNorm(h.name).includes(saNorm(core)) || saNorm(core).includes(saNorm(h.name))));
-      const cl = (S.calls || []).find(x => !x.done && (saNorm(x.name).includes(saNorm(core)) || saNorm(core).includes(saNorm(x.name))));
+      const tk = S.tasks.find(t => !t.archived && t.status !== 'cancelled' && !Store.isDoneOn(t, Store.todayISO()) && (sq2(t.title).includes(sq2(core)) || sq2(core).includes(sq2(t.title))));
+      const hb = S.habits.find(h => !h.archived && (sq2(h.name).includes(sq2(core)) || sq2(core).includes(sq2(h.name))));
+      const cl = (S.calls || []).find(x => !x.done && (sq2(x.name).includes(sq2(core)) || sq2(core).includes(sq2(x.name))));
       if (delHit) {
         if (tk) out.kind.del = { targetType: 'task', targetId: tk.id, preview: 'کار «' + tk.title + '» حذف می‌شه' };
         else if (hb) out.kind.del = { targetType: 'habit', targetId: hb.id, preview: 'عادت «' + hb.name + '» حذف می‌شه' };
@@ -3985,7 +3991,7 @@
       out.kind.focus = { mins: fmins, preview: Store.fn(fmins) + ' دقیقه تمرکز شروع می‌شه' };
     }
     // ساعت خواب/بیداری
-    if (p.start && /بیدار|میخوابم|می‌خوابم|خوابم/.test(text)) {
+    if (p.start && /بیدار|می\s?خوابم|خوابم/.test(nz)) {
       const which = /بیدار/.test(text) ? 'wakeTime' : 'sleepTime';
       out.kind.sleep = { which, time: p.start, preview: (which === 'wakeTime' ? 'ساعت بیداری' : 'ساعت خواب') + ': ' + Store.fmtTime(p.start) + ' تنظیم می‌شه' };
     }
@@ -3993,15 +3999,15 @@
     const noteM = text.match(/(?:^|\s)یادداشت(?:\s*کن)?\s*[:؛]?\s*(.+)$/);
     if (noteM && noteM[1].trim()) out.kind.note = { text: noteM[1].trim(), preview: 'به یادداشت امروز اضافه می‌شه: «' + noteM[1].trim().slice(0, 60) + '»' };
     // پروژه جدید
-    if (/پروژه\s*(جدید|بساز|ایجاد کن|ثبت کن)/.test(text) || /^پروژه\s*[:؛]/.test(text)) {
+    if (/پروژه\s*(جدید|بساز|ایجاد کن|ثبت کن)/.test(nz) || /^پروژه\s*[:؛]/.test(nz)) {
       const ptitle = clean.replace(/^پروژه\s*(جدید\s*)?(بساز|ایجاد کن|ثبت کن)?\s*[:؛]?\s*/, '').trim() || clean;
       out.kind.project = { title: ptitle, preview: 'پروژه‌ی «' + ptitle + '» ساخته می‌شه' };
     }
     // باز کردن بخش / جستجو
     const GO_PAGES = [['امروز', 'today', 'صفحه‌ی امروز'], ['عادت', 'habits', 'صفحه‌ی عادت‌ها'], ['تقویم', 'calendar', 'تقویم'], ['تمرکز', 'focus', 'صفحه‌ی تمرکز'], ['هدف', 'goals', 'صفحه‌ی هدف‌ها'], ['مرور|ژورنال', 'review', 'صفحه‌ی مرور و ژورنال'], ['گزارش', 'reports', 'صفحه‌ی گزارش‌ها'], ['کالری|غذا', 'nutrition', 'صفحه‌ی کالری و ورزش'], ['تماس', 'calls', 'صفحه‌ی تماس‌ها'], ['برنامه روز', 'dayplan', 'برنامه‌ی روز'], ['پروژه', 'projects', 'صفحه‌ی پروژه‌ها'], ['تنظیمات', 'settings', 'تنظیمات'], ['آرشیو', 'archive', 'آرشیو']];
-    const navHit = /باز کن|نشون بده|نمایش بده|ببرم|برم به|چیکار دارم|چی کار دارم|چه کارهایی|برنامه امروز|لیست/.test(text);
+    const navHit = /باز کن|نشون بده|نمایش بده|ببرم|برم به|چیکار دارم|چی کار دارم|چه کارهایی|برنامه امروز|لیست/.test(nz);
     if (navHit) {
-      for (const gp of GO_PAGES) { if (new RegExp(gp[0]).test(text)) { out.kind.goto = { page: gp[1], preview: gp[2] + ' برات باز می‌شه' + (gp[1] === 'today' ? ' — الان ' + Store.fn(liveTasks().filter(t => !Store.isDoneOn(t, Store.todayISO())).length) + ' کار باز داری' : '') }; break; } }
+      for (const gp of GO_PAGES) { if (new RegExp(gp[0]).test(nz)) { out.kind.goto = { page: gp[1], preview: gp[2] + ' برات باز می‌شه' + (gp[1] === 'today' ? ' — الان ' + Store.fn(liveTasks().filter(t => !Store.isDoneOn(t, Store.todayISO())).length) + ' کار باز داری' : '') }; break; } }
       if (!out.kind.goto && /امروز/.test(text)) out.kind.goto = { page: 'today', preview: 'صفحه‌ی امروز برات باز می‌شه' };
     }
     if (/جستجو کن|پیدا کن|سرچ کن/.test(text)) { const q = saCore(text, p).replace(/^(جستجو|پیدا کن|سرچ)\s*/, '').trim(); if (q) out.kind.search = { q, preview: 'جستجو برای «' + q + '»' }; }
@@ -4147,8 +4153,9 @@
     }
     if (acts.length === 1 && segs.length === 1) {
       const c = acts[0].classify;
+      if (!['habit', 'goal', 'workout', 'call', 'mood', 'water', 'task'].includes(c.primary)) return acts;
       const strong = ['food', 'water', 'workout', 'call', 'mood', 'focus', 'sleep', 'note', 'project', 'goal'];
-      const extra = strong.filter(k => k !== c.primary && c.kind[k]);
+      const extra = strong.filter(k => k !== c.primary && c.kind[k] && !(c.primary === 'habit' && k === 'workout'));
       if (extra.length) return [c.primary, ...extra].slice(0, 5).map(k => ({ kind: k, data: Object.assign({}, c.kind[k], { p: c.p, text: c.text }), seg: text, preview: (c.kind[k] || {}).preview || '', classify: c }));
     }
     return acts;

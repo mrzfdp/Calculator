@@ -162,7 +162,7 @@
   /* ---------- پارسر زبان طبیعی فارسی ---------- */
   function fa2en(s) { return String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
   function parseQuickAdd(text, projects) {
-    let rest = ' ' + fa2en(text || '') + ' ';
+    let rest = ' ' + fa2en(text || '').replace(/‌/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه') + ' ';
     const out = { title: '', date: '', start: '', end: '', estimateMin: 0, priority: 4, tags: [], projectId: '', recurrence: { type: 'none', every: 1, weekdays: [] } };
     const today = new Date(); today.setHours(12, 0, 0, 0);
     const setDate = off => { const d = new Date(today); d.setDate(d.getDate() + off); out.date = isoDay(d); };
