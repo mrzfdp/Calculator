@@ -1280,6 +1280,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         </div>
 
         <div class="card summary-card" id="todaySummary"></div>
+        <div class="card quote-card" id="quoteCard"><span class="quote-emoji">💬</span><p id="quoteText"></p></div>
 
         <div class="quick-add card">
           <div class="qa-row">
@@ -1375,6 +1376,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
         <div class="grid-2" id="routinesWrap"></div>
         <h4 class="sec-title">همه عادت‌ها</h4>
         <div class="seg-grid" id="habitGrid"></div>
+        <div class="card" id="habitCalCard"><div class="card-head"><h3>تقویم عادت‌ها</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="mini-btn" id="habitCalPrev">‹ ماه قبل</button><span class="muted small" id="habitCalTitle"></span><button type="button" class="mini-btn" id="habitCalNext">ماه بعد ›</button></div></div><p class="muted small" style="margin-top:0">روی هر روز بزن تا همان روز را برای آن عادت تیک بزنی یا برداری.</p><div id="habitCal"></div></div>
       </section>
 
       <!-- ===== تمرکز ===== -->
@@ -1414,6 +1416,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
             <div class="muted small" id="focusTodayTotal"></div>
           </div>
           <div>
+            <div class="card">
+              <div class="card breath-card"><div class="card-head"><h3>تنفس عمیق</h3><span class="muted small" id="breathCountLbl">۰ چرخه</span></div><div class="breath-wrap"><div class="breath-circle" id="breathCircle"><span id="breathLabel">آماده‌ای؟</span></div></div><p class="muted small" style="text-align:center;margin:4px 0 10px">۴ ثانیه دم، ۴ ثانیه نگه دار، ۴ ثانیه بازدم — برای آرامش و تمرکز</p><div style="text-align:center"><button type="button" class="primary-btn" id="breathBtn">شروع تنفس</button></div></div>
             <div class="card">
               <div class="card-head"><h3>ثبت حواس‌پرتی</h3></div>
               <div class="qa-row">
@@ -1469,6 +1473,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
           </div>
         </div>
         <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>تقویم حس و حال</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="mini-btn" id="moodCalPrev">‹ ماه قبل</button><span class="muted small" id="moodCalTitle"></span><button type="button" class="mini-btn" id="moodCalNext">ماه بعد ›</button></div></div><div id="moodCal"></div></div>
           <div class="card"><div class="card-head"><h3>خلاصه هفته جاری</h3></div><div id="weekStats"></div></div>
           <div class="card"><div class="card-head"><h3>مرورهای گذشته</h3></div><div id="revEntries"></div></div>
         </div>
@@ -1547,6 +1552,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
               <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
             </div>
             <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
+            <div class="water-box" id="waterBox">
+              <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
+              <div class="water-glasses" id="waterGlasses"></div>
+              <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
+              <div class="water-bar"><i id="waterBarFill"></i></div>
+            </div>
             <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
             <div id="foodResults" class="food-grid"></div>
@@ -2576,7 +2587,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     if (todayProj) inst = inst.filter(x => x.t.projectId === todayProj);
     return inst;
   }
+  const QUOTES = ['امروز، بهترین روز برای شروع دوباره است', 'قدم‌های کوچک هر روز، تغییرهای بزرگ می‌سازند', 'عادت‌های خوب، زندگی خوب می‌سازند', 'تمرکز امروزت، فردای تو را می‌سازد', 'هیچ روزی برای شروع دیر نیست', 'آرام و پیوسته، مثل قطره‌های آب پیش برو', 'بهانه‌ها فردا را می‌سازند، قدم‌ها امروز را', 'موفقیت یعنی جمع تلاش‌های کوچک روزانه', 'خودت را با دیروزت مقایسه کن، نه با دیگران', 'انرژی‌ات را روی چیزی بگذار که دستت است', 'هر روز یک فرصت تازه است', 'بدنت را دوست داشته باش و از آن مراقبت کن', 'یک قدم کوچک امروز، بهتر از هیچ قدم است', 'امروز را خوب زندگی کن؛ فردا از آن تشکر می‌کند'];
   function renderToday() {
+    const qEl = $('#quoteText');
+    if (qEl) qEl.textContent = '«' + QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length] + '»';
     const iso = Store.todayISO();
     const st = S.settings;
     autoApplyDayTemplate();
@@ -2920,11 +2934,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     const doneToday = active.filter(h => S.habitLog[h.id] && S.habitLog[h.id][iso]).length;
     $('#habitHeadMeta').textContent = Store.fn(doneToday) + ' از ' + Store.fn(active.length) + ' عادت امروز انجام شده است';
     $('#habitTodayMeta').textContent = Store.faDateShort(iso);
+    renderHabitCal();
     $('#habitTodayList').innerHTML = active.map(h => {
       const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
       const st = habitStreak(h);
       return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-label="انجام عادت">' + ICON('i-check') + '</button>' +
-        '<div class="t-main"><div class="t-title"><span class="proj-dot" style="background:' + h.color + '"></span>' + esc(h.name) + '</div>' +
+        '<div class="t-main"><div class="t-title">' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '<span class="proj-dot" style="background:' + h.color + '"></span>') + esc(h.name) + '</div>' +
         '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' +
         (st > 0 ? '<span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز زنجیره</span>' : '<span class="muted small">زنجیره شروع نشده</span>') + '</div></div></div>';
     }).join('') || '<div class="empty-box"><strong>عادتی ثبت نشده</strong>با «عادت جدید» اولین عادت را بساز.</div>';
@@ -2969,7 +2984,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     $('#habitGrid').innerHTML = active.map(h => {
       const adh = habitAdherence(h, 30);
       const st = habitStreak(h);
-      return '<div class="card habit-card"><div class="proj-top"><span class="proj-ic" style="background:' + h.color + '">' + ICON('i-flame') + '</span><div><h3>' + esc(h.name) + '</h3><small class="muted">پایبندی ۳۰ روز اخیر: ' + Store.fn(adh) + '٪</small></div>' +
+      return '<div class="card habit-card"><div class="proj-top"><span class="proj-ic" style="background:' + h.color + '">' + (h.icon ? '<span class="habit-emoji">' + esc(h.icon) + '</span>' : ICON('i-flame')) + '</span><div><h3>' + esc(h.name) + '</h3><small class="muted">پایبندی ۳۰ روز اخیر: ' + Store.fn(adh) + '٪</small></div>' +
         '<span style="margin-inline-start:auto;display:flex;gap:5px"><button class="t-act" data-habitedit="' + h.id + '">' + ICON('i-pencil') + '</button><button class="t-act" data-habitdel="' + h.id + '">' + ICON('i-trash') + '</button></span></div>' +
         '<div class="adherence-bar"><span data-w="' + adh + '" style="width:0;background:' + h.color + '"></span></div>' +
         '<div class="proj-meta"><span>هدف هفتگی: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار') + '</span><span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز</span></div></div>';
@@ -3023,16 +3038,19 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       '<label class="fld"><span>نام عادت</span><input id="hbName" type="text" required value="' + esc(h ? h.name : '') + '" placeholder="مثلاً: ۱۰ دقیقه کشش"></label>' +
       '<label class="fld"><span>هدف هفتگی</span><select id="hbTarget" class="sel full">' + [1, 2, 3, 4, 5, 6, 7].map(n => '<option value="' + n + '"' + (h && h.targetPerWeek === n ? ' selected' : '') + '>' + (n === 7 ? 'هر روز' : Store.fn(n) + ' بار در هفته') + '</option>').join('') + '</select></label>' +
       '<div class="fld"><span>رنگ</span><div class="accent-row" id="hbColors">' + PROJ_COLORS.map(c => '<button type="button" class="accent-dot' + (h && h.color === c ? ' on' : (!h && c === PROJ_COLORS[0] ? ' on' : '')) + '" data-color="' + c + '" style="background:' + c + '"></button>').join('') + '</div></div>' +
+      '<div class="fld"><span>آیکن عادت</span><div class="icon-pick" id="hbIcons">' + ['⭐', '💪', '📚', '🧘', '💧', '🏃', '🎯', '🌙', '🍎', '✍️', '🎵', '🧹'].map(ic => '<button type="button" class="icon-pick-btn' + (h && h.icon === ic ? ' on' : '') + '" data-icon="' + ic + '" aria-label="' + ic + '">' + ic + '</button>').join('') + '</div></div>' +
       '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ذخیره عادت</button><button type="button" class="ghost-btn" id="hbCancel">انصراف</button></div></form>');
     let color = h ? h.color : PROJ_COLORS[0];
     $$('#hbColors .accent-dot').forEach(d => d.addEventListener('click', () => { color = d.dataset.color; $$('#hbColors .accent-dot').forEach(x => x.classList.toggle('on', x === d)); }));
+    let icon = h ? (h.icon || '') : '';
+    $$('#hbIcons .icon-pick-btn').forEach(d => d.addEventListener('click', () => { const v = d.dataset.icon; icon = (icon === v ? '' : v); $$('#hbIcons .icon-pick-btn').forEach(x => x.classList.toggle('on', x.dataset.icon === icon)); }));
     $('#hbCancel').addEventListener('click', closeModal);
     $('#habitForm').addEventListener('submit', e => {
       e.preventDefault();
       const name = $('#hbName').value.trim();
       if (!name) return;
-      if (h) { h.name = name; h.targetPerWeek = +$('#hbTarget').value; h.color = color; toast('عادت به‌روز شد'); }
-      else { const nh = { id: Store.uid('h'), name, targetPerWeek: +$('#hbTarget').value, color, createdAt: Date.now() }; S.habits.push(nh); S.habitLog[nh.id] = {}; toast('عادت «' + name + '» ساخته شد'); }
+      if (h) { h.name = name; h.targetPerWeek = +$('#hbTarget').value; h.color = color; h.icon = icon; toast('عادت به‌روز شد'); }
+      else { const nh = { id: Store.uid('h'), name, targetPerWeek: +$('#hbTarget').value, color, icon, createdAt: Date.now() }; S.habits.push(nh); S.habitLog[nh.id] = {}; toast('عادت «' + name + '» ساخته شد'); }
       Store.save(); closeModal(); renderHabits();
     });
   }
@@ -3231,6 +3249,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
       '<div class="read-row"><span>دقایق تمرکز این هفته</span><b>' + Store.fn(focusWeek) + '</b></div>' +
       '<div class="read-row"><span>پایبندی عادت‌ها</span><b>' + (habitTotal ? Store.fn(Math.round(habitChecked / habitTotal * 100)) + '٪' : '—') + '</b></div>' +
       '<div class="read-row"><span>جلسات تمرکز</span><b>' + Store.fn(S.focusSessions.filter(s => isoDayOfTs(s.ts) >= sat && isoDayOfTs(s.ts) <= fri).length) + '</b></div>';
+    renderMoodCal();
     const entries = Object.entries(S.journal).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
     $('#revEntries').innerHTML = entries.map(([dIso, e]) =>
       '<div class="rule-line" style="align-items:flex-start"><span class="dot2" style="margin-top:7px"></span><span style="flex:1"><b>' + Store.faDateShort(dIso) + '</b>' + (e.mood ? ' · حس: ' + esc(e.mood) : '') + '<br><span class="muted small">' + esc((e.wins || '').slice(0, 110)) + '</span></span><button class="mini-btn" data-revopen="' + dIso + '">بازکردن</button></div>'
@@ -5503,6 +5522,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   function renderNutrition() {
     const today = Store.todayISO();
     const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
+    renderWater();
     const meals = (S.meals || []).filter(m => m.date === today);
     const total = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
     const goal = +S.settings.calGoal || 2000;
@@ -6366,11 +6386,108 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     add(byId('focusStartBtn'), 'mx-playpause'); add(byId('focusPauseBtn'), 'mx-playpause');
     add(byId('planNextWeekBtn'), 'mx-arrow');
     add(byId('fpCancel'), 'mx-borderdraw'); add(byId('verifyBack'), 'mx-borderdraw');
-    ['fpMinus', 'fpPlus', 'woMinMinus', 'woMinPlus', 'calPrev', 'calNext'].forEach(x => add(byId(x), 'mx-stepper'));
+    ['fpMinus', 'fpPlus', 'woMinMinus', 'woMinPlus', 'calPrev', 'calNext', 'waterMinus', 'waterPlus'].forEach(x => add(byId(x), 'mx-stepper'));
     const ok = byId('demoOk'); if (ok) { ok.classList.add('mx-roll'); if (!ok.dataset.text) ok.dataset.text = (ok.textContent || '').trim(); }
     document.addEventListener('pointerdown', mxRipple);
     document.addEventListener('pointermove', mxPointerMove);
     document.addEventListener('click', mxClick, true);
+  }
+
+
+  /* ---------- C21: الهام از Me+ — آب روزانه، تقویم خلق و عادت، تنفس عمیق ---------- */
+  let hcOff = 0, mcOff = 0;
+  const MOOD_EMOJI = { 'عالی': '😄', 'خوب': '🙂', 'معمولی': '😐', 'سخت': '😣', 'بد': '😞' };
+  function calMonthBase(off) { const b = new Date(); b.setDate(1); b.setMonth(b.getMonth() + off); return { y: b.getFullYear(), m: b.getMonth(), base: b }; }
+  function isoOfYMD(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+  function bindCalNav(prevId, nextId, fn) {
+    const pv = document.getElementById(prevId), nx = document.getElementById(nextId);
+    if (pv && !pv.dataset.bound) { pv.dataset.bound = '1'; pv.addEventListener('click', () => fn(-1)); }
+    if (nx && !nx.dataset.bound) { nx.dataset.bound = '1'; nx.addEventListener('click', () => fn(1)); }
+  }
+  function renderHabitCal() {
+    const box = document.getElementById('habitCal'); if (!box) return;
+    bindCalNav('habitCalPrev', 'habitCalNext', d => { hcOff += d; renderHabits(); });
+    const cm = calMonthBase(hcOff);
+    const tEl = $('#habitCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
+    const active = S.habits.filter(h => !h.archived);
+    if (!active.length) { box.innerHTML = '<p class="muted small">هنوز عادتی نداری؛ با «عادت جدید» اولین را بساز تا تقویمش اینجا دیده شود.</p>'; return; }
+    const days = new Date(cm.y, cm.m + 1, 0).getDate();
+    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const todayIso = Store.todayISO();
+    let html = '<div class="hcal-grid hcal-head"><span class="hcal-name">عادت</span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div>';
+    active.forEach(h => {
+      html += '<div class="hcal-grid"><span class="hcal-name"><i style="background:' + h.color + '"></i>' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '') + esc(h.name) + '</span>';
+      for (let i = 0; i < off; i++) html += '<span></span>';
+      for (let d = 1; d <= days; d++) {
+        const iso = isoOfYMD(cm.y, cm.m, d);
+        const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
+        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (iso === todayIso ? ' today' : '') + '" data-hcal="' + h.id + '|' + iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(iso) + '">' + Store.fn(d) + '</button>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+    $$('#habitCal [data-hcal]').forEach(b => b.addEventListener('click', () => {
+      const parts = b.dataset.hcal.split('|'); const h = S.habits.find(x => x.id === parts[0]); if (!h) return;
+      S.habitLog[h.id] = S.habitLog[h.id] || {};
+      if (S.habitLog[h.id][parts[1]]) delete S.habitLog[h.id][parts[1]]; else S.habitLog[h.id][parts[1]] = true;
+      Store.save(); renderHabits();
+    }));
+  }
+  function renderMoodCal() {
+    const box = document.getElementById('moodCal'); if (!box) return;
+    bindCalNav('moodCalPrev', 'moodCalNext', d => { mcOff += d; renderReview(); });
+    const cm = calMonthBase(mcOff);
+    const tEl = $('#moodCalTitle'); if (tEl) tEl.textContent = new Intl.DateTimeFormat('fa-IR', { month: 'long', year: 'numeric' }).format(cm.base);
+    const days = new Date(cm.y, cm.m + 1, 0).getDate();
+    const off = (new Date(cm.y, cm.m, 1).getDay() + 1) % 7;
+    const counts = {};
+    let html = '<div class="hcal-grid mood-grid"><span></span>' + ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="hcal-grid mood-grid">';
+    for (let i = 0; i < off; i++) html += '<span></span>';
+    for (let d = 1; d <= days; d++) {
+      const iso = isoOfYMD(cm.y, cm.m, d);
+      const mood = (S.journal[iso] || {}).mood || '';
+      if (mood) counts[mood] = (counts[mood] || 0) + 1;
+      const em = MOOD_EMOJI[mood] || '';
+      html += '<button type="button" class="hcal-day mood-day' + (mood ? ' has' : '') + (iso === Store.todayISO() ? ' today' : '') + '" data-moodday="' + iso + '" title="' + Store.faDateShort(iso) + (mood ? ' — ' + esc(mood) : '') + '">' + (em || Store.fn(d)) + '</button>';
+    }
+    html += '</div>';
+    const stats = Object.keys(MOOD_EMOJI).filter(k => counts[k]).map(k => MOOD_EMOJI[k] + ' ' + esc(k) + ' ×' + Store.fn(counts[k])).join(' · ');
+    html += '<p class="muted small" style="margin:8px 0 0">' + (stats || 'این ماه هنوز حسی ثبت نشده است — روی یک روز بزن و حسش را در ژورنال بنویس.') + '</p>';
+    box.innerHTML = html;
+    $$('#moodCal [data-moodday]').forEach(b => b.addEventListener('click', () => { const rd = $('#revDate'); if (rd) rd.value = b.dataset.moodday; renderReview(); }));
+  }
+  function renderWater() {
+    const box = document.getElementById('waterBox'); if (!box) return;
+    S.water = S.water || {};
+    const iso = Store.todayISO();
+    const n = Math.max(0, Math.min(12, +S.water[iso] || 0));
+    const gl = $('#waterGlasses'); if (gl) gl.innerHTML = Array.from({ length: 8 }, (_, i) => '<span class="glass' + (i < n ? ' full' : '') + '">💧</span>').join('');
+    const wc = $('#waterCount'); if (wc) wc.textContent = Store.fn(n);
+    const wm = $('#waterMl'); if (wm) wm.textContent = Store.fn(n * 250) + ' میلی‌لیتر';
+    const wf = $('#waterBarFill'); if (wf) requestAnimationFrame(() => { wf.style.width = Math.min(100, n / 8 * 100) + '%'; });
+    const bindW = (el, delta) => {
+      if (!el || el.dataset.bound) return; el.dataset.bound = '1';
+      el.addEventListener('click', () => {
+        S.water = S.water || {};
+        const cur = Math.max(0, Math.min(12, +S.water[Store.todayISO()] || 0));
+        S.water[Store.todayISO()] = Math.max(0, Math.min(12, cur + delta));
+        Store.save(); renderWater();
+        if (delta > 0 && S.water[Store.todayISO()] === 8) toast('هدف آب امروز کامل شد 💧');
+      });
+    };
+    bindW($('#waterPlus'), 1); bindW($('#waterMinus'), -1);
+  }
+  let brOn = false, brTimer = null, brPhase = 0, brCycles = 0;
+  function initBreathing() {
+    const btn = document.getElementById('breathBtn'); if (!btn || btn.dataset.bound) return; btn.dataset.bound = '1';
+    const circle = $('#breathCircle'), lbl = $('#breathLabel'), cnt = $('#breathCountLbl');
+    const phases = [{ t: 'دم…', cls: 'in' }, { t: 'نگه دار…', cls: 'hold' }, { t: 'بازدم…', cls: 'out' }];
+    function upd() { if (lbl) lbl.textContent = phases[brPhase].t; if (circle) { circle.classList.remove('in', 'hold', 'out'); circle.classList.add(phases[brPhase].cls); } }
+    function step() { brPhase = (brPhase + 1) % 3; if (brPhase === 0) { brCycles++; if (cnt) cnt.textContent = Store.fn(brCycles) + ' چرخه'; } upd(); }
+    btn.addEventListener('click', () => {
+      if (!brOn) { brOn = true; btn.textContent = 'توقف'; upd(); brTimer = setInterval(step, 4000); }
+      else { brOn = false; btn.textContent = 'شروع تنفس'; clearInterval(brTimer); if (circle) circle.classList.remove('in', 'hold', 'out'); if (lbl) lbl.textContent = 'آفرین!'; }
+    });
   }
 
   function init() {
@@ -6378,6 +6495,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
     fillSettings();
     bindGlobal();
     enhanceMicroInteractions();
+    initBreathing();
     fillProjectSelects();
     fillGoalSelect();
     $('#revDate').value = Store.todayISO();

@@ -127,6 +127,7 @@
         </div>
 
         <div class="card summary-card" id="todaySummary"></div>
+        <div class="card quote-card" id="quoteCard"><span class="quote-emoji">💬</span><p id="quoteText"></p></div>
 
         <div class="quick-add card">
           <div class="qa-row">
@@ -222,6 +223,7 @@
         <div class="grid-2" id="routinesWrap"></div>
         <h4 class="sec-title">همه عادت‌ها</h4>
         <div class="seg-grid" id="habitGrid"></div>
+        <div class="card" id="habitCalCard"><div class="card-head"><h3>تقویم عادت‌ها</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="mini-btn" id="habitCalPrev">‹ ماه قبل</button><span class="muted small" id="habitCalTitle"></span><button type="button" class="mini-btn" id="habitCalNext">ماه بعد ›</button></div></div><p class="muted small" style="margin-top:0">روی هر روز بزن تا همان روز را برای آن عادت تیک بزنی یا برداری.</p><div id="habitCal"></div></div>
       </section>
 
       <!-- ===== تمرکز ===== -->
@@ -261,6 +263,8 @@
             <div class="muted small" id="focusTodayTotal"></div>
           </div>
           <div>
+            <div class="card">
+              <div class="card breath-card"><div class="card-head"><h3>تنفس عمیق</h3><span class="muted small" id="breathCountLbl">۰ چرخه</span></div><div class="breath-wrap"><div class="breath-circle" id="breathCircle"><span id="breathLabel">آماده‌ای؟</span></div></div><p class="muted small" style="text-align:center;margin:4px 0 10px">۴ ثانیه دم، ۴ ثانیه نگه دار، ۴ ثانیه بازدم — برای آرامش و تمرکز</p><div style="text-align:center"><button type="button" class="primary-btn" id="breathBtn">شروع تنفس</button></div></div>
             <div class="card">
               <div class="card-head"><h3>ثبت حواس‌پرتی</h3></div>
               <div class="qa-row">
@@ -316,6 +320,7 @@
           </div>
         </div>
         <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>تقویم حس و حال</h3><div style="display:flex;gap:6px;align-items:center"><button type="button" class="mini-btn" id="moodCalPrev">‹ ماه قبل</button><span class="muted small" id="moodCalTitle"></span><button type="button" class="mini-btn" id="moodCalNext">ماه بعد ›</button></div></div><div id="moodCal"></div></div>
           <div class="card"><div class="card-head"><h3>خلاصه هفته جاری</h3></div><div id="weekStats"></div></div>
           <div class="card"><div class="card-head"><h3>مرورهای گذشته</h3></div><div id="revEntries"></div></div>
         </div>
@@ -394,6 +399,12 @@
               <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
             </div>
             <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
+            <div class="water-box" id="waterBox">
+              <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
+              <div class="water-glasses" id="waterGlasses"></div>
+              <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
+              <div class="water-bar"><i id="waterBarFill"></i></div>
+            </div>
             <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
             <div id="foodResults" class="food-grid"></div>
