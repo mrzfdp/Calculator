@@ -1561,7 +1561,7 @@
       desc: 'غذا را انتخاب کن و بگو چند اسلایس یا چند قاشق خوردی؛ کالری همان لحظه با انیمیشن حساب می‌شود و دفترچه‌ات پر می‌شود.',
       html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و ورزش</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip amber sm">پیتزا</span><span style="font-size:12px"><b data-countto="3">۰</b> اسلایس</span><span class="mock-chip red sm demo-pop" style="--d:1.4s"><b data-countto="810">۰</b> کالری</span></div>' +
-        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> کفگیر</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> ملاقه</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
         '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">ورزش امروز <b data-countto="30">۰</b> دقیقه</div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:60%;background:#34d399"></i></div></div></div>',
     },
     calls: {
@@ -2429,9 +2429,9 @@
   /* ================= کالری و ورزش (بانک غذا + انیمیشن مقدار) ================= */
   const FOODS = [
     { id: 'rice', name: 'برنج پخته', kcal: 25, unit: 'قاشق غذاخوری', kind: 'spoon', aliases: 'rice برنج' },
-    { id: 'ghormeh', name: 'قورمه‌سبزی', kcal: 175, unit: 'کفگیر', kind: 'bowl', aliases: 'ghormeh sabzi خورشت' },
-    { id: 'gheimeh', name: 'خورشت قیمه', kcal: 160, unit: 'کفگیر', kind: 'bowl', aliases: 'gheimeh خورشت' },
-    { id: 'fesenjan', name: 'خورشت فسنجان', kcal: 210, unit: 'کفگیر', kind: 'bowl', aliases: 'fesenjan خورشت' },
+    { id: 'ghormeh', name: 'قورمه‌سبزی', kcal: 175, unit: 'ملاقه', kind: 'bowl', aliases: 'ghormeh sabzi خورشت' },
+    { id: 'gheimeh', name: 'خورشت قیمه', kcal: 160, unit: 'ملاقه', kind: 'bowl', aliases: 'gheimeh خورشت' },
+    { id: 'fesenjan', name: 'خورشت فسنجان', kcal: 210, unit: 'ملاقه', kind: 'bowl', aliases: 'fesenjan خورشت' },
     { id: 'joojeh', name: 'جوجه‌کباب', kcal: 220, unit: 'سیخ', kind: 'piece', aliases: 'joojeh kabab جوجه' },
     { id: 'koobideh', name: 'کباب کوبیده', kcal: 300, unit: 'سیخ', kind: 'piece', aliases: 'koobideh کباب' },
     { id: 'kababBarg', name: 'کباب برگ', kcal: 320, unit: 'سیخ', kind: 'piece', aliases: 'kabab برگ کباب' },
@@ -2478,7 +2478,7 @@
   const WO_TYPES = [
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
     { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
-    { name: 'طناب زدن', rate: 11 }, { name: 'فوتبال', rate: 9 },
+    { name: 'طناب زدن', rate: 11 }, { name: 'فوتبال', rate: 9 }, { name: 'کوهنوردی', rate: 7 },
   ];
   let foodQuery = '', selFood = null, selQty = 1, selMeal = 'lunch';
   let selWoType = 'پیاده‌روی', woSelMins = 20;
@@ -2496,11 +2496,257 @@
   }
   function unitSvg(kind, i) {
     const st = 'style="--i:' + i + '"';
-    if (kind === 'slice') return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 44"><path d="M6 9 L34 9 L20 39 Z" fill="#f7c948" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><path d="M6 9 Q20 3 34 9 L31 13 Q20 8 9 13 Z" fill="#b45309"/><circle cx="17" cy="17" r="2.4" fill="#dc2626"/><circle cx="23" cy="22" r="2.4" fill="#dc2626"/><circle cx="19" cy="28" r="2.2" fill="#16a34a"/></svg>';
-    if (kind === 'spoon') return '<svg class="food-unit" ' + st + ' viewBox="0 0 24 44"><ellipse cx="12" cy="10" rx="7" ry="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.6"/><ellipse cx="12" cy="10" rx="4.4" ry="5.2" fill="#f59e0b"/><rect x="10.6" y="16" width="2.8" height="25" rx="1.4" fill="#9ca3af"/></svg>';
-    if (kind === 'cup') return '<svg class="food-unit" ' + st + ' viewBox="0 0 32 44"><path d="M7 8 h18 l-2 29 a3 3 0 0 1-3 3 h-8 a3 3 0 0 1-3-3 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 16 h14.8" stroke="#e0f2fe" stroke-width="3"/></svg>';
-    if (kind === 'bowl') return '<svg class="food-unit" ' + st + ' viewBox="0 0 44 36"><path d="M4 12 h36 a18 14 0 0 1-36 0Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><path d="M5 12 q17 -6 34 0" fill="#92400e"/><path d="M14 6 q2 -3 0 -5 M22 5 q2 -3 0 -5 M30 6 q2 -3 0 -5" stroke="#9ca3af" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
-    return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="15" cy="16" r="3" fill="#fff7ed" opacity=".75"/></svg>';
+    if (kind === 'slice') return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 44"><ellipse cx="20" cy="40" rx="12" ry="3" fill="rgba(0,0,0,.25)"/><path d="M7 10 L33 10 L20 38 Z" fill="#f6c453" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><path d="M7 10 Q20 4 33 10 L30 14 Q20 9 10 14 Z" fill="#b45309"/><circle cx="17" cy="18" r="2.6" fill="#dc2626" stroke="#991b1b"/><circle cx="23" cy="24" r="2.2" fill="#dc2626" stroke="#991b1b"/><circle cx="19" cy="29" r="2" fill="#16a34a"/></svg>';
+    if (kind === 'spoon') return '<svg class="food-unit" ' + st + ' viewBox="0 0 24 44"><ellipse cx="12" cy="41" rx="7" ry="2.4" fill="rgba(0,0,0,.22)"/><ellipse cx="12" cy="10" rx="7" ry="8" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.6"/><ellipse cx="12" cy="10" rx="4.4" ry="5.2" fill="#f59e0b"/><ellipse cx="10" cy="7" rx="1.8" ry="2.6" fill="#fff" opacity=".55"/><rect x="10.6" y="16" width="2.8" height="24" rx="1.4" fill="#9ca3af"/></svg>';
+    if (kind === 'ladle') return '<svg class="food-unit" ' + st + ' viewBox="0 0 44 40"><ellipse cx="22" cy="36" rx="13" ry="2.6" fill="rgba(0,0,0,.22)"/><path d="M12 34 L29 13" stroke="#9ca3af" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="11" rx="9.5" ry="7.5" fill="#d1d5db" stroke="#6b7280" stroke-width="1.8" transform="rotate(-32 32 11)"/><ellipse cx="32" cy="11" rx="6" ry="4.2" fill="#4d7c0f" transform="rotate(-32 32 11)"/></svg>';
+    if (kind === 'cup') return '<svg class="food-unit" ' + st + ' viewBox="0 0 32 44"><ellipse cx="16" cy="41" rx="10" ry="2.6" fill="rgba(0,0,0,.22)"/><path d="M7 8 h18 l-2 29 a3 3 0 0 1-3 3 h-8 a3 3 0 0 1-3-3 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 16 h14.8" stroke="#e0f2fe" stroke-width="3"/><circle cx="13" cy="24" r="1.6" fill="#e0f2fe"/><circle cx="19" cy="29" r="1.3" fill="#e0f2fe"/></svg>';
+    return '<svg class="food-unit" ' + st + ' viewBox="0 0 40 40"><ellipse cx="20" cy="36" rx="12" ry="2.8" fill="rgba(0,0,0,.22)"/><circle cx="20" cy="19" r="14" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="15" cy="14" r="4.4" fill="#fff" opacity=".45"/></svg>';
+  }
+  function miniRow(kind, n) {
+    let h = '';
+    const show = Math.min(n, 10);
+    for (let i = 0; i < show; i++) h += unitSvg(kind, i);
+    if (n > 10) h += '<span class="food-more">+' + Store.faDigits(String(n - 10)) + '</span>';
+    return h;
+  }
+  function wedgePath(cx, cy, r, a1, a2) {
+    const x1 = (cx + r * Math.cos(a1)).toFixed(1), y1 = (cy + r * Math.sin(a1)).toFixed(1);
+    const x2 = (cx + r * Math.cos(a2)).toFixed(1), y2 = (cy + r * Math.sin(a2)).toFixed(1);
+    return 'M' + cx + ' ' + cy + ' L' + x1 + ' ' + y1 + ' A' + r + ' ' + r + ' 0 0 1 ' + x2 + ' ' + y2 + ' Z';
+  }
+  function pizzaSvg(taken) {
+    const cx = 65, cy = 60, r = 44;
+    let w = '';
+    for (let i = 0; i < 8; i++) {
+      const a1 = (-90 + i * 45) * Math.PI / 180, a2 = a1 + Math.PI / 4;
+      const d = wedgePath(cx, cy, r, a1, a2);
+      const mid = a1 + Math.PI / 8;
+      if (i < taken) {
+        w += '<path class="pk-wedge taken" d="' + d + '" fill="rgba(255,255,255,.04)" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/>';
+      } else {
+        const px1 = (cx + r * .55 * Math.cos(mid - .18)).toFixed(1), py1 = (cy + r * .55 * Math.sin(mid - .18)).toFixed(1);
+        const px2 = (cx + r * .64 * Math.cos(mid + .24)).toFixed(1), py2 = (cy + r * .64 * Math.sin(mid + .24)).toFixed(1);
+        w += '<path class="pk-wedge" d="' + d + '" fill="url(#pzG)" stroke="#b45309" stroke-width="1.3"/>' +
+          '<circle cx="' + px1 + '" cy="' + py1 + '" r="4.6" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>' +
+          '<circle cx="' + px2 + '" cy="' + py2 + '" r="3" fill="#16a34a"/>';
+      }
+    }
+    return '<svg viewBox="0 0 130 122"><defs><radialGradient id="pzG" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#ffdf8a"/><stop offset=".65" stop-color="#f6c453"/><stop offset="1" stop-color="#eda63a"/></radialGradient></defs>' +
+      '<ellipse cx="65" cy="113" rx="54" ry="7" fill="rgba(0,0,0,.3)"/>' + w +
+      '<circle cx="65" cy="60" r="45" fill="none" stroke="#b45309" stroke-width="5" opacity=".85"/></svg>';
+  }
+  function pizzaArt(qty) {
+    const first = Math.min(qty, 8), second = Math.max(0, qty - 8);
+    return '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+      '<div style="width:168px">' + pizzaSvg(first) + '</div>' +
+      (second > 0 ? '<div style="width:150px">' + pizzaSvg(second) + '</div>' : '') + '</div>';
+  }
+  function cakeSvg(taken) {
+    const cx = 65, cy = 60, r = 42;
+    let w = '';
+    for (let i = 0; i < 6; i++) {
+      const a1 = (-90 + i * 60) * Math.PI / 180, a2 = a1 + Math.PI / 3;
+      if (i < taken) { w += '<path class="pk-wedge taken" d="' + wedgePath(cx, cy, r, a1, a2) + '" fill="rgba(255,255,255,.05)" stroke="#db2777" stroke-width="1.6" stroke-dasharray="4 3" opacity=".6"/>'; continue; }
+      const mid = a1 + Math.PI / 6;
+      const chx = (cx + r * .58 * Math.cos(mid)).toFixed(1), chy = (cy + r * .58 * Math.sin(mid)).toFixed(1);
+      w += '<path class="pk-wedge" d="' + wedgePath(cx, cy, r, a1, a2) + '" fill="' + (i % 2 ? '#fbcfe8' : '#f9a8d4') + '" stroke="#be185d" stroke-width="1.3"/>' +
+        '<circle cx="' + chx + '" cy="' + chy + '" r="4.4" fill="#e11d48" stroke="#881337"/><path d="M' + chx + ' ' + (chy - 4) + ' q2 -4 5 -4" stroke="#16a34a" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    }
+    return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="113" rx="52" ry="7" fill="rgba(0,0,0,.3)"/>' + w +
+      '<circle cx="65" cy="60" r="43" fill="none" stroke="#fdf2f8" stroke-width="5" opacity=".9"/><circle cx="65" cy="60" r="6" fill="#e11d48" stroke="#881337"/></svg>';
+  }
+  function cakeArt(qty) {
+    const first = Math.min(qty, 6), second = Math.max(0, qty - 6);
+    return '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
+      '<div style="width:168px">' + cakeSvg(first) + '</div>' +
+      (second > 0 ? '<div style="width:150px">' + cakeSvg(second) + '</div>' : '') + '</div>';
+  }
+  function steamG() {
+    return '<g fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"><path class="wa-steam" d="M42 27 q4 -7 0 -13 q-3 -5 1 -9"/><path class="wa-steam s2" d="M60 25 q4 -7 0 -13 q-3 -5 1 -9"/><path class="wa-steam s3" d="M78 27 q4 -7 0 -13 q-3 -5 1 -9"/></g>';
+  }
+  function bowlArt(id, surf1, surf2, toppings) {
+    return '<svg viewBox="0 0 120 100"><defs><linearGradient id="bwG' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#92400e"/></linearGradient>' +
+      '<radialGradient id="bsG' + id + '" cx=".5" cy=".35" r=".95"><stop offset="0" stop-color="' + surf1 + '"/><stop offset="1" stop-color="' + surf2 + '"/></radialGradient></defs>' +
+      steamG() +
+      '<ellipse cx="60" cy="91" rx="40" ry="6" fill="rgba(0,0,0,.3)"/>' +
+      '<path d="M12 48 h96 a48 36 0 0 1 -96 0Z" fill="url(#bwG' + id + ')" stroke="#78350f" stroke-width="2"/>' +
+      '<ellipse cx="60" cy="48" rx="48" ry="13" fill="url(#bsG' + id + ')" stroke="rgba(0,0,0,.18)"/>' +
+      toppings +
+      '<path d="M25 59 q5 15 19 23" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="46" y="83" width="28" height="6" rx="3" fill="#78350f"/></svg>';
+  }
+  function dots(n, color, seed, rMin, rMax) {
+    let s = '', x = seed;
+    for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) % 2147483648; const px = 22 + (x % 76); x = (x * 1103515245 + 12345) % 2147483648; const py = 42 + (x % 11); x = (x * 1103515245 + 12345) % 2147483648; const rr = rMin + (x % 10) / 10 * (rMax - rMin); s += '<circle cx="' + px + '" cy="' + py + '" r="' + rr.toFixed(1) + '" fill="' + color + '"/>'; }
+    return s;
+  }
+  function plateArt(inner) {
+    return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="87" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+      '<ellipse cx="60" cy="60" rx="52" ry="21" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>' +
+      '<ellipse cx="60" cy="57" rx="40" ry="15" fill="#ffffff" stroke="#e2e8f0"/>' + inner + '</svg>';
+  }
+  function glassArt(id, c1, c2, bubbles, straw) {
+    let bub = '';
+    if (bubbles) for (let i = 0; i < 6; i++) bub += '<circle class="wa-bub" style="animation-delay:' + (i * .35) + 's" cx="' + (30 + (i * 11) % 34) + '" cy="' + (62 - (i * 7) % 26) + '" r="' + (1.6 + (i % 3) * .7) + '" fill="#ffffff" opacity=".75"/>';
+    return '<svg viewBox="0 0 96 110"><defs><linearGradient id="glG' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<ellipse cx="48" cy="102" rx="26" ry="4.5" fill="rgba(0,0,0,.28)"/>' +
+      (straw ? '<path d="M58 8 L50 34" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>' : '') +
+      '<path d="M24 22 h48 l-4 72 a5 5 0 0 1 -5 5 H33 a5 5 0 0 1 -5 -5 Z" fill="url(#glG' + id + ')" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>' +
+      '<ellipse cx="48" cy="23" rx="24" ry="4.5" fill="#ffffff" opacity=".35"/>' + bub +
+      '<path d="M33 30 l3 58" stroke="#ffffff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/></svg>';
+  }
+  function skewerArt(id, variant) {
+    let chunks = '';
+    const cols = variant === 'joojeh' ? ['#f59e0b', '#d97706'] : variant === 'barg' ? ['#a16207', '#854d0e'] : ['#b45309', '#92400e'];
+    for (let i = 0; i < 4; i++) {
+      const x = 22 + i * 22, y = 30 + (i % 2) * 7;
+      if (variant === 'koobideh') chunks += '<rect x="' + x + '" y="' + y + '" width="24" height="13" rx="6.5" fill="' + cols[i % 2] + '" stroke="#451a03" stroke-width="1.4" transform="rotate(8 ' + (x + 12) + ' ' + (y + 6) + ')"/>';
+      else chunks += '<rect x="' + x + '" y="' + y + '" width="19" height="17" rx="5" fill="' + cols[i % 2] + '" stroke="#451a03" stroke-width="1.4" transform="rotate(' + (i % 2 ? 6 : -5) + ' ' + (x + 9) + ' ' + (y + 8) + ')"/>';
+    }
+    return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+      '<path d="M10 70 L112 22" stroke="#9ca3af" stroke-width="3.5" stroke-linecap="round"/>' + chunks +
+      '<circle cx="14" cy="68" r="4" fill="#6b7280"/></svg>';
+  }
+  function foodArt(id) {
+    const beans = dots(7, '#7c2d12', 7, 3, 4) + '<ellipse cx="34" cy="48" rx="5" ry="3.4" fill="#8a4b2a" transform="rotate(-20 34 48)"/><ellipse cx="72" cy="52" rx="5" ry="3.4" fill="#8a4b2a" transform="rotate(15 72 52)"/>' +
+      '<g><circle cx="88" cy="49" r="7" fill="#bef264" stroke="#65a30d" stroke-width="1.6"/><path d="M88 42 v14 M81 49 h14 M83 44 l10 10 M93 44 l-10 10" stroke="#65a30d" stroke-width="1.2"/></g>';
+    switch (id) {
+      case 'ghormeh': return bowlArt(id, '#6a9a44', '#2e5219', beans);
+      case 'gheimeh': return bowlArt(id, '#e08a2e', '#9a5a10', dots(9, '#f2c14e', 31, 2.4, 3.6) + '<rect x="38" y="43" width="8" height="7" rx="2" fill="#f7d774" transform="rotate(18 42 46)"/><rect x="66" y="47" width="8" height="7" rx="2" fill="#f7d774" transform="rotate(-12 70 50)"/>');
+      case 'fesenjan': return bowlArt(id, '#7b4a22', '#402613', dots(8, '#a97c50', 53, 2.6, 4) + dots(5, '#e11d48', 97, 1.8, 2.6));
+      case 'soup': return bowlArt(id, '#f3e2ac', '#dcbc6e', dots(6, '#f97316', 71, 2.4, 3.4) + dots(6, '#65a30d', 13, 1.8, 2.6));
+      case 'ash': return bowlArt(id, '#5d8a2a', '#33511a', '<path d="M28 48 q10 -7 20 0 q10 6 18 1 q9 -4 16 2" fill="none" stroke="#e7e5c4" stroke-width="2.4"/><path d="M34 53 q12 -6 24 -1" fill="none" stroke="#e7e5c4" stroke-width="2"/>' + dots(8, '#14532d', 41, 1.6, 2.4) + '<path d="M48 44 q8 -4 16 0 q-8 4 -16 0" fill="#fefce8" opacity=".85"/>');
+      case 'adasi': return bowlArt(id, '#b07a35', '#6f4413', dots(16, '#5d3a0e', 23, 1.5, 2.3) + '<path d="M36 46 q10 -4 20 0 M60 52 q8 -3 15 0" stroke="#fde68a" stroke-width="1.8" fill="none"/>');
+      case 'halim': return bowlArt(id, '#e8d5ab', '#bd9c66', dots(10, '#fff7e0', 61, 1.6, 2.4) + '<path d="M52 44 a8 5 0 1 1 8 5 a5 3 0 1 1 -5 -3" fill="none" stroke="#a16207" stroke-width="1.8"/>');
+      case 'mastKhiar': return bowlArt(id, '#ffffff', '#e2e8f0', dots(7, '#4ade80', 37, 2.4, 3.6) + dots(6, '#16a34a', 83, 1.6, 2.4));
+      case 'kashk': return bowlArt(id, '#dcc7a8', '#b08d63', dots(7, '#8a5a2b', 47, 2.2, 3.4) + dots(6, '#3f6212', 19, 1.8, 2.6));
+      case 'olivieh': return bowlArt(id, '#faf3dc', '#e6d9b4', dots(8, '#22c55e', 29, 2, 3) + dots(5, '#fb923c', 59, 2.2, 3.2) + dots(5, '#f5e6b8', 79, 2.6, 3.8));
+      case 'pasta': return bowlArt(id, '#fde68a', '#f0b429', '<path d="M26 50 q10 -8 20 -1 q10 7 20 0 q10 -7 18 -1" fill="none" stroke="#facc15" stroke-width="3"/><path d="M32 44 q12 -7 24 -1 q10 5 18 0" fill="none" stroke="#eab308" stroke-width="2.4"/>' + dots(6, '#dc2626', 43, 2, 3));
+      case 'rice': return plateArt('<ellipse cx="60" cy="52" rx="31" ry="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>' +
+        '<circle cx="42" cy="48" r="8" fill="#ffffff" stroke="#e2e8f0"/><circle cx="56" cy="43" r="9" fill="#ffffff" stroke="#e2e8f0"/><circle cx="71" cy="47" r="8" fill="#ffffff" stroke="#e2e8f0"/><circle cx="63" cy="51" r="7" fill="#ffffff" stroke="#e2e8f0"/>' +
+        '<ellipse cx="50" cy="45" rx="4" ry="1.8" fill="#fafafa" stroke="#d4d4d8" transform="rotate(-24 50 45)"/><ellipse cx="66" cy="42" rx="4" ry="1.8" fill="#fafafa" stroke="#d4d4d8" transform="rotate(18 66 42)"/><ellipse cx="72" cy="50" rx="4" ry="1.8" fill="#fafafa" stroke="#d4d4d8" transform="rotate(40 72 50)"/><rect x="55" y="36" width="10" height="6" rx="2" fill="#fde68a" stroke="#f59e0b"/>');
+      case 'burger': return '<svg viewBox="0 0 120 104"><defs><linearGradient id="bgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b733"/><stop offset="1" stop-color="#de8a1d"/></linearGradient></defs>' +
+        '<ellipse cx="60" cy="97" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M20 58 a40 26 0 0 1 80 0 Z" fill="url(#bgB)" stroke="#92400e" stroke-width="2"/>' +
+        '<ellipse cx="44" cy="44" rx="2.4" ry="1.4" fill="#fff7e0" transform="rotate(-20 44 44)"/><ellipse cx="62" cy="38" rx="2.4" ry="1.4" fill="#fff7e0" transform="rotate(15 62 38)"/><ellipse cx="78" cy="46" rx="2.4" ry="1.4" fill="#fff7e0" transform="rotate(-8 78 46)"/>' +
+        '<path d="M16 60 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q7 5 8 0 v6 h-88 Z" fill="#4ade80" stroke="#15803d"/>' +
+        '<path d="M18 68 h84 l-6 10 h-18 l3 6 h-44 l3 -6 h-16 Z" fill="#fb923c" stroke="#c2410c"/>' +
+        '<rect x="20" y="78" width="80" height="11" rx="5.5" fill="#7c3f16"/>' +
+        '<path d="M22 89 h76 a38 14 0 0 1 -76 0Z" fill="url(#bgB)" stroke="#92400e" stroke-width="2"/></svg>';
+      case 'fries': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="98" rx="38" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<g fill="#fbbf24" stroke="#d97706" stroke-width="1.4"><rect x="34" y="14" width="10" height="44" rx="3" transform="rotate(-8 39 36)"/><rect x="48" y="6" width="10" height="52" rx="3" transform="rotate(-2 53 32)"/><rect x="62" y="10" width="10" height="48" rx="3" transform="rotate(3 67 34)"/><rect x="76" y="16" width="10" height="42" rx="3" transform="rotate(9 81 37)"/></g>' +
+        '<path d="M28 44 h64 l-6 50 a6 6 0 0 1 -6 5 H40 a6 6 0 0 1 -6 -5 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/><path d="M28 44 h64 l-1.5 12 h-61 Z" fill="#b91c1c"/><circle cx="60" cy="72" r="10" fill="#fbbf24"/><path d="M55 68 q5 -5 10 0 q-5 5 -10 0" fill="#92400e"/></svg>';
+      case 'friedChicken': return '<svg viewBox="0 0 120 96"><defs><radialGradient id="fcG" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#f7b733"/><stop offset="1" stop-color="#b45309"/></radialGradient></defs>' +
+        '<ellipse cx="56" cy="88" rx="40" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M78 62 q10 8 6 16 q-3 7 -11 6 q-4 8 -12 7 q-11 -1 -12 -11 q-6 -3 -5 -10 q2 -12 16 -16 q13 -5 18 8Z" fill="url(#fcG)" stroke="#78350f" stroke-width="2"/>' +
+        '<path d="M74 66 q8 4 12 -2" stroke="#92400e" stroke-width="2" fill="none"/>' + dots(7, '#92400e', 17, 1.6, 2.6) +
+        '<path d="M84 58 q14 -12 24 -34" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="20" r="5" fill="#f8fafc"/><circle cx="103" cy="14" r="4.4" fill="#f8fafc"/></svg>';
+      case 'chickenSand': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M18 52 q44 -22 84 -6 q6 2 5 9 q-1 8 -10 9 l-74 8 q-9 1 -10 -8 q0 -8 5 -12Z" fill="#e8a33d" stroke="#92400e" stroke-width="2"/>' +
+        '<path d="M24 50 q40 -16 74 -6" stroke="#c97b1e" stroke-width="3" fill="none"/>' +
+        '<path d="M30 62 q8 -7 16 -1 q8 6 16 0 q8 -6 14 -1" stroke="#4ade80" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="44" cy="58" r="4" fill="#fda4af"/><circle cx="66" cy="60" r="4" fill="#fda4af"/></svg>';
+      case 'egg': return plateArt('<g><ellipse cx="46" cy="56" rx="15" ry="19" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" transform="rotate(-14 46 56)"/><circle cx="46" cy="58" r="7" fill="#f59e0b" stroke="#b45309"/></g>' +
+        '<g><ellipse cx="74" cy="56" rx="15" ry="19" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" transform="rotate(14 74 56)"/><circle cx="74" cy="58" r="7" fill="#f59e0b" stroke="#b45309"/></g>');
+      case 'nimroo': return '<svg viewBox="0 0 120 96"><ellipse cx="56" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<rect x="88" y="52" width="26" height="7" rx="3.5" fill="#374151" transform="rotate(14 88 55)"/>' +
+        '<circle cx="54" cy="56" r="34" fill="#1f2937" stroke="#000" stroke-width="2"/><circle cx="54" cy="56" r="27" fill="#374151"/>' +
+        '<path d="M38 60 q-4 -14 8 -17 q16 -4 20 7 q3 10 -6 14 q-14 5 -22 -4Z" fill="#ffffff" stroke="#e2e8f0"/>' +
+        '<circle cx="53" cy="54" r="8" fill="#f59e0b" stroke="#b45309" stroke-width="1.6"/><circle cx="50" cy="51" r="2.6" fill="#fde68a"/></svg>';
+      case 'sangak': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="86" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M14 40 q10 -14 30 -10 q16 3 32 0 q20 -4 30 10 q8 12 -2 22 q-12 12 -34 10 q-22 -2 -38 -8 q-16 -6 -18 -24Z" fill="#d9a05b" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M30 44 q10 -5 20 -1 M62 40 q10 -4 20 0 M40 58 q12 -4 24 0" stroke="#b97f36" stroke-width="2.4" fill="none"/>' + dots(9, '#fdeecb', 91, 1.8, 2.6) + '</svg>';
+      case 'lavash': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M30 22 q34 -10 62 2 l-4 52 q-30 12 -60 2 Z" fill="#ecd9ae" stroke="#b08a4f" stroke-width="2"/>' +
+        '<path d="M30 22 q34 -10 62 2 l-1 9 q-30 -11 -60 -2 Z" fill="#f6ead0"/>' +
+        '<path d="M40 34 q10 4 8 10 M58 30 q9 5 7 11 M76 32 q8 5 6 10" stroke="#b97f36" stroke-width="2" fill="none"/>' +
+        '<path d="M90 30 q10 4 8 12 q-4 8 -12 5 q-6 -3 -3 -10 q2 -6 7 -7Z" fill="#4ade80" stroke="#15803d"/></svg>';
+      case 'baguette': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<g transform="rotate(-16 60 50)"><path d="M14 38 q46 -16 92 0 q7 3 5 10 q-2 8 -12 9 q-42 6 -82 -1 q-8 -2 -8 -9 q0 -6 5 -9Z" fill="#e0a24a" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M34 36 l7 10 M54 32 l7 10 M74 33 l7 10" stroke="#fdf3dd" stroke-width="3.4" stroke-linecap="round"/></g></svg>';
+      case 'apple': return '<svg viewBox="0 0 120 104"><defs><radialGradient id="apG" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#fca5a5"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#b91c1c"/></radialGradient></defs>' +
+        '<ellipse cx="60" cy="97" rx="34" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M60 30 q-6 -12 -20 -8 q-22 6 -19 34 q3 26 22 36 q10 5 17 1 q7 4 17 -1 q19 -10 22 -36 q3 -28 -19 -34 q-14 -4 -20 8Z" fill="url(#apG)" stroke="#7f1d1d" stroke-width="2"/>' +
+        '<path d="M60 30 q0 -10 7 -15" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M66 14 q18 -8 24 5 q-10 10 -24 5Z" fill="#22c55e" stroke="#15803d"/>' +
+        '<ellipse cx="42" cy="52" rx="7" ry="12" fill="#ffffff" opacity=".4" transform="rotate(-18 42 52)"/></svg>';
+      case 'banana': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="40" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M26 22 q2 30 22 46 q20 16 48 12 q14 -2 20 -12 q-16 4 -30 -2 q-26 -10 -38 -30 q-8 -13 -8 -24 q-8 2 -14 10Z" fill="#fde047" stroke="#a16207" stroke-width="2"/>' +
+        '<path d="M34 30 q6 24 24 36 q16 10 34 8" stroke="#facc15" stroke-width="3" fill="none"/>' +
+        '<rect x="30" y="12" width="9" height="14" rx="3" fill="#65a30d" transform="rotate(24 34 19)"/></svg>';
+      case 'orange': return '<svg viewBox="0 0 120 104"><defs><radialGradient id="orG" cx=".38" cy=".3" r=".95"><stop offset="0" stop-color="#fed7aa"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></radialGradient></defs>' +
+        '<ellipse cx="60" cy="97" rx="34" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<circle cx="60" cy="58" r="36" fill="url(#orG)" stroke="#9a3412" stroke-width="2"/>' +
+        '<path d="M60 22 q2 -9 9 -12" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M68 11 q17 -7 23 5 q-10 9 -23 4Z" fill="#22c55e" stroke="#15803d"/>' + dots(10, '#fdba74', 7, 1.4, 2.2) +
+        '<ellipse cx="44" cy="46" rx="8" ry="12" fill="#ffffff" opacity=".35" transform="rotate(-18 44 46)"/></svg>';
+      case 'yogurt': return '<svg viewBox="0 0 96 96"><ellipse cx="48" cy="89" rx="28" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M26 26 h44 l-4 56 a5 5 0 0 1 -5 5 H35 a5 5 0 0 1 -5 -5 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>' +
+        '<path d="M27 25 q21 -12 42 0 q-21 9 -42 0Z" fill="#ffffff" stroke="#cbd5e1"/>' +
+        '<path d="M38 20 q6 -6 12 -2 q6 4 12 0" stroke="#e2e8f0" stroke-width="3" fill="none"/>' +
+        '<path d="M31 44 h34 M32 58 h32" stroke="#bae6fd" stroke-width="4"/><circle cx="48" cy="70" r="7" fill="#7dd3fc"/></svg>';
+      case 'milk': return glassArt(id, '#ffffff', '#dbeafe', false, false);
+      case 'soda': return glassArt(id, '#92400e', '#451a03', true, true);
+      case 'juice': return glassArt(id, '#fdba74', '#ea580c', false, true);
+      case 'doogh': return glassArt(id, '#ffffff', '#dcfce7', true, false);
+      case 'tea': return '<svg viewBox="0 0 110 100"><ellipse cx="55" cy="92" rx="36" ry="5.5" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M34 62 h42 l-4 22 a4 4 0 0 1 -4 3 H42 a4 4 0 0 1 -4 -3 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>' +
+        '<path d="M38 26 h34 l-3 34 h-28 Z" fill="#b45309" stroke="#78350f" stroke-width="2"/>' +
+        '<path d="M40 34 h30" stroke="#d97706" stroke-width="3"/><path d="M44 44 h22" stroke="#92400e" stroke-width="2.4" opacity=".7"/>' +
+        '<ellipse cx="55" cy="27" rx="17" ry="3.4" fill="#d97706" opacity=".8"/>' +
+        '<path d="M48 18 q3 -6 0 -10 M60 18 q3 -6 0 -10" stroke="#cbd5e1" stroke-width="2.4" fill="none" stroke-linecap="round" class="wa-steam"/></svg>';
+      case 'coffee': return '<svg viewBox="0 0 110 100"><ellipse cx="55" cy="93" rx="38" ry="5.5" fill="rgba(0,0,0,.28)"/>' +
+        '<ellipse cx="55" cy="84" rx="34" ry="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>' +
+        '<path d="M28 34 h52 v22 a16 16 0 0 1 -16 16 H44 a16 16 0 0 1 -16 -16 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>' +
+        '<path d="M80 40 q14 2 12 12 q-2 9 -13 8" fill="none" stroke="#94a3b8" stroke-width="3.4"/>' +
+        '<ellipse cx="54" cy="35" rx="26" ry="5" fill="#451a03"/><ellipse cx="54" cy="34" rx="18" ry="3.4" fill="#78350f"/>' +
+        '<path d="M47 22 q3 -6 0 -11 M60 22 q3 -6 0 -11" stroke="#cbd5e1" stroke-width="2.4" fill="none" stroke-linecap="round" class="wa-steam"/></svg>';
+      case 'cheese': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M14 70 L106 30 L104 72 a6 6 0 0 1 -6 6 H20 a6 6 0 0 1 -6 -8Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>' +
+        '<circle cx="42" cy="60" r="6" fill="#f59e0b"/><circle cx="66" cy="52" r="4.4" fill="#f59e0b"/><circle cx="82" cy="62" r="5" fill="#f59e0b"/><circle cx="54" cy="68" r="3.4" fill="#f59e0b"/><circle cx="88" cy="46" r="3" fill="#f59e0b"/></svg>';
+      case 'butter': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M18 74 h84 l-4 8 H22 Z" fill="#e2e8f0" stroke="#94a3b8"/>' +
+        '<rect x="30" y="44" width="52" height="30" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>' +
+        '<rect x="30" y="44" width="52" height="9" rx="4" fill="#fef3c7"/>' +
+        '<path d="M82 50 l14 -4 v24 l-14 4Z" fill="#fcd34d" stroke="#d97706"/></svg>';
+      case 'honey': return '<svg viewBox="0 0 96 110"><ellipse cx="48" cy="102" rx="28" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M22 44 h52 v46 a10 10 0 0 1 -10 10 H32 a10 10 0 0 1 -10 -10 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>' +
+        '<path d="M22 44 q26 -10 52 0 l-2 10 h-48 Z" fill="#fbbf24"/>' +
+        '<rect x="34" y="58" width="28" height="20" rx="4" fill="#fff7e0" stroke="#d97706"/>' +
+        '<path d="M42 68 q6 -6 12 0" stroke="#d97706" stroke-width="2" fill="none"/>' +
+        '<path d="M48 10 v26" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="48" cy="40" rx="9" ry="6" fill="#d97706"/><path d="M44 44 q4 8 8 0 q0 7 -4 7 q-4 0 -4 -7Z" fill="#f59e0b"/></svg>';
+      case 'nuts': return plateArt('<g><ellipse cx="42" cy="56" rx="9" ry="6.4" fill="#e7e5c4" stroke="#a8a29e" transform="rotate(-18 42 56)"/><path d="M38 54 q4 3 8 1" stroke="#65a30d" stroke-width="2.4" fill="none"/></g>' +
+        '<g><ellipse cx="62" cy="50" rx="9" ry="6.4" fill="#e7e5c4" stroke="#a8a29e" transform="rotate(12 62 50)"/><path d="M58 48 q4 3 8 1" stroke="#65a30d" stroke-width="2.4" fill="none"/></g>' +
+        '<g><ellipse cx="80" cy="57" rx="9" ry="6.4" fill="#ddd6fe" stroke="#a8a29e" transform="rotate(24 80 57)"/><path d="M76 55 q4 3 8 1" stroke="#7c3aed" stroke-width="2.4" fill="none"/></g>' +
+        '<g><ellipse cx="54" cy="60" rx="9" ry="6.4" fill="#e7e5c4" stroke="#a8a29e" transform="rotate(-6 54 60)"/><path d="M50 58 q4 3 8 1" stroke="#65a30d" stroke-width="2.4" fill="none"/></g>');
+      case 'choc': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<g fill="#7c3f16" stroke="#451a03" stroke-width="1.6"><rect x="22" y="34" width="22" height="20" rx="4"/><rect x="46" y="34" width="22" height="20" rx="4"/><rect x="70" y="34" width="22" height="20" rx="4"/><rect x="22" y="56" width="22" height="20" rx="4"/><rect x="46" y="56" width="22" height="20" rx="4"/></g>' +
+        '<g fill="#93582a"><rect x="70" y="56" width="10" height="9" rx="2"/><rect x="82" y="56" width="10" height="9" rx="2"/><rect x="70" y="67" width="10" height="9" rx="2"/><rect x="82" y="67" width="10" height="9" rx="2"/></g>' +
+        '<g fill="#93582a" transform="rotate(18 100 62)"><rect x="92" y="52" width="20" height="18" rx="4"/></g></svg>';
+      case 'tuna': return '<svg viewBox="0 0 96 104"><ellipse cx="48" cy="98" rx="28" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<ellipse cx="48" cy="16" rx="26" ry="7" fill="#cbd5e1" stroke="#64748b" stroke-width="1.8"/><ellipse cx="48" cy="15" rx="18" ry="4.6" fill="#94a3b8"/>' +
+        '<path d="M22 16 v66 a26 7 0 0 0 52 0 V16" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>' +
+        '<path d="M22 38 h52 v26 h-52Z" fill="#dbeafe"/><path d="M36 46 q12 -8 24 0 q-12 8 -24 0Z" fill="#2563eb"/><circle cx="66" cy="58" r="3" fill="#1e3a8a"/></svg>';
+      case 'falafel': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M18 66 a42 30 0 0 1 84 0 Z" fill="#ecd9ae" stroke="#b08a4f" stroke-width="2"/>' +
+        '<circle cx="44" cy="52" r="11" fill="#a16207" stroke="#713f12" stroke-width="1.6"/><circle cx="66" cy="46" r="11" fill="#b45309" stroke="#713f12" stroke-width="1.6"/><circle cx="80" cy="56" r="10" fill="#a16207" stroke="#713f12" stroke-width="1.6"/>' +
+        '<circle cx="40" cy="48" r="2" fill="#713f12"/><circle cx="62" cy="42" r="2" fill="#713f12"/><path d="M26 66 h68" stroke="#b08a4f" stroke-width="3"/></svg>';
+      case 'grilledFish': return '<svg viewBox="0 0 120 96"><ellipse cx="58" cy="88" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M14 52 q16 -26 44 -26 q26 0 40 16 l14 -12 v44 l-14 -11 q-14 16 -40 16 q-28 0 -44 -27Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/>' +
+        '<path d="M98 42 l14 -12 v44 l-14 -11" fill="#38bdf8" stroke="#0369a1"/>' +
+        '<circle cx="34" cy="48" r="3.6" fill="#0c4a6e"/><path d="M26 60 q10 6 22 5" stroke="#0369a1" stroke-width="2" fill="none"/>' +
+        '<path d="M56 34 l-3 38 M72 32 l-3 42" stroke="#0369a1" stroke-width="2.4" opacity=".6"/></svg>';
+      case 'boiledPotato': return plateArt('<ellipse cx="48" cy="56" rx="20" ry="15" fill="#b08954" stroke="#7c5a2e" stroke-width="1.8" transform="rotate(-12 48 56)"/>' +
+        '<circle cx="42" cy="50" r="2.4" fill="#8a6535"/><circle cx="54" cy="60" r="2" fill="#8a6535"/>' +
+        '<g transform="rotate(16 76 56)"><ellipse cx="76" cy="56" rx="17" ry="13" fill="#b08954" stroke="#7c5a2e" stroke-width="1.8"/><ellipse cx="76" cy="56" rx="11" ry="8" fill="#f3e3bc"/></g>');
+      case 'cake': return cakeArt(0);
+      default:
+        if (id === 'joojeh' || id === 'koobideh' || id === 'kababBarg') return skewerArt(id, id === 'joojeh' ? 'joojeh' : id === 'koobideh' ? 'koobideh' : 'barg');
+        if ((foodById(id) || {}).kind === 'cup') return glassArt(id, '#7dd3fc', '#0284c7', true, false);
+        if ((foodById(id) || {}).kind === 'spoon') return plateArt('<ellipse cx="60" cy="54" rx="26" ry="12" fill="#fde68a" stroke="#d97706"/>');
+        return plateArt('<path d="M32 62 a28 18 0 0 1 56 0Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>');
+    }
   }
   function renderFoodResults() {
     const box = $('#foodResults'); if (!box) return;
@@ -2528,11 +2774,17 @@
     const qi = $('#fpQty'); if (qi) qi.value = selQty;
     const unitLbl = /^\d/.test(selFood.unit) ? 'واحد (' + selFood.unit + ')' : selFood.unit;
     $('#fpQ').textContent = 'چند ' + unitLbl + ' خوردی؟';
-    const show = Math.min(selQty, 10);
-    let vis = '';
-    for (let i = 0; i < show; i++) vis += unitSvg(selFood.kind, i);
-    if (selQty > 10) vis += '<span class="food-more">+' + Store.faDigits(String(selQty - 10)) + '</span>';
-    const fv = $('#foodVisual'); if (fv) fv.innerHTML = vis;
+    const fv = $('#foodVisual');
+    if (fv) {
+      let hero = '', count = '';
+      if (selFood.id === 'pizza') { hero = pizzaArt(selQty); count = miniRow('slice', selQty); }
+      else if (selFood.id === 'cake') { hero = cakeArt(selQty); count = miniRow('slice', selQty); }
+      else {
+        hero = foodArt(selFood.id);
+        count = miniRow(selFood.kind === 'bowl' ? 'ladle' : selFood.kind, selQty);
+      }
+      fv.innerHTML = '<div class="food-hero">' + hero + '</div><div class="food-count">' + count + '</div>';
+    }
     animateNum($('#fpTotal'), selFood.kcal * selQty);
     $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
   }
@@ -2574,6 +2826,118 @@
     while (days.has(cur) && guard++ < 365) { n++; cur = Store.addDaysISO(cur, -1); }
     return n;
   }
+  function woArt(type) {
+    const skin = '#f2c79b', shirt = '#3b82f6', pants = '#1f2937';
+    const ground = '<rect x="0" y="94" width="170" height="4" rx="2" fill="#334155"/>' +
+      '<g class="wa-dash" fill="#64748b"><rect x="-10" y="103" width="20" height="4" rx="2"/><rect x="30" y="103" width="20" height="4" rx="2"/><rect x="70" y="103" width="20" height="4" rx="2"/><rect x="110" y="103" width="20" height="4" rx="2"/><rect x="150" y="103" width="20" height="4" rx="2"/><rect x="190" y="103" width="20" height="4" rx="2"/></g>';
+    const tree = (x, s) => '<g transform="translate(' + x + ' 0) scale(' + s + ')"><rect x="-2.5" y="66" width="5" height="26" fill="#78350f"/><circle cx="0" cy="52" r="17" fill="#22c55e"/><circle cx="-10" cy="62" r="11" fill="#16a34a"/><circle cx="11" cy="61" r="11" fill="#16a34a"/></g>';
+    const person = (bobCls) => '<ellipse class="wa-shadow" cx="85" cy="96" rx="17" ry="3.6" fill="rgba(0,0,0,.3)"/>' +
+      '<g class="' + bobCls + '">' +
+      '<path class="wa-legb" d="M84 58 L76 76 L79 93" stroke="' + pants + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="wa-armb" d="M85 41 L74 58" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="68" y="36" width="13" height="20" rx="6" fill="#f97316"/>' +
+      '<path d="M85 34 L84 58" stroke="' + shirt + '" stroke-width="10" stroke-linecap="round"/>' +
+      '<path class="wa-armf" d="M85 41 L96 57" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+      '<path class="wa-legf" d="M86 58 L95 75 L93 93" stroke="' + pants + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="85" cy="25" r="8.5" fill="' + skin + '"/><path d="M77 23 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/></g>';
+    if (type === 'دویدن') {
+      return '<svg viewBox="0 0 170 115" class="wa-run">' + tree(18, .8) + ground + person('wa-runbob') +
+        '<g stroke="#93c5fd" stroke-width="3.4" stroke-linecap="round" opacity=".75"><path d="M18 46 h22"/><path d="M8 60 h26"/><path d="M22 74 h18"/></g></svg>';
+    }
+    if (type === 'دوچرخه‌سواری') {
+      const wheel = (cx) => '<g><circle cx="' + cx + '" cy="84" r="17" fill="none" stroke="#111827" stroke-width="4"/>' +
+        '<g class="wa-wheel"><path d="M' + (cx - 15) + ' 84 H' + (cx + 15) + ' M' + cx + ' 69 V99 M' + (cx - 10) + ' 74 L' + (cx + 10) + ' 94 M' + (cx + 10) + ' 74 L' + (cx - 10) + ' 94" stroke="#9ca3af" stroke-width="2.4"/></g>' +
+        '<circle cx="' + cx + '" cy="84" r="3.4" fill="#374151"/></g>';
+      return '<svg viewBox="0 0 170 115">' + ground.replace('wa-dash', 'wa-dash" style="animation-duration:.38s') +
+        wheel(44) + wheel(126) +
+        '<path d="M44 84 L74 60 L104 60 L126 84 M74 60 L90 84 L104 60 M90 84 L126 84" stroke="#ef4444" stroke-width="4.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<path d="M68 56 h12 M118 50 l8 -4" stroke="#111827" stroke-width="4" stroke-linecap="round"/>' +
+        '<g><path d="M82 58 L72 76 L90 84" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M82 58 L94 74 L88 86" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>' +
+        '<g class="wa-crank" style="transform-box:view-box;transform-origin:90px 84px"><path d="M90 84 L104 84 M90 84 L76 84" stroke="#374151" stroke-width="4" stroke-linecap="round"/><circle cx="104" cy="84" r="3" fill="#111827"/><circle cx="76" cy="84" r="3" fill="#111827"/></g>' +
+        '<path d="M84 56 L102 38" stroke="' + shirt + '" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M100 40 L119 52" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<circle cx="84" cy="26" r="8.5" fill="' + skin + '"/><path d="M75 24 a9 9 0 0 1 18 -2 l0 4 h-18Z" fill="#ef4444"/></g></svg>';
+    }
+    if (type === 'شنا') {
+      let waves = '';
+      for (let i = 0; i < 2; i++) waves += '<path class="wa-wave1" style="animation-delay:' + (i * .8) + 's" d="M-10 ' + (86 + i * 10) + ' q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="' + (i ? '#0ea5e9' : '#38bdf8') + '" stroke-width="3.4" stroke-linecap="round"/>';
+      return '<svg viewBox="0 0 170 115"><rect x="0" y="0" width="170" height="115" fill="#082f49" opacity=".25"/>' + waves +
+        '<g><path d="M34 66 Q76 56 112 62" stroke="#0284c7" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+        '<g class="wa-swimarm" style="transform-box:view-box;transform-origin:106px 62px"><path d="M106 62 Q122 48 134 60" stroke="' + skin + '" stroke-width="6.5" fill="none" stroke-linecap="round"/></g>' +
+        '<circle cx="120" cy="60" r="9" fill="' + skin + '"/><path d="M112 56 a9 9 0 0 1 17 -1 l0 5 h-17Z" fill="#0284c7"/>' +
+        '<circle class="wa-steam" cx="128" cy="52" r="3" fill="#e0f2fe"/><circle class="wa-steam s2" cx="140" cy="58" r="2.4" fill="#e0f2fe"/><circle class="wa-steam s3" cx="118" cy="48" r="2" fill="#e0f2fe"/></g></svg>';
+    }
+    if (type === 'بدنساری') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<ellipse class="wa-shadow" cx="85" cy="96" rx="18" ry="3.6" fill="rgba(0,0,0,.3)"/>' +
+        '<path d="M78 66 L72 92 M94 66 L99 92" stroke="' + pants + '" stroke-width="7.5" stroke-linecap="round"/>' +
+        '<rect x="72" y="62" width="26" height="16" rx="6" fill="#111827"/>' +
+        '<rect x="74" y="32" width="22" height="34" rx="9" fill="' + shirt + '"/>' +
+        '<path d="M75 42 L64 64" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+        '<g><rect x="52" y="64" width="5" height="16" rx="2" fill="#374151"/><rect x="66" y="64" width="5" height="16" rx="2" fill="#374151"/><rect x="57" y="68" width="13" height="4.6" rx="2.3" fill="#9ca3af"/></g>' +
+        '<path d="M95 42 L107 54" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+        '<g class="wa-curl" style="transform-box:view-box;transform-origin:107px 54px">' +
+        '<path d="M107 54 L105 34" stroke="' + skin + '" stroke-width="6.5" stroke-linecap="round"/>' +
+        '<rect x="88" y="26" width="6" height="18" rx="2.5" fill="#374151"/><rect x="118" y="26" width="6" height="18" rx="2.5" fill="#374151"/><rect x="94" y="31" width="30" height="5" rx="2.5" fill="#9ca3af"/></g>' +
+        '<circle cx="85" cy="22" r="9" fill="' + skin + '"/><path d="M76 20 a9 9 0 0 1 18 -1 q-9 -5 -18 1Z" fill="#451a03"/></svg>';
+    }
+    if (type === 'یوگا') {
+      return '<svg viewBox="0 0 170 115"><ellipse cx="85" cy="104" rx="46" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<circle cx="85" cy="58" r="34" fill="#fde68a" opacity=".85"/>' +
+        '<rect x="44" y="90" width="82" height="9" rx="4.5" fill="#8b5cf6"/>' +
+        '<g class="wa-breath"><circle cx="85" cy="32" r="9" fill="' + skin + '"/><path d="M85 41 L85 66" stroke="#7c3aed" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M85 48 L64 68 M85 48 L106 68" stroke="#8b5cf6" stroke-width="6.5" stroke-linecap="round"/></g>' +
+        '<path d="M58 86 Q85 72 112 86" stroke="' + pants + '" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="62" cy="86" rx="7" ry="4" fill="#f59e0b" transform="rotate(-18 62 86)"/><ellipse cx="108" cy="86" rx="7" ry="4" fill="#f59e0b" transform="rotate(18 108 86)"/>' +
+        '<path d="M76 18 a9 9 0 0 1 18 0 q-9 -4 -18 0Z" fill="#451a03"/></svg>';
+    }
+    if (type === 'طناب زدن') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<g class="wa-rope" style="transform-box:view-box;transform-origin:85px 64px"><path d="M60 62 A26 26 0 0 1 110 62" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></g>' +
+        '<ellipse class="wa-shadow" cx="85" cy="97" rx="16" ry="3.4" fill="rgba(0,0,0,.3)"/>' +
+        '<g class="wa-bob"><circle cx="85" cy="26" r="8.5" fill="' + skin + '"/><path d="M77 24 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/>' +
+        '<path d="M85 35 L85 60" stroke="' + shirt + '" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M85 42 L66 58 M85 42 L104 58" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M80 60 L78 84 M90 60 L93 84" stroke="' + pants + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<ellipse cx="77" cy="88" rx="6" ry="3.4" fill="#ef4444"/><ellipse cx="94" cy="88" rx="6" ry="3.4" fill="#ef4444"/></g></svg>';
+    }
+    if (type === 'فوتبال') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<path d="M8 94 V40 M8 40 H44 M44 40 V62" stroke="#f8fafc" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse class="wa-shadow" cx="70" cy="96" rx="15" ry="3.4" fill="rgba(0,0,0,.3)"/>' +
+        '<circle cx="85" cy="24" r="8.5" fill="' + skin + '"/><path d="M77 22 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/>' +
+        '<path d="M83 33 L78 56" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M80 40 L66 54 M81 40 L94 52" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M78 56 L74 76 L76 93" stroke="#f8fafc" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path class="wa-legf" d="M80 56 L96 70 L112 66" stroke="#f8fafc" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g class="wa-ball"><circle cx="128" cy="86" r="11" fill="#ffffff" stroke="#111827" stroke-width="2"/><path d="M128 79 l4 5 -6 3 -5 -3 3 -5Z" fill="#111827"/><circle cx="120" cy="92" r="2.6" fill="#111827"/><circle cx="136" cy="91" r="2.6" fill="#111827"/></g></svg>';
+    }
+    if (type === 'کوهنوردی') {
+      return '<svg viewBox="0 0 170 115"><circle cx="140" cy="22" r="10" fill="#fde047"/>' +
+        '<ellipse cx="34" cy="24" rx="14" ry="6" fill="#ffffff" opacity=".85"/><ellipse cx="46" cy="20" rx="10" ry="5" fill="#ffffff" opacity=".85"/>' +
+        '<polygon points="0,100 52,34 104,100" fill="#94a3b8" opacity=".65"/>' +
+        '<polygon points="52,34 64,48 56,52 48,46 40,52" fill="#ffffff" opacity=".9"/>' +
+        '<polygon points="58,100 116,16 170,100" fill="#475569"/>' +
+        '<polygon points="116,16 130,32 121,38 112,31 104,38" fill="#ffffff"/>' +
+        '<path d="M70 92 q14 -10 22 -20 q7 -9 16 -16" fill="none" stroke="#f8fafc" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>' +
+        '<g transform="translate(88 58) scale(.72)"><circle cx="0" cy="-24" r="8" fill="' + skin + '"/><path d="M0 -16 L-2 4" stroke="#f97316" stroke-width="9" stroke-linecap="round"/>' +
+        '<rect x="-13" y="-14" width="11" height="16" rx="5" fill="#dc2626"/>' +
+        '<path d="M-1 4 L-8 18 L-5 30 M-1 4 L8 16 L6 29" stroke="' + pants + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M1 -12 L13 12" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/></g>' +
+        '<line x1="116" y1="16" x2="116" y2="0" stroke="#78350f" stroke-width="3"/>' +
+        '<path class="wa-flag" d="M116 1 h20 l-5 6 5 6 h-20Z" fill="#ef4444"/></svg>';
+    }
+    return '<svg viewBox="0 0 170 115">' + tree(20, .85) + tree(142, .7) + ground + person('wa-bob') + '</svg>';
+  }
+  function phoneArt() {
+    return '<svg viewBox="0 0 150 104"><defs><linearGradient id="phG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>' +
+      '<ellipse cx="66" cy="94" rx="36" ry="5" fill="rgba(0,0,0,.28)"/>' +
+      '<rect x="30" y="12" width="72" height="72" rx="20" fill="url(#phG)" stroke="#14532d" stroke-width="2"/>' +
+      '<path class="wa-ringwave" d="M110 34 a20 20 0 0 1 0 28" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>' +
+      '<path class="wa-ringwave" style="animation-delay:.5s" d="M119 26 a30 30 0 0 1 0 44" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>' +
+      '<g class="wa-phone"><g transform="translate(47 27) scale(2.4)"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="#ffffff"/></g></g></svg>';
+  }
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
@@ -2606,10 +2970,14 @@
     const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
     const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
     const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
+    const stg = $('#woStage');
+    if (stg && stg.dataset.forType !== selWoType) { stg.dataset.forType = selWoType; stg.innerHTML = woArt(selWoType); }
     const wl = $('#woTodayList');
     if (wl) wl.innerHTML = wos.length ? wos.map(w2 => '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w2.name) + '</span><b>' + Store.fn(w2.mins) + ' دقیقه · ' + Store.fn(w2.kcal || Math.round(w2.mins * 4)) + ' کالری</b><button class="icon-btn" data-wo-del="' + w2.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>').join('') : '<p class="muted small">تمرینی برای امروز ثبت نشده است.</p>';
   }
   function renderCallsPage() {
+    const ca = $('#callArt');
+    if (ca && !ca.dataset.done) { ca.dataset.done = '1'; ca.innerHTML = phoneArt(); }
     const today = Store.todayISO();
     const calls = (S.calls || []).filter(c => c.date === today);
     const pend = calls.filter(c => !c.done);
