@@ -1117,3 +1117,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-char .wo-svgwrap{position:relative;z-index:1}
 .wo-char .wo-prog-bg{stroke:rgba(125,211,252,.38);stroke-width:7}
 .wo-char .wo-prog-fg{stroke-width:4.5}
+
+/* ===== C16-RINGFIX3: حلقهٔ کامل دور عکس — قطر ۱۴۵٪ تصویر، سینک با حرکت و اندازهٔ تصویر، پشت عکس ولی کاملاً نمایان ===== */
+.wo-char .wo-prog{inset:-22.5%;width:145%;height:145%;z-index:0}
+.wo-char .wo-prog-bg{stroke:rgba(125,211,252,.38);stroke-width:6.5}
+.wo-char .wo-prog-fg{stroke-width:4}
