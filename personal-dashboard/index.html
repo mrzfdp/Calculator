@@ -1,1076 +1,548 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="blue">
+<html lang="fa" dir="rtl" data-accent="blue">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbra — Overview</title>
+<title>نیم‌برا — پیشخوان</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- ===== Icons (SVG sprite) ===== -->
+<!-- ===== آیکن‌ها (SVG sprite) ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></g></symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.5L18 8v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M13.5 3.5V8H18"/><path d="M9.7 12.3h4.8M9.7 15.5h4.8"/></g></symbol>
-    <symbol id="i-funnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.5L18 8v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M13.5 3.5V8H18"/><path d="M13.5 3.5V8H18M9.7 12.3h4.8M9.7 15.5h4.8"/></g></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.8 19.2c.7-2.5 2.6-3.9 5.2-3.9s4.5 1.4 5.2 3.9"/><path d="M15.3 5.3a3.1 3.1 0 0 1 0 5.8"/><path d="M17.2 15.4c1.7.5 2.9 1.8 3.4 3.8"/></g></symbol>
-    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 4.5 12.4 8.6 16.5 10l-4.1 1.4L11 15.5 9.6 11.4 5.5 10l4.1-1.4Z"/><path d="M18.6 3v2.6M17.3 4.3h2.6M19.5 14.5v2.4M18.3 15.7h2.4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5 12.4 8.6 16.5 10l-4.1 1.4L11 15.5 9.6 11.4 5.5 10l4.1-1.4Z"/><path d="M18.6 3v2.6M17.3 4.3h2.6M19.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 19.4c1-3 3.5-4.6 6.8-4.6s5.8 1.6 6.8 4.6"/></g></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.2A1.7 1.7 0 0 1 6.7 3.5h8.1A1.7 1.7 0 0 1 16.5 5.2V21"/><path d="M16.5 9.5H19a1.5 1.5 0 0 1 1.5 1.5V21"/><path d="M3 21h18"/><path d="M8.3 8h2.2M8.3 12h2.2M8.3 16h2.2"/></g></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.8 8.5 4.4L12 12.6 3.5 8.2Z"/><path d="m4.3 12.7 7.7 4 7.7-4"/><path d="m4.3 16.5 7.7 4 7.7-4"/></g></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.2A1.7 1.7 0 0 1 6.7 3.5h8.1A1.7 1.7 0 0 1 16.5 5.2V21"/><path d="M5 21h14M3 21h18"/><path d="M8.3 8h2.2M8.3 12h2.2M8.3 16h2.2M13.5 8h2.2M13.5 12h2.2M13.5 16h2.2"/></g></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9c-1.2-2.7.4-5.5 3.2-5.5C8 5.5 9.4 6.4 12 8.5c2.6-2.1 4-3 5.8-3C20.6 5.5 22.2 8.3 21 11c-2 4.5-9 9-9 9Z"/></g></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.8 8.5 4.4L12 12.6 3.5 8.2Z"/><path d="m4.3 12.7 7.7 4 7.7-4"/><path d="m4.3 16.5 7.7 4 7.7-4"/></g></symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.4-6.2 4.3 12.4L15.7 12h5.8"/></g></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.8 4.8 13.4h5.7L9.3 21.2l8.2-10.6h-5.7Z"/></g></symbol>
-    <symbol id="i-mega" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6v3.2c0 .5.4.9.9 1L8 15.3V9.1L4.7 9.7c-.5.1-.9.5-.9.9Z"/><path d="m8 9.1 10.5-4.5c.6-.3 1.3.2 1.3.9v13c0 .7-.7 1.2-1.3.9L8 15.3"/><path d="M6.2 15.5v3.3c0 1 .8 1.7 1.7 1.7s1.7-.7 1.7-1.7v-3.1"/></g></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9"/></g></symbol>
+    <symbol id="i-mega" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6v3.2c0 .5.4.9.9.9h3.4a.9.9 0 0 0 .9-.9v-3.2a.9.9 0 0 0-.9-.9H4.7a.9.9 0 0 0-.9.9Z"/><path d="m8 9.1 10.5-4.5c.6-.3 1.3.2 1.3.9v13c0 .7-.7 1.2-1.3.9L8 15.3"/><path d="M6.2 15.5v3.3c0 1 .8 1.7 1.7 1.7h.7M16.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
     <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2"/><path d="M3 10h18"/><path d="M6.8 15.4h4"/></g></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></g></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.8H6c1.4-1.9 2-3.4 2-5.6a4 4 0 1 1 8 0c0 2.2.6 3.7 2 5.6Z"/><path d="M10 18.6a2.1 2.1 0 0 0 4 0"/></g></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></g></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></g></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.8-1.8v-2"/></g></symbol>
-    <symbol id="i-chevr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></g></symbol>
-    <symbol id="i-arrowr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12H19m0 0-5.5-5.5M19 12l-5.5 5.5"/></g></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9"/><path d="M20.8 3.4v4.2h-4.2"/></g></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.7-1.8v-2"/></g></symbol>
+    <symbol id="i-chevr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9"/><path d="M20.8 3.4v4.2h-4.2"/></g></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
-    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
-    <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/></g></symbol>
-    <symbol id="i-app" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.8 18.4h2.4"/></g></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-4.2 3.8v-3.8H4Z"/></g></symbol>
-    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/></g></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.3 4.3L19 7.6"/></g></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M7.5 15.5 12 10l3.5 3L19.5 8"/></g></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8V12l2.9 1.7"/></g></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></g></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-14m0 0 5.5-5.5M5.5 12 11 17.5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m0 0 5.5-5.5M4 12l5.5 5.5"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5Z"/></g></symbol>
   </defs>
 </svg>
 
-<div class="aurora" aria-hidden="true"></div>
+<div class="glow glow-a"></div><div class="glow glow-b"></div><div class="glow glow-c"></div>
 
 <div class="app">
-  <!-- ===== Sidebar ===== -->
-  <aside class="sidebar">
+  <!-- ===== سایدبار ===== -->
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-logo"><svg class="ic ic-lg"><use href="#i-cloud"/></svg></span>
-      <span class="brand-text">
-        <strong>Nimbra</strong>
-        <small>Revenue · Brightfold</small>
-      </span>
-      <span class="brand-toggle"><svg class="ic"><use href="#i-panel"/></svg></span>
+      <span class="brand-mark"><svg><use href="#i-layers"/></svg></span>
+      <span class="brand-text"><strong id="wsName">نیم‌برا</strong><small id="wsSub">فضای کاری Brightfold</small></span>
     </div>
-
-    <nav class="sidenav" id="sideNav">
-      <div class="nav-pill" id="navPill"></div>
-      <button type="button" class="nav-item active" data-nav="overview" data-route="#/">
-        <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Overview</span>
-      </button>
-      <p class="nav-cap">ANALYTICS</p>
-      <button type="button" class="nav-item" data-nav="reports" data-route="#/reports">
-        <svg class="ic"><use href="#i-doc"/></svg><span class="nav-label">Reports</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="funnels" data-route="#/funnels/trial">
-        <svg class="ic"><use href="#i-funnel"/></svg><span class="nav-label">Funnels</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="cohorts" data-route="#/cohorts">
-        <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Cohorts</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="insights" data-route="#/insights">
-        <svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">Insights</span>
-        <span class="nav-badge">5</span>
-      </button>
-      <p class="nav-cap">ENGAGEMENT</p>
-      <button type="button" class="nav-item" data-nav="users" data-route="#/users">
-        <svg class="ic"><use href="#i-user"/></svg><span class="nav-label">Users</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="accounts" data-route="#/accounts/all">
-        <svg class="ic"><use href="#i-building"/></svg><span class="nav-label">Accounts</span>
-        <span class="nav-badge">24</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="segments" data-route="#/segments">
-        <svg class="ic"><use href="#i-layers"/></svg><span class="nav-label">Segments</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="activity" data-route="#/activity">
-        <svg class="ic"><use href="#i-pulse"/></svg><span class="nav-label">Activity</span>
-      </button>
-      <p class="nav-cap">OPERATIONS</p>
-      <button type="button" class="nav-item" data-nav="integrations" data-route="#/integrations">
-        <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Integrations</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="automations" data-route="#/automations">
-        <svg class="ic"><use href="#i-zap"/></svg><span class="nav-label">Automations</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="campaigns" data-route="#/campaigns">
-        <svg class="ic"><use href="#i-mega"/></svg><span class="nav-label">Campaigns</span>
-      </button>
-      <p class="nav-cap">WORKSPACE</p>
-      <button type="button" class="nav-item" data-nav="teams" data-route="#/teams">
-        <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Teams</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="settings" data-route="#/settings">
-        <svg class="ic"><use href="#i-gear"/></svg><span class="nav-label">Settings</span>
-      </button>
-      <button type="button" class="nav-item" data-nav="billing" data-route="#/billing">
-        <svg class="ic"><use href="#i-card"/></svg><span class="nav-label">Billing</span>
-      </button>
+    <nav class="nav" id="mainNav" aria-label="ناوبری اصلی">
+      <span class="nav-pill" id="navPill"></span>
+      <a class="nav-item" data-route="" href="#/"><svg><use href="#i-grid"/></svg><span>پیشخوان</span></a>
+      <a class="nav-item" data-route="funnels" href="#/funnels/trial"><svg><use href="#i-funnel"/></svg><span>قیف‌ها</span></a>
+      <a class="nav-item" data-route="campaigns" href="#/campaigns"><svg><use href="#i-mega"/></svg><span>کمپین‌ها</span></a>
+      <a class="nav-item" data-route="results" href="#/campaigns/results"><svg><use href="#i-doc"/></svg><span>نتایج کمپین</span></a>
+      <a class="nav-item" data-route="cohorts" href="#/cohorts"><svg><use href="#i-layers"/></svg><span>کوهورت‌ها</span></a>
+      <a class="nav-item" data-route="insights" href="#/insights"><svg><use href="#i-sparkles"/></svg><span>بینش‌ها</span><span class="badge" id="bdInsights">۵</span></a>
+      <a class="nav-item" data-route="users" href="#/users"><svg><use href="#i-users"/></svg><span>کاربران</span></a>
+      <a class="nav-item" data-route="accounts" href="#/accounts/all"><svg><use href="#i-building"/></svg><span>کلینیک‌ها</span></a>
+      <a class="nav-item" data-route="risk" href="#/accounts/risk"><svg><use href="#i-heart"/></svg><span>در معرض خطر</span><span class="badge warn" id="bdRisk">۲۴</span></a>
+      <a class="nav-item" data-route="segments" href="#/segments"><svg><use href="#i-filter"/></svg><span>سگمنت‌ها</span></a>
+      <a class="nav-item" data-route="reports" href="#/reports"><svg><use href="#i-doc"/></svg><span>گزارش‌ها</span></a>
+      <a class="nav-item" data-route="activity" href="#/activity"><svg><use href="#i-pulse"/></svg><span>فعالیت‌ها</span></a>
+      <a class="nav-item" data-route="integrations" href="#/integrations"><svg><use href="#i-cloud"/></svg><span>یکپارچه‌سازی‌ها</span></a>
+      <a class="nav-item" data-route="automations" href="#/automations"><svg><use href="#i-zap"/></svg><span>اتوماسیون‌ها</span></a>
+      <a class="nav-item" data-route="teams" href="#/teams"><svg><use href="#i-users"/></svg><span>تیم‌ها</span></a>
+      <a class="nav-item" data-route="settings" href="#/settings"><svg><use href="#i-gear"/></svg><span>تنظیمات</span></a>
+      <a class="nav-item" data-route="billing" href="#/billing"><svg><use href="#i-card"/></svg><span>صورتحساب</span></a>
     </nav>
-
-    <div class="side-profile">
-      <span class="avatar">AO</span>
-      <span class="profile-text">
-        <strong>Amara Okafor</strong>
-        <small>Head of Revenue</small>
-      </span>
-      <button type="button" class="icon-btn" title="More"><svg class="ic"><use href="#i-dots"/></svg></button>
+    <div class="sidebar-foot">
+      <div class="goal-mini">
+        <div class="goal-mini-top"><span>هدف MRR</span><strong id="goalMiniPct">۰٪</strong></div>
+        <div class="goal-bar"><span id="goalMiniBar"></span></div>
+        <small id="goalMiniText"></small>
+      </div>
     </div>
   </aside>
 
-  <!-- ===== Main ===== -->
-  <div class="mainwrap">
+  <!-- ===== ستون اصلی ===== -->
+  <div class="main">
     <header class="topbar">
-      <div class="crumb" id="crumb"></div>
-      <label class="searchbox">
-        <svg class="ic"><use href="#i-search"/></svg>
-        <input id="searchInput" type="search" placeholder="Search clinics, people, reports…" autocomplete="off">
-        <kbd>⌘K</kbd>
-      </label>
-      <div class="topbar-spacer"></div>
-      <span class="live-pill top-live"><i class="dot"></i>Live</span>
-      <button type="button" class="icon-btn" id="accentBtn" title="Toggle theme glow"><svg class="ic"><use href="#i-sun"/></svg></button>
-      <div class="bell-wrap">
-        <button type="button" class="icon-btn has-badge" id="bellBtn" title="Notifications">
-          <svg class="ic"><use href="#i-bell"/></svg>
-          <span class="bell-badge">3</span>
-        </button>
-        <div class="bell-panel" id="bellPanel"></div>
-      </div>
-      <div class="new-wrap">
-        <button type="button" class="btn-blue btn-sm" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New</span></button>
-        <div class="new-menu" id="newMenu">
-          <button type="button" data-goto="#/campaigns"><svg class="ic"><use href="#i-mega"/></svg>Campaign</button>
-          <button type="button" data-goto="#/segments/new"><svg class="ic"><use href="#i-layers"/></svg>Segment</button>
-          <button type="button" data-goto="#/reports/builder/new"><svg class="ic"><use href="#i-doc"/></svg>Report</button>
-          <button type="button" data-goto="#/automations"><svg class="ic"><use href="#i-zap"/></svg>Automation</button>
+      <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">پیشخوان</span></div>
+      <div class="top-actions">
+        <div class="searchbox">
+          <svg><use href="#i-search"/></svg>
+          <input id="globalSearch" type="text" placeholder="جستجو در کلینیک‌ها، کاربران، سگمنت‌ها…" autocomplete="off">
+          <div class="search-panel pop" id="searchPanel"></div>
+        </div>
+        <div class="pop-wrap">
+          <button class="icon-btn" id="bellBtn" aria-label="اعلان‌ها">
+            <svg><use href="#i-bell"/></svg><span class="dot" id="bellBadge"></span>
+          </button>
+          <div class="pop panel-pop" id="bellPanel">
+            <div class="pop-head"><strong>اعلان‌ها</strong><button class="link-btn" id="bellRead">خواندن همه</button></div>
+            <div id="bellList"></div>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button class="primary-btn" id="newBtn"><svg><use href="#i-plus"/></svg><span>جدید</span></button>
+          <div class="pop panel-pop" id="newMenu">
+            <button data-new="clinic"><svg><use href="#i-building"/></svg> کلینیک جدید</button>
+            <button data-new="campaign"><svg><use href="#i-mega"/></svg> کمپین جدید</button>
+            <button data-new="segment"><svg><use href="#i-filter"/></svg> سگمنت جدید</button>
+            <button data-new="report"><svg><use href="#i-doc"/></svg> گزارش جدید</button>
+            <button data-new="member"><svg><use href="#i-user"/></svg> عضو جدید تیم</button>
+          </div>
         </div>
       </div>
-      <span class="avatar">AO</span>
     </header>
 
-    <main class="content" id="top">
+    <main class="pages" id="pages">
 
-      <!-- ================= OVERVIEW ================= -->
-      <section class="page active" data-page="overview">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Good morning, Amara</h1>
-            <p>Wednesday 28 October · MRR is up <b>2.7%</b> on September and <b>24 clinics</b> need a look</p>
+      <!-- ===== پیشخوان ===== -->
+      <section class="page" id="page-overview">
+        <div class="page-head">
+          <div>
+            <h1 id="ovGreeting">سلام</h1>
+            <p class="sub" id="ovSub"></p>
           </div>
-          <div class="head-actions">
-            <button type="button" class="btn-glass" id="exportBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
-            <button type="button" class="btn-blue" id="insightsBtn"><svg class="ic"><use href="#i-sparkles"/></svg><span>5 new insights</span></button>
+          <div class="seg-switch" id="ovRange">
+            <button data-range="30d" class="on">۳۰ روز اخیر</button>
+            <button data-range="12m">۱۲ ماه اخیر</button>
           </div>
         </div>
 
-        <section class="row-hero">
-          <div class="card hero-card">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Monthly recurring revenue <span class="live-pill"><i class="dot"></i>Live</span></h3>
-                <div class="hero-bigrow">
-                  <span class="hero-big" id="heroBig">$48,785</span>
-                  <span class="delta-pill up">↑ 2.7%</span>
-                </div>
-                <p class="card-sub">ARR $585k · 185 paying clinics</p>
-              </div>
-              <div class="seg-tabs" id="heroTabs">
-                <button type="button" class="seg-tab active" data-metric="mrr">MRR</button>
-                <button type="button" class="seg-tab" data-metric="new">New</button>
-                <button type="button" class="seg-tab" data-metric="churned">Churned</button>
-              </div>
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="card-label">درآمد تکرارشونده ماهانه <span class="live-tag"><span class="pulse-dot"></span>زنده</span></div>
+              <div class="hero-mrr"><span id="heroMrr">۰</span><span class="delta up" id="heroDelta">↑ ۲٫۷٪</span></div>
+              <div class="muted small" id="heroArr"></div>
             </div>
-            <div class="chart-box" id="chartBox"><canvas id="heroChart"></canvas></div>
-            <div class="hero-legend" id="heroLegend"></div>
+            <div class="hero-legend">
+              <span class="legend-item"><span class="swatch" style="background:#34d399"></span>رشد جدید <strong id="heroLegendNew"></strong></span>
+              <span class="legend-item"><span class="swatch" style="background:#f87171"></span>ریزش <strong id="heroLegendChurn"></strong></span>
+            </div>
           </div>
+          <div class="chart-wrap"><canvas id="heroChart"></canvas></div>
+        </div>
 
-          <div class="kpi-col">
-            <div class="card kpi-card">
-              <div class="kpi-head"><svg class="ic"><use href="#i-building"/></svg><h4>Paying clinics</h4></div>
-              <div class="kpi-big" id="kpiClinics">185</div>
-              <div class="kpi-foot"><span class="delta-pill up">↑ 3.4%</span><span class="kpi-caption">vs September</span></div>
-              <canvas class="spark" id="sparkClinics"></canvas>
+        <div class="kpi-grid">
+          <div class="card kpi"><div class="card-label">کلینیک‌های پرداخت‌کننده</div><div class="kpi-val" id="kpiPaying">۰</div><div class="kpi-note up" id="kpiPayingDelta"></div></div>
+          <div class="card kpi"><div class="card-label">حفظ درآمد خالص (NRR)</div><div class="kpi-val" id="kpiNrr">۰٪</div><div class="kpi-note" id="kpiNrrNote"></div></div>
+          <div class="card kpi"><div class="card-label">بازدید تا پرداخت</div><div class="kpi-val" id="kpiFunnel">۰٪</div><div class="kpi-note" id="kpiTrials"></div></div>
+          <div class="card kpi"><div class="card-label">کلینیک‌های در معرض خطر</div><div class="kpi-val danger" id="kpiRisk">۰</div><div class="kpi-note" id="kpiRiskNote"></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>درآمد بر اساس پلن</h3><span class="muted small" id="planMonth"></span></div>
+            <div id="planBars"></div>
+            <div class="movement">
+              <span>جدید <strong class="up-txt" id="moveNew"></strong></span>
+              <span>گسترش <strong class="up-txt" id="moveExp"></strong></span>
+              <span>انقباض <strong class="down-txt" id="moveCon"></strong></span>
+              <span>ریزش‌کرده <strong class="down-txt" id="moveChu"></strong></span>
             </div>
-            <div class="card kpi-card ring-card">
-              <div class="kpi-main">
-                <div class="kpi-head"><svg class="ic"><use href="#i-refresh"/></svg><h4>Net revenue retention</h4></div>
-                <div class="kpi-big" id="kpiNrr">110.5%</div>
-                <p class="kpi-caption-note">Expansion beats churn</p>
-              </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>مسیر رسیدن به هدف MRR</h3><span class="muted small">هدف سالانه از تنظیمات</span></div>
+            <div class="goal-flex">
               <div class="ring-wrap">
-                <svg viewBox="0 0 84 84" class="ring">
-                  <circle class="ring-bg" cx="42" cy="42" r="34"/>
-                  <circle class="ring-fg" id="ringNrr" cx="42" cy="42" r="34"/>
+                <svg class="ring" viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="52"></circle>
                 </svg>
-                <span class="ring-text" id="ringNrrText">10%</span>
+                <div class="ring-center"><strong id="goalPct">۰٪</strong><small>از هدف</small></div>
               </div>
-            </div>
-            <div class="card kpi-card">
-              <div class="kpi-head"><svg class="ic"><use href="#i-filter"/></svg><h4>Visit to paid</h4></div>
-              <div class="kpi-big" id="kpiVisit">3.83%</div>
-              <div class="kpi-foot"><span class="delta-pill up">↑ 6.0%</span><span class="kpi-caption">19 trials open</span></div>
-              <canvas class="spark" id="sparkVisit"></canvas>
-            </div>
-          </div>
-        </section>
-
-        <section class="row-2">
-          <div class="card funnel-card" id="funnelCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Trial to paid</h3>
-                <p class="card-sub">From starting a trial to paying for a plan. Last 30 days.</p>
-              </div>
-              <div class="seg-tabs small" id="funnelTabs">
-                <button type="button" class="seg-tab active" data-fn="all">All</button>
-                <button type="button" class="seg-tab" data-fn="organic">Organic</button>
-                <button type="button" class="seg-tab" data-fn="paid">Paid</button>
-                <button type="button" class="seg-tab" data-fn="referral">Referral</button>
-              </div>
-            </div>
-            <div class="funnel-steps" id="funnelSteps"></div>
-            <div class="funnel-bars" id="funnelBars"></div>
-            <div class="funnel-foot">
-              <span>Trial to paid <strong id="funnelTotal">19.2%</strong></span>
-              <span class="faint">Dashed line: last 30 days</span>
-              <button type="button" class="link-arrow" id="openFunnelBtn">Open funnel<svg class="ic"><use href="#i-arrowr"/></svg></button>
+              <ul class="goal-list">
+                <li><span>اکنون</span><strong id="goalNow"></strong></li>
+                <li><span>هنوز باید اضافه شود</span><strong id="goalLeft"></strong></li>
+                <li><span>رشد ماهانه</span><strong id="goalRate"></strong></li>
+                <li><span>زمان‌بندی رسیدن</span><strong id="goalWhen"></strong></li>
+              </ul>
             </div>
           </div>
+        </div>
 
-          <div class="card dist-card" id="distCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Revenue by plan</h3>
-                <p class="card-sub">October MRR, $48,785</p>
-              </div>
-            </div>
-            <div class="dist-bar">
-              <div style="width:11.2%;background:#34d399"></div>
-              <div style="width:35.9%;background:#5b8cff"></div>
-              <div style="width:26.2%;background:#2dd4bf"></div>
-              <div style="width:26.7%;background:#f5a623"></div>
-            </div>
-            <div class="dist-rows">
-              <div class="dist-row">
-                <span class="dname"><span class="cdot" style="background:#34d399"></span>Solo</span>
-                <span class="dcount">66 clinics</span>
-                <span class="dmins">$5,478</span><span class="dpct">11.2%</span>
-                <span class="delta-pill down">↓ 0.6%</span>
-              </div>
-              <div class="dist-row">
-                <span class="dname"><span class="cdot" style="background:#5b8cff"></span>Practice</span>
-                <span class="dcount">84 clinics</span>
-                <span class="dmins">$17,500</span><span class="dpct">35.9%</span>
-                <span class="delta-pill up">↑ 3.2%</span>
-              </div>
-              <div class="dist-row">
-                <span class="dname"><span class="cdot" style="background:#2dd4bf"></span>Group</span>
-                <span class="dcount">26 clinics</span>
-                <span class="dmins">$12,781</span><span class="dpct">26.2%</span>
-                <span class="delta-pill up">↑ 2.6%</span>
-              </div>
-              <div class="dist-row">
-                <span class="dname"><span class="cdot" style="background:#f5a623"></span>Enterprise</span>
-                <span class="dcount">9 clinics</span>
-                <span class="dmins">$13,026</span><span class="dpct">26.7%</span>
-                <span class="delta-pill up">↑ 3.4%</span>
-              </div>
-            </div>
-            <div class="move-strip">
-              <p class="move-title">October movement</p>
-              <div class="move-grid">
-                <div class="move-item"><span>New</span><strong class="c-green">+$645</strong></div>
-                <div class="move-item"><span>Expansion</span><strong class="c-blue">+$996</strong></div>
-                <div class="move-item"><span>Contraction</span><strong class="c-amber">−$88</strong></div>
-                <div class="move-item"><span>Churned</span><strong class="c-red">−$435</strong></div>
-              </div>
-            </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>کلینیک‌های در معرض خطر</h3><a class="link-btn" href="#/accounts/risk">مشاهده همه</a></div>
+            <p class="muted small" id="riskMiniMeta"></p>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>آخرین فعالیت</th><th>MRR</th></tr></thead>
+              <tbody id="riskBody"></tbody>
+            </table></div>
           </div>
-        </section>
-
-        <section class="row-3">
-          <div class="card risk-card" id="riskCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Clinics at risk</h3>
-                <p class="card-sub">24 paying clinics under 45 health · $6,863 of MRR</p>
-              </div>
-              <button type="button" class="link-arrow" id="viewAllBtn">View all<svg class="ic"><use href="#i-arrowr"/></svg></button>
-            </div>
-            <div class="table-scroll">
-              <table class="risk-table">
-                <thead>
-                  <tr><th>Clinic</th><th>Plan</th><th>Health</th><th>Trend</th><th>Last active</th><th>MRR</th></tr>
-                </thead>
-                <tbody id="riskBody"></tbody>
-              </table>
-            </div>
-            <p class="empty-state" id="riskEmpty" hidden>No clinics match your search.</p>
-          </div>
-
-          <div class="card activity-card" id="activityCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Live activity</h3>
-                <p class="card-sub">24 events today</p>
-              </div>
-              <button type="button" class="link-arrow" id="streamBtn">Stream<svg class="ic"><use href="#i-arrowr"/></svg></button>
-            </div>
+          <div class="card">
+            <div class="card-head"><h3>فعالیت زنده</h3><span class="muted small" id="ovActMeta"></span></div>
             <ul class="activity-list" id="ovActivityList"></ul>
           </div>
-        </section>
-
-        <section class="row-4">
-          <div class="card channel-card" id="channelCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Trials by channel</h3>
-                <p class="card-sub">October so far, against September (grey)</p>
-              </div>
-              <button type="button" class="link-arrow" id="reportBtn">Report<svg class="ic"><use href="#i-arrowr"/></svg></button>
-            </div>
-            <div class="channel-rows" id="channelRows"></div>
-          </div>
-
-          <div class="card goal-card" id="goalCard">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3 id="goalTitle">Road to $60k MRR</h3>
-                <p class="card-sub">The 2026 target, set in Settings</p>
-              </div>
-            </div>
-            <div class="goal-body">
-              <div class="goal-ring-wrap">
-                <svg viewBox="0 0 120 120" class="ring big">
-                  <circle class="ring-bg" cx="60" cy="60" r="50"/>
-                  <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="50"/>
-                </svg>
-                <div class="goal-ring-center">
-                  <strong id="goalPct">81%</strong>
-                  <small>of goal</small>
-                </div>
-              </div>
-              <div class="goal-stats">
-                <div class="goal-stat"><span>Now</span><strong id="goalNow">$48,785</strong></div>
-                <div class="goal-stat"><span>Still to add</span><strong id="goalRemain">$11,215</strong></div>
-                <div class="goal-stat"><span>Growth a month</span><strong id="goalGrowth">2.5%</strong></div>
-                <div class="goal-stat"><span>On pace for</span><strong id="goalEta">July 2027</strong></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <footer class="page-foot">Nimbra · Revenue analytics dashboard template — demo data</footer>
-      </section>
-
-      <!-- ================= FUNNELS ================= -->
-      <section class="page" data-page="funnels">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Funnels</h1>
-            <p>4 funnels · Visit to paid converts <b>3.83%</b> over 30 days</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-glass" id="funnelsExportBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
-            <button type="button" class="btn-blue btn-muted-blue" id="headlineBtn"><svg class="ic"><use href="#i-chart"/></svg><span>Headline funnel</span></button>
-          </div>
         </div>
 
-        <div class="funnels-grid">
-          <div class="card saved-card">
-            <p class="card-cap">SAVED FUNNELS</p>
-            <div id="savedList"></div>
-          </div>
-
-          <div class="funnels-main">
-            <div class="card funnel-detail-card">
-              <div class="card-head">
-                <div class="card-titles">
-                  <h3 id="fnTitle">Visit to paid</h3>
-                  <p class="card-sub" id="fnSub">From the first visit to the pricing page to a paid plan</p>
-                </div>
-                <label class="switch-wrap">
-                  <button type="button" class="switch on" id="ghostToggle" role="switch" aria-checked="true"><span class="knob"></span></button>
-                  <span>Last period</span>
-                </label>
-              </div>
-              <div class="channel-chips" id="fnChips">
-                <button type="button" class="chip-filter active" data-ch="all">All channels</button>
-                <button type="button" class="chip-filter" data-ch="organic"><span class="cdot" style="background:#5b8cff"></span>Organic search</button>
-                <button type="button" class="chip-filter" data-ch="paid"><span class="cdot" style="background:#2dd4bf"></span>Paid search</button>
-                <button type="button" class="chip-filter" data-ch="referrals"><span class="cdot" style="background:#34d399"></span>Clinic referrals</button>
-                <button type="button" class="chip-filter" data-ch="suppliers"><span class="cdot" style="background:#f5a623"></span>Dental suppliers</button>
-                <button type="button" class="chip-filter" data-ch="direct"><span class="cdot" style="background:#f87171"></span>Direct</button>
-              </div>
-              <div class="funnel-steps big" id="fnSteps"></div>
-              <div class="funnel-bars big" id="fnBars"></div>
-              <div class="funnel-foot">
-                <span>Overall <strong id="fnOverall">3.83%</strong></span>
-                <span class="faint" id="fnLastNote">Last period 3.72% · Dashed ticks: last period</span>
-                <span class="faint foot-right">Click a step for its detail</span>
-              </div>
-            </div>
-
-            <div class="card step-detail-card">
-              <div class="step-detail-grid">
-                <div class="step-detail-main">
-                  <h3 id="stepDetailTitle">2. Started trial</h3>
-                  <p class="card-sub" id="stepDetailSub">38,605 left after “Visited pricing”</p>
-                  <div id="stepChannelRows"></div>
-                </div>
-                <div class="leak-card">
-                  <p class="card-cap">BIGGEST LEAK</p>
-                  <h4 id="leakTitle">Visited pricing → Started trial</h4>
-                  <p id="leakText"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card bychannel-card">
-              <div class="card-head">
-                <div class="card-titles">
-                  <h3>By channel</h3>
-                  <p class="card-sub">Start to finish, best first</p>
-                </div>
-              </div>
-              <div class="table-scroll">
-                <table class="data-table" id="byChannelTable">
-                  <thead><tr><th>Channel</th><th>Started</th><th>Finished</th><th>Conversion</th></tr></thead>
-                  <tbody id="byChannelBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= CAMPAIGNS ================= -->
-      <section class="page" data-page="campaigns">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Campaigns</h1>
-            <p><b>3 live</b> · <b>$11,158</b> of revenue attributed this quarter</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-blue" id="newCampaignBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New campaign</span></button>
-          </div>
-        </div>
-
-        <div class="text-tabs" id="campTabs">
-          <button type="button" class="text-tab active" data-view="board">Board <span class="tab-badge">8</span></button>
-          <button type="button" class="text-tab" data-view="results">Results</button>
-          <span class="tab-underline" id="campUnderline"></span>
-        </div>
-
-        <div class="camp-view active" id="campBoard">
-          <div class="board-grid" id="boardGrid"></div>
-        </div>
-
-        <div class="camp-view" id="campResults">
-          <div class="results-grid">
-            <div class="card res-main">
-              <div class="card-head">
-                <div class="card-titles">
-                  <h3 id="resTitle">Recall season: winter check-ups</h3>
-                  <p class="card-sub" id="resSub">Email · sent 22 Oct · goal: turn on recall add-on</p>
-                </div>
-                <span class="live-pill"><i class="dot"></i>Live</span>
-              </div>
-              <div class="funnel-steps" id="resSteps"></div>
-              <div class="funnel-bars big" id="resBars"></div>
-            </div>
-            <div class="card res-side">
-              <p class="card-cap">ALL CAMPAIGNS THIS QUARTER</p>
-              <div class="res-big">$10,532</div>
-              <p class="card-sub">attributed revenue</p>
-              <div class="res-rows">
-                <div class="res-row"><span>Sent</span><strong>9,141</strong></div>
-                <div class="res-row"><span>Open rate</span><strong>66.3%</strong></div>
-                <div class="res-row"><span>Click rate</span><strong>17.7%</strong></div>
-                <div class="res-row"><span>Converted</span><strong>320</strong></div>
-              </div>
-            </div>
-          </div>
-          <div class="card rev-chart-card">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Revenue by campaign</h3>
-                <p class="card-sub">First paid month after a click, per campaign</p>
-              </div>
-            </div>
-            <div class="rev-bars" id="revBars"></div>
-          </div>
-          <div class="card every-card">
-            <div class="card-head">
-              <div class="card-titles">
-                <h3>Every campaign</h3>
-                <p class="card-sub">Pick a row to see its funnel above</p>
-              </div>
-            </div>
-            <div class="table-scroll">
-              <table class="data-table clickable-table" id="everyTable">
-                <thead><tr><th>Campaign</th><th>Channel</th><th>Sent</th><th>Opened</th><th>Clicked</th><th>Converted</th><th>Revenue</th></tr></thead>
-                <tbody id="everyBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= COHORTS ================= -->
-      <section class="page" data-page="cohorts">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Cohorts</h1>
-            <p><b>1,731 clinics</b> in 12 monthly cohorts · share still paying</p>
-          </div>
-          <div class="head-actions">
-            <div class="seg-tabs" id="cohortMode">
-              <button type="button" class="seg-tab active" data-mode="clinics">Clinics</button>
-              <button type="button" class="seg-tab" data-mode="revenue">Revenue</button>
-            </div>
-            <button type="button" class="btn-glass" id="csvBtn"><svg class="ic"><use href="#i-download"/></svg><span>CSV</span></button>
-            <button type="button" class="btn-blue" id="saveReportsBtn"><svg class="ic"><use href="#i-doc"/></svg><span>Save to Reports</span></button>
-          </div>
-        </div>
-
-        <div class="cohort-kpis">
-          <div class="card cohort-kpi">
-            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 1</h4></div>
-            <div class="kpi-big">90.7%</div>
-            <p class="kpi-caption">after the first renewal</p>
-          </div>
-          <div class="card cohort-kpi">
-            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 6</h4></div>
-            <div class="kpi-big">80.6%</div>
-            <p class="kpi-caption">half a year in</p>
-          </div>
-          <div class="card cohort-kpi">
-            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 12</h4></div>
-            <div class="kpi-big">75.1%</div>
-            <p class="kpi-caption">the Nov 2025 cohort</p>
-          </div>
-          <div class="card cohort-kpi">
-            <div class="kpi-head"><svg class="ic"><use href="#i-sparkles"/></svg><h4>Strongest start</h4></div>
-            <div class="kpi-big">May 2026</div>
-            <p class="kpi-caption">86% at month 3</p>
-          </div>
-        </div>
-
-        <div class="card heatmap-card">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Clinics still paying</h3>
-              <p class="card-sub">Rows are signup months, columns are months since signup. Click a row to trace it.</p>
-            </div>
-            <div class="heat-legend"><span>70%</span><span class="heat-grad"></span><span>100%</span></div>
-          </div>
-          <div class="table-scroll">
-            <table class="heat-table" id="heatTable">
-              <thead><tr id="heatHead"></tr></thead>
-              <tbody id="heatBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card trace-card" id="traceCard">
-          <div class="trace-grid">
-            <div class="trace-chart-wrap">
-              <div class="card-head">
-                <div class="card-titles">
-                  <h3 id="traceTitle">Feb 2026 against the average</h3>
-                  <p class="card-sub">Share of clinics still paying, month by month</p>
-                </div>
-                <div class="trace-legend">
-                  <span><i class="sw" style="background:#5b8cff"></i><span id="traceLegendName">Feb 2026</span></span>
-                  <span><i class="sw" style="background:#8ea3c0"></i>Average</span>
-                </div>
-              </div>
-              <div class="chart-box small"><canvas id="traceChart"></canvas></div>
-            </div>
-            <div class="trace-reading">
-              <h3 id="readingTitle">Reading Feb 2026</h3>
-              <p class="card-sub" id="readingCount">126 clinics signed up</p>
-              <div class="res-rows">
-                <div class="res-row"><span>Months observed</span><strong id="readingMonths">8</strong></div>
-                <div class="res-row"><span>Latest</span><strong id="readingLatest">77%</strong></div>
-                <div class="res-row"><span>Average at that month</span><strong id="readingAvg">79%</strong></div>
-                <div class="res-row"><span>Gap</span><strong id="readingGap">−2.0 pts</strong></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= INSIGHTS ================= -->
-      <section class="page" data-page="insights">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Insights</h1>
-            <p>Rule-based checks over your live numbers · <b>5 new</b> since yesterday</p>
-          </div>
-        </div>
-        <div class="insights-list" id="insightsList"></div>
-      </section>
-
-      <!-- ================= USERS ================= -->
-      <section class="page" data-page="users">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Users</h1>
-            <p><b>664 people</b> at 212 clinics · <b>570</b> signed in this month</p>
-          </div>
-          <div class="head-actions">
-            <div class="card mini-stat"><span>Sessions per active user</span><strong>20.3</strong><small>last 30 days</small></div>
-          </div>
-        </div>
         <div class="card">
-          <div class="table-scroll">
-            <table class="data-table users-table" id="usersTable">
-              <thead><tr><th></th><th></th><th></th><th>Role</th><th>Status</th><th></th><th></th></tr></thead>
-              <tbody id="usersBody"></tbody>
-            </table>
-          </div>
-          <div class="load-more-row">
-            <span id="usersCount">25 of 664 people</span>
-            <button type="button" class="btn-glass btn-sm" id="usersMore">Load more</button>
-          </div>
+          <div class="card-head"><h3>آزمایش‌ها بر اساس کانال</h3><span class="muted small">ماه جاری در برابر ماه قبل</span></div>
+          <div class="chart-wrap small-chart"><canvas id="ovTrialChart"></canvas></div>
+          <div class="legend-row" id="chanLegend"></div>
         </div>
       </section>
 
-      <!-- ================= ACCOUNTS ================= -->
-      <section class="page" data-page="accounts">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1 id="accTitle">All clinics</h1>
-            <p>185 paying clinics · $48,785 MRR · <b>24 at risk</b></p>
-          </div>
-          <div class="head-actions">
-            <div class="seg-tabs" id="accTabs">
-              <button type="button" class="seg-tab active" data-view="all">All clinics</button>
-              <button type="button" class="seg-tab" data-view="risk">At risk</button>
-            </div>
-            <button type="button" class="btn-blue" id="newSegmentBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New segment</span></button>
-          </div>
-        </div>
-
-        <div class="acc-stats" id="accStats"></div>
-
-        <div class="card" id="accAllWrap">
-          <div class="table-scroll">
-            <table class="data-table accounts-table" id="accTable">
-              <thead><tr><th></th><th></th><th>Seats</th><th>Health</th><th>Usage</th><th></th><th>Owner</th><th>Status</th><th></th></tr></thead>
-              <tbody id="accBody"></tbody>
-            </table>
-          </div>
-          <div class="load-more-row">
-            <span id="accCount">25 of 212 clinics</span>
-            <button type="button" class="btn-glass btn-sm" id="accMore">Load more</button>
-          </div>
-        </div>
-
-        <div id="accRiskWrap" hidden>
-          <div class="risk-summary card">
-            <span class="risk-summary-big">$6,863</span>
-            <span>of MRR across 24 clinics</span>
-          </div>
-          <div class="risk-cards" id="riskCards"></div>
-        </div>
-      </section>
-
-      <!-- ================= SEGMENTS ================= -->
-      <section class="page" data-page="segments">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Segments</h1>
-            <p><b>6 saved</b> groups of clinics · sizes update as clinics change</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-blue" id="newSegmentBtn2"><svg class="ic"><use href="#i-plus"/></svg><span>New segment</span></button>
-          </div>
-        </div>
-        <div class="segments-grid" id="segmentsGrid"></div>
-      </section>
-
-      <!-- ================= SEGMENT BUILDER ================= -->
-      <section class="page" data-page="segbuilder">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1 id="segBuilderTitle">New segment</h1>
-            <p>Every rule must match. The answer updates as you type.</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-glass" id="segCancelBtn">Cancel</button>
-            <button type="button" class="btn-blue" id="segSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save segment</span></button>
-          </div>
-        </div>
-        <div class="builder-grid">
+      <!-- ===== قیف‌ها ===== -->
+      <section class="page" id="page-funnels">
+        <div class="page-head"><div><h1>قیف‌ها</h1><p class="sub" id="fnHeadMeta"></p></div></div>
+        <div class="split">
+          <aside class="card side-list"><div class="card-label">قیف‌های ذخیره‌شده</div><div id="funnelList"></div></aside>
           <div class="card">
-            <div class="form-row">
-              <label for="segName">Name</label>
-              <input type="text" id="segName" placeholder="Segment name" autocomplete="off">
-            </div>
-            <div class="form-row">
-              <label for="segDesc">Description</label>
-              <input type="text" id="segDesc" placeholder="What is this group for?" autocomplete="off">
-            </div>
-            <p class="card-cap" style="margin-top:20px">RULES</p>
-            <div id="segRules"></div>
-            <button type="button" class="btn-glass btn-sm" id="segAddRule"><svg class="ic"><use href="#i-plus"/></svg><span>Add rule</span></button>
-          </div>
-          <div class="card seg-live-card">
-            <p class="card-cap">MATCHING CLINICS</p>
-            <div class="res-big" id="segLiveCount">0</div>
-            <p class="card-sub" id="segLiveMrr">$0 MRR</p>
-            <p class="card-cap" style="margin-top:20px">RULES SUMMARY</p>
-            <div id="segSummary" class="seg-summary-lines"></div>
+            <div class="card-head"><div><h3 id="fnTitle"></h3><p class="muted small" id="fnSub"></p></div><span class="chip" id="fnOverall"></span></div>
+            <div id="fnSteps"></div>
+            <div class="leak-box" id="fnLeak"></div>
+            <h4 class="sec-title">بر اساس کانال — از شروع تا پایان</h4>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کانال</th><th>شروع</th><th>پایان</th><th>تبدیل</th><th></th></tr></thead>
+              <tbody id="fnChanBody"></tbody>
+            </table></div>
           </div>
         </div>
       </section>
 
-      <!-- ================= SEGMENT DETAIL ================= -->
-      <section class="page" data-page="segdetail">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1 id="segDetailName">Enterprise at risk</h1>
-            <p id="segDetailDesc">Big accounts whose health has dropped under 50.</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-glass" id="segEditBtn"><svg class="ic"><use href="#i-pencil"/></svg><span>Edit rules</span></button>
-            <button type="button" class="btn-blue" id="segCsvBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export CSV</span></button>
-          </div>
+      <!-- ===== کمپین‌ها (بورد) ===== -->
+      <section class="page" id="page-campaigns">
+        <div class="page-head">
+          <div><h1>کمپین‌ها</h1><p class="sub" id="campHeadMeta"></p></div>
+          <button class="primary-btn" id="campAddBtn"><svg><use href="#i-plus"/></svg> کمپین جدید</button>
         </div>
-        <div class="acc-stats" id="segDetailStats"></div>
+        <div class="board" id="campBoard"></div>
+      </section>
+
+      <!-- ===== نتایج کمپین ===== -->
+      <section class="page" id="page-results">
+        <div class="page-head"><div><h1>نتایج کمپین‌ها</h1><p class="sub">عملکرد کمپین‌های این فصل</p></div></div>
         <div class="card">
-          <p class="card-cap">RULES — ALL MUST MATCH</p>
-          <div id="segDetailRules" class="seg-rules-lines"></div>
-          <p class="card-cap" style="margin-top:22px">SIZE OVER THE LAST 12 MONTHS</p>
-          <div class="chart-box small"><canvas id="segSizeChart"></canvas></div>
+          <div class="card-head"><h3 id="resTitle"></h3><span class="muted small">قیف کمپین انتخاب‌شده</span></div>
+          <div class="res-stats" id="resStats"></div>
+          <div id="resFunnel"></div>
         </div>
-        <div class="card">
-          <div class="card-head">
-            <div class="card-titles"><h3>Clinics</h3><p class="card-sub">Largest first</p></div>
-          </div>
-          <div class="table-scroll">
-            <table class="data-table" id="segClinicsTable">
-              <thead><tr><th>Clinic</th><th>Plan</th><th>Health</th><th>MRR</th></tr></thead>
-              <tbody id="segClinicsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= REPORTS LIBRARY ================= -->
-      <section class="page" data-page="reports">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Reports</h1>
-            <p><b>7 saved reports</b> · 5 delivered on a schedule</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-blue" id="newReportBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New report</span></button>
-          </div>
-        </div>
-        <div class="reports-grid" id="reportsGrid"></div>
-      </section>
-
-      <!-- ================= REPORT BUILDER ================= -->
-      <section class="page" data-page="repbuilder">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Report builder</h1>
-            <p>7 saved reports · 5 delivered on a schedule</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-glass" id="rbBackBtn">Back to library</button>
-            <button type="button" class="btn-blue" id="rbSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save report</span></button>
-          </div>
-        </div>
-        <div class="builder-grid">
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>درآمد بر اساس کمپین</h3></div><div class="chart-wrap small-chart"><canvas id="resChart"></canvas></div></div>
           <div class="card">
-            <div class="form-row">
-              <label for="rbName">Report name</label>
-              <input type="text" id="rbName" autocomplete="off">
-            </div>
-            <div class="form-row">
-              <label for="rbMetric">Metric</label>
-              <select id="rbMetric">
-                <option value="mrr">Monthly recurring revenue</option>
-                <option value="nrr">Net revenue retention</option>
-                <option value="trials">New trials</option>
-                <option value="churned">Churned MRR</option>
-                <option value="arpa">Average revenue per account</option>
-                <option value="clinics">Paying clinics</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="rbGroup">Group by</label>
-              <select id="rbGroup">
-                <option value="plan">Plan</option>
-                <option value="channel">Channel</option>
-                <option value="country">Country</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="rbSchedule">Schedule</label>
-              <select id="rbSchedule">
-                <option value="">Not scheduled</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
-          </div>
-          <div class="card">
-            <p class="card-cap">PREVIEW</p>
-            <h3 id="rbPreviewTitle">MRR · October by plan</h3>
-            <div class="res-big" id="rbBig">$48,785</div>
-            <div id="rbBreakdown" class="rb-breakdown"></div>
+            <div class="card-head"><h3>همه کمپین‌های این فصل</h3><span class="muted small">برای دیدن قیف، روی ردیف کلیک کن</span></div>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کمپین</th><th>کانال</th><th>ارسال</th><th>باز شده</th><th>کلیک</th><th>تبدیل</th><th>درآمد</th></tr></thead>
+              <tbody id="resBody"></tbody>
+            </table></div>
           </div>
         </div>
       </section>
 
-      <!-- ================= ACTIVITY ================= -->
-      <section class="page" data-page="activity">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Activity</h1>
-            <p>Streaming from Trailmark and Ledgerline · <b>24 events today</b></p>
-          </div>
+      <!-- ===== کوهورت‌ها ===== -->
+      <section class="page" id="page-cohorts">
+        <div class="page-head"><div><h1>کوهورت‌ها</h1><p class="sub" id="cohHeadMeta"></p></div></div>
+        <div class="kpi-grid four">
+          <div class="card kpi"><div class="card-label">ماه ۱</div><div class="kpi-val" id="cohM1"></div><div class="kpi-note">بعد از اولین تمدید</div></div>
+          <div class="card kpi"><div class="card-label">ماه ۶</div><div class="kpi-val" id="cohM6"></div><div class="kpi-note">نیم سال بعد</div></div>
+          <div class="card kpi"><div class="card-label">ماه ۱۲</div><div class="kpi-val" id="cohM12"></div><div class="kpi-note" id="cohM12Note"></div></div>
+          <div class="card kpi"><div class="card-label">قوی‌ترین شروع</div><div class="kpi-val" id="cohStrong"></div><div class="kpi-note" id="cohStrongNote"></div></div>
         </div>
+        <div class="card">
+          <div class="card-head"><h3>کلینیک‌هایی که هنوز پرداخت می‌کنند</h3><span class="muted small">ردیف‌ها ماه ثبت‌نام، ستون‌ها ماه‌های سپری‌شده — روی ردیف کلیک کن</span></div>
+          <div class="table-wrap"><div id="cohMatrix"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>فوریه ۲۰۲۶ در برابر میانگین</h3></div><div class="chart-wrap small-chart"><canvas id="cohChart"></canvas></div></div>
+          <div class="card" id="cohRead"></div>
+        </div>
+      </section>
+
+      <!-- ===== بینش‌ها ===== -->
+      <section class="page" id="page-insights">
+        <div class="page-head">
+          <div><h1>بینش‌ها</h1><p class="sub" id="insHeadMeta"></p></div>
+          <button class="ghost-btn" id="insRestoreBtn" hidden><svg><use href="#i-refresh"/></svg> بازگردانی بینش‌های حذف‌شده</button>
+        </div>
+        <div class="insights-grid" id="insList"></div>
+      </section>
+
+      <!-- ===== کاربران ===== -->
+      <section class="page" id="page-users">
+        <div class="page-head"><div><h1>کاربران</h1><p class="sub" id="usersMeta"></p></div>
+          <button class="ghost-btn" id="usersExport"><svg><use href="#i-download"/></svg> خروجی CSV</button></div>
         <div class="card">
           <div class="card-head">
-            <div class="card-titles">
-              <h3>Every event</h3>
-              <p class="card-sub">140 events · newest first</p>
-            </div>
-            <div class="seg-tabs small" id="actFilters">
-              <button type="button" class="seg-tab active" data-cat="all">All</button>
-              <button type="button" class="seg-tab" data-cat="Payments">Payments</button>
-              <button type="button" class="seg-tab" data-cat="Failed payments">Failed</button>
-              <button type="button" class="seg-tab" data-cat="Trials started">Trials</button>
-              <button type="button" class="seg-tab" data-cat="Cancellations">Cancellations</button>
-              <button type="button" class="seg-tab" data-cat="Invites">Invites</button>
-            </div>
+            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="usersSearch" type="text" placeholder="جستجوی نام یا کلینیک…"></div>
+            <span class="muted small" id="usersCount"></span>
           </div>
-          <div id="activityGroups"></div>
-          <div class="load-more-row">
-            <span id="actCount">40 of 140</span>
-            <button type="button" class="btn-glass btn-sm" id="actMore">Load more</button>
-          </div>
+          <div class="table-wrap"><table class="tbl">
+            <thead><tr><th>کاربر</th><th>کلینیک</th><th>نقش</th><th>وضعیت</th><th>آخرین ورود</th><th>جلسات</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table></div>
+          <button class="ghost-btn wide" id="usersMore">نمایش بیشتر</button>
         </div>
       </section>
 
-      <!-- ================= INTEGRATIONS ================= -->
-      <section class="page" data-page="integrations">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Integrations</h1>
-            <p>6 tools connected · 4.3M records flowing into Nimbra · <b>1 needs a look</b></p>
-          </div>
-        </div>
-        <div class="acc-stats" id="intStats"></div>
-        <p class="card-cap">CONNECTED</p>
-        <div class="int-grid" id="intConnectedGrid"></div>
-        <p class="card-cap" style="margin-top:26px">AVAILABLE</p>
-        <div class="int-grid" id="intAvailableGrid"></div>
-      </section>
-
-      <!-- ================= AUTOMATIONS ================= -->
-      <section class="page" data-page="automations">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Automations</h1>
-            <p>5 of 6 workflows running · <b>1,849 runs</b> so far</p>
-          </div>
-          <div class="head-actions">
-            <button type="button" class="btn-blue" id="newAutoBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New automation</span></button>
-          </div>
-        </div>
-        <div class="acc-stats" id="autoStats"></div>
-        <div class="auto-list" id="autoList"></div>
-      </section>
-
-      <!-- ================= AUTOMATION DETAIL ================= -->
-      <section class="page" data-page="autodetail">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <button type="button" class="link-arrow back-link" id="autoBackBtn"><svg class="ic"><use href="#i-back"/></svg>All automations</button>
-            <h1 id="autoDetailTitle">Rescue failed payments</h1>
-            <p id="autoDetailSub">214 runs · 71% reached the goal · last 6 h ago</p>
-          </div>
-          <div class="head-actions">
-            <label class="switch-wrap">
-              <button type="button" class="switch on" id="autoDetailToggle" role="switch" aria-checked="true"><span class="knob"></span></button>
-              <span id="autoDetailState">Running</span>
-            </label>
-          </div>
+      <!-- ===== کلینیک‌ها / در معرض خطر ===== -->
+      <section class="page" id="page-accounts">
+        <div class="page-head">
+          <div><h1 id="accTitle">همه کلینیک‌ها</h1><p class="sub" id="accMeta"></p></div>
+          <button class="primary-btn" id="accAddBtn"><svg><use href="#i-plus"/></svg> کلینیک جدید</button>
         </div>
         <div class="card">
-          <div class="auto-flow" id="autoFlow"></div>
-        </div>
-      </section>
-
-      <!-- ================= TEAMS ================= -->
-      <section class="page" data-page="teams">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Teams</h1>
-            <p><b>10 people</b> in 4 teams · 1 invited or away</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <div class="card-titles"><h3>Everyone</h3><p class="card-sub" id="teamCount">10 people</p></div>
-          </div>
-          <div class="table-scroll">
-            <table class="data-table teams-table" id="teamsTable">
-              <thead><tr><th>Person</th><th>Access</th><th>Team</th><th>Last active</th><th></th></tr></thead>
-              <tbody id="teamsBody"></tbody>
-            </table>
-          </div>
-          <form class="invite-form" id="inviteForm">
-            <input type="text" id="inviteName" placeholder="Name" autocomplete="off">
-            <input type="email" id="inviteEmail" placeholder="Email" autocomplete="off">
-            <select id="inviteTeam">
-              <option>Revenue</option><option>Growth</option><option>Customer success</option><option>Data</option><option>Finance</option><option>Sales</option>
+          <div class="card-head wrap">
+            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="accSearch" type="text" placeholder="جستجوی نام کلینیک یا مالک…"></div>
+            <select id="accPlan" class="sel">
+              <option value="">همه پلن‌ها</option><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option>
             </select>
-            <button type="submit" class="btn-blue btn-sm"><svg class="ic"><use href="#i-plus"/></svg><span>Invite</span></button>
-          </form>
+            <select id="accStatus" class="sel">
+              <option value="">همه وضعیت‌ها</option><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option>
+            </select>
+            <button class="ghost-btn" id="accExport"><svg><use href="#i-download"/></svg> CSV</button>
+          </div>
+          <div class="table-wrap"><table class="tbl">
+            <thead><tr><th>کلینیک</th><th>پلن</th><th>صندلی</th><th>سلامت</th><th>استفاده</th><th>مالک</th><th>وضعیت</th><th>MRR</th><th></th></tr></thead>
+            <tbody id="accBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span class="muted small" id="accCount"></span><button class="ghost-btn" id="accMore">نمایش بیشتر</button></div>
         </div>
       </section>
 
-      <!-- ================= SETTINGS ================= -->
-      <section class="page" data-page="settings">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Settings</h1>
-            <p>Brightfold Software Ltd · changes apply to everyone in the workspace</p>
+      <!-- ===== سگمنت‌ها ===== -->
+      <section class="page" id="page-segments">
+        <div class="page-head">
+          <div><h1>سگمنت‌ها</h1><p class="sub" id="segHeadMeta"></p></div>
+          <a class="primary-btn" href="#/segments/new"><svg><use href="#i-plus"/></svg> سگمنت جدید</a>
+        </div>
+        <div class="seg-grid" id="segList"></div>
+      </section>
+
+      <section class="page" id="page-segnew">
+        <div class="page-head"><div><h1>سگمنت جدید</h1><p class="sub">همه قواعد باید برقرار باشند؛ پاسخ لحظه‌ای به‌روز می‌شود</p></div></div>
+        <div class="grid-2 builder">
+          <div class="card">
+            <label class="fld"><span>نام سگمنت</span><input id="segName" type="text" placeholder="مثلاً: کلینیک‌های در معرض خطر"></label>
+            <label class="fld"><span>توضیح</span><input id="segDesc" type="text" placeholder="این گروه چه ویژگی‌ای دارد؟"></label>
+            <div class="card-label" style="margin-top:14px">قواعد</div>
+            <div id="segRules"></div>
+            <button class="ghost-btn" id="segAddRule"><svg><use href="#i-plus"/></svg> افزودن قاعده</button>
+            <div class="builder-actions">
+              <button class="primary-btn" id="segSaveBtn"><svg><use href="#i-check"/></svg> ذخیره سگمنت</button>
+              <a class="ghost-btn" href="#/segments">انصراف</a>
+            </div>
           </div>
+          <div class="card">
+            <div class="card-label">کلینیک‌های منطبق</div>
+            <div class="big-num" id="segCount">۰</div>
+            <div class="muted" id="segMrr"></div>
+            <div class="rules-summary" id="segSummary"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-segdetail">
+        <div class="page-head">
+          <div><h1 id="segdTitle"></h1><p class="sub" id="segdDesc"></p></div>
           <div class="head-actions">
-            <button type="button" class="btn-blue" id="settingsSaveBtn"><svg class="ic"><use href="#i-check"/></svg><span>Save changes</span></button>
+            <button class="ghost-btn" id="segdExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
+            <button class="danger-btn" id="segdDelete"><svg><use href="#i-trash"/></svg> حذف سگمنت</button>
           </div>
         </div>
-        <div class="settings-grid">
-          <div class="card">
-            <h3>Company</h3>
-            <p class="card-sub">How Brightfold shows up in reports and exports</p>
-            <div class="form-row">
-              <label for="setWorkspace">Workspace name</label>
-              <input type="text" id="setWorkspace" value="Brightfold">
-            </div>
-            <div class="form-row">
-              <label for="setLegal">Legal name</label>
-              <input type="text" id="setLegal" value="Brightfold Software Ltd">
-            </div>
-            <div class="form-row">
-              <label for="setWebsite">Website</label>
-              <input type="text" id="setWebsite" value="brightfold.io">
-            </div>
-          </div>
-          <div class="card">
-            <h3>Reporting</h3>
-            <p class="card-sub">Money, calendar and the year’s target</p>
-            <div class="form-row">
-              <label for="setCurrency">Currency</label>
-              <select id="setCurrency">
-                <option value="$" selected>USD ($)</option>
-                <option value="£">GBP (£)</option>
-                <option value="€">EUR (€)</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="setFiscal">Fiscal year starts</label>
-              <select id="setFiscal">
-                <option selected>January</option><option>April</option><option>July</option><option>October</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="setTz">Time zone</label>
-              <select id="setTz">
-                <option selected>Europe/London (GMT)</option>
-                <option>Europe/Berlin (CET)</option>
-                <option>America/New_York (ET)</option>
-                <option>America/Toronto (ET)</option>
-                <option>Australia/Sydney (AEST)</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="setGoal">MRR goal for 2026</label>
-              <div class="money-input"><span id="setGoalSymbol">$</span><input type="number" id="setGoal" value="60000" step="1000" min="1000"></div>
-              <p class="faint-note">The Overview’s “Road to” ring tracks this. Now <span id="setGoalNow">$60,000</span>.</p>
-            </div>
+        <div class="card"><div class="card-head"><h3>قواعد — همه باید برقرار باشند</h3></div><div id="segdRules" class="rules-summary"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>اندازه در ۱۲ ماه اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="segdChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>کلینیک‌ها</h3><span class="muted small">بزرگ‌ترین‌ها اول</span></div>
+            <div class="table-wrap"><table class="tbl"><thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>MRR</th></tr></thead><tbody id="segdBody"></tbody></table></div>
           </div>
         </div>
       </section>
 
-      <!-- ================= BILLING ================= -->
-      <section class="page" data-page="billing">
-        <div class="pagehead">
-          <div class="pagehead-text">
-            <h1>Billing</h1>
-            <p>Nimbra Scale · renews 1 Nov 2026 · <b>$1,127.00</b> due</p>
+      <!-- ===== گزارش‌ها ===== -->
+      <section class="page" id="page-reports">
+        <div class="page-head">
+          <div><h1>گزارش‌ها</h1><p class="sub" id="repHeadMeta"></p></div>
+          <a class="primary-btn" href="#/reports/builder"><svg><use href="#i-plus"/></svg> گزارش جدید</a>
+        </div>
+        <div class="card"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>گزارش</th><th>معیار</th><th>گروه‌بندی</th><th>زمان‌بندی ارسال</th><th>آخرین اجرا</th><th></th></tr></thead>
+          <tbody id="repBody"></tbody>
+        </table></div></div>
+      </section>
+
+      <section class="page" id="page-repbuilder">
+        <div class="page-head"><div><h1>سازنده گزارش</h1><p class="sub" id="repBuilderMeta"></p></div></div>
+        <div class="grid-2 builder">
+          <div class="card">
+            <label class="fld"><span>نام گزارش</span><input id="repName" type="text" placeholder="مثلاً: MRR ماه اکتبر بر اساس پلن"></label>
+            <label class="fld"><span>معیار</span>
+              <select id="repMetric" class="sel full">
+                <option value="mrr">درآمد تکرارشونده (MRR)</option>
+                <option value="clinics">تعداد کلینیک‌ها</option>
+                <option value="trials">آزمایش‌های جدید</option>
+                <option value="risk">کلینیک‌های در معرض خطر</option>
+              </select></label>
+            <label class="fld"><span>گروه‌بندی بر اساس</span>
+              <select id="repGroup" class="sel full">
+                <option value="plan">پلن</option>
+                <option value="channel">کانال</option>
+                <option value="status">وضعیت کلینیک</option>
+              </select></label>
+            <label class="fld"><span>زمان‌بندی ارسال</span>
+              <select id="repSched" class="sel full">
+                <option value="manual">دستی</option>
+                <option value="weekly">هفتگی (دوشنبه)</option>
+                <option value="monthly">ماهانه (روز اول)</option>
+              </select></label>
+            <div class="builder-actions">
+              <button class="primary-btn" id="repSaveBtn"><svg><use href="#i-check"/></svg> ذخیره گزارش</button>
+              <button class="ghost-btn" id="repDeleteBtn" hidden><svg><use href="#i-trash"/></svg> حذف</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">پیش‌نمایش زنده</div>
+            <h3 id="repPreviewTitle"></h3>
+            <div class="big-num" id="repPreviewVal"></div>
+            <div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div>
+            <div id="repBreakdown" class="rules-summary"></div>
           </div>
         </div>
-        <div class="billing-grid">
+      </section>
+
+      <!-- ===== فعالیت‌ها ===== -->
+      <section class="page" id="page-activity">
+        <div class="page-head">
+          <div><h1>فعالیت‌ها</h1><p class="sub" id="actHeadMeta"></p></div>
+          <button class="ghost-btn" id="actExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
+        </div>
+        <div class="chip-row" id="actFilters"></div>
+        <div class="card">
+          <div class="card-head"><h3>همه رویدادها</h3><span class="muted small" id="actCount"></span></div>
+          <ul class="activity-list full" id="actList"></ul>
+          <button class="ghost-btn wide" id="actMore">نمایش بیشتر</button>
+        </div>
+      </section>
+
+      <!-- ===== یکپارچه‌سازی‌ها ===== -->
+      <section class="page" id="page-integrations">
+        <div class="page-head"><div><h1>یکپارچه‌سازی‌ها</h1><p class="sub" id="intHeadMeta"></p></div></div>
+        <h4 class="sec-title">متصل‌شده</h4>
+        <div class="seg-grid" id="intConn"></div>
+        <h4 class="sec-title">در دسترس</h4>
+        <div class="seg-grid" id="intAvail"></div>
+      </section>
+
+      <!-- ===== اتوماسیون‌ها ===== -->
+      <section class="page" id="page-automations">
+        <div class="page-head"><div><h1>اتوماسیون‌ها</h1><p class="sub" id="autoHeadMeta"></p></div></div>
+        <div class="card"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>ورک‌فلو</th><th>اجراها</th><th>رسیدن به هدف</th><th>آخرین اجرا</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody id="autoBody"></tbody>
+        </table></div></div>
+      </section>
+
+      <section class="page" id="page-autodetail">
+        <div class="page-head">
+          <div><h1 id="autoTitle"></h1><p class="sub" id="autoMeta"></p></div>
+          <button class="ghost-btn" id="autoToggleBtn"></button>
+        </div>
+        <div class="card"><div class="card-head"><h3>جریان اجرا</h3></div><div id="autoFlow" class="flow"></div></div>
+      </section>
+
+      <!-- ===== تیم‌ها ===== -->
+      <section class="page" id="page-teams">
+        <div class="page-head">
+          <div><h1>تیم‌ها</h1><p class="sub" id="teamHeadMeta"></p></div>
+          <button class="primary-btn" id="memberAddBtn"><svg><use href="#i-plus"/></svg> افزودن عضو</button>
+        </div>
+        <div id="teamGroups"></div>
+      </section>
+
+      <!-- ===== تنظیمات ===== -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h1>تنظیمات</h1><p class="sub">تغییرات بلافاصله اعمال و ذخیره می‌شوند</p></div></div>
+        <div class="grid-2">
           <div class="card">
-            <p class="card-cap">CURRENT PLAN</p>
-            <div class="plan-line"><strong>Scale</strong><span>$344 / month</span></div>
-            <ul class="plan-feats">
-              <li><svg class="ic"><use href="#i-check"/></svg>4M tracked events</li>
-              <li><svg class="ic"><use href="#i-check"/></svg>10 seats included</li>
-              <li><svg class="ic"><use href="#i-check"/></svg>Live syncs + warehouse</li>
-              <li><svg class="ic"><use href="#i-check"/></svg>Rule-based insights</li>
-            </ul>
-            <div class="res-rows" style="margin-top:16px">
-              <div class="res-row"><span>Next invoice · 1 Nov 2026</span><strong>$863</strong></div>
-              <div class="res-row"><span>Plan</span><strong>$449</strong></div>
-              <div class="res-row res-sub"><span>10 seats × $39</span><strong>$390</strong></div>
-              <div class="res-row res-sub"><span>Events over plan</span><strong>$288</strong></div>
+            <h3>شرکت</h3><p class="muted small">نحوه نمایش Brightfold در گزارش‌ها و خروجی‌ها</p>
+            <label class="fld"><span>نام فضای کاری</span><input id="setWs" type="text"></label>
+            <label class="fld"><span>نام حقوقی</span><input id="setLegal" type="text"></label>
+            <label class="fld"><span>وب‌سایت</span><input id="setWeb" type="text" dir="ltr"></label>
+            <label class="fld"><span>نام مدیر</span><input id="setUser" type="text"></label>
+          </div>
+          <div class="card">
+            <h3>گزارش‌گیری</h3><p class="muted small">پول، تقویم و هدف سالانه</p>
+            <label class="fld"><span>واحد پول</span>
+              <select id="setCurrency" class="sel full">
+                <option value="دلار">دلار ($)</option>
+                <option value="تومان">تومان</option>
+                <option value="یورو">یورو (€)</option>
+              </select></label>
+            <label class="fld"><span>شروع سال مالی (ماه)</span><select id="setFiscal" class="sel full"></select></label>
+            <label class="fld"><span>منطقه زمانی</span>
+              <select id="setTz" class="sel full">
+                <option value="Asia/Tehran">تهران</option>
+                <option value="Europe/Berlin">برلین</option>
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">نیویورک</option>
+              </select></label>
+            <label class="fld"><span>هدف MRR سالانه</span><input id="setGoal" type="number" min="0" step="500"></label>
+            <div class="fld"><span>رنگ تم</span>
+              <div class="accent-row" id="accentRow">
+                <button data-accent="blue" class="accent-dot blue" aria-label="آبی"></button>
+                <button data-accent="teal" class="accent-dot teal" aria-label="سبزآبی"></button>
+                <button data-accent="violet" class="accent-dot violet" aria-label="بنفش"></button>
+              </div>
             </div>
           </div>
-          <div class="billing-right">
-            <div class="card">
-              <h3>Usage this month</h3>
-              <p class="card-sub">October 1 – 31 · resets on the 1st</p>
-              <div class="usage-row">
-                <div class="usage-head"><span>Tracked events</span><strong>3.5M / 4.0M</strong></div>
-                <div class="ch-track big-track"><div class="ch-cur" style="width:87.5%;background:linear-gradient(90deg,#5b8cffcc,#5b8cff)"></div></div>
-                <p class="faint-note">16% over · about $288 at $0.465 per 1,000</p>
-              </div>
-              <div class="usage-row">
-                <div class="usage-head"><span>API calls</span><strong>140k / 500k</strong></div>
-                <div class="ch-track big-track"><div class="ch-cur" style="width:28%;background:linear-gradient(90deg,#2dd4bfcc,#2dd4bf)"></div></div>
-                <p class="faint-note">36% of the monthly allowance</p>
-              </div>
-              <div class="usage-row">
-                <div class="usage-head"><span>Seats</span><strong>8 / 10</strong></div>
-                <div class="ch-track big-track"><div class="ch-cur" style="width:80%;background:linear-gradient(90deg,#34d399cc,#34d399)"></div></div>
-                <p class="faint-note">0 free · <button type="button" class="link-arrow sm" data-goto="#/teams">Manage</button></p>
-              </div>
-            </div>
-            <div class="card pay-card">
-              <div class="pay-row">
-                <span class="pay-brand">VISA</span>
-                <span class="pay-num">•••• •••• •••• 4417</span>
-              </div>
-              <div class="res-rows">
-                <div class="res-row"><span>Card holder</span><strong>Brightfold Software Ltd</strong></div>
-                <div class="res-row"><span>Expires</span><strong>08/28</strong></div>
-                <div class="res-row"><span>Payment method</span><strong>Charged on the 1st of each month</strong></div>
-              </div>
+        </div>
+        <div class="card danger-zone">
+          <h3>داده‌های شما</h3>
+          <p class="muted small">همه اطلاعات واردشده در مرورگر خودتان ذخیره می‌شود. می‌توانید نسخه پشتیبان بگیرید یا همه‌چیز را به حالت اولیه برگردانید.</p>
+          <div class="head-actions">
+            <button class="ghost-btn" id="dataExport"><svg><use href="#i-download"/></svg> دریافت نسخه پشتیبان (JSON)</button>
+            <button class="danger-btn" id="dataReset"><svg><use href="#i-refresh"/></svg> بازنشانی همه داده‌ها</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== صورتحساب ===== -->
+      <section class="page" id="page-billing">
+        <div class="page-head"><div><h1>صورتحساب</h1><p class="sub" id="billHeadMeta"></p></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">پلن فعلی</div>
+            <h3><span id="billPlanName"></span> <span class="muted" id="billPlanPrice"></span></h3>
+            <ul class="checklist" id="billFeatures"></ul>
+            <label class="fld"><span>تغییر پلن</span>
+              <select id="planSelect" class="sel full">
+                <option value="growth">رشد — ۱۴۹ دلار/ماه</option>
+                <option value="scale">مقیاس — ۳۴۴ دلار/ماه</option>
+                <option value="enterprise">سازمانی — ۹۹۰ دلار/ماه</option>
+              </select></label>
+            <div class="invoice-box" id="billNext"></div>
+          </div>
+          <div class="card">
+            <h3>مصرف این ماه</h3><p class="muted small">۱ تا ۳۱ ماه جاری • اول ماه بعد بازنشانی می‌شود</p>
+            <div id="billUsage"></div>
+            <div class="card-box">
+              <div class="card-brand">VISA •••• ۴۴۱۷</div>
+              <div class="muted small">دارنده: <span id="billHolder"></span> • انقضا ۰۸/۲۸</div>
+              <div class="muted small">شارژ در روز اول هر ماه</div>
             </div>
           </div>
         </div>
@@ -1080,33 +552,47 @@
   </div>
 </div>
 
-<!-- ===== Account drawer ===== -->
-<div class="drawer-scrim" id="drawerScrim"></div>
-<aside class="account-drawer" id="accountDrawer" aria-hidden="true">
-  <div class="drawer-head">
-    <div class="drawer-title">
-      <span class="avatar" id="drawerAvatar">HD</span>
-      <div>
-        <h3 id="drawerName">Clinic</h3>
-        <p class="card-sub" id="drawerLoc">—</p>
-      </div>
+<!-- ===== دراور جزئیات/ویرایش کلینیک ===== -->
+<div class="overlay" id="drawerWrap" hidden>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">کلینیک</h3>
+      <button class="icon-btn" id="dClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button>
     </div>
-    <button type="button" class="icon-btn" id="drawerClose" title="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div class="drawer-health" id="dHealthBox"></div>
+    <form id="drawerForm">
+      <label class="fld"><span>نام کلینیک</span><input id="dName" type="text" required></label>
+      <label class="fld"><span>پلن</span>
+        <select id="dPlan" class="sel full"><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option></select></label>
+      <label class="fld"><span>وضعیت</span>
+        <select id="dStatus" class="sel full"><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option></select></label>
+      <label class="fld"><span>مالک حساب</span><input id="dOwner" type="text"></label>
+      <div class="fld-row">
+        <label class="fld"><span>تعداد صندلی</span><input id="dSeats" type="number" min="1" max="500"></label>
+        <label class="fld"><span>MRR ماهانه (<span class="cur-name">دلار</span>)</span><input id="dMrr" type="number" min="0" step="1"></label>
+      </div>
+      <label class="fld"><span>امتیاز سلامت: <strong id="dHealthVal"></strong></span>
+        <input id="dHealth" type="range" min="0" max="100" step="1"></label>
+      <label class="fld"><span>شهر</span><input id="dCity" type="text"></label>
+      <div class="drawer-actions">
+        <button type="submit" class="primary-btn" id="dSave"><svg><use href="#i-check"/></svg> ذخیره تغییرات</button>
+        <button type="button" class="danger-btn" id="dDelete"><svg><use href="#i-trash"/></svg> حذف کلینیک</button>
+      </div>
+    </form>
   </div>
-  <div class="drawer-chips" id="drawerChips"></div>
-  <div class="drawer-stats" id="drawerStats"></div>
-  <p class="card-cap" style="margin-top:22px">HEALTH TREND</p>
-  <div class="chart-box small"><canvas id="drawerTrend"></canvas></div>
-  <div id="drawerReasonsWrap">
-    <p class="card-cap" style="margin-top:20px">WHY IT'S AT RISK</p>
-    <ul class="drawer-reasons" id="drawerReasons"></ul>
+</div>
+
+<!-- ===== مودال عمومی ===== -->
+<div class="overlay" id="modalWrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="drawer-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="mClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button></div>
+    <div id="modalBody"></div>
   </div>
-  <p class="card-cap" style="margin-top:20px">RECENT ACTIVITY</p>
-  <ul class="activity-list drawer-activity" id="drawerActivity"></ul>
-</aside>
+</div>
 
 <div class="toasts" id="toasts"></div>
 
+<script src="store.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
