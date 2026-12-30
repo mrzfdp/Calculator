@@ -1,39 +1,34 @@
-# داشبورد شخصی برنامه‌ی روزانه
+# Nimbra — Revenue Analytics Dashboard (reel clone)
 
-داشبورد فارسی و راست‌چین برای برنامه‌ریزی روزانه، با طراحی **فروستد گلس** قالب **Nimbra** (همان داشبوردی که توی ریل اینستاگرام @code_and_chill_ نمایش داده شده): پس‌زمینه‌ی سرمه‌ای تیره با هاله‌های نور، کارت‌های شیشه‌ای، سایدبار، چارت انباشته، فانل و جدول ریسک — ولی با محتوای برنامه‌ریزی روزانه به جای درآمد SaaS.
+A faithful recreation of the **Nimbra** template dashboard shown in the Instagram reel by
+[@_code_and_chill_](https://www.instagram.com/reel/DffBnb2vlUn/) — the dark navy
+**frosted-glass** SaaS revenue analytics overview, reproduced screen-for-screen from the
+reel's demo (same layout, copy, numbers and charts).
 
-## امکانات
-- **لیست وظایف امروز**: افزودن (عنوان، دسته، اولویت، مدت، ساعت)، چرخه‌ی وضعیت باز ← در حال انجام ← انجام‌شده، حذف، فیلتر و جستجو (از نوار جستجوی بالا، کلید ⌘K)
-- **کارت اصلی تمرکز هفته**: چارت stacked area چهاردسته‌ای (کار، درس، ورزش، شخصی) با تب‌های «دقیقه‌های تمرکز / وظایف انجام‌شده / جدیدها»، عدد بزرگ و دلتا نسبت به هفته‌ی قبل
-- **سه کارت KPI**: وظایف امروز، نرخ تکمیل با حلقه‌ی درصد، تمرکز امروز — هرکدام با اسپارک‌لاین و دلتای دیروز
-- **فانل «مسیر امروز»**: ثبت‌شده ← شروع‌شده ← انجام‌شده ← به‌موقع انجام‌شده، با شبح خط‌چین دیروز و فیلتر دسته
-- **توزیع وظایف بر اساس دسته** با نوار سهم و نوار «تغییرات امروز»
-- **فعالیت زنده**: ثبت خودکار رویدادها (افزودن، شروع، تکمیل، حذف)
-- **جدول «نیازمند توجه»**: وظایف باز با امتیاز ریسک (اولویت + عقب‌افتادگی + زمان)، روند و آخرین فعالیت
-- **تمرکز بر حسب دسته**: مقایسه‌ی این هفته با هفته‌ی قبل (میله‌ی خاکستری)
-- **هدف هفته**: حلقه‌ی پیشرفت، میانگین روزانه و زمان تقریبی رسیدن (قابل ویرایش)
-- **یادداشت سریع** با ذخیره‌ی خودکار
-- ذخیره‌سازی در **LocalStorage** مرورگر + **خروجی/ورودی فایل بکاپ JSON** و بازنشانی داده‌ها
-- اعداد و تاریخ‌ها کاملاً فارسی؛ نام کاربر از تیتر صفحه قابل ویرایش است
+## What's on the page
+- **Sidebar** — Nimbra brand, sectioned nav (Analytics / Engagement / Operations / Workspace) with badges, and the signed-in user at the bottom
+- **Topbar** — breadcrumb, ⌘K search (filters the at-risk table), Live pill, notifications, "+ New"
+- **Header** — "Good morning, Amara" with the day summary sentence, Export and "5 new insights" buttons
+- **Monthly recurring revenue** — $48,785 hero number with a stacked-area chart by plan (Solo / Practice / Group / Enterprise), MRR/New/Churned tabs and legend
+- **KPI cards** — Paying clinics (185), Net revenue retention (110.5% with progress ring), Visit to paid (3.83%), each with delta pills and sparklines
+- **Trial-to-paid funnel** — 4 steps with conversion chips and a dashed previous-period ghost; All/Organic/Paid/Referral tabs
+- **Revenue by plan** — October MRR distribution bar, per-plan rows and the month's movement strip
+- **Clinics at risk** — health-scored table with trend sparklines
+- **Live activity** — today's event stream
+- **Trials by channel** — current month vs September (grey) bars
+- **Road to $60k MRR** — 81% progress ring with Now / Still to add / Growth / On pace stats
 
-## اجرا
-کافی است یک سرور استاتیک بالا بیاورید:
-
+## Run it
 ```bash
 cd personal-dashboard
 python3 -m http.server 8000
 ```
+Then open `http://localhost:8000`. Tabs on the hero chart and funnel switch the datasets;
+Export downloads a JSON of the October revenue data.
 
-بعد در مرورگر `http://localhost:8000` را باز کنید. برای استفاده‌ی آفلاین، کافی است پوشه را دانلود کنید و فایل `index.html` را مستقیم باز کنید (فونت وزیرمتن از CDN لود می‌شود).
-
-## بکاپ
-- دکمه‌ی **خروجی** یک فایل JSON از همه‌ی داده‌ها دانلود می‌کند.
-- دکمه‌ی **ورودی** همان فایل را برمی‌گرداند.
-- داده‌ها در کلید `nimbraDailyPlanner.v1` در LocalStorage مرورگر نگه داشته می‌شوند.
-
-## فایل‌ها
-| فایل | توضیح |
+## Files
+| File | Description |
 | --- | --- |
-| `index.html` | ساختار صفحه (سایدبار، نوار بالا، کارت‌ها) |
-| `style.css` | استایل فروستد گلس Nimbra و ریسپانسیو |
-| `app.js` | منطق برنامه: داده‌ها، چارت‌ها (Canvas)، وظایف و بکاپ |
+| `index.html` | Page structure (sidebar, topbar, cards) |
+| `style.css` | Frosted-glass theme, layout and responsive rules |
+| `app.js` | Demo data, canvas charts (hero + sparklines), funnel/tabs/search logic |
