@@ -37,6 +37,14 @@
     <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
     <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
     <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></g></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/></g></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.8 18.4h2.4"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9l-4.2 3.8v-3.8H4Z"/></g></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.3 4.3L19 7.6"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M7.5 15.5 12 10l3.5 3L19.5 8"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8V12l2.9 1.7"/></g></symbol>
   </defs>
 </svg>
 
@@ -55,55 +63,56 @@
     </div>
 
     <nav class="sidenav" id="sideNav">
-      <button type="button" class="nav-item active" data-target="top">
+      <div class="nav-pill" id="navPill"></div>
+      <button type="button" class="nav-item active" data-page="overview" data-crumb="Nimbra|Overview">
         <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Overview</span>
       </button>
       <p class="nav-cap">ANALYTICS</p>
-      <button type="button" class="nav-item" data-target="channelCard">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Reports" data-parent="Analytics">
         <svg class="ic"><use href="#i-doc"/></svg><span class="nav-label">Reports</span>
       </button>
-      <button type="button" class="nav-item" data-target="funnelCard">
+      <button type="button" class="nav-item" data-page="funnels" data-crumb="Analytics|Funnels">
         <svg class="ic"><use href="#i-funnel"/></svg><span class="nav-label">Funnels</span>
       </button>
-      <button type="button" class="nav-item" data-target="distCard">
+      <button type="button" class="nav-item" data-page="cohorts" data-crumb="Analytics|Cohorts">
         <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Cohorts</span>
       </button>
-      <button type="button" class="nav-item" data-insights="1">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Insights" data-parent="Analytics">
         <svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">Insights</span>
         <span class="nav-badge">5</span>
       </button>
       <p class="nav-cap">ENGAGEMENT</p>
-      <button type="button" class="nav-item" data-target="activityCard">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Users" data-parent="Engagement">
         <svg class="ic"><use href="#i-user"/></svg><span class="nav-label">Users</span>
       </button>
-      <button type="button" class="nav-item" data-target="riskCard">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Accounts" data-parent="Engagement">
         <svg class="ic"><use href="#i-building"/></svg><span class="nav-label">Accounts</span>
         <span class="nav-badge">24</span>
       </button>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Segments" data-parent="Engagement">
         <svg class="ic"><use href="#i-layers"/></svg><span class="nav-label">Segments</span>
       </button>
-      <button type="button" class="nav-item" data-target="activityCard">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Activity" data-parent="Engagement">
         <svg class="ic"><use href="#i-pulse"/></svg><span class="nav-label">Activity</span>
       </button>
       <p class="nav-cap">OPERATIONS</p>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Integrations" data-parent="Operations">
         <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">Integrations</span>
       </button>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Automations" data-parent="Operations">
         <svg class="ic"><use href="#i-zap"/></svg><span class="nav-label">Automations</span>
       </button>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="campaigns" data-crumb="Operations|Campaigns|Board">
         <svg class="ic"><use href="#i-mega"/></svg><span class="nav-label">Campaigns</span>
       </button>
       <p class="nav-cap">WORKSPACE</p>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Teams" data-parent="Workspace">
         <svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Teams</span>
       </button>
-      <button type="button" class="nav-item" data-target="goalCard">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Settings" data-parent="Workspace">
         <svg class="ic"><use href="#i-gear"/></svg><span class="nav-label">Settings</span>
       </button>
-      <button type="button" class="nav-item">
+      <button type="button" class="nav-item" data-page="stub" data-stub="Billing" data-parent="Workspace">
         <svg class="ic"><use href="#i-card"/></svg><span class="nav-label">Billing</span>
       </button>
     </nav>
@@ -121,11 +130,7 @@
   <!-- ===== Main ===== -->
   <div class="mainwrap">
     <header class="topbar">
-      <div class="crumb">
-        <span>Nimbra</span>
-        <svg class="ic ic-sm"><use href="#i-chevr"/></svg>
-        <strong>Overview</strong>
-      </div>
+      <div class="crumb" id="crumb"></div>
       <label class="searchbox">
         <svg class="ic"><use href="#i-search"/></svg>
         <input id="searchInput" type="search" placeholder="Search clinics, people, reports…" autocomplete="off">
@@ -143,238 +148,536 @@
     </header>
 
     <main class="content" id="top">
-      <section class="pagehead">
-        <div class="pagehead-text">
-          <h1>Good morning, Amara</h1>
-          <p>Wednesday 28 October · MRR is up <b>2.7%</b> on September and <b>24 clinics</b> need a look</p>
-        </div>
-        <div class="head-actions">
-          <button type="button" class="btn-glass" id="exportBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
-          <button type="button" class="btn-blue" id="insightsBtn"><svg class="ic"><use href="#i-sparkles"/></svg><span>5 new insights</span></button>
-        </div>
-      </section>
 
-      <!-- Hero + KPIs -->
-      <section class="row-hero">
-        <div class="card hero-card">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Monthly recurring revenue <span class="live-pill"><i class="dot"></i>Live</span></h3>
-              <div class="hero-bigrow">
-                <span class="hero-big">$48,785</span>
-                <span class="delta-pill up">↑ 2.7%</span>
+      <!-- ================= OVERVIEW ================= -->
+      <section class="page active" data-page="overview">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Good morning, Amara</h1>
+            <p>Wednesday 28 October · MRR is up <b>2.7%</b> on September and <b>24 clinics</b> need a look</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-glass" id="exportBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
+            <button type="button" class="btn-blue" id="insightsBtn"><svg class="ic"><use href="#i-sparkles"/></svg><span>5 new insights</span></button>
+          </div>
+        </div>
+
+        <section class="row-hero">
+          <div class="card hero-card">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Monthly recurring revenue <span class="live-pill"><i class="dot"></i>Live</span></h3>
+                <div class="hero-bigrow">
+                  <span class="hero-big" id="heroBig">$48,785</span>
+                  <span class="delta-pill up">↑ 2.7%</span>
+                </div>
+                <p class="card-sub">ARR $585k · 185 paying clinics</p>
               </div>
-              <p class="card-sub">ARR $585k · 185 paying clinics</p>
+              <div class="seg-tabs" id="heroTabs">
+                <button type="button" class="seg-tab active" data-metric="mrr">MRR</button>
+                <button type="button" class="seg-tab" data-metric="new">New</button>
+                <button type="button" class="seg-tab" data-metric="churned">Churned</button>
+              </div>
             </div>
-            <div class="seg-tabs" id="heroTabs">
-              <button type="button" class="seg-tab active" data-metric="mrr">MRR</button>
-              <button type="button" class="seg-tab" data-metric="new">New</button>
-              <button type="button" class="seg-tab" data-metric="churned">Churned</button>
+            <div class="chart-box" id="chartBox"><canvas id="heroChart"></canvas></div>
+            <div class="hero-legend" id="heroLegend"></div>
+          </div>
+
+          <div class="kpi-col">
+            <div class="card kpi-card">
+              <div class="kpi-head"><svg class="ic"><use href="#i-building"/></svg><h4>Paying clinics</h4></div>
+              <div class="kpi-big" id="kpiClinics">185</div>
+              <div class="kpi-foot"><span class="delta-pill up">↑ 3.4%</span><span class="kpi-caption">vs September</span></div>
+              <canvas class="spark" id="sparkClinics"></canvas>
+            </div>
+            <div class="card kpi-card ring-card">
+              <div class="kpi-main">
+                <div class="kpi-head"><svg class="ic"><use href="#i-refresh"/></svg><h4>Net revenue retention</h4></div>
+                <div class="kpi-big" id="kpiNrr">110.5%</div>
+                <p class="kpi-caption-note">Expansion beats churn</p>
+              </div>
+              <div class="ring-wrap">
+                <svg viewBox="0 0 84 84" class="ring">
+                  <circle class="ring-bg" cx="42" cy="42" r="34"/>
+                  <circle class="ring-fg" id="ringNrr" cx="42" cy="42" r="34"/>
+                </svg>
+                <span class="ring-text" id="ringNrrText">10%</span>
+              </div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head"><svg class="ic"><use href="#i-filter"/></svg><h4>Visit to paid</h4></div>
+              <div class="kpi-big" id="kpiVisit">3.83%</div>
+              <div class="kpi-foot"><span class="delta-pill up">↑ 6.0%</span><span class="kpi-caption">19 trials open</span></div>
+              <canvas class="spark" id="sparkVisit"></canvas>
             </div>
           </div>
-          <div class="chart-box" id="chartBox"><canvas id="heroChart"></canvas></div>
-          <div class="hero-legend" id="heroLegend"></div>
+        </section>
+
+        <section class="row-2">
+          <div class="card funnel-card" id="funnelCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Trial to paid</h3>
+                <p class="card-sub">From starting a trial to paying for a plan. Last 30 days.</p>
+              </div>
+              <div class="seg-tabs small" id="funnelTabs">
+                <button type="button" class="seg-tab active" data-fn="all">All</button>
+                <button type="button" class="seg-tab" data-fn="organic">Organic</button>
+                <button type="button" class="seg-tab" data-fn="paid">Paid</button>
+                <button type="button" class="seg-tab" data-fn="referral">Referral</button>
+              </div>
+            </div>
+            <div class="funnel-steps" id="funnelSteps"></div>
+            <div class="funnel-bars" id="funnelBars"></div>
+            <div class="funnel-foot">
+              <span>Trial to paid <strong id="funnelTotal">19.2%</strong></span>
+              <span class="faint">Dashed line: last 30 days</span>
+              <button type="button" class="link-arrow" id="openFunnelBtn">Open funnel<svg class="ic"><use href="#i-arrowr"/></svg></button>
+            </div>
+          </div>
+
+          <div class="card dist-card" id="distCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Revenue by plan</h3>
+                <p class="card-sub">October MRR, $48,785</p>
+              </div>
+            </div>
+            <div class="dist-bar">
+              <div style="width:11.2%;background:#34d399"></div>
+              <div style="width:35.9%;background:#5b8cff"></div>
+              <div style="width:26.2%;background:#2dd4bf"></div>
+              <div style="width:26.7%;background:#f5a623"></div>
+            </div>
+            <div class="dist-rows">
+              <div class="dist-row">
+                <span class="dname"><span class="cdot" style="background:#34d399"></span>Solo</span>
+                <span class="dcount">66 clinics</span>
+                <span class="dmins">$5,478</span><span class="dpct">11.2%</span>
+                <span class="delta-pill up">↑ 0.6%</span>
+              </div>
+              <div class="dist-row">
+                <span class="dname"><span class="cdot" style="background:#5b8cff"></span>Practice</span>
+                <span class="dcount">84 clinics</span>
+                <span class="dmins">$17,500</span><span class="dpct">35.9%</span>
+                <span class="delta-pill up">↑ 3.2%</span>
+              </div>
+              <div class="dist-row">
+                <span class="dname"><span class="cdot" style="background:#2dd4bf"></span>Group</span>
+                <span class="dcount">26 clinics</span>
+                <span class="dmins">$12,781</span><span class="dpct">26.2%</span>
+                <span class="delta-pill up">↑ 2.6%</span>
+              </div>
+              <div class="dist-row">
+                <span class="dname"><span class="cdot" style="background:#f5a623"></span>Enterprise</span>
+                <span class="dcount">9 clinics</span>
+                <span class="dmins">$13,026</span><span class="dpct">26.7%</span>
+                <span class="delta-pill up">↑ 3.4%</span>
+              </div>
+            </div>
+            <div class="move-strip">
+              <p class="move-title">October movement</p>
+              <div class="move-grid">
+                <div class="move-item"><span>New</span><strong class="c-green">+$645</strong></div>
+                <div class="move-item"><span>Expansion</span><strong class="c-blue">+$996</strong></div>
+                <div class="move-item"><span>Contraction</span><strong class="c-amber">−$88</strong></div>
+                <div class="move-item"><span>Churned</span><strong class="c-red">−$435</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="row-3">
+          <div class="card risk-card" id="riskCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Clinics at risk</h3>
+                <p class="card-sub">24 paying clinics under 45 health · $6,863 of MRR</p>
+              </div>
+              <button type="button" class="link-arrow" id="viewAllBtn">View all<svg class="ic"><use href="#i-arrowr"/></svg></button>
+            </div>
+            <div class="table-scroll">
+              <table class="risk-table">
+                <thead>
+                  <tr><th>Clinic</th><th>Plan</th><th>Health</th><th>Trend</th><th>Last active</th><th>MRR</th></tr>
+                </thead>
+                <tbody id="riskBody"></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="riskEmpty" hidden>No clinics match your search.</p>
+          </div>
+
+          <div class="card activity-card" id="activityCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Live activity</h3>
+                <p class="card-sub">24 events today</p>
+              </div>
+              <button type="button" class="link-arrow" id="streamBtn">Stream<svg class="ic"><use href="#i-arrowr"/></svg></button>
+            </div>
+            <ul class="activity-list">
+              <li class="activity-item"><span class="a-dot" style="background:#6ea8ff"></span>
+                <div class="a-body"><div class="a-text"><b>Bayside Dental Clinic</b> invited new teammates</div>
+                <div class="a-meta">7 min ago · Practice · Cardiff</div></div></li>
+              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
+                <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
+                <div class="a-meta">27 min ago · Practice · Leeds</div></div></li>
+              <li class="activity-item"><span class="a-dot" style="background:#f87171"></span>
+                <div class="a-body"><div class="a-text"><b>Silverbirch Orthodontics</b> cancelled</div>
+                <div class="a-meta">53 min ago · Group · $389 · Manchester</div></div></li>
+              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
+                <div class="a-body"><div class="a-text"><b>Silverbirch Dental Care</b> paid their invoice</div>
+                <div class="a-meta">54 min ago · Solo · $107 · Manchester</div></div></li>
+              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
+                <div class="a-body"><div class="a-text"><b>Brightwater Dental</b> paid their invoice</div>
+                <div class="a-meta">1 h ago · Solo · $83 · York</div></div></li>
+              <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
+                <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
+                <div class="a-meta">1 h ago · Practice · Leeds</div></div></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="row-4">
+          <div class="card channel-card" id="channelCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Trials by channel</h3>
+                <p class="card-sub">October so far, against September (grey)</p>
+              </div>
+              <button type="button" class="link-arrow" id="reportBtn">Report<svg class="ic"><use href="#i-arrowr"/></svg></button>
+            </div>
+            <div class="channel-rows" id="channelRows"></div>
+          </div>
+
+          <div class="card goal-card" id="goalCard">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Road to $60k MRR</h3>
+                <p class="card-sub">The 2026 target, set in Settings</p>
+              </div>
+            </div>
+            <div class="goal-body">
+              <div class="goal-ring-wrap">
+                <svg viewBox="0 0 120 120" class="ring big">
+                  <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                  <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="50"/>
+                </svg>
+                <div class="goal-ring-center">
+                  <strong>81%</strong>
+                  <small>of goal</small>
+                </div>
+              </div>
+              <div class="goal-stats">
+                <div class="goal-stat"><span>Now</span><strong>$48,785</strong></div>
+                <div class="goal-stat"><span>Still to add</span><strong>$11,215</strong></div>
+                <div class="goal-stat"><span>Growth a month</span><strong>2.5%</strong></div>
+                <div class="goal-stat"><span>On pace for</span><strong>July 2027</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-foot">Nimbra · Revenue analytics dashboard template — demo data</footer>
+      </section>
+
+      <!-- ================= FUNNELS ================= -->
+      <section class="page" data-page="funnels">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Funnels</h1>
+            <p>4 funnels · Visit to paid converts <b>3.83%</b> over 30 days</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn-glass" id="funnelsExportBtn"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
+            <button type="button" class="btn-blue btn-muted-blue" id="headlineBtn"><svg class="ic"><use href="#i-chart"/></svg><span>Headline funnel</span></button>
+          </div>
         </div>
 
-        <div class="kpi-col">
-          <div class="card kpi-card">
-            <div class="kpi-head"><svg class="ic"><use href="#i-building"/></svg><h4>Paying clinics</h4></div>
-            <div class="kpi-big">185</div>
-            <div class="kpi-foot"><span class="delta-pill up">↑ 3.4%</span><span class="kpi-caption">vs September</span></div>
-            <canvas class="spark" id="sparkClinics"></canvas>
+        <div class="funnels-grid">
+          <div class="card saved-card">
+            <p class="card-cap">SAVED FUNNELS</p>
+            <div id="savedList"></div>
           </div>
-          <div class="card kpi-card ring-card">
-            <div class="kpi-main">
-              <div class="kpi-head"><svg class="ic"><use href="#i-refresh"/></svg><h4>Net revenue retention</h4></div>
-              <div class="kpi-big">110.5%</div>
-              <p class="kpi-caption-note">Expansion beats churn</p>
+
+          <div class="funnels-main">
+            <div class="card funnel-detail-card">
+              <div class="card-head">
+                <div class="card-titles">
+                  <h3 id="fnTitle">Visit to paid</h3>
+                  <p class="card-sub" id="fnSub">From the first visit to the pricing page to a paid plan</p>
+                </div>
+                <label class="switch-wrap">
+                  <button type="button" class="switch on" id="ghostToggle" role="switch" aria-checked="true"><span class="knob"></span></button>
+                  <span>Last period</span>
+                </label>
+              </div>
+              <div class="channel-chips" id="fnChips">
+                <button type="button" class="chip-filter active" data-ch="all">All channels</button>
+                <button type="button" class="chip-filter" data-ch="organic"><span class="cdot" style="background:#5b8cff"></span>Organic search</button>
+                <button type="button" class="chip-filter" data-ch="paid"><span class="cdot" style="background:#2dd4bf"></span>Paid search</button>
+                <button type="button" class="chip-filter" data-ch="referrals"><span class="cdot" style="background:#34d399"></span>Clinic referrals</button>
+                <button type="button" class="chip-filter" data-ch="suppliers"><span class="cdot" style="background:#f5a623"></span>Dental suppliers</button>
+                <button type="button" class="chip-filter" data-ch="direct"><span class="cdot" style="background:#f87171"></span>Direct</button>
+              </div>
+              <div class="funnel-steps big" id="fnSteps"></div>
+              <div class="funnel-bars big" id="fnBars"></div>
+              <div class="funnel-foot">
+                <span>Trial to paid <strong id="fnOverall">18.9%</strong></span>
+                <span class="faint" id="fnLastNote">Last period 17.3% · Started 50.2k last period</span>
+                <span class="faint foot-right">Click a step to see the detail</span>
+              </div>
             </div>
-            <div class="ring-wrap">
-              <svg viewBox="0 0 84 84" class="ring">
-                <circle class="ring-bg" cx="42" cy="42" r="34"/>
-                <circle class="ring-fg" id="ringNrr" cx="42" cy="42" r="34"/>
-              </svg>
-              <span class="ring-text" id="ringNrrText">10%</span>
+
+            <div class="card step-detail-card">
+              <h3 id="stepDetailTitle">2. Started trial</h3>
+              <p class="card-sub" id="stepDetailSub">Clinics that started a trial, any channel</p>
+              <div class="step-detail-row">
+                <div class="ch-track big-track">
+                  <div class="ch-cur" id="stepDetailFill"></div>
+                </div>
+                <strong id="stepDetailVal">9.6k</strong>
+              </div>
+              <p class="faint-note" id="stepDetailNote">20.0% of the 48k who visited pricing</p>
             </div>
-          </div>
-          <div class="card kpi-card">
-            <div class="kpi-head"><svg class="ic"><use href="#i-filter"/></svg><h4>Visit to paid</h4></div>
-            <div class="kpi-big">3.83%</div>
-            <div class="kpi-foot"><span class="delta-pill up">↑ 6.0%</span><span class="kpi-caption">19 trials open</span></div>
-            <canvas class="spark" id="sparkVisit"></canvas>
           </div>
         </div>
       </section>
 
-      <!-- Funnel + Revenue by plan -->
-      <section class="row-2">
-        <div class="card funnel-card" id="funnelCard">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Trial to paid</h3>
-              <p class="card-sub">From starting a trial to paying for a plan. Last 30 days.</p>
-            </div>
-            <div class="seg-tabs small" id="funnelTabs">
-              <button type="button" class="seg-tab active" data-fn="all">All</button>
-              <button type="button" class="seg-tab" data-fn="organic">Organic</button>
-              <button type="button" class="seg-tab" data-fn="paid">Paid</button>
-              <button type="button" class="seg-tab" data-fn="referral">Referral</button>
-            </div>
+      <!-- ================= CAMPAIGNS ================= -->
+      <section class="page" data-page="campaigns">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Campaigns</h1>
+            <p><b>3 live</b> · <b>$11,131</b> of revenue attributed this quarter</p>
           </div>
-          <div class="funnel-steps" id="funnelSteps"></div>
-          <div class="funnel-bars" id="funnelBars"></div>
-          <div class="funnel-foot">
-            <span>Trial to paid <strong id="funnelTotal">19.2%</strong></span>
-            <span class="faint">Dashed line: last 30 days</span>
-            <button type="button" class="link-arrow" id="openFunnelBtn">Open funnel<svg class="ic"><use href="#i-arrowr"/></svg></button>
+          <div class="head-actions">
+            <button type="button" class="btn-blue" id="newCampaignBtn"><svg class="ic"><use href="#i-plus"/></svg><span>New campaign</span></button>
           </div>
         </div>
 
-        <div class="card dist-card" id="distCard">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Revenue by plan</h3>
-              <p class="card-sub">October MRR, $48,785</p>
+        <div class="text-tabs" id="campTabs">
+          <button type="button" class="text-tab active" data-view="board">Board <span class="tab-badge">8</span></button>
+          <button type="button" class="text-tab" data-view="results">Results</button>
+          <span class="tab-underline" id="campUnderline"></span>
+        </div>
+
+        <div class="camp-view active" id="campBoard">
+          <div class="board-grid">
+            <div class="board-col">
+              <div class="board-col-head"><svg class="ic"><use href="#i-pencil"/></svg><h4>Draft</h4><span class="col-count">3</span></div>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-app"/></svg>In-app</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Online deposits launch</h5>
+                <p class="camp-sub">No SMS reminders · 448 people</p>
+                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Planned for 6 Nov</span></div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Turn on deposits</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Referral program refresh</h5>
+                <p class="camp-sub">Referral champions · 80 people</p>
+                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Draft · not scheduled</span></div>
+                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-action">Review copy</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Churn-save sequence</h5>
+                <p class="camp-sub">At-risk clinics · 24 people</p>
+                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-clock"/></svg>Planned for 12 Nov</span></div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Write step 2</span></div>
+              </article>
+            </div>
+
+            <div class="board-col">
+              <div class="board-col-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Scheduled</h4><span class="col-count">1</span></div>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Group plan for two-site practices</h5>
+                <p class="camp-sub">Upgrade candidates · 28 people</p>
+                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-cal"/></svg>Sends 30 Oct</span></div>
+                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-action">Upgrade to Group</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Weekend appointment fillers</h5>
+                <p class="camp-sub">Practices with open weekend slots</p>
+                <div class="camp-foot"><span class="meta-item"><svg class="ic"><use href="#i-cal"/></svg>Sends 3 Nov</span></div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-action">Fill weekend diary</span></div>
+              </article>
+            </div>
+
+            <div class="board-col">
+              <div class="board-col-head"><svg class="ic"><use href="#i-zap"/></svg><h4>Live</h4><span class="col-count">3</span></div>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Recall season: winter check-ups</h5>
+                <p class="camp-sub">No SMS reminders · 448 people</p>
+                <div class="camp-metrics">
+                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:59%;background:#34d399"></i></div><b>59%</b></div>
+                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:15%;background:#5b8cff"></i></div><b>15%</b></div>
+                </div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$1,122</span><span class="camp-action">Turn on recall add-on</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-app"/></svg>In-app</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Connect your diary (in-app)</h5>
+                <p class="camp-sub">New trials · 19 people</p>
+                <div class="camp-metrics">
+                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:71%;background:#34d399"></i></div><b>71%</b></div>
+                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:22%;background:#5b8cff"></i></div><b>22%</b></div>
+                </div>
+                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-amt">$486</span><span class="camp-action">Connect calendar</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-chat"/></svg>SMS</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Card update reminder</h5>
+                <p class="camp-sub">Cards expiring this month · 41 people</p>
+                <div class="camp-metrics">
+                  <div class="camp-metric"><span>Delivered</span><div class="cm-bar"><i style="width:98%;background:#34d399"></i></div><b>98%</b></div>
+                  <div class="camp-metric"><span>Updated</span><div class="cm-bar"><i style="width:34%;background:#5b8cff"></i></div><b>34%</b></div>
+                </div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$640</span><span class="camp-action">Saved revenue</span></div>
+              </article>
+            </div>
+
+            <div class="board-col">
+              <div class="board-col-head"><svg class="ic"><use href="#i-check"/></svg><h4>Done</h4><span class="col-count">3</span></div>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Autumn referral bonus</h5>
+                <p class="camp-sub">Referral champions · 80 people</p>
+                <div class="camp-metrics">
+                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:66%;background:#34d399"></i></div><b>66%</b></div>
+                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:15%;background:#5b8cff"></i></div><b>15%</b></div>
+                </div>
+                <div class="camp-foot"><span class="avatar xs">AO</span><span class="camp-amt">$8,940</span><span class="camp-action">Refer a clinic</span></div>
+              </article>
+              <article class="camp-card">
+                <div class="camp-card-top"><span class="camp-chip"><svg class="ic"><use href="#i-mail"/></svg>Email</span><button type="button" class="icon-btn xs"><svg class="ic"><use href="#i-dots"/></svg></button></div>
+                <h5>Irish VAT change notice</h5>
+                <p class="camp-sub">Irish clinics · 31 people</p>
+                <div class="camp-metrics">
+                  <div class="camp-metric"><span>Opened</span><div class="cm-bar"><i style="width:71%;background:#34d399"></i></div><b>71%</b></div>
+                  <div class="camp-metric"><span>Clicked</span><div class="cm-bar"><i style="width:24%;background:#5b8cff"></i></div><b>24%</b></div>
+                </div>
+                <div class="camp-foot"><span class="avatar xs">MT</span><span class="camp-amt">$250</span><span class="camp-action">Send VAT help</span></div>
+              </article>
             </div>
           </div>
-          <div class="dist-bar">
-            <div style="width:11.2%;background:#34d399"></div>
-            <div style="width:35.9%;background:#5b8cff"></div>
-            <div style="width:26.2%;background:#2dd4bf"></div>
-            <div style="width:26.7%;background:#f5a623"></div>
-          </div>
-          <div class="dist-rows">
-            <div class="dist-row">
-              <span class="dname"><span class="cdot" style="background:#34d399"></span>Solo</span>
-              <span class="dcount">66 clinics</span>
-              <span class="dmins">$5,478</span><span class="dpct">11.2%</span>
-              <span class="delta-pill up">↑ 0.6%</span>
+        </div>
+
+        <div class="camp-view" id="campResults">
+          <div class="results-grid">
+            <div class="card res-main">
+              <div class="card-head">
+                <div class="card-titles">
+                  <h3>Recall season: winter check-ups</h3>
+                  <p class="card-sub">Email · sent 22 Oct · goal: turn-on recall add-on</p>
+                </div>
+                <span class="live-pill"><i class="dot"></i>Live</span>
+              </div>
+              <div class="funnel-steps" id="resSteps"></div>
+              <div class="funnel-bars big" id="resBars"></div>
             </div>
-            <div class="dist-row">
-              <span class="dname"><span class="cdot" style="background:#5b8cff"></span>Practice</span>
-              <span class="dcount">84 clinics</span>
-              <span class="dmins">$17,500</span><span class="dpct">35.9%</span>
-              <span class="delta-pill up">↑ 3.2%</span>
-            </div>
-            <div class="dist-row">
-              <span class="dname"><span class="cdot" style="background:#2dd4bf"></span>Group</span>
-              <span class="dcount">26 clinics</span>
-              <span class="dmins">$12,781</span><span class="dpct">26.2%</span>
-              <span class="delta-pill up">↑ 2.6%</span>
-            </div>
-            <div class="dist-row">
-              <span class="dname"><span class="cdot" style="background:#f5a623"></span>Enterprise</span>
-              <span class="dcount">9 clinics</span>
-              <span class="dmins">$13,026</span><span class="dpct">26.7%</span>
-              <span class="delta-pill up">↑ 3.4%</span>
+            <div class="card res-side">
+              <p class="card-cap">ALL CAMPAIGNS THIS QUARTER</p>
+              <div class="res-big">$11,131</div>
+              <p class="card-sub">attributed revenue</p>
+              <div class="res-rows">
+                <div class="res-row"><span>Sent</span><strong>9,141</strong></div>
+                <div class="res-row"><span>Open rate</span><strong>66.3%</strong></div>
+                <div class="res-row"><span>Clicked</span><strong>1,286</strong></div>
+                <div class="res-row"><span>Converted</span><strong>212</strong></div>
+                <div class="res-row"><span>Revenue</span><strong>$11,131</strong></div>
+              </div>
             </div>
           </div>
-          <div class="move-strip">
-            <p class="move-title">October movement</p>
-            <div class="move-grid">
-              <div class="move-item"><span>New</span><strong class="c-green">+$645</strong></div>
-              <div class="move-item"><span>Expansion</span><strong class="c-blue">+$996</strong></div>
-              <div class="move-item"><span>Contraction</span><strong class="c-amber">−$88</strong></div>
-              <div class="move-item"><span>Churned</span><strong class="c-red">−$435</strong></div>
+          <div class="card rev-chart-card">
+            <div class="card-head">
+              <div class="card-titles">
+                <h3>Revenue by campaign</h3>
+                <p class="card-sub">Attributed revenue by campaign, this quarter</p>
+              </div>
             </div>
+            <div class="rev-bars" id="revBars"></div>
           </div>
         </div>
       </section>
 
-      <!-- At risk + Live activity -->
-      <section class="row-3">
-        <div class="card risk-card" id="riskCard">
+      <!-- ================= COHORTS ================= -->
+      <section class="page" data-page="cohorts">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1>Cohorts</h1>
+            <p><b>1,721 clinics</b> in 12 monthly cohorts · share still paying</p>
+          </div>
+          <div class="head-actions">
+            <div class="seg-tabs" id="cohortMode">
+              <button type="button" class="seg-tab active" data-mode="clinics">Clinics</button>
+              <button type="button" class="seg-tab" data-mode="revenue">Revenue</button>
+            </div>
+            <button type="button" class="btn-glass" id="csvBtn"><svg class="ic"><use href="#i-download"/></svg><span>CSV</span></button>
+            <button type="button" class="btn-blue" id="saveReportsBtn"><svg class="ic"><use href="#i-doc"/></svg><span>Save to Reports</span></button>
+          </div>
+        </div>
+
+        <div class="cohort-kpis">
+          <div class="card cohort-kpi">
+            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 1</h4></div>
+            <div class="kpi-big">90.7%</div>
+            <p class="kpi-caption">after the first renewal</p>
+          </div>
+          <div class="card cohort-kpi">
+            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 6</h4></div>
+            <div class="kpi-big">80.6%</div>
+            <p class="kpi-caption">half a year in</p>
+          </div>
+          <div class="card cohort-kpi">
+            <div class="kpi-head"><svg class="ic"><use href="#i-cal"/></svg><h4>Month 12</h4></div>
+            <div class="kpi-big">75.1%</div>
+            <p class="kpi-caption">the Nov 2025 cohort</p>
+          </div>
+          <div class="card cohort-kpi">
+            <div class="kpi-head"><svg class="ic"><use href="#i-sparkles"/></svg><h4>Strongest start</h4></div>
+            <div class="kpi-big">May 2026</div>
+            <p class="kpi-caption">86% at month 3</p>
+          </div>
+        </div>
+
+        <div class="card heatmap-card">
           <div class="card-head">
             <div class="card-titles">
-              <h3>Clinics at risk</h3>
-              <p class="card-sub">24 paying clinics under 45 health · $6,863 of MRR</p>
+              <h3>Clinics still paying</h3>
+              <p class="card-sub">Rows are signup months, columns are months since signup. Click a row to trace it.</p>
             </div>
-            <button type="button" class="link-arrow" id="viewAllBtn">View all<svg class="ic"><use href="#i-arrowr"/></svg></button>
+            <div class="heat-legend"><span>70%</span><span class="heat-grad"></span><span>100%</span></div>
           </div>
           <div class="table-scroll">
-            <table class="risk-table">
-              <thead>
-                <tr><th>Clinic</th><th>Plan</th><th>Health</th><th>Trend</th><th>Last active</th><th>MRR</th></tr>
-              </thead>
-              <tbody id="riskBody"></tbody>
+            <table class="heat-table" id="heatTable">
+              <thead><tr id="heatHead"></tr></thead>
+              <tbody id="heatBody"></tbody>
             </table>
           </div>
-          <p class="empty-state" id="riskEmpty" hidden>No clinics match your search.</p>
-        </div>
-
-        <div class="card activity-card" id="activityCard">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Live activity</h3>
-              <p class="card-sub">24 events today</p>
-            </div>
-            <button type="button" class="link-arrow" id="streamBtn">Stream<svg class="ic"><use href="#i-arrowr"/></svg></button>
-          </div>
-          <ul class="activity-list">
-            <li class="activity-item"><span class="a-dot" style="background:#6ea8ff"></span>
-              <div class="a-body"><div class="a-text"><b>Bayside Dental Clinic</b> invited new teammates</div>
-              <div class="a-meta">7 min ago · Practice · Cardiff</div></div></li>
-            <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-              <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
-              <div class="a-meta">27 min ago · Practice · Leeds</div></div></li>
-            <li class="activity-item"><span class="a-dot" style="background:#f87171"></span>
-              <div class="a-body"><div class="a-text"><b>Silverbirch Orthodontics</b> cancelled</div>
-              <div class="a-meta">53 min ago · Group · $389 · Manchester</div></div></li>
-            <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-              <div class="a-body"><div class="a-text"><b>Silverbirch Dental Care</b> paid their invoice</div>
-              <div class="a-meta">54 min ago · Solo · $107 · Manchester</div></div></li>
-            <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-              <div class="a-body"><div class="a-text"><b>Brightwater Dental</b> paid their invoice</div>
-              <div class="a-meta">1 h ago · Solo · $83 · York</div></div></li>
-            <li class="activity-item"><span class="a-dot" style="background:#34d399"></span>
-              <div class="a-body"><div class="a-text"><b>Summit Dental</b> booked their first patient online</div>
-              <div class="a-meta">1 h ago · Practice · Leeds</div></div></li>
-          </ul>
         </div>
       </section>
 
-      <!-- Channels + Road to goal -->
-      <section class="row-4">
-        <div class="card channel-card" id="channelCard">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Trials by channel</h3>
-              <p class="card-sub">October so far, against September (grey)</p>
-            </div>
-            <button type="button" class="link-arrow" id="reportBtn">Report<svg class="ic"><use href="#i-arrowr"/></svg></button>
+      <!-- ================= STUB ================= -->
+      <section class="page" data-page="stub">
+        <div class="pagehead">
+          <div class="pagehead-text">
+            <h1 id="stubTitle">Reports</h1>
+            <p id="stubSub">Analytics</p>
           </div>
-          <div class="channel-rows" id="channelRows"></div>
         </div>
-
-        <div class="card goal-card" id="goalCard">
-          <div class="card-head">
-            <div class="card-titles">
-              <h3>Road to $60k MRR</h3>
-              <p class="card-sub">The 2026 target, set in Settings</p>
-            </div>
-          </div>
-          <div class="goal-body">
-            <div class="goal-ring-wrap">
-              <svg viewBox="0 0 120 120" class="ring big">
-                <circle class="ring-bg" cx="60" cy="60" r="50"/>
-                <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="50"/>
-              </svg>
-              <div class="goal-ring-center">
-                <strong>81%</strong>
-                <small>of goal</small>
-              </div>
-            </div>
-            <div class="goal-stats">
-              <div class="goal-stat"><span>Now</span><strong>$48,785</strong></div>
-              <div class="goal-stat"><span>Still to add</span><strong>$11,215</strong></div>
-              <div class="goal-stat"><span>Growth a month</span><strong>2.5%</strong></div>
-              <div class="goal-stat"><span>On pace for</span><strong>July 2027</strong></div>
-            </div>
-          </div>
+        <div class="card stub-card">
+          <span class="stub-icon"><svg class="ic ic-lg"><use href="#i-sparkles"/></svg></span>
+          <h3 id="stubCardTitle">Reports</h3>
+          <p>This section is part of the full Nimbra template. The reel tour covers Overview, Funnels, Campaigns and Cohorts — those pages are fully built in this clone.</p>
+          <div class="stub-skel"><span></span><span></span><span></span></div>
         </div>
       </section>
 
-      <footer class="page-foot">Nimbra · Revenue analytics dashboard template — demo data</footer>
     </main>
   </div>
 </div>
