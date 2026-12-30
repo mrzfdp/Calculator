@@ -1344,3 +1344,9 @@ img{max-width:100%}
 .sup-check.on{background:var(--green-t);border-color:var(--green-t);color:#0b1f16}
 .sup-check svg{width:16px;height:16px}
 @media (max-width:560px){.sup-grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}}
+
+/* ===== C34b tidy supplements ===== */
+.wo-grid{align-items:start}
+.sup-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.7em}
+.sup-chips{min-height:26px;align-items:center}
+.sup-toggle{width:100%}

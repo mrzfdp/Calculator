@@ -1354,6 +1354,12 @@ img{max-width:100%}
 .sup-check.on{background:var(--green-t);border-color:var(--green-t);color:#0b1f16}
 .sup-check svg{width:16px;height:16px}
 @media (max-width:560px){.sup-grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}}
+
+/* ===== C34b tidy supplements ===== */
+.wo-grid{align-items:start}
+.sup-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.7em}
+.sup-chips{min-height:26px;align-items:center}
+.sup-toggle{width:100%}
 </style>
 </head>
 <body>
@@ -1888,7 +1894,7 @@ img{max-width:100%}
         <div class="page-head">
           <div><h1>ورزش</h1><p class="sub">نوع و مدت تمرین را انتخاب کن؛ حلقه پیشرفت روزانه و زنجیره روزهای ورزشی‌ات خودکار به‌روز می‌شود</p></div>
         </div>
-        <div class="grid-2">
+        <div class="grid-2 wo-grid">
           <div class="card">
             <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-dumbbell"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
             <div class="wo-hero"><div id="woStage" class="wo-stage"></div></div>
@@ -7324,7 +7330,7 @@ img{max-width:100%}
         '<div class="sup-img"><img src="' + s.img + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
         '<div class="sup-body"><b>' + esc(s.name) + '</b>' +
         '<p class="muted small">' + esc(s.desc) + '</p>' +
-        '<div class="chip-row" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '<span class="chip">' + esc(s.when) + '</span></div>' +
+        '<div class="chip-row sup-chips" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '</div>' +
         '<button type="button" class="ghost-btn small sup-toggle' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '">' + (on ? 'امروز خوردی ✓' : 'امروز می‌خورم') + '</button></div></div>';
     }).join('');
     let lh = '';

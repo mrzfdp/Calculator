@@ -4632,7 +4632,7 @@
         '<div class="sup-img"><img src="' + s.img + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
         '<div class="sup-body"><b>' + esc(s.name) + '</b>' +
         '<p class="muted small">' + esc(s.desc) + '</p>' +
-        '<div class="chip-row" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '<span class="chip">' + esc(s.when) + '</span></div>' +
+        '<div class="chip-row sup-chips" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '</div>' +
         '<button type="button" class="ghost-btn small sup-toggle' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '">' + (on ? 'امروز خوردی ✓' : 'امروز می‌خورم') + '</button></div></div>';
     }).join('');
     let lh = '';
