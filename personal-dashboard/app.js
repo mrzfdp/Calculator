@@ -1005,7 +1005,7 @@
   function closeDrawer() {
     const wrap = $('#drawerWrap');
     wrap.classList.remove('open');
-    setTimeout(() => { wrap.hidden = true; }, 380);
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 380);
   }
   function saveDrawer(e) {
     e.preventDefault();
@@ -1078,7 +1078,7 @@
   function closeModal() {
     const wrap = $('#modalWrap');
     wrap.classList.remove('open');
-    setTimeout(() => { wrap.hidden = true; }, 280);
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
   }
   function confirmModal(title, text, btnLabel, onYes) {
     openModal(title, '<p class="confirm-text">' + esc(text) + '</p><div class="modal-actions"><button class="danger-btn" id="cfYes">' + esc(btnLabel) + '</button><button class="ghost-btn" id="cfNo">انصراف</button></div>');
@@ -1233,6 +1233,7 @@
   function hideLock() {
     unlocked = true;
     $('#lockWrap').hidden = true;
+    showOnboarding();
   }
   async function tryUnlock() {
     const v = $('#lockPin').value.trim();
@@ -1260,8 +1261,19 @@
   }
   function showOnboarding() {
     if (S.settings.onboarded) return;
+    if (S.settings.pinHash && !unlocked) return;
     obIdx = 0; renderOb();
-    $('#onboardWrap').hidden = false;
+    const wrap = $('#onboardWrap');
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('open'));
+  }
+  function finishOnboarding() {
+    S.settings.onboarded = true;
+    Store.save();
+    const wrap = $('#onboardWrap');
+    if (!wrap) return;
+    wrap.classList.remove('open');
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
   }
 
   /* ================= روتر ================= */
@@ -1498,7 +1510,7 @@
     // آنبوردینگ
     $('#obNext').addEventListener('click', () => {
       if (obIdx < OB_STEPS.length - 1) { obIdx++; renderOb(); }
-      else { S.settings.onboarded = true; Store.save(); $('#onboardWrap').hidden = true; }
+      else { finishOnboarding(); }
     });
     // تنظیمات
     $('#setTheme').addEventListener('change', e => { S.settings.theme = e.target.value; Store.save(); applyVisualSettings(); toast('تم ذخیره شد'); });
@@ -1555,7 +1567,7 @@
     });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;

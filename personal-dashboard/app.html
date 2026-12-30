@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css">
 <style>
 @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+[hidden]{display:none!important}
 
 /* ===== توکن‌ها و تم‌ها ===== */
 :root{
@@ -2427,7 +2428,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   function closeDrawer() {
     const wrap = $('#drawerWrap');
     wrap.classList.remove('open');
-    setTimeout(() => { wrap.hidden = true; }, 380);
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 380);
   }
   function saveDrawer(e) {
     e.preventDefault();
@@ -2500,7 +2501,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   function closeModal() {
     const wrap = $('#modalWrap');
     wrap.classList.remove('open');
-    setTimeout(() => { wrap.hidden = true; }, 280);
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
   }
   function confirmModal(title, text, btnLabel, onYes) {
     openModal(title, '<p class="confirm-text">' + esc(text) + '</p><div class="modal-actions"><button class="danger-btn" id="cfYes">' + esc(btnLabel) + '</button><button class="ghost-btn" id="cfNo">انصراف</button></div>');
@@ -2655,6 +2656,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   function hideLock() {
     unlocked = true;
     $('#lockWrap').hidden = true;
+    showOnboarding();
   }
   async function tryUnlock() {
     const v = $('#lockPin').value.trim();
@@ -2682,8 +2684,19 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
   }
   function showOnboarding() {
     if (S.settings.onboarded) return;
+    if (S.settings.pinHash && !unlocked) return;
     obIdx = 0; renderOb();
-    $('#onboardWrap').hidden = false;
+    const wrap = $('#onboardWrap');
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('open'));
+  }
+  function finishOnboarding() {
+    S.settings.onboarded = true;
+    Store.save();
+    const wrap = $('#onboardWrap');
+    if (!wrap) return;
+    wrap.classList.remove('open');
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
   }
 
   /* ================= روتر ================= */
@@ -2920,7 +2933,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     // آنبوردینگ
     $('#obNext').addEventListener('click', () => {
       if (obIdx < OB_STEPS.length - 1) { obIdx++; renderOb(); }
-      else { S.settings.onboarded = true; Store.save(); $('#onboardWrap').hidden = true; }
+      else { finishOnboarding(); }
     });
     // تنظیمات
     $('#setTheme').addEventListener('change', e => { S.settings.theme = e.target.value; Store.save(); applyVisualSettings(); toast('تم ذخیره شد'); });
@@ -2977,7 +2990,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;
