@@ -209,14 +209,18 @@
       rest = rest.replace(m[0], ' ');
     }
     // مدت
-    if (m = rest.match(/(\d+(?:\.\d+)?)\s*ساعت(?!ی)/)) { out.estimateMin = Math.round(parseFloat(m[1]) * 60); rest = rest.replace(m[0], ' '); }
-    else if (m = rest.match(/(\d+)\s*دقیقه/)) { out.estimateMin = parseInt(m[1], 10); rest = rest.replace(m[0], ' '); }
+    const mhDur = rest.match(/(\d+(?:\.\d+)?)\s*ساعت(?!ی)/); const mmDur = rest.match(/(\d+)\s*دقیقه/);
+    if (mhDur || mmDur) {
+      out.estimateMin = Math.round((mhDur ? parseFloat(mhDur[1]) * 60 : 0) + (mmDur ? parseInt(mmDur[1], 10) : 0));
+      if (mhDur) rest = rest.replace(mhDur[0], ' ');
+      if (mmDur) rest = rest.replace(mmDur[0], ' ');
+    }
     if (out.start && out.estimateMin && !out.end) {
       const [h, mi] = out.start.split(':').map(Number);
       const tot = h * 60 + mi + out.estimateMin;
       out.end = pad(Math.floor(tot / 60) % 24) + ':' + pad(tot % 60);
     }
-    out.title = rest.replace(/\s+/g, ' ').trim().replace(/^[‌،؛:+\-–—\s]+/, '').replace(/[‌،؛:+\-–—\s]+$/, '').trim();
+    out.title = rest.replace(/\s+/g, ' ').trim().replace(/^[‌،؛:+\-–—\s]+/, '').replace(/[‌،؛:+\-–—\s]+$/, '').replace(/\s+و\s*$/, '').replace(/(\s+به\s*مدت\s*)+$/, '').trim();
     if (!out.date) out.date = todayISO();
     return out;
   }

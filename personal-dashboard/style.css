@@ -1314,3 +1314,8 @@ img{max-width:100%}
 .sa-row-tx b{font-size:13.5px}
 .sa-row-tx small{color:var(--muted);font-size:12px;line-height:1.6}
 .sa-row:has(input:not(:checked)){opacity:.45}
+
+
+/* ===== C29-QA: نشان «در حال فهمیدن» حین تایپ ===== */
+.sa-busy{opacity:0;transition:opacity .25s;font-size:13px;animation:saBusyPulse 1s ease-in-out infinite}
+@keyframes saBusyPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
