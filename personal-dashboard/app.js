@@ -1311,91 +1311,160 @@
   }
 
   /* ================= روتر ================= */
-  /* ---------- راهنمای هر بخش ---------- */
-  const TIPS = {
-    today: { title: 'راهنمای امروز', items: [
-      'کار جدید را همین‌جا بنویس و Enter بزن؛ تاریخ، ساعت، اولویت و برچسب خودکار فهمیده می‌شود (مثلاً: «فردا ساعت ۹ جلسه !فوری #کاری»).',
-      'با میکروفون هم می‌توانی کار بگویی؛ دکمه «برنامه‌ریزی هوشمند روز» مهم‌ترین کارهای بدون تاریخ را به امروز می‌آورد.',
-      'مربع کنار هر کار یعنی انجام‌شده؛ روی خود کار بزن تا ویرایش شود؛ با دکمه ⚡ تمرکز روی همان کار شروع می‌شود.',
-      'کارهای عقب‌افتاده و تداخل زمانی را همین صفحه هشدار می‌دهد.',
-    ]},
-    calendar: { title: 'راهنمای تقویم', items: [
-      'نما را از بالا بین «ماه»، «هفته» و «فهرست» عوض کن؛ روی هر روز بزن تا کارهایش را در پنل پایین ببینی.',
-      'کار را از فهرست امروز بگیر و روی روز دلخواه رها کن تا منتقل شود.',
-      'روی یک روز خالی دکمه «افزودن کار برای این روز» می‌آید؛ تداخل ساعت‌ها هم این‌جا مشخص می‌شود.',
-    ]},
-    projects: { title: 'راهنمای پروژه‌ها', items: [
-      'برای هر موضوع (مثلاً کار، شخصی، یادگیری) یک پروژه بساز و کارهایش را گروه‌بندی کن.',
-      'روی کارت پروژه بزن تا همه کارهایش زیرش نمایش داده شود؛ مداد یعنی ویرایش، سطل یعنی حذف.',
-      'در ویرایش هر کار می‌توانی پروژه‌اش را انتخاب کنی؛ رنگ پروژه در تقویم هم دیده می‌شود.',
-    ]},
-    habits: { title: 'راهنمای عادت‌ها و روتین‌ها', items: [
-      'عادت بساز (مثلاً «مطالعه ۲۰ دقیقه») و هر روز که انجامش دادی تیک بزن تا زنجیره‌ات ساخته شود.',
-      'روتین یعنی چک‌لیست ثابت صبح یا شب؛ «اعمال برای امروز» را بزن و مرحله‌به‌مرحله انجامش بده.',
-      'پایبندی ۳۰ روز اخیر هر عادت روی کارتش نمایش داده می‌شود.',
-    ]},
-    focus: { title: 'راهنمای تمرکز', items: [
-      'کار را انتخاب کن و «شروع تمرکز» را بزن؛ پومودورو یعنی ۲۵ دقیقه تمرکز و بعد استراحت کوتاه.',
-      'حین تمرکز، هر چیزی حواست را پرت کرد ثبت کن تا بعداً الگویش را ببینی.',
-      'حالت تمرکز ناوبری را پنهان می‌کند؛ خروج با دکمه بالای صفحه یا کلید Esc است و زمان تمرکز روی همان کار ثبت می‌شود.',
-    ]},
-    goals: { title: 'راهنمای اهداف', items: [
-      'هدف عددی بساز (مثلاً «۲۰ کار در هفته») و بازه‌اش را انتخاب کن: روزانه، هفتگی یا ماهانه.',
-      'در ویرایش هر کار، «هدف مرتبط» را وصل کن تا پیشرفت به‌صورت خودکار شمرده شود.',
-      'حلقه پیشرفت هر هدف همیشه زنده است و تکمیل‌شدن هدف را نشان می‌دهد.',
-    ]},
-    review: { title: 'راهنمای مرور و ژورنال', items: [
-      'آخر روز در چند خط بنویس چه چیزی خوب پیش رفت و چه چیزی مانع شد؛ حس کلی روز را هم ثبت کن.',
-      'روی «تبدیل به کار» بزن تا اولین خط نوشته‌ات به یک کار واقعی برای همان روز تبدیل شود.',
-      'خلاصه هفته (کارهای انجام‌شده، دقایق تمرکز و پایبندی عادت‌ها) در همین صفحه است.',
-    ]},
-    reports: { title: 'راهنمای گزارش‌ها', items: [
-      'روند تکمیل کارها در ۱۴ روز اخیر و دقایق تمرکز ۷ روز اخیر را با نمودار می‌بینی.',
-      '«ساعت‌های پربازده» بهترین ساعت‌های کاری‌ات را بر اساس داده‌های خودت نشان می‌دهد.',
-      'با دکمه خروجی CSV گزارش همه کارها را به‌صورت فایل دانلود کن.',
-    ]},
-    archive: { title: 'راهنمای آرشیو', items: [
-      'کارهای انجام‌شده، لغوشده و بایگانی‌شده این‌جا می‌مانند و پاک نمی‌شوند.',
-      'با «بازیابی» می‌توانی هر کاری را به فهرست برگردانی.',
-      '«حذف دائمی» قابل برگشت نیست؛ دکمه بالای صفحه همه آرشیو را یک‌جا خالی می‌کند.',
-    ]},
-    settings: { title: 'راهنمای تنظیمات', items: [
-      'تم، رنگ، اندازه فونت و نمای پیش‌فرض هنگام بازشدن برنامه این‌جاست؛ همه تغییرات خودکار ذخیره می‌شوند.',
-      'قفل پین، ساعت کاری، منطقه زمانی و وب‌هوک هم در همین صفحه تنظیم می‌شود.',
-      'برای انتقال داده بین دستگاه‌ها از «خروجی داده» و «ورود داده» استفاده کن؛ پشتیبان خودکار هم دوره‌ای گرفته می‌شود.',
-    ]},
+  /* ---------- دموهای آموزشی متحرک هر بخش ---------- */
+  const DEMOS = {
+    today: {
+      title: 'افزودن سریع با زبان طبیعی',
+      desc: 'کافی است بنویسی «فردا ساعت ۹ جلسه» و Enter بزنی؛ تاریخ، ساعت، اولویت و برچسب خودش تشخیص داده می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>امروز</span></div>' +
+        '<div class="mock-qa"><span class="mock-plus">+</span><span class="mock-type" data-typewriter="فردا ساعت ۹ جلسه با مدیر"></span><span class="mock-caret"></span></div>' +
+        '<div class="mock-chips"><span class="mock-chip blue demo-pop" style="--d:2.1s">فردا</span><span class="mock-chip blue demo-pop" style="--d:2.35s">۹:۰۰</span><span class="mock-chip red demo-pop" style="--d:2.6s">فوری</span><span class="mock-chip demo-pop" style="--d:2.85s">#کاری</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:3.1s"><span class="mock-check demo-tick" style="--d:4s"></span><span class="mock-line" style="width:44%"></span><span class="mock-chip red sm">فوری و مهم</span></div></div>',
+    },
+    calendar: {
+      title: 'کشیدن کار روی روز تقویم',
+      desc: 'کار را از فهرست امروز بگیر و روی روز دلخواه رها کن؛ اگر ساعت‌ها تداخل داشته باشند همین‌جا هشدار می‌دهد.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>تقویم</span></div>' +
+        '<div class="mock-cal"><div><div class="mock-row sm"><span class="mock-check"></span><span class="mock-line" style="width:56%"></span></div><div class="mock-row sm"><span class="mock-check"></span><span class="mock-line" style="width:40%"></span></div></div>' +
+        '<div class="mock-month"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="hot"></span><span></span><span></span></div>' +
+        '<span class="mock-taskchip">جلسه با مدیر</span></div>' +
+        '<div class="mock-chips"><span class="mock-chip red demo-pop" style="--d:4.4s">تداخل ساعت!</span></div></div>',
+    },
+    projects: {
+      title: 'پروژه‌ها و نوار پیشرفت',
+      desc: 'برای هر موضوع یک پروژه بساز؛ نوار پیشرفت و کارهایش خودکار به‌روز می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>پروژه‌ها</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.15s"><span class="mock-dot" style="background:#3b82f6"></span><span class="mock-line" style="width:24%"></span><span class="mock-barline"><i class="bar-fill" style="--d:.5s;width:72%;background:#3b82f6"></i></span><b data-countto="72" data-suffix="٪" style="font-size:11px">۰٪</b></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.45s"><span class="mock-dot" style="background:#a78bfa"></span><span class="mock-line" style="width:30%"></span><span class="mock-barline"><i class="bar-fill" style="--d:.8s;width:45%;background:#a78bfa"></i></span><b data-countto="45" data-suffix="٪" style="font-size:11px">۰٪</b></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:1.15s"><span class="mock-check demo-tick" style="--d:1.8s"></span><span class="mock-line" style="width:48%"></span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:1.4s"><span class="mock-check"></span><span class="mock-line" style="width:36%"></span><span class="mock-chip demo-pop" style="--d:2s">کار</span></div></div>',
+    },
+    habits: {
+      title: 'عادت روزانه و زنجیره',
+      desc: 'عادت بساز و هر روز تیکش بزن تا زنجیره‌ات ساخته شود؛ روتین صبح و شب هم چک‌لیست ثابت توست.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>عادت‌های امروز</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.15s"><span class="mock-check demo-tick" style="--d:.5s"></span><span class="mock-line" style="width:38%"></span><span class="mock-chip amber demo-pop" style="--d:1s"><svg style="width:11px;height:11px;vertical-align:-1px"><use href="#i-flame"/></svg> <b data-countto="12">۰</b> روز زنجیره</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.45s"><span class="mock-check demo-tick" style="--d:.85s"></span><span class="mock-line" style="width:30%"></span><span class="mock-chip green demo-pop" style="--d:1.3s">امروز انجام شد</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.75s"><span class="mock-check"></span><span class="mock-line" style="width:34%"></span><span class="mock-barline"><i class="bar-fill" style="--d:1.1s;width:80%;background:#34d399"></i></span><b style="font-size:11px">پایبندی</b></div></div>',
+    },
+    focus: {
+      title: 'پومودورو و تمرکز عمیق',
+      desc: '۲۵ دقیقه تمرکز، بعد استراحت؛ حواس‌پرتی‌ها را همان لحظه ثبت کن تا الگوی آن‌ها را ببینی.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>تمرکز</span></div>' +
+        '<div class="mock-flex"><div class="mock-ringwrap"><svg class="mock-ring" viewBox="0 0 86 86"><circle class="bgc" cx="43" cy="43" r="38"></circle><circle class="fgc demo-ringfg" cx="43" cy="43" r="38" style="stroke-dasharray:239;--off0:239;--off1:150"></circle></svg><div class="mock-ringc"><div><b data-countdown="1500">۲۵:۰۰</b><small>پومودورو</small></div></div></div>' +
+        '<div style="flex:1"><span class="mock-btn demo-pulse">شروع تمرکز</span><div class="mock-chips"><span class="mock-chip red demo-pop" style="--d:3.2s">پیام! حواس‌پرتی ثبت شد</span></div></div></div></div>',
+    },
+    goals: {
+      title: 'هدف و پیشرفت زنده',
+      desc: 'کارها را در ویرایششان به یک هدف وصل کن؛ حلقه پیشرفت خودش پر می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>اهداف</span></div>' +
+        '<div class="mock-flex"><div class="mock-ringwrap" style="width:76px;height:76px"><svg class="mock-ring" style="width:76px;height:76px" viewBox="0 0 76 76"><circle class="bgc" cx="38" cy="38" r="30"></circle><circle class="fgc demo-ringfg" cx="38" cy="38" r="30" style="stroke-dasharray:188;--off0:188;--off1:56"></circle></svg><div class="mock-ringc"><b data-countto="70" data-suffix="٪">۰٪</b></div></div>' +
+        '<div style="flex:1"><div style="font-size:12.5px;font-weight:800"><span data-countto="14">۰</span> از ۲۰ کار انجام شده</div><div class="mock-chips"><span class="mock-chip green demo-pop" style="--d:2.8s">هدف این هفته در دسترس است</span></div></div></div></div>',
+    },
+    review: {
+      title: 'مرور پایان روز و ژورنال',
+      desc: 'چند خط بنویس چه چیزی خوب پیش رفت؛ با یک دکمه از همان یادداشت یک کار واقعی بساز.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>ژورنال امروز</span></div>' +
+        '<div class="mock-line demo-rowin" style="--d:.2s;width:78%;margin-top:8px;height:9px"></div>' +
+        '<div class="mock-line demo-rowin" style="--d:.5s;width:92%;margin-top:7px;height:9px"></div>' +
+        '<div class="mock-line demo-rowin" style="--d:.8s;width:55%;margin-top:7px;height:9px"></div>' +
+        '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="mock-btn ghost demo-pulse">تبدیل به کار</span><span class="mock-chip green demo-pop" style="--d:2.6s">به‌عنوان کار ثبت شد ✓</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:3s"><span class="mock-check demo-tick" style="--d:3.7s"></span><span class="mock-line" style="width:42%"></span></div></div>',
+    },
+    reports: {
+      title: 'گزارش‌ها و ساعت‌های پربازده',
+      desc: 'روند تکمیل کارها، دقایق تمرکز و بهترین ساعت‌های کاری‌ات را یک‌جا ببین.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>گزارش‌ها</span></div>' +
+        '<div class="mock-flex"><div class="mock-cols" style="flex:1">' +
+        '<div class="mock-col"><i class="bar-col" style="--d:.2s;height:45%"></i></div>' +
+        '<div class="mock-col"><i class="bar-col" style="--d:.45s;height:70%"></i></div>' +
+        '<div class="mock-col"><i class="bar-col" style="--d:.7s;height:55%"></i></div>' +
+        '<div class="mock-col"><i class="bar-col" style="--d:.95s;height:92%"></i></div>' +
+        '<div class="mock-col"><i class="bar-col" style="--d:1.2s;height:65%"></i></div></div>' +
+        '<div style="text-align:center"><b style="font-size:22px" data-countto="42">۰</b><div style="font-size:10.5px;color:var(--muted)">کار انجام‌شده این هفته</div><span class="mock-chip blue demo-pop" style="--d:2.6s;margin-top:8px;display:inline-block">ساعت پربازده: ۹ صبح</span></div></div></div>',
+    },
+    archive: {
+      title: 'آرشیو امن کارها',
+      desc: 'کارهای تمام‌شده پاک نمی‌شوند؛ این‌جا می‌مانند تا هر وقت خواستی بازیابی‌شان کنی.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>آرشیو</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.2s"><span class="mock-check demo-tick" style="--d:.6s"></span><span class="mock-line" style="width:44%"></span><span class="mock-chip green demo-pop" style="--d:1.4s">انجام‌شده</span></div>' +
+        '<div class="mock-row demo-rowin" style="--d:.55s"><span class="mock-check"></span><span class="mock-line" style="width:36%"></span><span class="mock-chip demo-pop" style="--d:1.7s">بایگانی</span></div>' +
+        '<div style="margin-top:11px"><span class="mock-btn ghost demo-pulse">بازیابی کار</span></div></div>',
+    },
+    settings: {
+      title: 'شخصی‌سازی و امنیت',
+      desc: 'تم روشن و تاریک، رنگ برنامه، قفل پین و خروجی گرفتن از داده‌ها همه این‌جاست.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>تنظیمات</span></div>' +
+        '<div class="mock-flex"><div class="mock-preview" style="flex:1"><div class="mock-line" style="width:52%;margin-bottom:7px"></div><div class="mock-line" style="width:78%"></div><div style="margin-top:9px"><span class="mock-accentbtn">دکمه اصلی</span></div></div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><span class="mock-dots"><i style="background:#3b82f6"></i><i style="background:#14b8a6"></i><i style="background:#8b5cf6"></i></span>' +
+        '<span style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)"><span class="mock-switch"><i></i></span> حالت تمرکز</span></div></div></div>',
+    },
   };
-  let tipsBound = false;
-  function mountTips() {
-    const hiddenTips = (S.settings && S.settings.hiddenTips) || [];
-    Object.entries(TIPS).forEach(([page, tip]) => {
-      if (hiddenTips.includes(page)) return;
+  let demosBound = false;
+  function mountDemos() {
+    const hidden = (S.settings && S.settings.hiddenTips) || [];
+    Object.entries(DEMOS).forEach(([page, demo]) => {
+      if (hidden.includes(page)) return;
       const sec = document.getElementById('page-' + page);
-      if (!sec || sec.querySelector('.tip-box[data-tip="' + page + '"]')) return;
-      const box = document.createElement('div');
-      box.className = 'tip-box';
-      box.dataset.tip = page;
-      box.innerHTML = '<span class="tip-ic">' + ICON('i-zap') + '</span>' +
-        '<div class="tip-body"><strong>' + esc(tip.title) + '</strong><ul>' +
-        tip.items.map(i => '<li>' + esc(i) + '</li>').join('') +
-        '</ul></div>' +
-        '<button type="button" class="t-act tip-close" data-tip-close="' + page + '" aria-label="بستن راهنما" title="فهمیدم، دیگر نشان نده">' + ICON('i-x') + '</button>';
+      if (!sec || sec.querySelector('.demo-card[data-demo="' + page + '"]')) return;
+      const card = document.createElement('div');
+      card.className = 'demo-card';
+      card.dataset.demo = page;
+      card.innerHTML =
+        '<div class="demo-head"><div class="demo-cap"><strong>' + esc(demo.title) + '</strong><span>' + esc(demo.desc) + '</span>' +
+        '<button type="button" class="demo-never" data-demo-close="' + page + '">دیگر نشان نده</button></div>' +
+        '<button type="button" class="t-act demo-close" data-demo-close="' + page + '" aria-label="بستن آموزش" title="بستن — دیگر نشان نده">' + ICON('i-x') + '</button></div>' +
+        '<div class="demo-stage">' + demo.html + '</div>' +
+        '<div class="demo-progress"><i></i></div>';
       const head = sec.querySelector('.page-head');
-      if (head && head.nextSibling) sec.insertBefore(box, head.nextSibling);
-      else sec.insertBefore(box, sec.firstChild);
+      if (head && head.nextSibling) sec.insertBefore(card, head.nextSibling);
+      else sec.insertBefore(card, sec.firstChild);
     });
-    if (!tipsBound) {
-      tipsBound = true;
+    if (!demosBound) {
+      demosBound = true;
       document.addEventListener('click', e => {
-        const c = e.target.closest ? e.target.closest('[data-tip-close]') : null;
+        const c = e.target.closest ? e.target.closest('[data-demo-close]') : null;
         if (!c) return;
-        const page = c.dataset.tipClose;
+        const page = c.dataset.demoClose;
         const cur = (S.settings.hiddenTips || []);
         if (!cur.includes(page)) { S.settings.hiddenTips = [...cur, page]; Store.save(); }
-        const box = c.closest('.tip-box');
-        if (box) { box.classList.add('closing'); setTimeout(() => box.remove(), 260); }
+        const card = c.closest('.demo-card');
+        if (card) { card.style.transition = 'opacity .25s,transform .25s'; card.style.opacity = '0'; card.style.transform = 'translateY(-6px)'; setTimeout(() => card.remove(), 260); }
       });
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) setInterval(demoTick, 120);
     }
+  }
+  function demoTick() {
+    if (document.hidden) return;
+    const now = Date.now();
+    document.querySelectorAll('.demo-card').forEach(card => {
+      const pg = card.closest ? card.closest('.page') : null;
+      const visible = pg ? pg.classList.contains('active') : !!card.offsetParent;
+      if (!visible) return;
+      let t0 = +card.dataset.t0 || 0;
+      if (!t0 || now - t0 > 60000) { t0 = now; card.dataset.t0 = String(now); }
+      const el = (now - t0) % 7000;
+      card.querySelectorAll('[data-typewriter]').forEach(elm => {
+        const full = elm.dataset.typewriter;
+        const n = el < 2100 ? Math.min(full.length, Math.floor(el / 80)) : (el > 6500 ? 0 : full.length);
+        const tx = full.slice(0, n);
+        if (elm.textContent !== tx) elm.textContent = tx;
+      });
+      card.querySelectorAll('[data-countdown]').forEach(elm => {
+        const total = +elm.dataset.countdown;
+        const rem = Math.max(0, total - Math.floor(el / 1000));
+        const tx = Store.faDigits(pad(Math.floor(rem / 60)) + ':' + pad(rem % 60));
+        if (elm.textContent !== tx) elm.textContent = tx;
+      });
+      card.querySelectorAll('[data-countto]').forEach(elm => {
+        const target = +elm.dataset.countto;
+        const p = Math.min(1, el / 2400);
+        const ez = 1 - Math.pow(1 - p, 3);
+        const tx = Store.fn(Math.round(target * ez)) + (elm.dataset.suffix || '');
+        if (elm.textContent !== tx) elm.textContent = tx;
+      });
+    });
   }
   function parseRoute() { return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean); }
   function currentRoute() { return routeInfo(parseRoute()); }
@@ -1662,8 +1731,8 @@
     if (tipsResetB) tipsResetB.addEventListener('click', () => {
       S.settings.hiddenTips = [];
       Store.save();
-      mountTips();
-      toast('راهنمای بخش‌ها دوباره نمایش داده شدند');
+      mountDemos();
+      toast('آموزش‌های تصویری دوباره نمایش داده شدند');
     });
     $('#dataImport').addEventListener('change', importJSON);
     $('#icsExport').addEventListener('click', () => {
@@ -1901,7 +1970,7 @@
     if (S.settings.pinHash) showLock();
     navigate();
     setTimeout(() => slidePill(currentRoute().nav, true), 60);
-    mountTips();
+    mountDemos();
     showOnboarding();
     reminderTick();
     setInterval(reminderTick, 20000);
