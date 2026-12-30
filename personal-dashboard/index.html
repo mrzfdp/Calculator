@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامه روزانه من | داشبورد شخصی</title>
+<meta name="description" content="داشبورد شخصی برنامه روزانه: کارهای امروز، برنامه ساعت‌به‌ساعت، عادت‌ها، تایمر تمرکز و گزارش هفتگی — فارسی و راست‌چین، با ذخیره روی مرورگر.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236c5ce7'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white'>✓</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- ===== سایدبار ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">✓</div>
+      <div class="brand-text">
+        <strong>برنامه روزانه</strong>
+        <span>داشبورد شخصی من</span>
+      </div>
+    </div>
+
+    <nav class="side-nav" aria-label="ناوبری اصلی">
+      <a href="#overview" class="nav-item active"><span class="nav-icon">📊</span> نمای کلی</a>
+      <a href="#tasksCard" class="nav-item"><span class="nav-icon">✅</span> کارهای امروز</a>
+      <a href="#scheduleCard" class="nav-item"><span class="nav-icon">🗓️</span> برنامه ساعت‌به‌ساعت</a>
+      <a href="#habitsCard" class="nav-item"><span class="nav-icon">🔁</span> عادت‌های روزانه</a>
+      <a href="#focusCard" class="nav-item"><span class="nav-icon">⏱️</span> تایمر تمرکز</a>
+      <a href="#notesCard" class="nav-item"><span class="nav-icon">📝</span> یادداشت سریع</a>
+    </nav>
+
+    <div class="side-progress">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 84 84">
+          <circle class="ring-bg" cx="42" cy="42" r="36"></circle>
+          <circle class="ring-fg" id="sideRingProgress" cx="42" cy="42" r="36"></circle>
+        </svg>
+        <div class="ring-center" id="sideRingPercent">۰٪</div>
+      </div>
+      <div>
+        <strong>پیشرفت امروز</strong>
+        <p id="sideTodaySummary">—</p>
+      </div>
+    </div>
+
+    <div class="side-actions">
+      <button type="button" class="side-btn" id="exportBtn">⬇️ خروجی گرفتن (بکاپ)</button>
+      <button type="button" class="side-btn" id="importBtn">⬆️ وارد کردن بکاپ</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button type="button" class="side-btn danger" id="resetBtn">↺ شروع تازه (داده نمونه)</button>
+    </div>
+
+    <p class="side-hint">همه داده‌ها فقط روی همین مرورگر ذخیره می‌شوند (LocalStorage). برای انتقال به گوشی/مرورگر دیگر، بکاپ بگیر.</p>
+  </aside>
+
+  <!-- ===== محتوای اصلی ===== -->
+  <main class="main" id="overview">
+
+    <header class="topbar card">
+      <div class="greeting">
+        <h1><span id="greetingText">سلام</span>،
+          <input id="userNameInput" type="text" placeholder="اسم تو؟" maxlength="24" aria-label="نام شما">
+        </h1>
+        <p id="todayDate">—</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="جستجو در کارها…" aria-label="جستجو در کارها">
+        </div>
+        <button type="button" class="btn btn-primary" id="exportBtnTop">⬇️ بکاپ</button>
+      </div>
+    </header>
+
+    <!-- کارت‌های آماری -->
+    <section class="kpis" aria-label="شاخص‌های امروز">
+      <article class="kpi card">
+        <div class="kpi-top">
+          <div class="kpi-icon violet">✅</div>
+          <span class="kpi-label">کارهای امروز</span>
+        </div>
+        <div class="kpi-num" id="kpiTasksNum">۰</div>
+        <div class="kpi-foot"><span id="kpiTasksSub">—</span><span class="spark" id="kpiTasksSpark"></span></div>
+      </article>
+      <article class="kpi card">
+        <div class="kpi-top">
+          <div class="kpi-icon teal">🎯</div>
+          <span class="kpi-label">نرخ انجام امروز</span>
+        </div>
+        <div class="kpi-num" id="kpiRateNum">۰٪</div>
+        <div class="kpi-foot"><span id="kpiRateSub">—</span><span class="spark" id="kpiRateSpark"></span></div>
+      </article>
+      <article class="kpi card">
+        <div class="kpi-top">
+          <div class="kpi-icon amber">⏱️</div>
+          <span class="kpi-label">دقیقه تمرکز امروز</span>
+        </div>
+        <div class="kpi-num" id="kpiFocusNum">۰</div>
+        <div class="kpi-foot"><span id="kpiFocusSub">—</span><span class="spark" id="kpiFocusSpark"></span></div>
+      </article>
+      <article class="kpi card">
+        <div class="kpi-top">
+          <div class="kpi-icon pink">🔥</div>
+          <span class="kpi-label">زنجیره عادت‌ها</span>
+        </div>
+        <div class="kpi-num" id="kpiHabitNum">۰ روز</div>
+        <div class="kpi-foot"><span id="kpiHabitSub">—</span><span class="spark" id="kpiHabitSpark"></span></div>
+      </article>
+    </section>
+
+    <!-- نمودار روند + دونات -->
+    <section class="grid-2">
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2 id="chartTitle">روند انجام کارها</h2>
+            <p class="muted">۷ روز گذشته</p>
+          </div>
+          <div class="chart-total">
+            <span class="muted" id="chartTotalLabel">مجموع هفته</span>
+            <strong id="chartTotalValue">۰</strong>
+            <span class="delta" id="chartDelta">—</span>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="انتخاب داده نمودار">
+          <button type="button" class="tab active" data-mode="done">کارهای انجام‌شده</button>
+          <button type="button" class="tab" data-mode="focus">دقیقه تمرکز</button>
+        </div>
+        <div class="chart-box"><canvas id="mainChart" aria-label="نمودار روند هفتگی"></canvas></div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>دسته‌بندی کارها</h2>
+            <p class="muted">توزیع کارهای امروز</p>
+          </div>
+        </div>
+        <div class="donut-box">
+          <canvas id="donutChart" aria-label="نمودار دونات دسته‌بندی کارها"></canvas>
+          <div class="donut-center">
+            <strong id="donutCenterNum">۰</strong>
+            <span>کار امروز</span>
+          </div>
+        </div>
+        <ul class="legend" id="donutLegend"></ul>
+      </article>
+    </section>
+
+    <!-- کارها + ستون کناری -->
+    <section class="grid-main">
+      <article class="card" id="tasksCard">
+        <div class="card-head">
+          <div>
+            <h2>کارهای امروز</h2>
+            <p class="muted" id="taskCountLabel">—</p>
+          </div>
+          <div class="filters" role="group" aria-label="فیلتر کارها">
+            <button type="button" class="filter-chip active" data-filter="all">همه</button>
+            <button type="button" class="filter-chip" data-filter="open">باز</button>
+            <button type="button" class="filter-chip" data-filter="done">انجام‌شده</button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="todoProgressBar"></div>
+        </div>
+        <p class="progress-text" id="todoProgressText">—</p>
+
+        <form class="add-form" id="taskForm">
+          <input id="taskTitle" type="text" placeholder="کار جدید… مثلاً: مرور فصل ۳ زبان" maxlength="120" required>
+          <select id="taskCategory" aria-label="دسته">
+            <option value="کار">💼 کار</option>
+            <option value="درس">📚 درس</option>
+            <option value="ورزش">🏃 ورزش</option>
+            <option value="شخصی" selected>🌱 شخصی</option>
+            <option value="خرید">🛒 خرید</option>
+            <option value="سلامت">❤️ سلامت</option>
+          </select>
+          <select id="taskPriority" aria-label="اولویت">
+            <option value="عادی" selected>عادی</option>
+            <option value="مهم">مهم</option>
+            <option value="فوری">فوری</option>
+          </select>
+          <input id="taskMinutes" type="number" min="1" max="1440" placeholder="دقیقه" aria-label="مدت به دقیقه">
+          <input id="taskTime" type="time" aria-label="ساعت انجام">
+          <button type="submit" class="btn btn-primary">＋ افزودن</button>
+        </form>
+
+        <ul class="task-list" id="taskList"></ul>
+        <p class="empty" id="taskEmpty" hidden>کاری پیدا نشد. اولین کارت رو اضافه کن 💪</p>
+      </article>
+
+      <div class="side-stack">
+        <article class="card" id="focusCard">
+          <div class="card-head">
+            <div>
+              <h2>تایمر تمرکز</h2>
+              <p class="muted">پومودورو</p>
+            </div>
+          </div>
+          <div class="pomo-wrap">
+            <svg class="pomo-ring" viewBox="0 0 160 160">
+              <circle class="pomo-bg" cx="80" cy="80" r="70"></circle>
+              <circle class="pomo-fg" id="pomoRing" cx="80" cy="80" r="70"></circle>
+            </svg>
+            <div class="pomo-center">
+              <div class="pomo-time" id="pomoTime">۲۵:۰۰</div>
+              <div class="pomo-label" id="pomoSessions">۰ جلسه امروز</div>
+            </div>
+          </div>
+          <div class="pomo-presets">
+            <button type="button" class="preset active" data-min="25">۲۵</button>
+            <button type="button" class="preset" data-min="50">۵۰</button>
+            <button type="button" class="preset" data-min="15">۱۵</button>
+            <button type="button" class="preset" data-min="5">۵ استراحت</button>
+          </div>
+          <div class="pomo-actions">
+            <button type="button" class="btn btn-primary" id="pomoStartBtn">▶ شروع</button>
+            <button type="button" class="btn btn-ghost" id="pomoResetBtn">↺ ریست</button>
+          </div>
+          <p class="muted center" id="pomoFocusToday">تمرکز امروز: ۰ دقیقه</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>آخرین فعالیت‌ها</h2>
+              <p class="muted">امروز</p>
+            </div>
+          </div>
+          <ul class="activity-list" id="activityList"></ul>
+          <p class="empty" id="activityEmpty" hidden>هنوز فعالیتی ثبت نشده.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- برنامه، عادت‌ها، یادداشت -->
+    <section class="grid-3">
+      <article class="card" id="scheduleCard">
+        <div class="card-head">
+          <div>
+            <h2>برنامه ساعت‌به‌ساعت</h2>
+            <p class="muted">امروز، ساعت‌به‌ساعت</p>
+          </div>
+        </div>
+        <form class="add-form compact" id="scheduleForm">
+          <input id="schTime" type="time" required aria-label="ساعت">
+          <input id="schTitle" type="text" placeholder="مثلاً: باشگاه" maxlength="80" required>
+          <button type="submit" class="btn btn-primary">＋</button>
+        </form>
+        <ul class="timeline" id="scheduleList"></ul>
+        <p class="empty" id="scheduleEmpty" hidden>برنامه‌ای برای امروز ثبت نشده.</p>
+      </article>
+
+      <article class="card" id="habitsCard">
+        <div class="card-head">
+          <div>
+            <h2>عادت‌های روزانه</h2>
+            <p class="muted">۷ روز گذشته — روی دایره امروز بزن</p>
+          </div>
+        </div>
+        <form class="add-form compact" id="habitForm">
+          <input id="habitEmoji" type="text" placeholder="🏃" maxlength="4" aria-label="ایموجی عادت">
+          <input id="habitName" type="text" placeholder="عادت جدید…" maxlength="60" required>
+          <button type="submit" class="btn btn-primary">＋</button>
+        </form>
+        <ul class="habit-list" id="habitList"></ul>
+        <p class="empty" id="habitEmpty" hidden>عادتی ثبت نشده. با اولین عادت کوچیک شروع کن 🌱</p>
+      </article>
+
+      <article class="card" id="notesCard">
+        <div class="card-head">
+          <div>
+            <h2>یادداشت سریع</h2>
+            <p class="muted">خودکار ذخیره می‌شود</p>
+          </div>
+          <span class="saved-flag" id="notesSaved">✓ ذخیره شد</span>
+        </div>
+        <textarea id="notesArea" rows="9" placeholder="هرچی توی ذهنته بنویس… ایده‌ها، کارهای فردا، چیزهایی که باید یادت بمونه." aria-label="یادداشت سریع"></textarea>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      داشبورد شخصی برنامه روزانه — داده‌ها فقط روی همین مرورگر (LocalStorage) ذخیره می‌شوند. با دکمه «بکاپ» یک فایل JSON بگیر تا روی دستگاه دیگر هم داشته باشی.
+    </footer>
+  </main>
+</div>
+
+<div class="toast-box" id="toastBox" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
