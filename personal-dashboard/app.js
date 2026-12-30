@@ -1398,16 +1398,20 @@
     $('#focusStartBtn').addEventListener('click', startFocusTimer);
     $('#focusPauseBtn').addEventListener('click', pauseFocus);
     $('#focusResetBtn').addEventListener('click', resetFocus);
+    function exitFocusMode() {
+      document.body.classList.remove('focus-mode');
+      const b = $('#focusBanner'); if (b) b.hidden = true;
+      const tg = $('#focusModeToggle'); if (tg) tg.checked = false;
+      const ex2 = $('#focusExit2'); if (ex2) ex2.style.display = 'none';
+    }
     $('#focusModeToggle').addEventListener('change', e => {
       document.body.classList.toggle('focus-mode', e.target.checked);
       $('#focusBanner').hidden = !e.target.checked;
-      if (e.target.checked) toast('حالت تمرکز فعال شد — ناوبری پنهان است');
+      const ex2 = $('#focusExit2'); if (ex2) ex2.style.display = e.target.checked ? '' : 'none';
+      if (e.target.checked) toast('حالت تمرکز فعال شد — برای خروج: دکمه بالای صفحه یا کلید Esc');
     });
-    $('#focusExit').addEventListener('click', () => {
-      document.body.classList.remove('focus-mode');
-      $('#focusBanner').hidden = true;
-      $('#focusModeToggle').checked = false;
-    });
+    $('#focusExit').addEventListener('click', exitFocusMode);
+    const ex2init = $('#focusExit2'); if (ex2init) ex2init.addEventListener('click', exitFocusMode);
     $('#distractAdd').addEventListener('click', addDistraction);
     $('#distractInput').addEventListener('keydown', e => { if (e.key === 'Enter') addDistraction(); });
     // اهداف
@@ -1551,7 +1555,7 @@
     });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;

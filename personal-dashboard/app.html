@@ -360,7 +360,9 @@ html[data-theme="light"] .agenda-day h4{color:var(--acc2)}
 .check-fld input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
 .mini-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--muted)}
 .mini-list li{display:flex;justify-content:space-between;gap:10px;background:var(--input-bg);border:1px solid var(--line-soft);border-radius:10px;padding:8px 12px}
-.focus-banner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:8px;background:var(--glass-strong);border:1px solid var(--acc);color:var(--text);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.focus-banner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:250;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 24px);background:var(--glass-strong);border:1px solid var(--acc);color:var(--text);border-radius:18px;padding:8px 16px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.focus-banner[hidden]{display:none}
+body.focus-mode .focus-banner{display:flex}
 body.focus-mode .sidebar,body.focus-mode .topbar{visibility:hidden;opacity:0;pointer-events:none}
 body.focus-mode .main{overflow:hidden}
 
@@ -754,6 +756,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
               <button class="ghost-btn" id="focusResetBtn"><svg><use href="#i-reset"/></svg> بازنشانی</button>
             </div>
             <label class="fld check-fld"><input type="checkbox" id="focusModeToggle"> <span>حالت تمرکز (پنهان‌کردن ناوبری و اعلان‌های درون‌برنامه‌ای)</span></label>
+            <button type="button" class="danger-btn" id="focusExit2" style="display:none">خروج از حالت تمرکز</button>
             <div class="muted small" id="focusTodayTotal"></div>
           </div>
           <div>
@@ -1040,7 +1043,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 </div>
 
 <div class="toasts" id="toasts"></div>
-<div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="link-btn" id="focusExit">خروج از حالت تمرکز</button></div>
+<div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="primary-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 
 <script>
 /* ===== برنامه‌ریز روزانه — Store: state، seed، تکرار، زبان طبیعی، ICS ===== */
@@ -2817,16 +2820,20 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     $('#focusStartBtn').addEventListener('click', startFocusTimer);
     $('#focusPauseBtn').addEventListener('click', pauseFocus);
     $('#focusResetBtn').addEventListener('click', resetFocus);
+    function exitFocusMode() {
+      document.body.classList.remove('focus-mode');
+      const b = $('#focusBanner'); if (b) b.hidden = true;
+      const tg = $('#focusModeToggle'); if (tg) tg.checked = false;
+      const ex2 = $('#focusExit2'); if (ex2) ex2.style.display = 'none';
+    }
     $('#focusModeToggle').addEventListener('change', e => {
       document.body.classList.toggle('focus-mode', e.target.checked);
       $('#focusBanner').hidden = !e.target.checked;
-      if (e.target.checked) toast('حالت تمرکز فعال شد — ناوبری پنهان است');
+      const ex2 = $('#focusExit2'); if (ex2) ex2.style.display = e.target.checked ? '' : 'none';
+      if (e.target.checked) toast('حالت تمرکز فعال شد — برای خروج: دکمه بالای صفحه یا کلید Esc');
     });
-    $('#focusExit').addEventListener('click', () => {
-      document.body.classList.remove('focus-mode');
-      $('#focusBanner').hidden = true;
-      $('#focusModeToggle').checked = false;
-    });
+    $('#focusExit').addEventListener('click', exitFocusMode);
+    const ex2init = $('#focusExit2'); if (ex2init) ex2init.addEventListener('click', exitFocusMode);
     $('#distractAdd').addEventListener('click', addDistraction);
     $('#distractInput').addEventListener('keydown', e => { if (e.key === 'Enter') addDistraction(); });
     // اهداف
@@ -2970,7 +2977,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;
