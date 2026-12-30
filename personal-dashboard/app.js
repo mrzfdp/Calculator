@@ -593,7 +593,7 @@
       const st = habitStreak(h);
       return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-label="انجام عادت">' + ICON('i-check') + '</button>' +
         '<div class="t-main"><div class="t-title">' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '<span class="proj-dot" style="background:' + h.color + '"></span>') + esc(h.name) + '</div>' +
-        '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' +
+        '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' + (h.time ? '<span class="chip blue">ساعت ' + Store.fmtTime(h.time) + '</span>' : '') +
         (st > 0 ? '<span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز زنجیره</span>' : '<span class="muted small">زنجیره شروع نشده</span>') + '</div></div></div>';
     }).join('') || '<div class="empty-box"><strong>عادتی ثبت نشده</strong>با «عادت جدید» اولین عادت را بساز.</div>';
     $$('#habitTodayList [data-habit-toggle]').forEach(b => b.addEventListener('click', () => {
@@ -1950,10 +1950,7 @@
       toast('تم تغییر کرد');
     });
     $('#lockBtn').addEventListener('click', showLock);
-    $('#quickTopBtn').addEventListener('click', () => {
-      if (currentRoute().page !== 'today') location.hash = '#/';
-      setTimeout(() => $('#quickInput').focus(), 80);
-    });
+    $('#quickTopBtn').addEventListener('click', () => openSmartAdd());
     document.addEventListener('click', e => { if (!e.target.closest('.pop-wrap') && !e.target.closest('.searchbox')) closePops(); });
     $('#globalSearch').addEventListener('input', e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => renderSearch(e.target.value.trim()), 140); });
     $('#globalSearch').addEventListener('focus', e => renderSearch(e.target.value.trim()));
@@ -3810,6 +3807,186 @@
     document.addEventListener('keydown', tpEsc, true);
   }
   enhanceTimeInputs();
+  /* ================= C25: افزودن هوشمند (+) — تشخیص مقصد و پیشنهاد به کاربر ================= */
+  const SA_KINDS = {
+    habit: { icon: '🧘', btn: 'افزودن به عادت‌ها', short: 'عادت‌ها', reason: 'به نظر میاد یه عادت تکراریه' },
+    goal: { icon: '🎯', btn: 'افزودن به هدف‌ها', short: 'هدف‌ها', reason: 'به نظر میاد یه هدفه' },
+    workout: { icon: '🏃', btn: 'ثبت ورزش امروز', short: 'ورزش امروز', reason: 'به نظر میاد ثبت ورزش امروزه' },
+    call: { icon: '📞', btn: 'افزودن به تماس‌ها', short: 'تماس‌ها', reason: 'به نظر میاد یه تماسه' },
+    water: { icon: '💧', btn: 'یه لیوان آب ثبت کن', short: 'یه لیوان آب', reason: 'آب خوردی؟ ثبتش کن' },
+    mood: { icon: '🌙', btn: 'ثبت حس امروز در ژورنال', short: 'ژورنال امروز', reason: 'می‌خوای حس امروزت ثبت بشه؟' },
+    task: { icon: '✅', btn: 'افزودن به کارها', short: 'کارها', reason: 'به‌عنوان یه کار اضافه می‌شه' },
+  };
+  function saFaDigits(t) { return String(t || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
+  function saGuessIcon(name) {
+    const t = String(name || '');
+    if (/آب|نوشیدنی/.test(t)) return '💧';
+    if (/مطالعه|کتاب|درس|زبان/.test(t)) return '📚';
+    if (/خواب|بیدار/.test(t)) return '🌙';
+    if (/غذا|میوه|سبزی|سالاد/.test(t)) return '🍎';
+    if (/نوشتن|نویس|ژورنال/.test(t)) return '✍️';
+    if (/موسیقی|آهنگ|پیانو|گیتار/.test(t)) return '🎵';
+    if (/تمیز|مرتب|خانه/.test(t)) return '🧹';
+    if (/یوگا|مدیتیشن|تنفس|آرام/.test(t)) return '🧘';
+    if (/کوه|پیاده|دو|دویدن|شنا|دوچرخه/.test(t)) return '🏃';
+    if (/ورزش|باشگاه|تمرین|بدنسازی|وزنه/.test(t)) return '💪';
+    return '🎯';
+  }
+  function smartClassify(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    const p = Store.parseQuickAdd(text, S.projects);
+    const numText = saFaDigits(text);
+    const hasDateWord = /فردا|پس[‌ ]?فردا|امروز/.test(text);
+    if (!p.start) {
+      const tm = numText.match(/(\d{1,2})(?::(\d{2}))?\s*(صبح|صب|ظهر|عصر|شب)/);
+      if (tm) { let h = +tm[1]; const mer = tm[3]; if ((mer === 'عصر' || mer === 'شب') && h < 12) h += 12; if ((mer === 'صبح' || mer === 'صب') && h === 12) h = 0; p.start = String(h).padStart(2, '0') + ':' + (tm[2] || '00'); }
+    }
+    const clean = (p.title || text).trim();
+    const out = { text, p, primary: 'task', kind: {} };
+    if (/آب/.test(text) && /خوردم|نوشیدم|لیوان/.test(text)) out.kind.water = { preview: 'یه لیوان آب به امروز اضافه می‌شه' };
+    let moodHit = '';
+    if (/(حالم|احساس|حس‌ام|حسم)/.test(text)) {
+      if (/عالی|فوق[‌ ]العاده|خیلی خوب/.test(text)) moodHit = 'عالی';
+      else if (/خوبم|خوبه|خوب است/.test(text)) moodHit = 'خوب';
+      else if (/معمولی|بد نیست/.test(text)) moodHit = 'معمولی';
+      else if (/خسته|سخت|استرس/.test(text)) moodHit = 'سخت';
+      else if (/بدم|بدی|ناراحت|افتضاح/.test(text)) moodHit = 'بد';
+    }
+    if (moodHit) out.kind.mood = { mood: moodHit, preview: 'حس امروز: ' + moodHit };
+    if (/تماس\s*(بگیر|با|به)|زنگ\s*بزن|تلفن\s*بزن/.test(text)) {
+      let nm = clean.replace(/^تماس\s*(بگیر\s*)?(با|به)?\s*/, '').replace(/^زنگ\s*بزن\s*(به\s*)?/, '').replace(/^تلفن\s*بزن\s*(به\s*)?/, '').trim() || clean;
+      out.kind.call = { name: nm, time: p.start || '', preview: 'تماس با «' + nm + '»' + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : '') };
+    }
+    let woType = WO_TYPES.find(t => text.includes(t.name)) || null;
+    const woKw = /ورزش|باشگاه|تمرین|دویدن|پیاده[‌ ]?روی|شنا|دوچرخه|یوگا|بدنسازی|فوتبال|کوهنوردی|طناب/.test(text);
+    if (woType || woKw) {
+      if (!woType) woType = WO_TYPES[0];
+      let mins = p.estimateMin || 0;
+      if (!mins && /نیم\s*ساعت/.test(text)) mins = 30;
+      if (!mins && /(یک|۱)\s*ساعت/.test(text)) mins = 60;
+      if (!mins) mins = 30;
+      out.kind.workout = { type: woType.name, rate: woType.rate, mins, preview: woType.name + ' — ' + Store.fn(mins) + ' دقیقه برای امروز' };
+    }
+    const dailyWords = /هر\s*روز|روزانه|هر\s*صبح|هر\s*شب/.test(text) || p.recurrence.type === 'daily';
+    const recHit = p.recurrence.type !== 'none' || dailyWords || /هر\s*(شنبه|یکشنبه|دوشنبه|سه[‌ ]?شنبه|چهارشنبه|پنج[‌ ]?شنبه|جمعه|هفته|ماه)/.test(text) || /عادت/.test(text);
+    if (recHit) {
+      let tpw = 7;
+      const bm = numText.match(/(\d+)\s*بار\s*در\s*هفته/);
+      if (bm) tpw = Math.max(1, Math.min(7, +bm[1]));
+      else if (p.recurrence.type === 'weekly' || p.recurrence.type === 'monthly') tpw = 1;
+      else if (!dailyWords) tpw = 3;
+      let hname = clean.replace(/^عادت\s*/, '').replace(/\s*ساعت\s*[۰-۹\d]{1,2}(:[۰-۹\d]{2})?\s*(صبح|صب|ظهر|عصر|شب)?/g, '').replace(/\s*[۰-۹\d]{1,2}(:[۰-۹\d]{2})?\s*(صبح|صب|ظهر|عصر|شب)\s*$/, '').replace(/\s+/g, ' ').trim() || clean;
+      out.kind.habit = { name: hname, tpw, time: p.start || '', preview: '«' + hname + '»' + (tpw >= 7 ? ' · هر روز' : ' · هفته‌ای ' + Store.fn(tpw) + ' بار') + (p.start ? ' · ساعت ' + Store.fmtTime(p.start) : '') };
+    }
+    if (/هدفم|میخوام|می‌خوام|میخواهم|قصد\s*دارم|تصمیم\s*دارم/.test(text)) {
+      const title = clean.replace(/^(هدفم|میخوام|می‌خوام|میخواهم|قصد دارم|تصمیم دارم)\s*(این است که|اینه که|که)?\s*/, '').trim() || clean;
+      let period = 'monthly';
+      if (/این\s*هفته|هر\s*هفته|هفتگی/.test(text)) period = 'weekly';
+      else if (/روزانه|هر\s*روز|روزی/.test(text)) period = 'daily';
+      const titleNum = saFaDigits(title);
+      const nm2 = titleNum.match(/(\d+(?:\.\d+)?)\s*(کیلو|کتاب|صفحه|ساعت|دقیقه|بار|مرتبه|کار|جلسه|لیوان)?/);
+      let target = 5, unit = 'کار';
+      if (nm2) { target = Math.max(1, Math.round(parseFloat(nm2[1]))); if (nm2[2]) unit = nm2[2]; }
+      out.kind.goal = { title, period, target, unit, preview: '«' + title + '» · ' + Store.fn(target) + ' ' + unit + ' · ' + ({ daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه' })[period] };
+    }
+    if (out.kind.water) out.primary = 'water';
+    else if (out.kind.mood) out.primary = 'mood';
+    else if (out.kind.call) out.primary = 'call';
+    else if (out.kind.goal) out.primary = 'goal';
+    else if (out.kind.habit && !hasDateWord) out.primary = 'habit';
+    else if (out.kind.workout && !hasDateWord && !recHit) out.primary = 'workout';
+    else out.primary = 'task';
+    out.kind.task = { preview: '«' + clean + '»' + (p.date && p.date !== Store.todayISO() ? ' · ' + Store.faDateShort(p.date) : '') + (p.start ? ' ساعت ' + Store.fmtTime(p.start) : '') };
+    return out;
+  }
+  function smartDo(kind, c) {
+    const today = Store.todayISO();
+    if (kind === 'task') {
+      const p = c.p; const cleanT = (p.title || c.text).trim(); if (!cleanT) return false;
+      const nt = { id: Store.uid('t'), title: cleanT, notes: '', projectId: p.projectId, tags: p.tags, priority: p.priority, date: p.date, start: p.start, end: p.end, estimateMin: p.estimateMin, reminderMin: -1, rec: p.recurrence, status: 'todo', archived: false, subtasks: [], dependsOn: null, attachments: [], assignee: '', goalId: null, comments: [], history: [{ ts: Date.now(), text: 'از افزودن هوشمند ساخته شد' }], order: planNextOrder(), spentMin: 0, createdAt: Date.now(), updatedAt: Date.now(), doneAt: null };
+      S.tasks.push(nt); Store.logActivity('add', 'کار «' + cleanT + '» اضافه شد'); Store.save();
+      toast('کار «' + cleanT + '» اضافه شد', { undo: () => { S.tasks = S.tasks.filter(x => x.id !== nt.id); Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'habit') {
+      S.habitLog = S.habitLog || {};
+      const h = { id: Store.uid('h'), name: c.name, targetPerWeek: c.tpw, color: PROJ_COLORS[S.habits.length % PROJ_COLORS.length], icon: saGuessIcon(c.name), createdAt: Date.now() };
+      if (c.time) h.time = c.time;
+      S.habits.push(h); S.habitLog[h.id] = {}; Store.save();
+      toast('عادت «' + c.name + '» ساخته شد 🧘', { undo: () => { S.habits = S.habits.filter(x => x.id !== h.id); delete S.habitLog[h.id]; Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'goal') {
+      const g = { id: Store.uid('g'), title: c.title, period: c.period, target: c.target, unit: c.unit, createdAt: Date.now() };
+      S.goals.push(g); Store.save();
+      toast('هدف «' + c.title + '» ثبت شد 🎯', { undo: () => { S.goals = S.goals.filter(x => x.id !== g.id); S.tasks.forEach(t => { if (t.goalId === g.id) t.goalId = null; }); Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'workout') {
+      S.workouts = S.workouts || [];
+      const wk = { id: Store.uid('wo'), name: c.type, mins: c.mins, kcal: Math.round(c.mins * c.rate), date: today };
+      S.workouts.push(wk); Store.save();
+      toast(c.type + ' — ' + Store.fn(c.mins) + ' دقیقه ثبت شد 🏃', { undo: () => { S.workouts = S.workouts.filter(x => x.id !== wk.id); Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'call') {
+      S.calls = S.calls || [];
+      const cl = { id: Store.uid('call'), name: c.name, time: c.time || '', urgent: /فوری|مهم/.test(c.text), done: false, date: today };
+      S.calls.push(cl); Store.save();
+      toast('تماس با «' + c.name + '» اضافه شد 📞', { undo: () => { S.calls = S.calls.filter(x => x.id !== cl.id); Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'water') {
+      S.water = S.water || {};
+      const prev = Math.max(0, Math.min(12, +S.water[today] || 0));
+      S.water[today] = Math.min(12, prev + 1); Store.save();
+      toast('یه لیوان آب ثبت شد 💧', { undo: () => { S.water[today] = prev; Store.save(); rerenderCurrent(); } });
+    } else if (kind === 'mood') {
+      S.journal = S.journal || {};
+      const prevM = (S.journal[today] || {}).mood || '';
+      S.journal[today] = Object.assign({}, S.journal[today], { mood: c.mood }); Store.save();
+      toast('حس امروز ثبت شد: ' + c.mood, { undo: () => { if (S.journal[today]) S.journal[today].mood = prevM; Store.save(); rerenderCurrent(); } });
+    } else return false;
+    rerenderCurrent();
+    return true;
+  }
+  let saEl = null, saBd = null, saTimer = null, saCur = null;
+  function closeSmartAdd() { if (saEl) { saEl.remove(); saEl = null; } if (saBd) { saBd.remove(); saBd = null; } saCur = null; }
+  function saRenderSuggest() {
+    const box = saEl.querySelector('#saSuggest'); const inp = saEl.querySelector('#saInput');
+    const c = smartClassify(inp.value);
+    saCur = c;
+    if (!c) { box.innerHTML = '<p class="muted small sa-hint">یه چیزی بنویس؛ خودم حدس می‌زنم به کدوم بخش می‌خوره و می‌تونی خودت هم انتخاب کنی کجا بره.</p>'; return; }
+    const primary = c.primary, pk = SA_KINDS[primary];
+    const alts = Object.keys(SA_KINDS).filter(k => k !== primary && c.kind[k]).slice(0, 4);
+    box.innerHTML =
+      '<div class="sa-primary"><span class="sa-kind-ic">' + pk.icon + '</span><div class="sa-primary-tx"><b>' + pk.reason + '</b><small>' + esc(c.kind[primary].preview || '') + '</small></div></div>' +
+      '<button type="button" class="primary-btn big sa-add-btn" data-sa-do="' + primary + '">' + pk.btn + '</button>' +
+      (alts.length ? '<div class="sa-alts"><span class="muted small">یا بفرست به:</span>' + alts.map(k => '<button type="button" class="sa-chip" data-sa-do="' + k + '">' + SA_KINDS[k].icon + ' ' + SA_KINDS[k].short + '</button>').join('') + '</div>' : '');
+  }
+  function openSmartAdd() {
+    closeSmartAdd();
+    saBd = document.createElement('div'); saBd.className = 'tp-backdrop'; saBd.id = 'saBackdrop';
+    document.body.appendChild(saBd);
+    saEl = document.createElement('div'); saEl.className = 'sa-sheet'; saEl.id = 'saPanel';
+    saEl.setAttribute('role', 'dialog'); saEl.setAttribute('aria-label', 'افزودن هوشمند');
+    saEl.innerHTML =
+      '<div class="tp-grab"></div>' +
+      '<div class="sa-head"><b>افزودن هوشمند</b><span class="muted small">بنویس، خودم می‌فهمم کجا باید بره</span><button type="button" class="tp-x" id="saX" aria-label="بستن">✕</button></div>' +
+      '<input id="saInput" type="text" autocomplete="off" placeholder="مثلاً: رفتن کوه هر روز ساعت ۹ صبح">' +
+      '<div id="saSuggest"></div>' +
+      '<div class="sa-examples"><span class="muted small">مثال:</span>' +
+      '<button type="button" data-sa-ex="رفتن کوه هر روز ساعت ۹ صبح">🏔 رفتن کوه هر روز ۹ صبح</button>' +
+      '<button type="button" data-sa-ex="میخوام این ماه ۱۰ کتاب بخونم">🎯 میخوام این ماه ۱۰ کتاب بخونم</button>' +
+      '<button type="button" data-sa-ex="تماس با محمد ساعت ۵ عصر">📞 تماس با محمد ساعت ۵ عصر</button>' +
+      '<button type="button" data-sa-ex="یه لیوان آب خوردم">💧 یه لیوان آب خوردم</button></div>';
+    document.body.appendChild(saEl);
+    const inp = saEl.querySelector('#saInput');
+    saRenderSuggest();
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+    inp.addEventListener('input', () => { clearTimeout(saTimer); saTimer = setTimeout(saRenderSuggest, 140); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && saCur) { const k = saCur.primary; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); } });
+    saEl.querySelector('#saX').addEventListener('click', closeSmartAdd);
+    saBd.addEventListener('click', closeSmartAdd);
+    saEl.addEventListener('click', e => {
+      const doBtn = e.target.closest ? e.target.closest('[data-sa-do]') : null;
+      if (doBtn && saCur) { const k = doBtn.dataset.saDo; if (smartDo(k, Object.assign({}, saCur.kind[k], { p: saCur.p, text: saCur.text }))) closeSmartAdd(); return; }
+      const exBtn = e.target.closest ? e.target.closest('[data-sa-ex]') : null;
+      if (exBtn) { inp.value = exBtn.dataset.saEx; saRenderSuggest(); inp.focus(); }
+    });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSmartAdd(); });
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);

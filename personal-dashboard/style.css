@@ -1277,3 +1277,28 @@ img{max-width:100%}
   .tl-time{min-width:76px;font-size:11px}
   .food-grid{grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr))}
 }
+
+
+/* ===== C25-SMARTADD: شیت افزودن هوشمند (+) ===== */
+.sa-sheet{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,95vw);z-index:650;background:var(--glass-strong);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 70px -14px rgba(0,0,0,.7);padding:12px 18px calc(16px + env(safe-area-inset-bottom));animation:tpSlideUp .4s cubic-bezier(.34,1.4,.64,1)}
+.sa-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sa-head b{font-size:16px}
+.sa-head .tp-x{margin-inline-start:auto}
+#saInput{width:100%;height:52px;border-radius:16px;border:1px solid var(--line-soft);background:var(--input-bg);color:var(--text);padding:0 16px;font-size:17px;outline:none;font-family:inherit}
+#saInput:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.sa-hint{margin:12px 2px 2px;line-height:1.8}
+.sa-primary{display:flex;gap:12px;align-items:center;margin:14px 0 10px;padding:13px 15px;border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);animation:fadeUp .3s both}
+.sa-kind-ic{font-size:30px;line-height:1;flex:none}
+.sa-primary-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sa-primary-tx b{font-size:14.5px}
+.sa-primary-tx small{color:var(--muted);font-size:12.5px;line-height:1.7}
+.sa-add-btn{width:100%}
+.sa-alts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+.sa-chip{border:1px solid var(--line);background:var(--input-bg);color:var(--text);border-radius:99px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .15s;font-family:inherit}
+.sa-chip:hover{transform:translateY(-1px);border-color:var(--acc)}
+.sa-chip:active{transform:scale(.95)}
+.sa-examples{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:14px}
+.sa-examples button{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.sa-examples button:hover{color:var(--text);border-color:var(--acc)}
+@keyframes saUp{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+@media (max-width:560px){.sa-sheet{width:100vw;left:0;transform:none;border-radius:24px 24px 0 0;bottom:0;animation:saUp .35s cubic-bezier(.34,1.3,.64,1)}}
