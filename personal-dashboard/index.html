@@ -405,7 +405,7 @@
               <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
               <div class="stepper">
                 <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
-                <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
+                <input id="fpQty" type="text" inputmode="numeric" pattern="[0-9]*" min="1" max="30" value="1" aria-label="تعداد" autocomplete="off">
                 <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
                 <span class="muted small">مقدار سریع:</span>
                 <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>

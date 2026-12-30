@@ -2213,6 +2213,7 @@
     if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
     if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
     if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
+    if (fpQin) fpQin.addEventListener('input', e => { const v = parseInt((e.target.value || '').replace(/[^\d]/g, ''), 10); if (!isNaN(v)) { selQty = Math.max(1, Math.min(30, v)); updatePicker(); } });
     const fpA = $('#fpAdd');
     if (fpA) fpA.addEventListener('click', () => {
       if (!selFood) return;
@@ -3323,7 +3324,7 @@
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
+    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-onimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame call-frame"><div class="wo-char">' +

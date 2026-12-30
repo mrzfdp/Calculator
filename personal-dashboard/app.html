@@ -1104,6 +1104,22 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
 .mx-rip,.mx-ping-ring,.mx-jelly,.mx-flip,.mx-shake,.mx-ring,.mx-spinonce,.mx-dlbounce,.mx-deleting,.mx-send.is-sent::after,.mx-sharesplit.split-go::before,.mx-sharesplit.split-go::after,.mx-playpause.is-playing::before,.mx-liquid::before,.mx-particle,.mx-react-pop{animation:none!important}
 .mx-particle,.mx-react-pop{display:none}
 }
+
+/* ===== C14-RINGFIX: حلقه روی تصویر ورزش + استپر غذای پرمیوم ===== */
+/* حلقه داخل .wo-char است تا با حرکت/چرخش تصویر دقیقاً سینک بماند؛ روی لبهٔ تصویر می‌نشیند و رویش دیده می‌شود */
+.wo-char{min-height:min(176px,54.6vw)}
+.wo-char .wo-prog{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg);pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 0 7px rgba(56,189,248,.75))}
+.wo-char .wo-prog-bg{stroke:rgba(6,18,36,.45);stroke-width:8}
+.wo-char .wo-prog-fg{stroke-width:5}
+/* استپر پرمیوم: دکمه‌های گرد گرادیانی با سایهٔ فشاری ریلز */
+.stepper{gap:10px}
+.stepper .icon-btn{width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--acc,#38bdf8),var(--acc2,#2563eb));color:#fff;font-size:24px;font-weight:800;line-height:1;box-shadow:0 4px 0 color-mix(in srgb,var(--acc2,#2563eb) 65%,#000),0 10px 20px -8px color-mix(in srgb,var(--acc,#38bdf8) 50%,transparent)}
+.stepper .icon-btn:hover{color:#fff;filter:brightness(1.12)}
+.stepper .icon-btn:active{box-shadow:0 1px 0 color-mix(in srgb,var(--acc2,#2563eb) 65%,#000),0 5px 12px -6px color-mix(in srgb,var(--acc,#38bdf8) 50%,transparent)}
+/* فیلد تعداد: کپسول پرمیوم، بدون فلش‌های قدیمی مرورگر در هیچ وب‌ویویی */
+#fpQty{width:88px;height:46px;border-radius:14px;border:1.5px solid var(--line-soft);background:var(--input-bg);color:var(--text);font-size:22px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;outline:none;transition:border-color .2s,box-shadow .2s}
+#fpQty:focus{border-color:var(--acc,#38bdf8);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc,#38bdf8) 25%,transparent)}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{display:none}
 </style>
 </head>
 <body>
@@ -1502,7 +1518,7 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
               <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
               <div class="stepper">
                 <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
-                <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
+                <input id="fpQty" type="text" inputmode="numeric" pattern="[0-9]*" min="1" max="30" value="1" aria-label="تعداد" autocomplete="off">
                 <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
                 <span class="muted small">مقدار سریع:</span>
                 <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>
@@ -4492,6 +4508,7 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
     if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
     if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
     if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
+    if (fpQin) fpQin.addEventListener('input', e => { const v = parseInt((e.target.value || '').replace(/[^\d]/g, ''), 10); if (!isNaN(v)) { selQty = Math.max(1, Math.min(30, v)); updatePicker(); } });
     const fpA = $('#fpAdd');
     if (fpA) fpA.addEventListener('click', () => {
       if (!selFood) return;
@@ -5602,7 +5619,7 @@ html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:ac
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
+    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-onimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame call-frame"><div class="wo-char">' +
