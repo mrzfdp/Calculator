@@ -1308,6 +1308,7 @@
     if (!wrap) return;
     wrap.classList.remove('open');
     setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
+    setTimeout(() => scheduleAutoDemo(currentRoute().page), 380);
   }
 
   /* ================= روتر ================= */
@@ -1400,70 +1401,141 @@
         '<span style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)"><span class="mock-switch"><i></i></span> حالت تمرکز</span></div></div></div>',
     },
   };
+  const DEMO_ORDER = Object.keys(DEMOS);
+  const demoReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let demosBound = false;
-  function mountDemos() {
-    const hidden = (S.settings && S.settings.hiddenTips) || [];
-    Object.entries(DEMOS).forEach(([page, demo]) => {
-      if (hidden.includes(page)) return;
-      const sec = document.getElementById('page-' + page);
-      if (!sec || sec.querySelector('.demo-card[data-demo="' + page + '"]')) return;
-      const card = document.createElement('div');
-      card.className = 'demo-card';
-      card.dataset.demo = page;
-      card.innerHTML =
-        '<div class="demo-head"><div class="demo-cap"><strong>' + esc(demo.title) + '</strong><span>' + esc(demo.desc) + '</span>' +
-        '<button type="button" class="demo-never" data-demo-close="' + page + '">دیگر نشان نده</button></div>' +
-        '<button type="button" class="t-act demo-close" data-demo-close="' + page + '" aria-label="بستن آموزش" title="بستن — دیگر نشان نده">' + ICON('i-x') + '</button></div>' +
-        '<div class="demo-stage">' + demo.html + '</div>' +
-        '<div class="demo-progress"><i></i></div>';
-      const head = sec.querySelector('.page-head');
-      if (head && head.nextSibling) sec.insertBefore(card, head.nextSibling);
-      else sec.insertBefore(card, sec.firstChild);
+  let currentDemoPage = '';
+  function fillDemoFinal(stage) {
+    stage.querySelectorAll('[data-typewriter]').forEach(elm => { elm.textContent = elm.dataset.typewriter; });
+    stage.querySelectorAll('[data-countdown]').forEach(elm => {
+      const total = +elm.dataset.countdown;
+      elm.textContent = Store.faDigits(pad(Math.floor(total / 60)) + ':' + pad(total % 60));
     });
-    if (!demosBound) {
-      demosBound = true;
-      document.addEventListener('click', e => {
-        const c = e.target.closest ? e.target.closest('[data-demo-close]') : null;
-        if (!c) return;
-        const page = c.dataset.demoClose;
-        const cur = (S.settings.hiddenTips || []);
-        if (!cur.includes(page)) { S.settings.hiddenTips = [...cur, page]; Store.save(); }
-        const card = c.closest('.demo-card');
-        if (card) { card.style.transition = 'opacity .25s,transform .25s'; card.style.opacity = '0'; card.style.transform = 'translateY(-6px)'; setTimeout(() => card.remove(), 260); }
-      });
-      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) setInterval(demoTick, 120);
+    stage.querySelectorAll('[data-countto]').forEach(elm => {
+      elm.textContent = Store.fn(+elm.dataset.countto) + (elm.dataset.suffix || '');
+    });
+  }
+  function renderDemoScene(page) {
+    const demo = DEMOS[page];
+    if (!demo) return;
+    currentDemoPage = page;
+    const stage = $('#demoStage');
+    if (!stage) return;
+    stage.innerHTML = demo.html;
+    stage.dataset.t0 = String(Date.now());
+    if (demoReduced) fillDemoFinal(stage);
+    const tEl = $('#demoTitle'); if (tEl) tEl.textContent = demo.title;
+    const dEl = $('#demoDesc'); if (dEl) dEl.textContent = demo.desc;
+    const idx = DEMO_ORDER.indexOf(page);
+    const sEl = $('#demoStep'); if (sEl) sEl.textContent = 'گام ' + Store.fn(idx + 1) + ' از ' + Store.fn(DEMO_ORDER.length);
+    const pv = $('#demoPrev'); if (pv) pv.style.visibility = idx === 0 ? 'hidden' : '';
+    const nx = $('#demoNext'); if (nx) nx.textContent = idx === DEMO_ORDER.length - 1 ? 'شروع کن' : 'بعدی';
+  }
+  function openDemo(page) {
+    if (!DEMOS[page]) page = 'today';
+    const wrap = $('#demoWrap');
+    if (!wrap) return;
+    renderDemoScene(page);
+    if (wrap.hidden) {
+      wrap.hidden = false;
+      requestAnimationFrame(() => wrap.classList.add('open'));
     }
+  }
+  function markDemoSeen(page) {
+    const cur = (S.settings && S.settings.hiddenTips) || [];
+    if (page && !cur.includes(page)) { S.settings.hiddenTips = [...cur, page]; Store.save(); }
+  }
+  function closeDemo(mark) {
+    const wrap = $('#demoWrap');
+    if (!wrap || wrap.hidden) return;
+    if (mark) markDemoSeen(currentDemoPage);
+    wrap.classList.remove('open');
+    setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
+  }
+  function stepDemo(dir) {
+    const idx = DEMO_ORDER.indexOf(currentDemoPage);
+    const next = idx + dir;
+    if (next < 0 || next >= DEMO_ORDER.length) { closeDemo(true); return; }
+    if (dir > 0) markDemoSeen(currentDemoPage);
+    renderDemoScene(DEMO_ORDER[next]);
+  }
+  function maybeAutoDemo(page) {
+    if (!DEMOS[page]) return;
+    if (((S.settings.hiddenTips) || []).includes(page)) return;
+    const ow = $('#onboardWrap'); if (ow && !ow.hidden) return;
+    const dw = $('#demoWrap'); if (!dw || !dw.hidden) return;
+    if (S.settings.pinHash && !unlocked) return;
+    const dr = $('#drawerWrap'), mw = $('#modalWrap');
+    if ((dr && !dr.hidden) || (mw && !mw.hidden)) return;
+    openDemo(page);
+  }
+  function scheduleAutoDemo(page) {
+    setTimeout(() => {
+      if (currentRoute().page !== page) return;
+      maybeAutoDemo(page);
+    }, 450);
+  }
+  function initDemoSystem() {
+    Object.keys(DEMOS).forEach(page => {
+      const sec = document.getElementById('page-' + page);
+      const head = sec && sec.querySelector('.page-head');
+      if (!head || head.querySelector('[data-demo-open="' + page + '"]')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ghost-btn demo-open-btn';
+      btn.dataset.demoOpen = page;
+      btn.innerHTML = '<svg><use href="#i-play"/></svg> آموزش تصویری';
+      head.appendChild(btn);
+    });
+    if (demosBound) return;
+    demosBound = true;
+    document.addEventListener('click', e => {
+      const c = e.target.closest ? e.target.closest('[data-demo-open]') : null;
+      if (c) openDemo(c.dataset.demoOpen);
+    });
+    const wrap = $('#demoWrap');
+    if (wrap) {
+      wrap.addEventListener('click', e => { if (e.target === wrap) closeDemo(true); });
+      const cx = $('#demoCloseX'); if (cx) cx.addEventListener('click', () => closeDemo(true));
+      const nx = $('#demoNext'); if (nx) nx.addEventListener('click', () => stepDemo(1));
+      const pv = $('#demoPrev'); if (pv) pv.addEventListener('click', () => stepDemo(-1));
+      const na = $('#demoNeverAll'); if (na) na.addEventListener('click', () => {
+        S.settings.hiddenTips = [...DEMO_ORDER];
+        Store.save();
+        closeDemo(false);
+        toast('آموزش‌های تصویری دیگر نشان داده نمی‌شوند');
+      });
+    }
+    if (!demoReduced) setInterval(demoTick, 120);
   }
   function demoTick() {
     if (document.hidden) return;
+    const wrap = document.getElementById('demoWrap');
+    if (!wrap || wrap.hidden) return;
+    const stage = wrap.querySelector('.demo-stage');
+    if (!stage) return;
     const now = Date.now();
-    document.querySelectorAll('.demo-card').forEach(card => {
-      const pg = card.closest ? card.closest('.page') : null;
-      const visible = pg ? pg.classList.contains('active') : !!card.offsetParent;
-      if (!visible) return;
-      let t0 = +card.dataset.t0 || 0;
-      if (!t0 || now - t0 > 60000) { t0 = now; card.dataset.t0 = String(now); }
-      const el = (now - t0) % 7000;
-      card.querySelectorAll('[data-typewriter]').forEach(elm => {
-        const full = elm.dataset.typewriter;
-        const n = el < 2100 ? Math.min(full.length, Math.floor(el / 80)) : (el > 6500 ? 0 : full.length);
-        const tx = full.slice(0, n);
-        if (elm.textContent !== tx) elm.textContent = tx;
-      });
-      card.querySelectorAll('[data-countdown]').forEach(elm => {
-        const total = +elm.dataset.countdown;
-        const rem = Math.max(0, total - Math.floor(el / 1000));
-        const tx = Store.faDigits(pad(Math.floor(rem / 60)) + ':' + pad(rem % 60));
-        if (elm.textContent !== tx) elm.textContent = tx;
-      });
-      card.querySelectorAll('[data-countto]').forEach(elm => {
-        const target = +elm.dataset.countto;
-        const p = Math.min(1, el / 2400);
-        const ez = 1 - Math.pow(1 - p, 3);
-        const tx = Store.fn(Math.round(target * ez)) + (elm.dataset.suffix || '');
-        if (elm.textContent !== tx) elm.textContent = tx;
-      });
+    let t0 = +stage.dataset.t0 || 0;
+    if (!t0 || now - t0 > 60000) { t0 = now; stage.dataset.t0 = String(now); }
+    const el = (now - t0) % 7000;
+    stage.querySelectorAll('[data-typewriter]').forEach(elm => {
+      const full = elm.dataset.typewriter;
+      const n = el < 2100 ? Math.min(full.length, Math.floor(el / 80)) : (el > 6500 ? 0 : full.length);
+      const tx = full.slice(0, n);
+      if (elm.textContent !== tx) elm.textContent = tx;
+    });
+    stage.querySelectorAll('[data-countdown]').forEach(elm => {
+      const total = +elm.dataset.countdown;
+      const rem = Math.max(0, total - Math.floor(el / 1000));
+      const tx = Store.faDigits(pad(Math.floor(rem / 60)) + ':' + pad(rem % 60));
+      if (elm.textContent !== tx) elm.textContent = tx;
+    });
+    stage.querySelectorAll('[data-countto]').forEach(elm => {
+      const target = +elm.dataset.countto;
+      const p = Math.min(1, el / 2400);
+      const ez = 1 - Math.pow(1 - p, 3);
+      const tx = Store.fn(Math.round(target * ez)) + (elm.dataset.suffix || '');
+      if (elm.textContent !== tx) elm.textContent = tx;
     });
   }
   function parseRoute() { return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean); }
@@ -1495,6 +1567,7 @@
   }
   function navigate() {
     if (!unlocked) return;
+    const dwx = $('#demoWrap'); if (dwx && !dwx.hidden) closeDemo(true);
     const r = currentRoute();
     Object.entries(PAGE_EL).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', k === r.page); });
     $('#crumbTitle').textContent = r.title;
@@ -1505,6 +1578,7 @@
     const main = $('#mainCol'); if (main) main.scrollTop = 0;
     renderRoute(r);
     updateBadges();
+    scheduleAutoDemo(r.page);
   }
   function rerenderCurrent() { if (!unlocked) return; renderRoute(currentRoute()); updateBadges(); }
   function updateBadges() {
@@ -1731,7 +1805,6 @@
     if (tipsResetB) tipsResetB.addEventListener('click', () => {
       S.settings.hiddenTips = [];
       Store.save();
-      mountDemos();
       toast('آموزش‌های تصویری دوباره نمایش داده شدند');
     });
     $('#dataImport').addEventListener('change', importJSON);
@@ -1764,7 +1837,7 @@
     });
     // میانبرها
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
+      if (e.key === 'Escape') { const ow = $('#onboardWrap'); if (ow && !ow.hidden) { finishOnboarding(); return; } const dwE = $('#demoWrap'); if (dwE && !dwE.hidden) { closeDemo(true); return; } if (document.body.classList.contains('focus-mode')) { exitFocusMode(); return; } closeDrawer(); closeModal(); closePops(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (typing) return;
@@ -1970,7 +2043,7 @@
     if (S.settings.pinHash) showLock();
     navigate();
     setTimeout(() => slidePill(currentRoute().nav, true), 60);
-    mountDemos();
+    initDemoSystem();
     showOnboarding();
     reminderTick();
     setInterval(reminderTick, 20000);

@@ -530,6 +530,23 @@
   </div>
 </div>
 
+<!-- ===== پنجره آموزش تصویری ===== -->
+<div class="overlay demo-modal-wrap" id="demoWrap" hidden>
+  <div class="modal demo-modal" role="dialog" aria-modal="true" aria-label="آموزش تصویری">
+    <button type="button" class="t-act demo-modal-x" id="demoCloseX" aria-label="بستن آموزش"><svg><use href="#i-x"/></svg></button>
+    <div class="demo-modal-head"><strong id="demoTitle"></strong><span class="mock-chip sm" id="demoStep"></span></div>
+    <div class="demo-stage" id="demoStage"></div>
+    <div class="demo-progress"><i></i></div>
+    <p class="demo-desc" id="demoDesc"></p>
+    <div class="demo-foot">
+      <button type="button" class="ghost-btn" id="demoPrev">قبلی</button>
+      <button type="button" class="primary-btn" id="demoNext">بعدی</button>
+      <span class="demo-foot-spacer"></span>
+      <button type="button" class="demo-never" id="demoNeverAll">دیگر نشان نده</button>
+    </div>
+  </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
 <div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="primary-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 

@@ -362,6 +362,14 @@ html[data-theme="light"] .agenda-day h4{color:var(--acc2)}
 .demo-close{flex:0 0 auto}
 .demo-never{display:block;margin-top:5px;font-size:11px;color:var(--faint);background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
 .demo-never:hover{color:var(--red)}
+.demo-modal{width:min(640px,94vw)}
+.demo-modal-x{position:absolute;top:10px;inset-inline-end:10px;z-index:2}
+.demo-modal-head{display:flex;align-items:center;gap:10px;margin-bottom:2px;padding-inline-end:30px}
+.demo-modal-head strong{font-size:16px}
+.demo-modal .demo-desc{font-size:13px;color:var(--muted);line-height:1.9;margin:10px 0 0}
+.demo-foot{display:flex;align-items:center;gap:8px;margin-top:16px}
+.demo-foot-spacer{flex:1}
+.demo-open-btn{flex:0 0 auto}
 .demo-stage{margin-top:12px;animation:demoFade 7s infinite}
 .demo-progress{height:3px;border-radius:99px;background:color-mix(in srgb,var(--acc) 22%,transparent);margin-top:12px;overflow:hidden}
 .demo-progress i{display:block;height:100%;background:var(--acc);transform-origin:right;animation:demoProg 7s linear infinite}
