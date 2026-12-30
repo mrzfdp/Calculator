@@ -399,6 +399,8 @@
                 <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
                 <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
                 <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
+                <span class="muted small">مقدار سریع:</span>
+                <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>
                 <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
               </div>
               <div class="chip-row meal-chips" id="fpMeals">
@@ -417,7 +419,7 @@
           </div>
           <div class="card">
             <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
-            <div id="woStage" class="wo-stage"></div>
+            <div class="wo-hero"><div id="woStage" class="wo-stage"></div></div>
           <p id="woMotiv" class="wo-motiv" aria-live="polite"></p>
             <p class="muted small" id="woTotalText" style="margin-top:0"></p>
             <div id="woWeekBars" class="wo-week"></div>
@@ -430,6 +432,8 @@
                 <span class="muted small" id="woBurnText"></span>
               </div>
             </div>
+            <input type="range" id="woRange" class="wo-range" min="5" max="120" step="5" value="20" aria-label="مدت تمرین با اسلایدر">
+            <div class="wo-range-marks"><span>۵</span><span>۳۰</span><span>۶۰</span><span>۹۰</span><span>۱۲۰</span></div>
             <div class="chip-row" id="woPresets" style="margin-top:2px"></div>
             <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
             <div id="woTodayList" style="margin-top:10px"></div>

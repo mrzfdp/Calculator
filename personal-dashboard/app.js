@@ -917,7 +917,7 @@
     const days14 = Array.from({ length: 14 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 13));
     drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
     const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
-    drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFa(Store.parseISO(iso)).slice(0, 4), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
+    drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFaShort(Store.parseISO(iso)), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
     // زمان per پروژه
     const rows = S.projects.map(p => {
       const ts = S.tasks.filter(t => t.projectId === p.id);
@@ -2179,6 +2179,13 @@
       if (wc) { selWoType = wc.dataset.woType; renderExercise(); }
     });
     const fpM = $('#fpMinus'), fpP = $('#fpPlus'), fpQin = $('#fpQty');
+    const fpQuick = $('#fpQuick');
+    if (fpQuick) fpQuick.addEventListener('click', e => {
+      const b = e.target.closest ? e.target.closest('[data-fp-q]') : null;
+      if (!b) return;
+      selQty = Math.min(30, Math.max(1, +b.dataset.fpQ || 1));
+      updatePicker();
+    });
     if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
     if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
     if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
@@ -2200,6 +2207,8 @@
     const wmM = $('#woMinMinus'), wmP = $('#woMinPlus');
     if (wmM) wmM.addEventListener('click', () => { woSelMins = Math.max(5, woSelMins - 5); renderExercise(); });
     if (wmP) wmP.addEventListener('click', () => { woSelMins = Math.min(300, woSelMins + 5); renderExercise(); });
+    const wrEl = $('#woRange');
+    if (wrEl) wrEl.addEventListener('input', e => { woSelMins = +e.target.value; renderExercise(); });
     const woS = $('#woSaveBtn');
     if (woS) woS.addEventListener('click', () => {
       const t = WO_TYPES.find(x => x.name === selWoType) || WO_TYPES[0];
@@ -3288,12 +3297,12 @@
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-frame"><span class="wo-ring"></span><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span><span class="wo-spark s3">★</span>' + core + '<span class="wo-shadow"></span></div>';
+    return '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
-    return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span>' +
+    return '<div class="wo-frame call-frame"><div class="wo-char">' +
       '<img class="wo-img call-img call-ring" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
-      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div>';
+      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div></div>';
   }
   /* ---------- بک‌اند ابری Supabase: احراز هویت + jsonb upsert + Realtime ---------- */
   let cloudLastHash = '', cloudBusy = false, cloudLastPushAt = 0;
@@ -3475,13 +3484,15 @@
         const iso = Store.addDaysISO(today, -i);
         const mins = dayMins[iso] || 0;
         const h = mins ? Math.max(14, Math.round(mins / maxM * 100)) : 5;
-        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFa(Store.parseISO(iso)).slice(0, 2) + '</small></div>';
+        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFaShort(Store.parseISO(iso)) + '</small></div>';
       }
       wb.innerHTML = bh;
     }
     const tc = $('#woTypeChips');
     if (tc) tc.innerHTML = WO_TYPES.map(t => '<button type="button" data-wo-type="' + esc(t.name) + '" class="' + (t.name === selWoType ? 'on' : '') + '">' + esc(t.name) + '</button>').join('');
     const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
+    const wr = $('#woRange');
+    if (wr) { const rv = Math.min(120, Math.max(5, woSelMins)); if (+wr.value !== rv) wr.value = rv; wr.style.setProperty('--fill', ((rv - 5) / 115 * 100).toFixed(1) + '%'); }
     const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
     const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
     const mot = $('#woMotiv');
@@ -3508,6 +3519,7 @@
         stg.dataset.popKey = popKey;
         const fr = stg.querySelector('.wo-frame');
         if (fr) { fr.classList.remove('wo-pop'); void fr.offsetWidth; fr.classList.add('wo-pop'); }
+        if (mv) { mv.classList.remove('wo-numpop'); void mv.offsetWidth; mv.classList.add('wo-numpop'); }
       }
     }
     const wl = $('#woTodayList');

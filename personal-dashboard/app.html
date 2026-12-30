@@ -798,6 +798,43 @@ button{transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,bac
 button:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--acc,#38bdf8);outline-offset:2px}
 @media(hover:hover){.card{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}.card:hover{transform:translateY(-2px)}}
+/* ===== Correction 9: صحنه ورزش متمرکز + اسلایدر مقدار قشنگ + برچسب درست روزها ===== */
+.wo-hero{background:linear-gradient(160deg,color-mix(in srgb,var(--acc,#38bdf8) 14%,transparent),transparent 58%),var(--card,#0f172a);border:1px solid var(--line,#1e293b);border-radius:24px;padding:20px 14px 12px;margin:4px 0 2px;overflow:hidden}
+.wo-stage{flex-direction:column;min-height:0}
+.wo-frame{display:flex;align-items:center;justify-content:center;width:min(252px,78vw);aspect-ratio:1/1}
+.wo-prog{inset:0;width:100%;height:100%}
+.wo-char{width:70%;display:flex;justify-content:center;position:relative;z-index:1;animation-duration:var(--wo-dur,2.6s);animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.wo-char .wo-img{width:100%}
+.wo-char svg{width:100%;height:auto}
+.wo-svgwrap{width:100%}
+.wo-svgwrap svg{width:100%}
+.wo-shadow{position:absolute;left:29%;bottom:10%;width:42%;height:5%;margin:0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.4),transparent 70%)}
+.wo-ring,.wo-spark{display:none!important}
+.wo-stage[data-sport] .wo-img{animation:none}
+.wo-stage[data-sport="run"] .wo-char{animation-name:woRunBounce}
+.wo-stage[data-sport="walk"] .wo-char{animation-name:woWalkBob}
+.wo-stage[data-sport="bike"] .wo-char{animation-name:woBikeRock}
+.wo-stage[data-sport="swim"] .wo-char{animation-name:woSwimWave}
+.wo-stage[data-sport="gym"] .wo-char{animation-name:woGymLift}
+.wo-stage[data-sport="yoga"] .wo-char{animation-name:woBreatheImg}
+.wo-stage[data-sport="rope"] .wo-char{animation-name:woRopeJump}
+.wo-stage[data-sport="football"] .wo-char{animation-name:woKickTilt}
+.wo-stage[data-sport="hike"] .wo-char{animation-name:woHikeStep}
+.wo-ground{width:min(252px,78vw);height:12px;margin:4px auto 0;border-radius:99px;background:repeating-linear-gradient(90deg,rgba(148,163,184,.5) 0 26px,transparent 26px 52px);opacity:.3}
+.wo-stage[data-sport="run"] .wo-ground,.wo-stage[data-sport="walk"] .wo-ground,.wo-stage[data-sport="bike"] .wo-ground,.wo-stage[data-sport="hike"] .wo-ground{opacity:1;animation:woGroundMove .55s linear infinite}
+.wo-stage[data-sport="bike"] .wo-ground{animation-duration:.35s}
+@keyframes woGroundMove{to{background-position-x:-52px}}
+.call-frame{width:min(210px,68vw)}
+.call-art .wo-char{width:64%}
+.wo-minval{font-size:clamp(24px,6vw,34px);font-weight:900;font-variant-numeric:tabular-nums;display:inline-block}
+.wo-numpop{animation:woNumpop .4s cubic-bezier(.34,1.8,.64,1)}
+@keyframes woNumpop{0%{transform:scale(1.28)}100%{transform:scale(1)}}
+.wo-range{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--acc,#38bdf8) var(--fill,13%),rgba(148,163,184,.25) var(--fill,13%));margin:14px 0 2px;cursor:pointer}
+.wo-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--acc,#38bdf8);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
+.wo-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--acc,#38bdf8);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
+.wo-range-marks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#94a3b8);padding:0 4px}
+.wk small{font-size:14px;font-weight:800}
+.fp-quick{margin:6px 0 2px}
 
 </style>
 </head>
@@ -1191,6 +1228,8 @@ button:active{transform:scale(.97)}
                 <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
                 <input id="fpQty" type="number" min="1" max="30" value="1" aria-label="تعداد">
                 <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
+                <span class="muted small">مقدار سریع:</span>
+                <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>
                 <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
               </div>
               <div class="chip-row meal-chips" id="fpMeals">
@@ -1209,7 +1248,7 @@ button:active{transform:scale(.97)}
           </div>
           <div class="card">
             <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
-            <div id="woStage" class="wo-stage"></div>
+            <div class="wo-hero"><div id="woStage" class="wo-stage"></div></div>
           <p id="woMotiv" class="wo-motiv" aria-live="polite"></p>
             <p class="muted small" id="woTotalText" style="margin-top:0"></p>
             <div id="woWeekBars" class="wo-week"></div>
@@ -1222,6 +1261,8 @@ button:active{transform:scale(.97)}
                 <span class="muted small" id="woBurnText"></span>
               </div>
             </div>
+            <input type="range" id="woRange" class="wo-range" min="5" max="120" step="5" value="20" aria-label="مدت تمرین با اسلایدر">
+            <div class="wo-range-marks"><span>۵</span><span>۳۰</span><span>۶۰</span><span>۹۰</span><span>۱۲۰</span></div>
             <div class="chip-row" id="woPresets" style="margin-top:2px"></div>
             <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
             <div id="woTodayList" style="margin-top:10px"></div>
@@ -1577,6 +1618,7 @@ button:active{transform:scale(.97)}
   }
   const WEEKDAY_NAMES_FA = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']; // بر اساس getDay
   const weekdayFa = date => WEEKDAY_NAMES_FA[(date instanceof Date ? date : parseISO(date)).getDay()];
+  const weekdayFaShort = date => ({ 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج', 6: 'ش' })[(date instanceof Date ? date : parseISO(date)).getDay()];
 
   /* ---------- اولویت‌ها ---------- */
   const PRIOS = {
@@ -1950,7 +1992,7 @@ button:active{transform:scale(.97)}
     fn, faDigits, fmtTime, pad, uid, clamp,
     isoDay, todayISO, parseISO, addDaysISO, dayDiff,
     faDateFull, faDateShort, faMonthNameOf, jalaliParts, jalaliMonthGrid, gregorianFromJalali,
-    relFromISO, weekdayFa, WEEKDAY_NAMES_FA, startOfWeekSat,
+    relFromISO, weekdayFa, weekdayFaShort, WEEKDAY_NAMES_FA, startOfWeekSat,
     PRIOS, occursOn, isRecurring, isDoneOn, isCancelled, setDone, occurrencesInRange, taskScore,
     parseQuickAdd, toICS, parseICS,
     currentUser, signup, login, logout, useUser, loadAccounts, sendCode, verifyCode, loadPending,
@@ -2879,7 +2921,7 @@ button:active{transform:scale(.97)}
     const days14 = Array.from({ length: 14 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 13));
     drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
     const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
-    drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFa(Store.parseISO(iso)).slice(0, 4), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
+    drawBars($('#repFocusChart'), days7.map(iso => ({ label: Store.weekdayFaShort(Store.parseISO(iso)), value: S.focusSessions.filter(s => isoDayOfTs(s.ts) === iso).reduce((x, s) => x + s.minutes, 0) })), '#60a5fa');
     // زمان per پروژه
     const rows = S.projects.map(p => {
       const ts = S.tasks.filter(t => t.projectId === p.id);
@@ -4141,6 +4183,13 @@ button:active{transform:scale(.97)}
       if (wc) { selWoType = wc.dataset.woType; renderExercise(); }
     });
     const fpM = $('#fpMinus'), fpP = $('#fpPlus'), fpQin = $('#fpQty');
+    const fpQuick = $('#fpQuick');
+    if (fpQuick) fpQuick.addEventListener('click', e => {
+      const b = e.target.closest ? e.target.closest('[data-fp-q]') : null;
+      if (!b) return;
+      selQty = Math.min(30, Math.max(1, +b.dataset.fpQ || 1));
+      updatePicker();
+    });
     if (fpM) fpM.addEventListener('click', () => { selQty = Math.max(1, selQty - 1); updatePicker(); });
     if (fpP) fpP.addEventListener('click', () => { selQty = Math.min(30, selQty + 1); updatePicker(); });
     if (fpQin) fpQin.addEventListener('change', e => { const v = Math.round(+e.target.value); selQty = isNaN(v) ? 1 : Math.max(1, Math.min(30, v)); updatePicker(); });
@@ -4162,6 +4211,8 @@ button:active{transform:scale(.97)}
     const wmM = $('#woMinMinus'), wmP = $('#woMinPlus');
     if (wmM) wmM.addEventListener('click', () => { woSelMins = Math.max(5, woSelMins - 5); renderExercise(); });
     if (wmP) wmP.addEventListener('click', () => { woSelMins = Math.min(300, woSelMins + 5); renderExercise(); });
+    const wrEl = $('#woRange');
+    if (wrEl) wrEl.addEventListener('input', e => { woSelMins = +e.target.value; renderExercise(); });
     const woS = $('#woSaveBtn');
     if (woS) woS.addEventListener('click', () => {
       const t = WO_TYPES.find(x => x.name === selWoType) || WO_TYPES[0];
@@ -5250,12 +5301,12 @@ button:active{transform:scale(.97)}
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-frame"><span class="wo-ring"></span><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span><span class="wo-spark s3">★</span>' + core + '<span class="wo-shadow"></span></div>';
+    return '<div class="wo-frame"><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><div class="wo-char">' + core + '</div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
-    return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span>' +
+    return '<div class="wo-frame call-frame"><div class="wo-char">' +
       '<img class="wo-img call-img call-ring" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
-      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div>';
+      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div></div>';
   }
   /* ---------- بک‌اند ابری Supabase: احراز هویت + jsonb upsert + Realtime ---------- */
   let cloudLastHash = '', cloudBusy = false, cloudLastPushAt = 0;
@@ -5437,13 +5488,15 @@ button:active{transform:scale(.97)}
         const iso = Store.addDaysISO(today, -i);
         const mins = dayMins[iso] || 0;
         const h = mins ? Math.max(14, Math.round(mins / maxM * 100)) : 5;
-        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFa(Store.parseISO(iso)).slice(0, 2) + '</small></div>';
+        bh += '<div class="wk' + (i === 0 ? ' today' : '') + '"><i style="height:' + h + '%"></i><small>' + Store.weekdayFaShort(Store.parseISO(iso)) + '</small></div>';
       }
       wb.innerHTML = bh;
     }
     const tc = $('#woTypeChips');
     if (tc) tc.innerHTML = WO_TYPES.map(t => '<button type="button" data-wo-type="' + esc(t.name) + '" class="' + (t.name === selWoType ? 'on' : '') + '">' + esc(t.name) + '</button>').join('');
     const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
+    const wr = $('#woRange');
+    if (wr) { const rv = Math.min(120, Math.max(5, woSelMins)); if (+wr.value !== rv) wr.value = rv; wr.style.setProperty('--fill', ((rv - 5) / 115 * 100).toFixed(1) + '%'); }
     const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
     const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
     const mot = $('#woMotiv');
@@ -5470,6 +5523,7 @@ button:active{transform:scale(.97)}
         stg.dataset.popKey = popKey;
         const fr = stg.querySelector('.wo-frame');
         if (fr) { fr.classList.remove('wo-pop'); void fr.offsetWidth; fr.classList.add('wo-pop'); }
+        if (mv) { mv.classList.remove('wo-numpop'); void mv.offsetWidth; mv.classList.add('wo-numpop'); }
       }
     }
     const wl = $('#woTodayList');

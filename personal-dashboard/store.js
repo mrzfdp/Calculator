@@ -55,6 +55,7 @@
   }
   const WEEKDAY_NAMES_FA = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']; // بر اساس getDay
   const weekdayFa = date => WEEKDAY_NAMES_FA[(date instanceof Date ? date : parseISO(date)).getDay()];
+  const weekdayFaShort = date => ({ 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج', 6: 'ش' })[(date instanceof Date ? date : parseISO(date)).getDay()];
 
   /* ---------- اولویت‌ها ---------- */
   const PRIOS = {
@@ -428,7 +429,7 @@
     fn, faDigits, fmtTime, pad, uid, clamp,
     isoDay, todayISO, parseISO, addDaysISO, dayDiff,
     faDateFull, faDateShort, faMonthNameOf, jalaliParts, jalaliMonthGrid, gregorianFromJalali,
-    relFromISO, weekdayFa, WEEKDAY_NAMES_FA, startOfWeekSat,
+    relFromISO, weekdayFa, weekdayFaShort, WEEKDAY_NAMES_FA, startOfWeekSat,
     PRIOS, occursOn, isRecurring, isDoneOn, isCancelled, setDone, occurrencesInRange, taskScore,
     parseQuickAdd, toICS, parseICS,
     currentUser, signup, login, logout, useUser, loadAccounts, sendCode, verifyCode, loadPending,
