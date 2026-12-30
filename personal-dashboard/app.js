@@ -1,6 +1,12 @@
 /* ===== برنامه‌ریز روزانه — App ===== */
 (function () {
   'use strict';
+  /* ===== بک‌اند اصلی پروژه: Supabase (Auth + Postgres + Realtime) =====
+     فعال‌سازی: در supabase.com یک پروژه رایگان بساز، اسکیمای پوشه
+     supabase/migrations را اجرا کن، بعد Project URL و anon key را این‌جا بگذار.
+     کاربر نهایی هیچ‌چیز فنی نمی‌بیند؛ سینک و ورود ابری خودکار است.
+     اگر خالی بماند برنامه روی حالت محلی کار می‌کند. */
+  const SUPABASE_CONFIG = { url: '', anonKey: '' };
   const Store = window.Store;
   const S = Store.state;
   const pad = Store.pad;
@@ -1855,12 +1861,6 @@
     $('#setDefaultView').value = st.defaultView;
     $('#setUser').value = st.user || '';
     const sgEl = $('#setGender'); if (sgEl) sgEl.value = st.gender || 'female';
-    const sb0 = st.sb || {};
-    const sbuEl = $('#sbUrl'), sbkEl = $('#sbKey'), sboEl = $('#sbOn'), sbsEl = $('#sbStatus');
-    if (sbuEl) sbuEl.value = sb0.url || '';
-    if (sbkEl) sbkEl.value = sb0.key || '';
-    if (sboEl) sboEl.checked = !!sb0.on;
-    if (sbsEl) sbsEl.textContent = (sb0.on && sb0.url) ? 'همگام‌سازی ابری فعال است؛ تغییرات خودکار ارسال می‌شوند.' : 'فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.';
     $('#setWorkStart').value = st.workStart;
     $('#setWorkEnd').value = st.workEnd;
     $('#setTz').value = st.tz;
@@ -2061,17 +2061,6 @@
     if (scB) scB.addEventListener('change', e => { const v = +e.target.value; if (v >= 500) { S.settings.calGoal = v; Store.save(); toast('هدف کالری ذخیره شد'); } });
     const sgB = $('#setGender');
     if (sgB) sgB.addEventListener('change', e => { S.settings.gender = e.target.value || 'female'; S.settings.genderSet = true; Store.save(); renderExercise(); toast('انیمیشن ورزشی مطابق شما به‌روز شد'); });
-    const sbSave = () => {
-      S.settings.sb = { url: ($('#sbUrl') ? $('#sbUrl').value.trim() : ''), key: ($('#sbKey') ? $('#sbKey').value.trim() : ''), on: ($('#sbOn') ? $('#sbOn').checked : false) };
-      Store.save();
-      const s2 = $('#sbStatus');
-      if (s2) s2.textContent = (S.settings.sb.on && S.settings.sb.url) ? 'همگام‌سازی ابری فعال است؛ تغییرات خودکار ارسال می‌شوند.' : 'فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.';
-      cloudPush(true);
-    };
-    ['sbUrl', 'sbKey'].forEach(id => { const el = $('#' + id); if (el) el.addEventListener('change', sbSave); });
-    const sboB = $('#sbOn'); if (sboB) sboB.addEventListener('change', sbSave);
-    const sbT = $('#sbTestBtn');
-    if (sbT) sbT.addEventListener('click', () => { sbSave(); cloudPush(true).then(ok => toast(ok ? 'اتصال برقرار شد و داده‌ها همگام شدند' : 'اتصال برقرار نشد؛ آدرس پروژه و کلید را بررسی کن', ok ? {} : { type: 'err' })); });
     const loB = $('#logoutBtn');
     if (loB) loB.addEventListener('click', () => { Store.logout(); location.reload(); });
     $('#setTz').addEventListener('change', e => { S.settings.tz = e.target.value; Store.save(); toast('منطقه زمانی ذخیره شد'); });
@@ -3196,8 +3185,8 @@
         wheel(44) + wheel(126) +
         '<path d="M44 84 L74 60 L104 60 L126 84 M74 60 L90 84 L104 60 M90 84 L126 84" stroke="#ef4444" stroke-width="4.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
         '<path d="M68 56 h12 M118 50 l8 -4" stroke="#111827" stroke-width="4" stroke-linecap="round"/>' +
-        '<g><path d="M82 58 L72 76 L90 84" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M82 58 L94 74 L88 86" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>' +
+        '<g><path class="wa-pedalf" d="M82 58 L72 76 L90 84" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path class="wa-pedb" d="M82 58 L94 74 L88 86" stroke="' + pants + '" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>' +
         '<g class="wa-crank" style="transform-box:view-box;transform-origin:90px 84px"><path d="M90 84 L104 84 M90 84 L76 84" stroke="#374151" stroke-width="4" stroke-linecap="round"/><circle cx="104" cy="84" r="3" fill="#111827"/><circle cx="76" cy="84" r="3" fill="#111827"/></g>' +
         '<path d="M84 56 L102 38" stroke="' + shirt + '" stroke-width="9" stroke-linecap="round"/>' +
         '<path d="M100 40 L119 52" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>' +
@@ -3265,14 +3254,14 @@
         '<polygon points="58,100 116,16 170,100" fill="#475569"/>' +
         '<polygon points="116,16 130,32 121,38 112,31 104,38" fill="#ffffff"/>' +
         '<path d="M70 92 q14 -10 22 -20 q7 -9 16 -16" fill="none" stroke="#f8fafc" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>' +
-        '<g transform="translate(88 58) scale(.72)"><circle cx="0" cy="-24" r="8" fill="' + skin + '"/><path d="M0 -16 L-2 4" stroke="#f97316" stroke-width="9" stroke-linecap="round"/>' +
+        '<g transform="translate(88 58) scale(.72)"><g class="wa-hikebob"><circle cx="0" cy="-24" r="8" fill="' + skin + '"/><path d="M0 -16 L-2 4" stroke="#f97316" stroke-width="9" stroke-linecap="round"/>' +
         '<rect x="-13" y="-14" width="11" height="16" rx="5" fill="#dc2626"/>' +
         '<path d="M-1 4 L-8 18 L-5 30 M-1 4 L8 16 L6 29" stroke="' + pants + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M1 -12 L13 12" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/></g>' +
+        '<path d="M1 -12 L13 12" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/></g></g>' +
         '<line x1="116" y1="16" x2="116" y2="0" stroke="#78350f" stroke-width="3"/>' +
         '<path class="wa-flag" d="M116 1 h20 l-5 6 5 6 h-20Z" fill="#ef4444"/></svg>';
     }
-    return '<svg viewBox="0 0 170 115">' + tree(20, .85) + tree(142, .7) + ground + person('wa-bob') + '</svg>';
+    return '<svg viewBox="0 0 170 115" class="wa-walk">' + tree(20, .85) + tree(142, .7) + ground + person('wa-bob') + '</svg>';
   }
   function phoneSvgArt() {
     return '<svg viewBox="0 0 150 104"><defs><linearGradient id="phG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>' +
@@ -3299,48 +3288,170 @@
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span><span class="wo-spark s3">★</span>' + core + '<span class="wo-shadow"></span></div>';
+    return '<div class="wo-frame"><span class="wo-ring"></span><svg class="wo-prog" viewBox="0 0 100 100"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span><span class="wo-spark s3">★</span>' + core + '<span class="wo-shadow"></span></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame"><span class="wo-ring"></span><span class="wo-spark s1">✦</span><span class="wo-spark s2">✦</span>' +
       '<img class="wo-img call-img call-ring" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
       '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div></div>';
   }
-  /* ---------- همگام‌سازی ابری Supabase (jsonb با upsert) ---------- */
-  let cloudLastHash = '', cloudBusy = false;
-  function sbCfg() { try { const sb = S.settings.sb || {}; return (sb.on && sb.url && sb.key) ? sb : null; } catch (e) { return null; } }
-  function sbHeaders(sb) { return { 'apikey': sb.key, 'Authorization': 'Bearer ' + sb.key, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }; }
+  /* ---------- بک‌اند ابری Supabase: احراز هویت + jsonb upsert + Realtime ---------- */
+  let cloudLastHash = '', cloudBusy = false, cloudLastPushAt = 0;
+  let sbClient = null, sbClientPromise = null, sbRealtimeOn = false;
+  function sbNorm(sb) {
+    if (!sb) return null;
+    const url = String(sb.url || '').trim(), key = String(sb.anonKey || sb.key || '').trim();
+    return (url && key) ? { url: url.replace(/\/+$/, ''), key } : null;
+  }
+  function sbCfg() {
+    try { return sbNorm(SUPABASE_CONFIG) || sbNorm(S.settings.sb); } catch (e) { return null; }
+  }
+  function sbLoadClient() {
+    if (sbClient) return Promise.resolve(sbClient);
+    if (sbClientPromise) return sbClientPromise;
+    const cfg = sbCfg();
+    if (!cfg) return Promise.resolve(null);
+    sbClientPromise = new Promise(res => {
+      const ready = () => {
+        try { sbClient = window.supabase.createClient(cfg.url, cfg.key); } catch (e) { sbClient = null; }
+        res(sbClient);
+      };
+      if (window.supabase && window.supabase.createClient) { ready(); return; }
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      sc.onload = ready; sc.onerror = () => res(null);
+      document.head.appendChild(sc);
+    });
+    return sbClientPromise;
+  }
+  function sbPassword(cu) { return 'planner-' + String(cu.passHash || cu.email).replace(/[^a-z0-9]/gi, '').slice(0, 28); }
+  function sbEnsureUser(client, cu) {
+    return client.auth.getSession().then(({ data }) => {
+      if (data && data.session && data.session.user && data.session.user.email === cu.email) return data.session.user;
+      const pass = sbPassword(cu);
+      return client.auth.signInWithPassword({ email: cu.email, password: pass }).then(r => {
+        if (r.data && r.data.user) return r.data.user;
+        return client.auth.signUp({ email: cu.email, password: pass }).then(r2 => (r2.data && r2.data.user) || null).catch(() => null);
+      }).catch(() => null);
+    }).catch(() => null);
+  }
+  function sbRealtime(client, email) {
+    if (!client || sbRealtimeOn || !client.channel) return;
+    sbRealtimeOn = true;
+    try {
+      client.channel('planner-live').on('postgres_changes', { event: '*', schema: 'public', table: 'planner_data', filter: 'user_email=eq.' + email }, payload => {
+        if (Date.now() - cloudLastPushAt < 8000) return;
+        const remote = payload.new && payload.new.data;
+        if (remote && remote.settings && JSON.stringify(remote) !== JSON.stringify(S)) {
+          try {
+            localStorage.setItem('nimbra.planner.v2.u.' + email.toLowerCase().replace(/[^a-z0-9@._-]/g, '_'), JSON.stringify(remote));
+            location.reload();
+          } catch (e) {}
+        }
+      }).subscribe();
+    } catch (e) {}
+  }
   function cloudPush(force) {
-    const sb = sbCfg(); const cu = Store.currentUser();
-    if (!sb || !cu || cloudBusy) return Promise.resolve(false);
-    let body;
-    try { body = JSON.stringify({ user_email: cu.email, data: JSON.parse(JSON.stringify(S)), updated_at: new Date().toISOString() }); } catch (e) { return Promise.resolve(false); }
+    const cfg = sbCfg(); const cu = Store.currentUser();
+    if (!cfg || !cu || cloudBusy) return Promise.resolve(false);
+    let dataObj;
+    try { dataObj = JSON.parse(JSON.stringify(S)); } catch (e) { return Promise.resolve(false); }
+    const body = JSON.stringify({ user_email: cu.email, data: dataObj, updated_at: new Date().toISOString() });
     const h = body.length + ':' + body.slice(0, 240);
     if (!force && h === cloudLastHash) return Promise.resolve(true);
     cloudBusy = true;
-    const url = sb.url.replace(/\/+$/, '') + '/rest/v1/planner_data?on_conflict=user_email';
-    return fetch(url, { method: 'POST', headers: sbHeaders(sb), body: body })
-      .then(r => { cloudBusy = false; if (r.ok) { cloudLastHash = h; return true; } return false; })
-      .catch(() => { cloudBusy = false; return false; });
+    const done = ok => { cloudBusy = false; if (ok) { cloudLastHash = h; cloudLastPushAt = Date.now(); } return ok; };
+    return sbLoadClient().then(client => {
+      if (!client) throw new Error('no-client');
+      return sbEnsureUser(client, cu).then(user => {
+        const row = { user_email: cu.email, data: dataObj, updated_at: new Date().toISOString() };
+        if (user && user.id) row.user_id = user.id;
+        return client.from('planner_data').upsert(row, { onConflict: 'user_email' }).then(r => {
+          if (!r.error) sbRealtime(client, cu.email);
+          return !r.error;
+        });
+      });
+    }).catch(() => fetch(cfg.url + '/rest/v1/planner_data?on_conflict=user_email', {
+      method: 'POST',
+      headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+      body: body
+    }).then(r => r.ok).catch(() => false)).then(done);
   }
   function cloudPull() {
-    const sb = sbCfg(); const cu = Store.currentUser();
-    if (!sb || !cu) return;
-    const url = sb.url.replace(/\/+$/, '') + '/rest/v1/planner_data?user_email=eq.' + encodeURIComponent(cu.email) + '&select=data,updated_at';
-    fetch(url, { headers: sbHeaders(sb) }).then(r => (r.ok ? r.json() : null)).then(rows => {
-      if (!rows || !rows.length || !rows[0].data || typeof rows[0].data !== 'object') return;
-      const remote = rows[0].data;
+    const cfg = sbCfg(); const cu = Store.currentUser();
+    if (!cfg || !cu) return;
+    let pulled = false;
+    const applyRemote = remote => {
+      if (pulled || !remote || typeof remote !== 'object' || !remote.settings) return;
       const localFresh = !(S.tasks && S.tasks.length) && !(S.projects && S.projects.length) && !(S.workouts && S.workouts.length) && !(S.meals && S.meals.length);
-      if (localFresh && remote.settings) {
-        try {
-          remote.settings.sb = S.settings.sb;
-          localStorage.setItem('nimbra.planner.v2.u.' + cu.email.toLowerCase().replace(/[^a-z0-9@._-]/g, '_'), JSON.stringify(remote));
-          location.reload();
-        } catch (e) {}
-      }
-    }).catch(() => {});
+      if (!localFresh) return;
+      pulled = true;
+      try {
+        remote.settings.sb = S.settings.sb;
+        localStorage.setItem('nimbra.planner.v2.u.' + cu.email.toLowerCase().replace(/[^a-z0-9@._-]/g, '_'), JSON.stringify(remote));
+        location.reload();
+      } catch (e) {}
+    };
+    sbLoadClient().then(client => {
+      if (!client) throw new Error('no-client');
+      return sbEnsureUser(client, cu).then(() => client.from('planner_data').select('data').eq('user_email', cu.email).maybeSingle())
+        .then(r => { if (r && r.data && r.data.data) { sbRealtime(client, cu.email); applyRemote(r.data.data); } });
+    }).catch(() => fetch(cfg.url + '/rest/v1/planner_data?user_email=eq.' + encodeURIComponent(cu.email) + '&select=data', {
+      headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+    }).then(r => (r.ok ? r.json() : null)).then(rows => { if (rows && rows.length) applyRemote(rows[0].data); }).catch(() => {}));
   }
   setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
+  setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
+  /* ---------- پالت فرمان Ctrl+K (الگوی وایرال Linear/Raycast) ---------- */
+  let cmdSel = 0, cmdShown = [];
+  function cmdAll() {
+    const pages = [['today', 'امروز'], ['dayplan', 'برنامه روز'], ['nutrition', 'کالری و ورزش'], ['calls', 'تماس‌ها'], ['calendar', 'تقویم'], ['projects', 'پروژه‌ها'], ['habits', 'عادت‌ها و روتین'], ['focus', 'تمرکز'], ['goals', 'اهداف'], ['review', 'مرور و ژورنال'], ['reports', 'گزارش‌ها'], ['archive', 'آرشیو'], ['settings', 'تنظیمات']];
+    const items = pages.map(p => ({ label: 'رفتن به «' + p[1] + '»', hint: 'صفحه', run: () => { location.hash = '#/' + p[0]; navigate(); } }));
+    items.unshift({ label: 'کار جدید بساز', hint: 'اقدام سریع', run: () => { location.hash = '#/today'; navigate(); const q = $('#quickInput'); if (q) q.focus(); } });
+    (S.tasks || []).filter(t => !t.done).slice(0, 40).forEach(t => items.push({ label: t.title, hint: 'کار باز', run: () => { location.hash = '#/today'; navigate(); } }));
+    (S.projects || []).slice(0, 10).forEach(p => items.push({ label: 'پروژه: ' + p.name, hint: 'پروژه', run: () => { location.hash = '#/projects'; navigate(); } }));
+    return items;
+  }
+  function cmdRender(q) {
+    const list = $('#cmdList'); if (!list) return;
+    const needle = String(q || '').trim();
+    cmdShown = cmdAll().filter(it => !needle || it.label.indexOf(needle) >= 0).slice(0, 12);
+    if (cmdSel >= cmdShown.length) cmdSel = 0;
+    list.innerHTML = cmdShown.length ? cmdShown.map((it, i) => '<div class="cmd-item' + (i === cmdSel ? ' sel' : '') + '" data-cmd="' + i + '"><span style="flex:1">' + esc(it.label) + '</span><small class="muted">' + esc(it.hint) + '</small></div>').join('') : '<p class="muted small" style="padding:10px">چیزی پیدا نشد</p>';
+    list.querySelectorAll('[data-cmd]').forEach(el => el.addEventListener('click', () => { cmdSel = +el.dataset.cmd; cmdRun(); }));
+  }
+  function cmdOpen() {
+    const w = $('#cmdWrap'); if (!w) return;
+    w.hidden = false;
+    const inp = $('#cmdInput'); if (inp) { inp.value = ''; inp.focus(); }
+    cmdSel = 0; cmdRender('');
+  }
+  function cmdClose() { const w = $('#cmdWrap'); if (w) w.hidden = true; }
+  function cmdRun() {
+    const it = cmdShown[cmdSel]; if (!it) return;
+    cmdClose();
+    try { it.run(); } catch (e) {}
+  }
+  function bindCmd() {
+    const inp = $('#cmdInput'), w = $('#cmdWrap');
+    if (!inp || !w) return;
+    inp.addEventListener('input', () => { cmdSel = 0; cmdRender(inp.value); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); cmdSel = Math.min(cmdShown.length - 1, cmdSel + 1); cmdRender(inp.value); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); cmdSel = Math.max(0, cmdSel - 1); cmdRender(inp.value); }
+      else if (e.key === 'Enter') { e.preventDefault(); cmdRun(); }
+      else if (e.key === 'Escape') { e.preventDefault(); cmdClose(); }
+    });
+    w.addEventListener('click', e => { if (e.target === w) cmdClose(); });
+  }
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      const w = $('#cmdWrap');
+      if (w && w.hidden) cmdOpen(); else cmdClose();
+    }
+  });
+  bindCmd();
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
@@ -3387,7 +3498,18 @@
     const stg = $('#woStage');
     const stageKey = selWoType + '|' + (S.settings.gender === 'male' ? 'm' : 'f');
     if (stg && stg.dataset.forType !== stageKey) { stg.dataset.forType = stageKey; stg.innerHTML = woArt(selWoType); }
-    if (stg) stg.style.setProperty('--wo-dur', Math.max(1.1, 3.4 - woSelMins / 22).toFixed(2) + 's');
+    if (stg) {
+      stg.dataset.sport = WO_IMG[selWoType] || '';
+      stg.style.setProperty('--wo-dur', Math.max(1.1, 3.4 - woSelMins / 22).toFixed(2) + 's');
+      const pf = stg.querySelector('.wo-prog-fg');
+      if (pf) pf.style.strokeDashoffset = String(Math.round(289 * (1 - Math.min(1, woSelMins / 60))));
+      const popKey = selWoType + '|' + woSelMins;
+      if (stg.dataset.popKey !== popKey) {
+        stg.dataset.popKey = popKey;
+        const fr = stg.querySelector('.wo-frame');
+        if (fr) { fr.classList.remove('wo-pop'); void fr.offsetWidth; fr.classList.add('wo-pop'); }
+      }
+    }
     const wl = $('#woTodayList');
     if (wl) wl.innerHTML = wos.length ? wos.map(w2 => '<div class="dp-row"><span class="dp-ic">' + ICON('i-flame') + '</span><span style="flex:1">' + esc(w2.name) + '</span><b>' + Store.fn(w2.mins) + ' دقیقه · ' + Store.fn(w2.kcal || Math.round(w2.mins * 4)) + ' کالری</b><button class="icon-btn" data-wo-del="' + w2.id + '" aria-label="حذف ورزش"><svg><use href="#i-trash"/></svg></button></div>').join('') : '<p class="muted small">تمرینی برای امروز ثبت نشده است.</p>';
   }

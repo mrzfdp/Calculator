@@ -1,0 +1,13 @@
+# پیکربندی پروژه Supabase — برنامه‌ریز روزانه
+project_id = "daily-planner"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://localhost:3000"

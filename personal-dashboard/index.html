@@ -514,16 +514,7 @@
               <button class="ghost-btn" id="lockNowBtn"><svg><use href="#i-lock"/></svg> قفل فوری</button>
             </div>
           </div>
-          <div class="card supa-card">
-              <h3>همگام‌سازی ابری (Supabase)</h3>
-              <p class="muted small">با یک پروژه رایگان Supabase داده‌هایت روی همه دستگاه‌ها یکی می‌شود. اول در Supabase از بخش SQL Editor اسکریپت <code>supabase-schema.sql</code> داخل پوشه پروژه را اجرا کن، بعد آدرس پروژه و کلید Anon را این‌جا بگذار.</p>
-              <label class="fld"><span>آدرس پروژه (Project URL)</span><input id="sbUrl" type="url" dir="ltr" autocomplete="off" placeholder="https://xxxxx.supabase.co"></label>
-              <label class="fld"><span>کلید Anon (anon key)</span><input id="sbKey" type="text" dir="ltr" autocomplete="off" placeholder="eyJhbGci…"></label>
-              <label class="fld check-fld"><input type="checkbox" id="sbOn"> <span>همگام‌سازی ابری فعال باشد</span></label>
-              <p class="muted small" id="sbStatus">فعال نیست — داده‌ها فقط روی همین دستگاه‌اند.</p>
-              <button class="primary-btn" id="sbTestBtn" type="button">تست اتصال و همگام‌سازی حالا</button>
-            </div>
-            <div class="card">
+          <div class="card">
             <h3>داده‌ها، پشتیبان و همگام‌سازی</h3>
             <p class="muted small">داده‌های هر حساب فقط زیر همان حساب و روی همین دستگاه ذخیره می‌شوند (کارکرد آفلاین). پشتیبان خودکار دوره‌ای نگه داشته می‌شود.</p>
             <div class="muted small" id="backupInfo" style="margin:8px 0"></div>
@@ -710,6 +701,13 @@
 </div>
 
 <!-- ===== پنجره آموزش تصویری ===== -->
+<div class="cmd-overlay" id="cmdWrap" hidden>
+  <div class="cmd-box" role="dialog" aria-label="جست‌وجوی سریع">
+    <input id="cmdInput" type="text" autocomplete="off" placeholder="کار، پروژه یا صفحه‌ای را جست‌وجو کن…">
+    <div id="cmdList" class="cmd-list"></div>
+    <p class="muted small cmd-hint">با کلیدهای جهت انتخاب کن · Enter اجرا · Esc بستن</p>
+  </div>
+</div>
 <div class="overlay demo-modal-wrap" id="demoWrap" hidden>
   <div class="modal demo-modal" role="dialog" aria-modal="true" aria-label="آموزش تصویری">
     <button type="button" class="t-act demo-modal-x" id="demoCloseX" aria-label="بستن آموزش"><svg><use href="#i-x"/></svg></button>
