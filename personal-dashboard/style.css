@@ -1223,3 +1223,57 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .tp-step-btn:active{transform:scale(.88);background:color-mix(in srgb,var(--acc) 28%,transparent)}
 .tp-step-grp b{min-width:46px;font-size:19px;font-variant-numeric:tabular-nums}
 .tp-min-pill{touch-action:manipulation}
+
+
+/* ===== C24-MOBILE: ریسپانسیو موبایل — جلوگیری از زوم آیفون، بریک‌پوینت گوشی، ناحیه امن ===== */
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+canvas{max-width:100%}
+img{max-width:100%}
+.seg-grid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.shortcut-grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.fld-row>*{min-width:0}
+.qa-row>*{min-width:0}
+.hcal-name{overflow:hidden}
+.hcal-name>span,.hcal-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){
+  .week-grid{scroll-snap-type:x proximity;padding-bottom:6px}
+  .week-col{scroll-snap-align:start}
+}
+@media (max-width:760px){
+  input,select,textarea{font-size:16px}
+  .fld input,.fld textarea,.fld select,.sel{font-size:16px}
+  .sidebar{height:auto;min-height:64px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .pages{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .mini-btn{min-height:36px}
+  .modal{width:96vw;max-height:92dvh}
+}
+@media (max-width:560px){
+  .pages{padding:14px 12px calc(92px + env(safe-area-inset-bottom))}
+  .card{padding:15px}
+  .page-head h1{font-size:21px}
+  .quote-card p{font-size:15.5px}
+  .cal-grid{gap:4px}
+  .cal-weekdays{gap:4px;font-size:11px}
+  .cal-cell{min-height:54px;padding:4px}
+  .hcal-day{min-height:34px;font-size:11px;border-radius:8px}
+  .mood-day{min-height:38px}
+  .hcal-grid{gap:3px}
+  .hcal-name{font-size:11px}
+  .topbar{padding:10px 12px;gap:8px}
+  .crumb{font-size:13px;gap:6px;min-width:0}
+  .crumb>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top-actions{gap:6px}
+  .searchbox{height:38px}
+  .modal{padding:18px 16px}
+  .auth-card{padding:26px 18px}
+  .demo-modal{width:96vw}
+  .tp-sheet{width:min(430px,100vw)}
+  .fld-row{gap:9px}
+  .kpi-grid{gap:10px}
+  .toast{max-width:92vw}
+}
+@media (max-width:400px){
+  .tl-time{min-width:76px;font-size:11px}
+  .food-grid{grid-template-columns:repeat(auto-fill,minmax(min(108px,100%),1fr))}
+}
