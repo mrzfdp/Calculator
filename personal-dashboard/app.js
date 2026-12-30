@@ -16,7 +16,7 @@
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', food: 'i-bowl', workout: 'i-dumbbell', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -1756,13 +1756,20 @@
         '<div class="mock-row sm demo-rowin" style="--d:.75s"><span class="mock-chip sm">۱۱:۰۰</span><span class="mock-line" style="width:28%"></span><span class="mock-chip red sm demo-pop" style="--d:1.5s">تماس فوری</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:1.05s"><span class="mock-chip sm">۲۳:۳۰</span><span class="mock-line" style="width:24%"></span><span class="mock-chip demo-pop" style="--d:1.9s">خواب</span></div></div>',
     },
-    nutrition: {
+    food: {
       title: 'کالری با چشم: اسلایس و قاشق',
       desc: 'غذا را انتخاب کن و بگو چند اسلایس یا چند قاشق خوردی؛ کالری همان لحظه با انیمیشن حساب می‌شود و دفترچه‌ات پر می‌شود.',
-      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و ورزش</span></div>' +
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و تغذیه</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip amber sm">پیتزا</span><span style="font-size:12px"><b data-countto="3">۰</b> اسلایس</span><span class="mock-chip red sm demo-pop" style="--d:1.4s"><b data-countto="810">۰</b> کالری</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> ملاقه</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
-        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">ورزش امروز <b data-countto="30">۰</b> دقیقه</div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:60%;background:#34d399"></i></div></div></div>',
+        '</div>',
+    },
+    workout: {
+      title: 'ثبت ورزش و حلقه پیشرفت',
+      desc: 'نوع ورزش را انتخاب کن و مدت را با اسلایدر تنظیم کن؛ کالری سوزانده‌شده و حلقه پیشرفت روزانه همان لحظه پر می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>ورزش</span></div>' +
+        '<div class="mock-chips"><span class="mock-chip blue demo-pop" style="--d:.3s">پیاده‌روی</span><span class="mock-chip demo-pop" style="--d:.6s">شنا</span><span class="mock-chip demo-pop" style="--d:.9s">دو</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:1.3s"><span style="font-size:12px"><b data-countto="45">۰</b> دقیقه</span><span class="mock-chip green sm demo-pop" style="--d:1.9s">ثبت شد</span></div></div>',
     },
     calls: {
       title: 'تماس‌های امروز و فوری‌ها',
@@ -1844,13 +1851,17 @@
       'میان‌بُر به کالری و ورزش امروز و تماس‌های باقی‌مانده',
       'کارهای ساعت‌دار و تماس‌ها خودکار داخل خط زمانی می‌آیند',
     ]},
-    nutrition: { sec: 'کالری و ورزش', items: [
-      'جستجوی غذای ایرانی و جهانی؛ از قورمه‌سبزی تا پیتزا',
-      'مشخص‌کردن مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
-      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه',
+    food: { sec: 'کالری و تغذیه', items: [
+      'جستجوی غذای ایرانی و جهانی و ثبت مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
+      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه و ثبت لیوان‌های آب',
       'دفترچه غذایی جداگانه برای صبحانه، ناهار، شام و میان‌وعده',
-      'ثبت ورزش با نوع و مدت، کالری سوزانده‌شده و نمودار هفته',
-      'زنجیره روزهای ورزشی برای حفظ انگیزه',
+      'غذای شخصی با پروتئین، چربی و کربوهیدرات و نوار هدف روزانه درشت‌مغذی‌ها',
+    ]},
+    workout: { sec: 'ورزش', items: [
+      'ثبت ورزش با نوع و مدت؛ صحنه متحرک و کالری سوزانده‌شده همان لحظه مشخص می‌شود',
+      'حلقه پیشرفت روزانه نسبت به هدف دقایق ورزش',
+      'نمودار میله‌های هفت روز اخیر و زنجیره روزهای ورزشی پیاپی',
+      'فهرست ورزش‌های ثبت‌شده امروز با حذف سریع',
     ]},
     calls: { sec: 'تماس‌ها', items: [
       'ثبت تماس کاری با نام و ساعت',
@@ -1995,19 +2006,20 @@
   function routeInfo(parts) {
     const a = parts[0];
     const map = {
-      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['nutrition', 'کالری و ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['food', 'کالری و تغذیه'], food: ['food', 'کالری و تغذیه'], workout: ['workout', 'ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
       review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], finance: ['finance', 'مالی'], books: ['books', 'کتاب‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
-      case 'nutrition': renderNutrition(); break;
+      case 'food': renderNutrition(); break;
+      case 'workout': renderExercise(); break;
       case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
@@ -3839,7 +3851,7 @@
   /* ---------- پالت فرمان Ctrl+K (الگوی وایرال Linear/Raycast) ---------- */
   let cmdSel = 0, cmdShown = [];
   function cmdAll() {
-    const pages = [['today', 'امروز'], ['dayplan', 'برنامه روز'], ['nutrition', 'کالری و ورزش'], ['calls', 'تماس‌ها'], ['calendar', 'تقویم'], ['projects', 'پروژه‌ها'], ['habits', 'عادت‌ها و روتین'], ['focus', 'تمرکز'], ['goals', 'اهداف'], ['review', 'مرور و ژورنال'], ['reports', 'گزارش‌ها'], ['archive', 'آرشیو'], ['settings', 'تنظیمات']];
+    const pages = [['today', 'امروز'], ['dayplan', 'برنامه روز'], ['food', 'کالری و تغذیه'], ['workout', 'ورزش'], ['calls', 'تماس‌ها'], ['calendar', 'تقویم'], ['projects', 'پروژه‌ها'], ['habits', 'عادت‌ها و روتین'], ['focus', 'تمرکز'], ['goals', 'اهداف'], ['review', 'مرور و ژورنال'], ['reports', 'گزارش‌ها'], ['archive', 'آرشیو'], ['settings', 'تنظیمات']];
     const items = pages.map(p => ({ label: 'رفتن به «' + p[1] + '»', hint: 'صفحه', run: () => { location.hash = '#/' + p[0]; navigate(); } }));
     items.unshift({ label: 'کار جدید بساز', hint: 'اقدام سریع', run: () => { location.hash = '#/today'; navigate(); const q = $('#quickInput'); if (q) q.focus(); } });
     (S.tasks || []).filter(t => !t.done).slice(0, 40).forEach(t => items.push({ label: t.title, hint: 'کار باز', run: () => { location.hash = '#/today'; navigate(); } }));
@@ -4259,7 +4271,7 @@
       out.kind.project = { title: ptitle, preview: 'پروژه‌ی «' + ptitle + '» ساخته می‌شه' };
     }
     // باز کردن بخش / جستجو
-    const GO_PAGES = [['عادت', 'habits', 'صفحه‌ی عادت‌ها'], ['تقویم', 'calendar', 'تقویم'], ['تمرکز', 'focus', 'صفحه‌ی تمرکز'], ['هدف', 'goals', 'صفحه‌ی هدف‌ها'], ['مرور|ژورنال', 'review', 'صفحه‌ی مرور و ژورنال'], ['گزارش', 'reports', 'صفحه‌ی گزارش‌ها'], ['کالری|غذا', 'nutrition', 'صفحه‌ی کالری و ورزش'], ['تماس', 'calls', 'صفحه‌ی تماس‌ها'], ['برنامه روز', 'dayplan', 'برنامه‌ی روز'], ['پروژه', 'projects', 'صفحه‌ی پروژه‌ها'], ['تنظیمات', 'settings', 'تنظیمات'], ['آرشیو', 'archive', 'آرشیو'], ['امروز', 'today', 'صفحه‌ی امروز']];
+    const GO_PAGES = [['عادت', 'habits', 'صفحه‌ی عادت‌ها'], ['تقویم', 'calendar', 'تقویم'], ['تمرکز', 'focus', 'صفحه‌ی تمرکز'], ['هدف', 'goals', 'صفحه‌ی هدف‌ها'], ['مرور|ژورنال', 'review', 'صفحه‌ی مرور و ژورنال'], ['گزارش', 'reports', 'صفحه‌ی گزارش‌ها'], ['کالری|غذا|تغذیه', 'food', 'صفحه‌ی کالری و تغذیه'], ['ورزش|تمرین', 'workout', 'صفحه‌ی ورزش'], ['تماس', 'calls', 'صفحه‌ی تماس‌ها'], ['برنامه روز', 'dayplan', 'برنامه‌ی روز'], ['پروژه', 'projects', 'صفحه‌ی پروژه‌ها'], ['تنظیمات', 'settings', 'تنظیمات'], ['آرشیو', 'archive', 'آرشیو'], ['امروز', 'today', 'صفحه‌ی امروز']];
     const navHit = /باز کن|نشون بده|نمایش بده|ببرم|برم به|چیکار دارم|چی کار دارم|چه کارهایی|برنامه امروز|لیست/.test(nz);
     if (navHit) {
       for (const gp of GO_PAGES) { if (new RegExp(gp[0]).test(nz)) { out.kind.goto = { page: gp[1], preview: gp[2] + ' برات باز می‌شه' + (gp[1] === 'today' ? ' — الان ' + Store.fn(liveTasks().filter(t => !Store.isDoneOn(t, Store.todayISO())).length) + ' کار باز داری' : '') }; break; } }

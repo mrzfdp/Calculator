@@ -1354,6 +1354,7 @@ img{max-width:100%}
 <symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v2"/><path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7Z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
 <symbol id="i-openbook" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 4.9 7.7 4.2 5 4.5v13c2.7-.3 5.2.4 7 2 1.8-1.6 4.3-2.3 7-2v-13c-2.7-.3-5.2.4-7 2Z"/><path d="M12 6.5v13"/></g></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6.5L19 4.5V16"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></g></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8.5v7M8.5 6v12M15.5 6v12M19 8.5v7M8.5 12h7"/></g></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20.5h16.5"/><path d="M7.5 16.5v-5M12 16.5v-8.5M16.5 16.5v-11"/></g></symbol>
 <symbol id="i-archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16V9H4Z"/><path d="M5.5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></g></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
@@ -1402,7 +1403,8 @@ img{max-width:100%}
       <span class="nav-pill" id="navPill"></span>
       <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
       <a class="nav-item" data-route="dayplan" href="#/dayplan"><svg><use href="#i-clock"/></svg><span>برنامه روز</span></a>
-      <a class="nav-item" data-route="nutrition" href="#/nutrition"><svg><use href="#i-bowl"/></svg><span>کالری و ورزش</span></a>
+      <a class="nav-item" data-route="food" href="#/food"><svg><use href="#i-bowl"/></svg><span>کالری و تغذیه</span></a>
+      <a class="nav-item" data-route="workout" href="#/workout"><svg><use href="#i-dumbbell"/></svg><span>ورزش</span></a>
       <a class="nav-item" data-route="calls" href="#/calls"><svg><use href="#i-phone"/></svg><span>تماس‌ها</span></a>
       <a class="nav-item" data-route="calendar" href="#/calendar"><svg><use href="#i-cal"/></svg><span>تقویم</span></a>
       <a class="nav-item" data-route="projects" href="#/projects"><svg><use href="#i-folder"/></svg><span>پروژه‌ها</span></a>
@@ -1768,8 +1770,8 @@ img{max-width:100%}
           <div>
             <div class="card">
               <h3>خلاصه امروز</h3>
-              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-bowl"/></svg></span><span style="flex:1">کالری امروز</span><b id="dpCalSum">۰</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
-              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-flame"/></svg></span><span style="flex:1">ورزش امروز</span><b id="dpWoSum">۰ دقیقه</b><a class="ghost-btn" href="#/nutrition">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-bowl"/></svg></span><span style="flex:1">کالری امروز</span><b id="dpCalSum">۰</b><a class="ghost-btn" href="#/food">جزئیات</a></div>
+              <div class="dp-row"><span class="dp-ic"><svg><use href="#i-flame"/></svg></span><span style="flex:1">ورزش امروز</span><b id="dpWoSum">۰ دقیقه</b><a class="ghost-btn" href="#/workout">جزئیات</a></div>
               <div class="dp-row"><span class="dp-ic"><svg><use href="#i-phone"/></svg></span><span style="flex:1">تماس‌های باقی‌مانده</span><b id="dpCallSum">۰</b><a class="ghost-btn" href="#/calls">جزئیات</a></div>
               <p class="muted small">خوردن و ورزش در بخش «کالری و ورزش» و تماس‌ها در بخش جدا ثبت می‌شوند؛ خط زمانی این صفحه همه را کنار هم نشان می‌دهد.</p>
             </div>
@@ -1779,9 +1781,9 @@ img{max-width:100%}
 
 
       <!-- ===== کالری و ورزش ===== -->
-      <section class="page" id="page-nutrition">
+      <section class="page" id="page-food">
         <div class="page-head">
-          <div><h1>کالری و ورزش</h1><p class="sub">غذا را انتخاب کن، مقدارش را با چشم ببین، بعد ثبت کن</p></div>
+          <div><h1>کالری و تغذیه</h1><p class="sub">غذا را انتخاب کن، مقدارش را با چشم ببین، بعد ثبت کن</p></div>
         </div>
         <div class="grid-2">
           <div class="card">
@@ -1859,8 +1861,17 @@ img{max-width:100%}
             </div>
             <button class="ghost-btn" id="mgSave">ذخیره هدف‌ها</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ===== ورزش ===== -->
+      <section class="page" id="page-workout">
+        <div class="page-head">
+          <div><h1>ورزش</h1><p class="sub">نوع و مدت تمرین را انتخاب کن؛ حلقه پیشرفت روزانه و زنجیره روزهای ورزشی‌ات خودکار به‌روز می‌شود</p></div>
+        </div>
+        <div class="grid-2">
           <div class="card">
-            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-dumbbell"/></svg> ورزش امروز</h3><span class="chip green" id="woStreakChip" hidden></span></div>
             <div class="wo-hero"><div id="woStage" class="wo-stage"></div></div>
           <p id="woMotiv" class="wo-motiv" aria-live="polite"></p>
             <p class="muted small" id="woTotalText" style="margin-top:0"></p>
@@ -2666,7 +2677,7 @@ img{max-width:100%}
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', nutrition: 'i-bowl', calls: 'i-phone' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', food: 'i-bowl', workout: 'i-dumbbell', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -4406,13 +4417,20 @@ img{max-width:100%}
         '<div class="mock-row sm demo-rowin" style="--d:.75s"><span class="mock-chip sm">۱۱:۰۰</span><span class="mock-line" style="width:28%"></span><span class="mock-chip red sm demo-pop" style="--d:1.5s">تماس فوری</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:1.05s"><span class="mock-chip sm">۲۳:۳۰</span><span class="mock-line" style="width:24%"></span><span class="mock-chip demo-pop" style="--d:1.9s">خواب</span></div></div>',
     },
-    nutrition: {
+    food: {
       title: 'کالری با چشم: اسلایس و قاشق',
       desc: 'غذا را انتخاب کن و بگو چند اسلایس یا چند قاشق خوردی؛ کالری همان لحظه با انیمیشن حساب می‌شود و دفترچه‌ات پر می‌شود.',
-      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و ورزش</span></div>' +
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کالری و تغذیه</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.15s"><span class="mock-chip amber sm">پیتزا</span><span style="font-size:12px"><b data-countto="3">۰</b> اسلایس</span><span class="mock-chip red sm demo-pop" style="--d:1.4s"><b data-countto="810">۰</b> کالری</span></div>' +
         '<div class="mock-row sm demo-rowin" style="--d:.5s"><span class="mock-chip amber sm">قورمه‌سبزی</span><span style="font-size:12px"><b data-countto="2">۰</b> ملاقه</span><span class="mock-chip red sm demo-pop" style="--d:2s"><b data-countto="350">۰</b> کالری</span></div>' +
-        '<div style="margin-top:10px"><div style="font-size:11.5px;font-weight:800;margin-bottom:5px">ورزش امروز <b data-countto="30">۰</b> دقیقه</div><div class="mock-barline" style="width:100%"><i class="bar-fill" style="--d:.4s;width:60%;background:#34d399"></i></div></div></div>',
+        '</div>',
+    },
+    workout: {
+      title: 'ثبت ورزش و حلقه پیشرفت',
+      desc: 'نوع ورزش را انتخاب کن و مدت را با اسلایدر تنظیم کن؛ کالری سوزانده‌شده و حلقه پیشرفت روزانه همان لحظه پر می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>ورزش</span></div>' +
+        '<div class="mock-chips"><span class="mock-chip blue demo-pop" style="--d:.3s">پیاده‌روی</span><span class="mock-chip demo-pop" style="--d:.6s">شنا</span><span class="mock-chip demo-pop" style="--d:.9s">دو</span></div>' +
+        '<div class="mock-row sm demo-rowin" style="--d:1.3s"><span style="font-size:12px"><b data-countto="45">۰</b> دقیقه</span><span class="mock-chip green sm demo-pop" style="--d:1.9s">ثبت شد</span></div></div>',
     },
     calls: {
       title: 'تماس‌های امروز و فوری‌ها',
@@ -4494,13 +4512,17 @@ img{max-width:100%}
       'میان‌بُر به کالری و ورزش امروز و تماس‌های باقی‌مانده',
       'کارهای ساعت‌دار و تماس‌ها خودکار داخل خط زمانی می‌آیند',
     ]},
-    nutrition: { sec: 'کالری و ورزش', items: [
-      'جستجوی غذای ایرانی و جهانی؛ از قورمه‌سبزی تا پیتزا',
-      'مشخص‌کردن مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
-      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه',
+    food: { sec: 'کالری و تغذیه', items: [
+      'جستجوی غذای ایرانی و جهانی و ثبت مقدار با چشم: چند اسلایس، چند قاشق، چند عدد',
+      'حلقه کالری باقی‌مانده امروز نسبت به هدف روزانه و ثبت لیوان‌های آب',
       'دفترچه غذایی جداگانه برای صبحانه، ناهار، شام و میان‌وعده',
-      'ثبت ورزش با نوع و مدت، کالری سوزانده‌شده و نمودار هفته',
-      'زنجیره روزهای ورزشی برای حفظ انگیزه',
+      'غذای شخصی با پروتئین، چربی و کربوهیدرات و نوار هدف روزانه درشت‌مغذی‌ها',
+    ]},
+    workout: { sec: 'ورزش', items: [
+      'ثبت ورزش با نوع و مدت؛ صحنه متحرک و کالری سوزانده‌شده همان لحظه مشخص می‌شود',
+      'حلقه پیشرفت روزانه نسبت به هدف دقایق ورزش',
+      'نمودار میله‌های هفت روز اخیر و زنجیره روزهای ورزشی پیاپی',
+      'فهرست ورزش‌های ثبت‌شده امروز با حذف سریع',
     ]},
     calls: { sec: 'تماس‌ها', items: [
       'ثبت تماس کاری با نام و ساعت',
@@ -4645,19 +4667,20 @@ img{max-width:100%}
   function routeInfo(parts) {
     const a = parts[0];
     const map = {
-      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['nutrition', 'کالری و ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
+      '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['food', 'کالری و تغذیه'], food: ['food', 'کالری و تغذیه'], workout: ['workout', 'ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
       review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], finance: ['finance', 'مالی'], books: ['books', 'کتاب‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', nutrition: 'page-nutrition', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
-      case 'nutrition': renderNutrition(); break;
+      case 'food': renderNutrition(); break;
+      case 'workout': renderExercise(); break;
       case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
@@ -6489,7 +6512,7 @@ img{max-width:100%}
   /* ---------- پالت فرمان Ctrl+K (الگوی وایرال Linear/Raycast) ---------- */
   let cmdSel = 0, cmdShown = [];
   function cmdAll() {
-    const pages = [['today', 'امروز'], ['dayplan', 'برنامه روز'], ['nutrition', 'کالری و ورزش'], ['calls', 'تماس‌ها'], ['calendar', 'تقویم'], ['projects', 'پروژه‌ها'], ['habits', 'عادت‌ها و روتین'], ['focus', 'تمرکز'], ['goals', 'اهداف'], ['review', 'مرور و ژورنال'], ['reports', 'گزارش‌ها'], ['archive', 'آرشیو'], ['settings', 'تنظیمات']];
+    const pages = [['today', 'امروز'], ['dayplan', 'برنامه روز'], ['food', 'کالری و تغذیه'], ['workout', 'ورزش'], ['calls', 'تماس‌ها'], ['calendar', 'تقویم'], ['projects', 'پروژه‌ها'], ['habits', 'عادت‌ها و روتین'], ['focus', 'تمرکز'], ['goals', 'اهداف'], ['review', 'مرور و ژورنال'], ['reports', 'گزارش‌ها'], ['archive', 'آرشیو'], ['settings', 'تنظیمات']];
     const items = pages.map(p => ({ label: 'رفتن به «' + p[1] + '»', hint: 'صفحه', run: () => { location.hash = '#/' + p[0]; navigate(); } }));
     items.unshift({ label: 'کار جدید بساز', hint: 'اقدام سریع', run: () => { location.hash = '#/today'; navigate(); const q = $('#quickInput'); if (q) q.focus(); } });
     (S.tasks || []).filter(t => !t.done).slice(0, 40).forEach(t => items.push({ label: t.title, hint: 'کار باز', run: () => { location.hash = '#/today'; navigate(); } }));
@@ -6909,7 +6932,7 @@ img{max-width:100%}
       out.kind.project = { title: ptitle, preview: 'پروژه‌ی «' + ptitle + '» ساخته می‌شه' };
     }
     // باز کردن بخش / جستجو
-    const GO_PAGES = [['عادت', 'habits', 'صفحه‌ی عادت‌ها'], ['تقویم', 'calendar', 'تقویم'], ['تمرکز', 'focus', 'صفحه‌ی تمرکز'], ['هدف', 'goals', 'صفحه‌ی هدف‌ها'], ['مرور|ژورنال', 'review', 'صفحه‌ی مرور و ژورنال'], ['گزارش', 'reports', 'صفحه‌ی گزارش‌ها'], ['کالری|غذا', 'nutrition', 'صفحه‌ی کالری و ورزش'], ['تماس', 'calls', 'صفحه‌ی تماس‌ها'], ['برنامه روز', 'dayplan', 'برنامه‌ی روز'], ['پروژه', 'projects', 'صفحه‌ی پروژه‌ها'], ['تنظیمات', 'settings', 'تنظیمات'], ['آرشیو', 'archive', 'آرشیو'], ['امروز', 'today', 'صفحه‌ی امروز']];
+    const GO_PAGES = [['عادت', 'habits', 'صفحه‌ی عادت‌ها'], ['تقویم', 'calendar', 'تقویم'], ['تمرکز', 'focus', 'صفحه‌ی تمرکز'], ['هدف', 'goals', 'صفحه‌ی هدف‌ها'], ['مرور|ژورنال', 'review', 'صفحه‌ی مرور و ژورنال'], ['گزارش', 'reports', 'صفحه‌ی گزارش‌ها'], ['کالری|غذا|تغذیه', 'food', 'صفحه‌ی کالری و تغذیه'], ['ورزش|تمرین', 'workout', 'صفحه‌ی ورزش'], ['تماس', 'calls', 'صفحه‌ی تماس‌ها'], ['برنامه روز', 'dayplan', 'برنامه‌ی روز'], ['پروژه', 'projects', 'صفحه‌ی پروژه‌ها'], ['تنظیمات', 'settings', 'تنظیمات'], ['آرشیو', 'archive', 'آرشیو'], ['امروز', 'today', 'صفحه‌ی امروز']];
     const navHit = /باز کن|نشون بده|نمایش بده|ببرم|برم به|چیکار دارم|چی کار دارم|چه کارهایی|برنامه امروز|لیست/.test(nz);
     if (navHit) {
       for (const gp of GO_PAGES) { if (new RegExp(gp[0]).test(nz)) { out.kind.goto = { page: gp[1], preview: gp[2] + ' برات باز می‌شه' + (gp[1] === 'today' ? ' — الان ' + Store.fn(liveTasks().filter(t => !Store.isDoneOn(t, Store.todayISO())).length) + ' کار باز داری' : '') }; break; } }
