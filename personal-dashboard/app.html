@@ -1336,6 +1336,24 @@ img{max-width:100%}
 .sa-ask>span{display:block;font-weight:800;font-size:13px;margin-bottom:7px}
 .sa-ask-opts{display:flex;flex-wrap:wrap;gap:7px}
 .sa-chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent)}
+
+/* ===== C34 supplements ===== */
+.sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.sup-tile{background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.sup-tile.taken{border-color:var(--green-t);box-shadow:0 0 0 1px var(--green-t) inset}
+.sup-img{aspect-ratio:1/1;overflow:hidden;background:var(--hover-bg)}
+.sup-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sup-img.noimg{display:none}
+.sup-body{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
+.sup-body p{margin:4px 0 0;line-height:1.7}
+.sup-toggle{margin-top:auto;align-self:flex-start}
+.sup-toggle.on{background:var(--green-t);color:#0b1f16;border-color:transparent;font-weight:800}
+.sup-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sup-row:last-child{border-bottom:none}
+.sup-check{border:1.5px solid var(--line);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;color:var(--muted);flex:0 0 auto;background:transparent;cursor:pointer;padding:0}
+.sup-check.on{background:var(--green-t);border-color:var(--green-t);color:#0b1f16}
+.sup-check svg{width:16px;height:16px}
+@media (max-width:560px){.sup-grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}}
 </style>
 </head>
 <body>
@@ -1355,6 +1373,7 @@ img{max-width:100%}
 <symbol id="i-openbook" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 4.9 7.7 4.2 5 4.5v13c2.7-.3 5.2.4 7 2 1.8-1.6 4.3-2.3 7-2v-13c-2.7-.3-5.2.4-7 2Z"/><path d="M12 6.5v13"/></g></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6.5L19 4.5V16"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></g></symbol>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8.5v7M8.5 6v12M15.5 6v12M19 8.5v7M8.5 12h7"/></g></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 3.2a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7l7-7Z"/><path d="m6.8 10.2 7 7"/></g></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20.5h16.5"/><path d="M7.5 16.5v-5M12 16.5v-8.5M16.5 16.5v-11"/></g></symbol>
 <symbol id="i-archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16V9H4Z"/><path d="M5.5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/></g></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
@@ -1891,6 +1910,18 @@ img{max-width:100%}
             <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
             <div id="woTodayList" style="margin-top:10px"></div>
           </div>
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-pill"/></svg> مکمل‌های امروز</h3><span class="chip blue" id="supDayChip">۰ از ۱۰</span></div>
+            <div id="supTodayList"></div>
+            <p class="muted small" id="supDayNote" style="margin:8px 0 0"></p>
+            <h4 style="margin:16px 0 8px">پایبندی مکمل‌ها — ۷ روز اخیر</h4>
+            <div id="supWeekBars"></div>
+            <p class="muted small" style="margin:12px 0 0">اطلاعات این بخش آموزشی است و جایگزین نظر پزشک یا مربی نیست؛ اگر بیماری خاصی داری، قبل از مصرف هر مکمل با پزشک مشورت کن.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-head"><h3>کتابخانه مکمل‌های ورزشی</h3><span class="muted small">با دکمه هر کارت، مصرف امروزت ثبت می‌شود</span></div>
+          <div id="supGrid" class="sup-grid"></div>
         </div>
       </section>
 
@@ -2281,7 +2312,7 @@ img{max-width:100%}
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
-      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], water: {},
+      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {},
     };
   }
   function nextSaturdayISO() {
@@ -2498,7 +2529,7 @@ img{max-width:100%}
     const seed = seedState();
     ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails','transactions','books','customFoods']
       .forEach(k => { if (!Array.isArray(p[k])) p[k] = seed[k]; });
-    ['habitLog','routineDays','journal','doneMap','notified','water']
+    ['habitLog','routineDays','journal','doneMap','notified','water','suppLog']
       .forEach(k => { if (!p[k] || typeof p[k] !== 'object' || Array.isArray(p[k])) p[k] = seed[k] || {}; });
     p.settings = Object.assign({}, seed.settings, (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) ? p.settings : {});
     refill(p);
@@ -4523,6 +4554,8 @@ img{max-width:100%}
       'حلقه پیشرفت روزانه نسبت به هدف دقایق ورزش',
       'نمودار میله‌های هفت روز اخیر و زنجیره روزهای ورزشی پیاپی',
       'فهرست ورزش‌های ثبت‌شده امروز با حذف سریع',
+      'کتابخانه ده مکمل ورزشی با عکس سه‌بعدی: وی، کراتین، کازئین، گینر، BCAA و…',
+      'ثبت مصرف روزانه مکمل‌ها با گروه‌بندی زمانی و نمودار پایبندی هفت‌روزه',
     ]},
     calls: { sec: 'تماس‌ها', items: [
       'ثبت تماس کاری با نام و ساعت',
@@ -4680,7 +4713,7 @@ img{max-width:100%}
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
       case 'food': renderNutrition(); break;
-      case 'workout': renderExercise(); break;
+      case 'workout': renderExercise(); renderSupplements(); break;
       case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
@@ -7264,6 +7297,76 @@ img{max-width:100%}
     });
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSmartAdd(); });
+
+  /* ================= مکمل‌های ورزشی ================= */
+  const SUPPLEMENTS = [
+    { id: 'whey', name: 'پروتئین وی', img: 'img/sup-whey.jpg', desc: 'زودجذب‌ترین پروتئین؛ بهترین انتخاب بعد تمرین برای ریکاوری و ساخت عضله', dose: '۱ پیمانه بعد تمرین', protein: 24, when: 'بعد تمرین' },
+    { id: 'creatine', name: 'کراتین مونوهیدرات', img: 'img/sup-creatine.jpg', desc: 'پرمطالعه‌ترین مکمل برای قدرت و حجم عضله؛ در روزهای استراحت هم مصرف می‌شود', dose: '۵ گرم هر روز', protein: 0, when: 'بعد تمرین' },
+    { id: 'bcaa', name: 'بی‌سی‌ای‌ای (BCAA)', img: 'img/sup-bcaa.jpg', desc: 'سه اسیدآمینه شاخه‌دار برای کمترکردن خستگی و حفظ عضله در تمرین‌های طولانی', dose: '۲ کپسول قبل یا حین تمرین', protein: 0, when: 'قبل تمرین' },
+    { id: 'casein', name: 'کازئین شبانه', img: 'img/sup-casein.jpg', desc: 'پروتئین آهسته‌جذب؛ قبل خواب مصرف می‌شود تا موقع خواب عضله تغذیه شود', dose: '۱ پیمانه قبل خواب', protein: 24, when: 'شب' },
+    { id: 'gainer', name: 'گینر (جرم‌گیر)', img: 'img/sup-gainer.jpg', desc: 'کالری و پروتئین بالا برای وزن‌گیری؛ مناسب روزهای سنگین تمرین و اشتهای کم', dose: '۱ تا ۲ پیمانه', protein: 30, when: 'بعد تمرین' },
+    { id: 'omega3', name: 'امگا ۳ (روغن ماهی)', img: 'img/sup-omega3.jpg', desc: 'برای سلامت قلب و مفاصل و کمترشدن التهاب بعد تمرین‌های سنگین', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
+    { id: 'multivit', name: 'مولتی‌ویتامین ورزشی', img: 'img/sup-multivit.jpg', desc: 'ریزمغذی‌های روزانه برای انرژی پایدار و جبران کمبودهای رژیم غذایی', dose: '۱ قرص صبحانه', protein: 0, when: 'صبح' },
+    { id: 'vitamind', name: 'ویتامین D3', img: 'img/sup-vitamind.jpg', desc: 'برای استحکام استخوان و عملکرد عضله، مخصوصاً اگر آفتاب زیادی نمی‌گیری', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
+    { id: 'glutamine', name: 'گلوتامین', img: 'img/sup-glutamine.jpg', desc: 'کمک به ریکاوری و تقویت سیستم ایمنی در دوره‌های تمرین سنگین', dose: '۵ گرم قبل خواب', protein: 0, when: 'شب' },
+    { id: 'preworkout', name: 'پری‌ورک‌آوت', img: 'img/sup-preworkout.jpg', desc: 'انرژی و تمرکز قبل تمرین؛ فقط روزهای تمرین و نه نزدیک ساعت خواب', dose: '۱ پیمانه، ۳۰ دقیقه قبل تمرین', protein: 0, when: 'قبل تمرین' },
+  ];
+  const SUP_WHEN_ORDER = ['صبح', 'قبل تمرین', 'بعد تمرین', 'همراه غذا', 'شب'];
+  function supTakenOn(iso) { return (S.suppLog && S.suppLog[iso]) || {}; }
+  function renderSupplements() {
+    const grid = $('#supGrid'); if (!grid) return;
+    const today = Store.todayISO();
+    const taken = supTakenOn(today);
+    const takenCount = SUPPLEMENTS.filter(s => taken[s.id]).length;
+    grid.innerHTML = SUPPLEMENTS.map(s => {
+      const on = !!taken[s.id];
+      return '<div class="sup-tile' + (on ? ' taken' : '') + '">' +
+        '<div class="sup-img"><img src="' + s.img + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
+        '<div class="sup-body"><b>' + esc(s.name) + '</b>' +
+        '<p class="muted small">' + esc(s.desc) + '</p>' +
+        '<div class="chip-row" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '<span class="chip">' + esc(s.when) + '</span></div>' +
+        '<button type="button" class="ghost-btn small sup-toggle' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '">' + (on ? 'امروز خوردی ✓' : 'امروز می‌خورم') + '</button></div></div>';
+    }).join('');
+    let lh = '';
+    SUP_WHEN_ORDER.forEach(wh => {
+      const items = SUPPLEMENTS.filter(s => s.when === wh);
+      if (!items.length) return;
+      lh += '<h4 style="margin:12px 0 6px">' + esc(wh) + '</h4>' + items.map(s => {
+        const on = !!taken[s.id];
+        return '<div class="sup-row"><span><b>' + esc(s.name) + '</b> <span class="muted small">' + esc(s.dose) + '</span></span>' +
+          '<button type="button" class="sup-check' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '" aria-label="' + esc(s.name) + '">' + ICON(on ? 'i-check' : 'i-plus') + '</button></div>';
+      }).join('');
+    });
+    const tl = $('#supTodayList'); if (tl) tl.innerHTML = lh;
+    const chip = $('#supDayChip'); if (chip) chip.textContent = Store.fn(takenCount) + ' از ' + Store.fn(SUPPLEMENTS.length);
+    const note = $('#supDayNote');
+    if (note) note.textContent = takenCount === SUPPLEMENTS.length ? 'هر ۱۰ مکمل امروز کامل شد؛ آفرین!' : takenCount ? (Store.fn(takenCount) + ' مکمل برای امروز ثبت شده است') : 'هنوز مکملی برای امروز ثبت نشده؛ از فهرست پایین شروع کن.';
+    const wb = $('#supWeekBars');
+    if (wb) {
+      let bh = '<div style="display:flex;align-items:flex-end;gap:8px;height:96px">';
+      for (let i = 6; i >= 0; i--) {
+        const iso = Store.addDaysISO(today, -i);
+        const c = Object.values(supTakenOn(iso)).filter(Boolean).length;
+        const hgt = Math.max(8, Math.round(c / SUPPLEMENTS.length * 100));
+        bh += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px">' +
+          '<b style="font-size:11px">' + Store.fn(c) + '</b>' +
+          '<div style="width:72%;max-width:28px;height:' + hgt + '%;min-height:8px;border-radius:7px 7px 3px 3px;background:' + (i === 0 ? 'var(--green-t)' : 'var(--amber)') + '"></div>' +
+          '<span class="muted" style="font-size:10px">' + Store.weekdayFaShort(Store.parseISO(iso)) + '</span></div>';
+      }
+      wb.innerHTML = bh + '</div>';
+    }
+    $$('#page-workout [data-sup-toggle]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.supToggle;
+      const sup = SUPPLEMENTS.find(x => x.id === id); if (!sup) return;
+      S.suppLog = S.suppLog || {};
+      const day = S.suppLog[today] || (S.suppLog[today] = {});
+      day[id] = !day[id];
+      if (!day[id]) delete day[id];
+      Store.save(); renderSupplements();
+      if (day[id]) toast('«' + sup.name + '» برای امروز ثبت شد');
+    }));
+  }
+
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);

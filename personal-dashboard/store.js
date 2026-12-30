@@ -89,7 +89,7 @@
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
-      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], water: {},
+      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {},
     };
   }
   function nextSaturdayISO() {
@@ -306,7 +306,7 @@
     const seed = seedState();
     ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails','transactions','books','customFoods']
       .forEach(k => { if (!Array.isArray(p[k])) p[k] = seed[k]; });
-    ['habitLog','routineDays','journal','doneMap','notified','water']
+    ['habitLog','routineDays','journal','doneMap','notified','water','suppLog']
       .forEach(k => { if (!p[k] || typeof p[k] !== 'object' || Array.isArray(p[k])) p[k] = seed[k] || {}; });
     p.settings = Object.assign({}, seed.settings, (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) ? p.settings : {});
     refill(p);

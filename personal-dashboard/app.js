@@ -1862,6 +1862,8 @@
       'حلقه پیشرفت روزانه نسبت به هدف دقایق ورزش',
       'نمودار میله‌های هفت روز اخیر و زنجیره روزهای ورزشی پیاپی',
       'فهرست ورزش‌های ثبت‌شده امروز با حذف سریع',
+      'کتابخانه ده مکمل ورزشی با عکس سه‌بعدی: وی، کراتین، کازئین، گینر، BCAA و…',
+      'ثبت مصرف روزانه مکمل‌ها با گروه‌بندی زمانی و نمودار پایبندی هفت‌روزه',
     ]},
     calls: { sec: 'تماس‌ها', items: [
       'ثبت تماس کاری با نام و ساعت',
@@ -2019,7 +2021,7 @@
       case 'today': renderToday(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
       case 'food': renderNutrition(); break;
-      case 'workout': renderExercise(); break;
+      case 'workout': renderExercise(); renderSupplements(); break;
       case 'calls': renderCallsPage(); break;
       case 'calendar': renderCalendar(); break;
       case 'projects': renderProjects(); break;
@@ -4603,6 +4605,76 @@
     });
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSmartAdd(); });
+
+  /* ================= مکمل‌های ورزشی ================= */
+  const SUPPLEMENTS = [
+    { id: 'whey', name: 'پروتئین وی', img: 'img/sup-whey.jpg', desc: 'زودجذب‌ترین پروتئین؛ بهترین انتخاب بعد تمرین برای ریکاوری و ساخت عضله', dose: '۱ پیمانه بعد تمرین', protein: 24, when: 'بعد تمرین' },
+    { id: 'creatine', name: 'کراتین مونوهیدرات', img: 'img/sup-creatine.jpg', desc: 'پرمطالعه‌ترین مکمل برای قدرت و حجم عضله؛ در روزهای استراحت هم مصرف می‌شود', dose: '۵ گرم هر روز', protein: 0, when: 'بعد تمرین' },
+    { id: 'bcaa', name: 'بی‌سی‌ای‌ای (BCAA)', img: 'img/sup-bcaa.jpg', desc: 'سه اسیدآمینه شاخه‌دار برای کمترکردن خستگی و حفظ عضله در تمرین‌های طولانی', dose: '۲ کپسول قبل یا حین تمرین', protein: 0, when: 'قبل تمرین' },
+    { id: 'casein', name: 'کازئین شبانه', img: 'img/sup-casein.jpg', desc: 'پروتئین آهسته‌جذب؛ قبل خواب مصرف می‌شود تا موقع خواب عضله تغذیه شود', dose: '۱ پیمانه قبل خواب', protein: 24, when: 'شب' },
+    { id: 'gainer', name: 'گینر (جرم‌گیر)', img: 'img/sup-gainer.jpg', desc: 'کالری و پروتئین بالا برای وزن‌گیری؛ مناسب روزهای سنگین تمرین و اشتهای کم', dose: '۱ تا ۲ پیمانه', protein: 30, when: 'بعد تمرین' },
+    { id: 'omega3', name: 'امگا ۳ (روغن ماهی)', img: 'img/sup-omega3.jpg', desc: 'برای سلامت قلب و مفاصل و کمترشدن التهاب بعد تمرین‌های سنگین', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
+    { id: 'multivit', name: 'مولتی‌ویتامین ورزشی', img: 'img/sup-multivit.jpg', desc: 'ریزمغذی‌های روزانه برای انرژی پایدار و جبران کمبودهای رژیم غذایی', dose: '۱ قرص صبحانه', protein: 0, when: 'صبح' },
+    { id: 'vitamind', name: 'ویتامین D3', img: 'img/sup-vitamind.jpg', desc: 'برای استحکام استخوان و عملکرد عضله، مخصوصاً اگر آفتاب زیادی نمی‌گیری', dose: '۱ کپسول همراه غذا', protein: 0, when: 'همراه غذا' },
+    { id: 'glutamine', name: 'گلوتامین', img: 'img/sup-glutamine.jpg', desc: 'کمک به ریکاوری و تقویت سیستم ایمنی در دوره‌های تمرین سنگین', dose: '۵ گرم قبل خواب', protein: 0, when: 'شب' },
+    { id: 'preworkout', name: 'پری‌ورک‌آوت', img: 'img/sup-preworkout.jpg', desc: 'انرژی و تمرکز قبل تمرین؛ فقط روزهای تمرین و نه نزدیک ساعت خواب', dose: '۱ پیمانه، ۳۰ دقیقه قبل تمرین', protein: 0, when: 'قبل تمرین' },
+  ];
+  const SUP_WHEN_ORDER = ['صبح', 'قبل تمرین', 'بعد تمرین', 'همراه غذا', 'شب'];
+  function supTakenOn(iso) { return (S.suppLog && S.suppLog[iso]) || {}; }
+  function renderSupplements() {
+    const grid = $('#supGrid'); if (!grid) return;
+    const today = Store.todayISO();
+    const taken = supTakenOn(today);
+    const takenCount = SUPPLEMENTS.filter(s => taken[s.id]).length;
+    grid.innerHTML = SUPPLEMENTS.map(s => {
+      const on = !!taken[s.id];
+      return '<div class="sup-tile' + (on ? ' taken' : '') + '">' +
+        '<div class="sup-img"><img src="' + s.img + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
+        '<div class="sup-body"><b>' + esc(s.name) + '</b>' +
+        '<p class="muted small">' + esc(s.desc) + '</p>' +
+        '<div class="chip-row" style="margin:6px 0 10px"><span class="chip blue">' + esc(s.dose) + '</span>' + (s.protein ? '<span class="chip green">' + Store.fn(s.protein) + ' گرم پروتئین</span>' : '') + '<span class="chip">' + esc(s.when) + '</span></div>' +
+        '<button type="button" class="ghost-btn small sup-toggle' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '">' + (on ? 'امروز خوردی ✓' : 'امروز می‌خورم') + '</button></div></div>';
+    }).join('');
+    let lh = '';
+    SUP_WHEN_ORDER.forEach(wh => {
+      const items = SUPPLEMENTS.filter(s => s.when === wh);
+      if (!items.length) return;
+      lh += '<h4 style="margin:12px 0 6px">' + esc(wh) + '</h4>' + items.map(s => {
+        const on = !!taken[s.id];
+        return '<div class="sup-row"><span><b>' + esc(s.name) + '</b> <span class="muted small">' + esc(s.dose) + '</span></span>' +
+          '<button type="button" class="sup-check' + (on ? ' on' : '') + '" data-sup-toggle="' + s.id + '" aria-label="' + esc(s.name) + '">' + ICON(on ? 'i-check' : 'i-plus') + '</button></div>';
+      }).join('');
+    });
+    const tl = $('#supTodayList'); if (tl) tl.innerHTML = lh;
+    const chip = $('#supDayChip'); if (chip) chip.textContent = Store.fn(takenCount) + ' از ' + Store.fn(SUPPLEMENTS.length);
+    const note = $('#supDayNote');
+    if (note) note.textContent = takenCount === SUPPLEMENTS.length ? 'هر ۱۰ مکمل امروز کامل شد؛ آفرین!' : takenCount ? (Store.fn(takenCount) + ' مکمل برای امروز ثبت شده است') : 'هنوز مکملی برای امروز ثبت نشده؛ از فهرست پایین شروع کن.';
+    const wb = $('#supWeekBars');
+    if (wb) {
+      let bh = '<div style="display:flex;align-items:flex-end;gap:8px;height:96px">';
+      for (let i = 6; i >= 0; i--) {
+        const iso = Store.addDaysISO(today, -i);
+        const c = Object.values(supTakenOn(iso)).filter(Boolean).length;
+        const hgt = Math.max(8, Math.round(c / SUPPLEMENTS.length * 100));
+        bh += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px">' +
+          '<b style="font-size:11px">' + Store.fn(c) + '</b>' +
+          '<div style="width:72%;max-width:28px;height:' + hgt + '%;min-height:8px;border-radius:7px 7px 3px 3px;background:' + (i === 0 ? 'var(--green-t)' : 'var(--amber)') + '"></div>' +
+          '<span class="muted" style="font-size:10px">' + Store.weekdayFaShort(Store.parseISO(iso)) + '</span></div>';
+      }
+      wb.innerHTML = bh + '</div>';
+    }
+    $$('#page-workout [data-sup-toggle]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.supToggle;
+      const sup = SUPPLEMENTS.find(x => x.id === id); if (!sup) return;
+      S.suppLog = S.suppLog || {};
+      const day = S.suppLog[today] || (S.suppLog[today] = {});
+      day[id] = !day[id];
+      if (!day[id]) delete day[id];
+      Store.save(); renderSupplements();
+      if (day[id]) toast('«' + sup.name + '» برای امروز ثبت شد');
+    }));
+  }
+
   function renderExercise() {
     const today = Store.todayISO();
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
