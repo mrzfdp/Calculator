@@ -3763,10 +3763,133 @@
   }
 
   /* ================= شروع ================= */
+
+  /* ---------- C13: ۳۶ روش فشردن دکمه — میکرواینترکشن‌های ریلز روی کنترل‌های واقعی ---------- */
+  let mxDone = false, mxMagnetEl = null, mxTiltEl = null;
+  function mxReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function mxRetrigger(el, cls) { if (!el || !el.classList) return; el.classList.remove(cls); try { void el.offsetWidth; } catch (e) {} el.classList.add(cls); }
+  function mxLayer() { let l = document.querySelector('.mx-fx-layer'); if (!l) { l = document.createElement('div'); l.className = 'mx-fx-layer'; document.body.appendChild(l); } return l; }
+  function mxBurstFx(el, kind) {
+    if (!el || mxReduced() || !document.body) return;
+    let r = null; try { r = el.getBoundingClientRect(); } catch (e) {}
+    const cx = r && r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+    const cy = r && r.height ? r.top + r.height / 2 : window.innerHeight / 2;
+    const layer = mxLayer(); const parts = [];
+    const colors = ['#ff4b1f', '#ffb020', '#34d399', '#ff2e78', '#3b82f6', '#8b5cf6'];
+    if (kind === 'react') {
+      const faces = ['🔥', '💪', '❤️', '⭐', '🏆'];
+      for (let i = 0; i < 5; i++) {
+        const s = document.createElement('span'); s.className = 'mx-react-pop'; s.textContent = faces[i % faces.length];
+        s.style.left = cx + 'px'; s.style.top = cy + 'px';
+        s.style.setProperty('--tx', ((i - 2) * 22) + 'px'); s.style.setProperty('--rot', ((i % 2 ? -1 : 1) * (8 + i * 3)) + 'deg');
+        layer.appendChild(s); parts.push(s);
+      }
+    } else {
+      const n = kind === 'confetti' ? 20 : 12;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement('span'); s.className = 'mx-particle' + (kind === 'confetti' ? ' mx-confetti' : '');
+        const a = (Math.PI * 2 * i) / n + (kind === 'confetti' ? (i % 5) * 0.22 : 0);
+        const d = (kind === 'confetti' ? 52 : 38) + (i % 4) * 9;
+        s.style.left = cx + 'px'; s.style.top = cy + 'px';
+        s.style.background = colors[i % colors.length];
+        s.style.setProperty('--tx', Math.cos(a) * d + 'px');
+        s.style.setProperty('--ty', Math.sin(a) * d - 14 + 'px');
+        s.style.setProperty('--rot', ((i * 67) % 260) + 'deg');
+        layer.appendChild(s); parts.push(s);
+      }
+    }
+    setTimeout(() => parts.forEach(s => { try { s.remove(); } catch (e) {} }), 1350);
+  }
+  function mxRipple(e) {
+    if (mxReduced() || !e.target.closest) return;
+    const b = e.target.closest('.primary-btn,.ghost-btn,.danger-btn,.mini-btn,.chip-row button,.seg-switch button,.tp-btn');
+    if (!b) return;
+    let r = null; try { r = b.getBoundingClientRect(); } catch (err) {}
+    const w = r && r.width ? r.width : 80, h = r && r.height ? r.height : 36;
+    let x = w / 2, y = h / 2;
+    if (typeof e.clientX === 'number' && r && r.width) { x = e.clientX - r.left; y = e.clientY - r.top; }
+    const s = document.createElement('span'); s.className = 'mx-rip';
+    const sz = Math.max(w, h) * 2.2;
+    s.style.width = sz + 'px'; s.style.height = sz + 'px'; s.style.left = x + 'px'; s.style.top = y + 'px';
+    b.appendChild(s); setTimeout(() => { try { s.remove(); } catch (err) {} }, 620);
+  }
+  function mxPointerMove(e) {
+    if (mxReduced() || !e.target.closest || typeof e.clientX !== 'number') return;
+    const row = e.target.closest('.task-row,.habit-row');
+    if (row) { const r = row.getBoundingClientRect(); if (r && r.width) { row.style.setProperty('--spot-x', (e.clientX - r.left) + 'px'); row.style.setProperty('--spot-y', (e.clientY - r.top) + 'px'); } }
+    const mag = e.target.closest('.mx-magnet');
+    if (mag !== mxMagnetEl) { if (mxMagnetEl) mxMagnetEl.style.transform = ''; mxMagnetEl = mag || null; }
+    if (mag) { const r = mag.getBoundingClientRect(); if (r && r.width) { let dx = (e.clientX - (r.left + r.width / 2)) * 0.16, dy = (e.clientY - (r.top + r.height / 2)) * 0.22; dx = Math.max(-11, Math.min(11, dx)); dy = Math.max(-7, Math.min(7, dy)); mag.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)'; } }
+    const tilt = e.target.closest('.mx-tilt');
+    if (tilt !== mxTiltEl) { if (mxTiltEl) mxTiltEl.style.transform = ''; mxTiltEl = tilt || null; }
+    if (tilt) { const r = tilt.getBoundingClientRect(); if (r && r.width) { const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5; tilt.style.transform = 'perspective(760px) rotateX(' + (-py * 6).toFixed(2) + 'deg) rotateY(' + (px * 6).toFixed(2) + 'deg)'; } }
+  }
+  function mxClick(e) {
+    if (!e.target.closest) return;
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.id || '';
+    if (btn.classList.contains('primary-btn') && !mxReduced()) { const p = document.createElement('span'); p.className = 'mx-ping-ring'; btn.appendChild(p); setTimeout(() => { try { p.remove(); } catch (err) {} }, 650); }
+    if (btn.closest('.chip-row,.seg-switch')) mxRetrigger(btn, 'mx-flip');
+    if (btn.matches('.t-check,.habit-check')) { mxRetrigger(btn, 'mx-jelly'); mxBurstFx(btn, 'burst'); }
+    if (id === 'woSaveBtn') { mxBurstFx(btn, 'confetti'); mxBurstFx(btn, 'react'); }
+    if (id === 'fpAdd') { mxRetrigger(btn, 'mx-jelly'); mxBurstFx(btn, 'burst'); }
+    if (id === 'quickAddBtn') { const qi = document.getElementById('quickInput'); if (qi && qi.value.trim()) mxRetrigger(btn, 'is-sent'); else mxRetrigger(btn, 'mx-shake'); }
+    if (id === 'callAddBtn') { const cn = document.getElementById('callName'); if (cn && !cn.value.trim()) mxRetrigger(btn, 'mx-shake'); }
+    if (id === 'bellBtn') { const sv = btn.querySelector('svg'); mxRetrigger(sv, 'mx-ring'); }
+    if (id === 'themeBtn') { const sv = btn.querySelector('svg'); mxRetrigger(sv, 'mx-spinonce'); }
+    if (btn.classList.contains('mx-loadcheck')) { btn.classList.remove('is-done'); btn.classList.add('is-loading'); setTimeout(() => { btn.classList.remove('is-loading'); btn.classList.add('is-done'); mxRetrigger(btn, 'mx-jelly'); setTimeout(() => btn.classList.remove('is-done'), 950); }, 650); }
+    if (btn.classList.contains('mx-copied')) { btn.classList.add('is-copied'); setTimeout(() => btn.classList.remove('is-copied'), 1500); }
+    if (btn.classList.contains('mx-added')) { btn.classList.add('is-added'); setTimeout(() => btn.classList.remove('is-added'), 1400); }
+    if (id === 'icsExport') { mxRetrigger(btn, 'split-go'); const sv = btn.querySelector('svg'); mxRetrigger(sv, 'mx-dlbounce'); }
+    if (id === 'focusStartBtn') { const pb = document.getElementById('focusPauseBtn'); if (pb) pb.classList.add('is-playing'); }
+    if (id === 'focusPauseBtn' || id === 'focusResetBtn') { btn.classList.remove('is-playing'); const sb = document.getElementById('focusStartBtn'); if (sb) sb.classList.remove('is-playing'); }
+    if (btn.matches('[data-projdel],[data-habitdel],[data-goaldel],[data-routine-del],[data-subdel],[data-attdel],.mini-btn.danger')) mxRetrigger(btn, 'mx-deleting');
+    const f = btn.closest('form');
+    if (f && (btn.type === 'submit' || id === 'verifyBtn')) {
+      const bad = Array.prototype.some.call(f.querySelectorAll('input,select,textarea'), inp => {
+        if (inp.type === 'hidden') return false;
+        const v = (inp.value || '').trim();
+        if (inp.hasAttribute('required') && !v) return true;
+        if (inp.type === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) return true;
+        if (inp.type === 'password' && v && v.length < 4) return true;
+        return false;
+      });
+      if (bad) mxRetrigger(btn, 'mx-shake');
+    }
+    if (id === 'lockBtn2') { setTimeout(() => { const lw = document.getElementById('lockWrap'); if (lw && !lw.hidden) mxRetrigger(btn, 'mx-shake'); }, 380); }
+  }
+  function enhanceMicroInteractions() {
+    if (mxDone) return; mxDone = true;
+    const byId = x => document.getElementById(x);
+    const add = (el, cls) => { if (el) el.classList.add(cls); };
+    const qt = byId('quickTopBtn'); if (qt) { qt.classList.add('mx-magnet'); qt.classList.add('mx-gooey'); }
+    add(document.querySelector('.wo-hero'), 'mx-tilt');
+    const th = byId('themeBtn'); if (th) { th.classList.add('mx-daynight'); th.classList.add('mx-tilt'); }
+    $$('.icon-btn[aria-label]').forEach(b => { if (!b.dataset.tip) b.dataset.tip = b.getAttribute('aria-label') || ''; });
+    ['signupBtn', 'loginBtn', 'verifyBtn', 'pinSetBtn', 'woSaveBtn'].forEach(x => { const el = byId(x); if (el) { el.classList.add('mx-loadcheck'); el.classList.add('mx-shine'); } });
+    add(byId('lockBtn2'), 'mx-shine');
+    const fp = byId('fpAdd'); if (fp) { fp.classList.add('mx-liquid'); fp.classList.add('mx-added'); if (!fp.dataset.done) fp.dataset.done = 'اضافه شد ✓'; }
+    const br = byId('backupRestore'); if (br) { br.classList.add('mx-copied'); if (!br.dataset.done) br.dataset.done = 'بازیابی شد ✓'; }
+    add(byId('icsExport'), 'mx-sharesplit');
+    add(byId('dataDelete'), 'mx-slide');
+    add(byId('pinRemoveBtn'), 'mx-hold');
+    add(byId('quickAddBtn'), 'mx-send');
+    add(byId('focusStartBtn'), 'mx-playpause'); add(byId('focusPauseBtn'), 'mx-playpause');
+    add(byId('planNextWeekBtn'), 'mx-arrow');
+    add(byId('fpCancel'), 'mx-borderdraw'); add(byId('verifyBack'), 'mx-borderdraw');
+    ['fpMinus', 'fpPlus', 'woMinMinus', 'woMinPlus', 'calPrev', 'calNext'].forEach(x => add(byId(x), 'mx-stepper'));
+    const ok = byId('demoOk'); if (ok) { ok.classList.add('mx-roll'); if (!ok.dataset.text) ok.dataset.text = (ok.textContent || '').trim(); }
+    document.addEventListener('pointerdown', mxRipple);
+    document.addEventListener('pointermove', mxPointerMove);
+    document.addEventListener('click', mxClick, true);
+  }
+
   function init() {
     applyVisualSettings();
     fillSettings();
     bindGlobal();
+    enhanceMicroInteractions();
     fillProjectSelects();
     fillGoalSelect();
     $('#revDate').value = Store.todayISO();

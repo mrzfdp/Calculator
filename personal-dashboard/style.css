@@ -947,3 +947,150 @@ input[data-subdone]:active,input[data-call-toggle]:active{transform:scale(.85)}
 .tp-min-pill{flex:0 0 auto;padding:8px 14px;border-radius:99px;border:1px solid var(--line,#1e293b);background:transparent;color:inherit;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .15s}
 .tp-min-pill:active{transform:scale(.93)}
 .tp-min-pill.sel{background:linear-gradient(135deg,var(--acc,#38bdf8),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 6px 14px -4px rgba(56,189,248,.6)}
+
+/* ===== C13-36WAYS: سی‌وشش روش فشردن دکمه — میکرواینترکشن‌های ریلز روی همه دکمه‌ها ===== */
+:root{--mx-pop:#ff4b1f;--mx-pop2:#ff2e78;--mx-amber:#ffb020}
+/* 01 Press Down — سایهٔ سخت زیر دکمه که با فشار جمع می‌شود */
+.primary-btn{box-shadow:0 4px 0 color-mix(in srgb,var(--acc2,#2563eb) 65%,#000),0 12px 24px -10px color-mix(in srgb,var(--acc,#3b82f6) 45%,transparent);transition:transform .16s cubic-bezier(.34,1.8,.4,1),box-shadow .16s,filter .15s}
+.primary-btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 color-mix(in srgb,var(--acc2,#2563eb) 65%,#000),0 16px 28px -10px color-mix(in srgb,var(--acc,#3b82f6) 45%,transparent)}
+.primary-btn:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 color-mix(in srgb,var(--acc2,#2563eb) 65%,#000),0 6px 14px -8px color-mix(in srgb,var(--acc,#3b82f6) 45%,transparent)}
+.ghost-btn,.mini-btn{box-shadow:0 3px 0 rgba(2,6,23,.30);transition:transform .15s cubic-bezier(.34,1.8,.4,1),box-shadow .15s,color .2s,border-color .2s,background .2s}
+html[data-theme="light"] .ghost-btn,html[data-theme="light"] .mini-btn{box-shadow:0 3px 0 rgba(30,64,120,.22)}
+.ghost-btn:active,.mini-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(2,6,23,.30)}
+html[data-theme="light"] .ghost-btn:active,html[data-theme="light"] .mini-btn:active{box-shadow:0 1px 0 rgba(30,64,120,.22)}
+.danger-btn:active{transform:translateY(2px) scale(.98)}
+/* 02 Tap — ریپل لمسی */
+.primary-btn,.ghost-btn,.danger-btn,.mini-btn,.chip-row button,.seg-switch button{overflow:hidden}
+.mx-send,.mx-magnet{overflow:visible!important}
+.tp-btn{position:relative}
+.mx-rip{position:absolute;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#fff 60%,transparent) 0,transparent 68%);pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:mxRip .55s ease-out forwards;z-index:3}
+.ghost-btn .mx-rip,.mini-btn .mx-rip,.chip-row button .mx-rip,.seg-switch button .mx-rip{background:radial-gradient(circle,color-mix(in srgb,var(--acc,#38bdf8) 45%,transparent),transparent 68%)}
+@keyframes mxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* 06 Ping — حلقهٔ پژواک هنگام کلیک */
+.mx-ping-ring{position:absolute;inset:0;border-radius:inherit;border:2px solid color-mix(in srgb,var(--acc,#3b82f6) 70%,#fff);pointer-events:none;animation:mxPingRing .6s ease-out forwards;z-index:2}
+@keyframes mxPingRing{from{transform:scale(.97);opacity:.95}to{transform:scale(1.14);opacity:0}}
+/* 03 Boing — ژلهٔ فنری موفقیت */
+.mx-jelly{animation:mxJelly .5s cubic-bezier(.34,1.8,.4,1)}
+@keyframes mxJelly{0%{transform:scale(1)}30%{transform:scale(1.12,.86)}55%{transform:scale(.92,1.08)}75%{transform:scale(1.04,.97)}100%{transform:scale(1)}}
+/* 07 Hover — پر شدن جارویی افقی */
+.ghost-btn,.mini-btn{isolation:isolate}
+.ghost-btn::before,.mini-btn::before{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--acc,#3b82f6) 16%,transparent);transform:scaleX(0);transform-origin:inline-end;transition:transform .28s cubic-bezier(.65,0,.35,1);z-index:-1;border-radius:inherit}
+.ghost-btn:hover::before,.mini-btn:hover::before{transform:scaleX(1)}
+/* 09 Shine — برق عبوری + ستاره */
+.mx-shine::after{content:'';position:absolute;top:-45%;bottom:-45%;width:42%;inset-inline-start:-65%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);transition:inset-inline-start .6s ease;pointer-events:none;z-index:2}
+.mx-shine:hover::after{inset-inline-start:125%}
+/* 19 Load to Check — اسپینر لحظه‌ای سپس تیک */
+.mx-loadcheck::before{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;opacity:0;transition:opacity .15s;pointer-events:none;z-index:4}
+.mx-loadcheck.is-loading::before{opacity:1;animation:mxSpin2 .6s linear infinite}
+.mx-loadcheck.is-done::before{opacity:1;animation:none;border:none;content:'✓';font-size:21px;font-weight:900;color:#fff;width:auto;height:auto;margin:0;display:flex;align-items:center;justify-content:center}
+@keyframes mxSpin2{to{transform:rotate(360deg)}}
+/* 23 Copied + 26 Add to Cart — پوشش تیک پس از عمل */
+.mx-copied::after,.mx-added::after{content:attr(data-done);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;opacity:0;transform:scale(.9);transition:.25s cubic-bezier(.34,1.8,.4,1);pointer-events:none;z-index:4;color:#fff;font-weight:800}
+.mx-copied::after{background:linear-gradient(135deg,var(--acc,#3b82f6),var(--acc2,#2563eb))}
+.mx-added::after{background:linear-gradient(135deg,#059669,#34d399)}
+.mx-copied.is-copied::after,.mx-added.is-added::after{opacity:1;transform:scale(1)}
+/* 12 Liquid Fill — پر شدن مایع موج‌دار */
+.mx-liquid{isolation:isolate}
+.mx-liquid::before{content:'';position:absolute;left:-15%;right:-15%;bottom:-135%;height:135%;background:rgba(255,255,255,.20);border-radius:44% 56% 0 0/26px 26px 0 0;transition:bottom .55s cubic-bezier(.65,0,.35,1);z-index:-1;animation:mxSlosh 4.5s ease-in-out infinite alternate;pointer-events:none}
+.mx-liquid:hover::before{bottom:-12%}
+@keyframes mxSlosh{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+/* 13 Text Roll — غلتش متن دکمه */
+.mx-roll{overflow:hidden}
+.mx-roll::before,.mx-roll::after{content:attr(data-text);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .32s cubic-bezier(.65,0,.35,1);pointer-events:none}
+.mx-roll::before{transform:translateY(0)}
+.mx-roll::after{transform:translateY(115%)}
+.mx-roll:hover::before{transform:translateY(-115%)}
+.mx-roll:hover::after{transform:translateY(0)}
+.mx-roll:hover{color:transparent}
+/* 08 Border Draw — کشیده‌شدن قاب هنگام هاور */
+.mx-borderdraw{position:relative}
+.mx-borderdraw::after{content:'';position:absolute;inset:-1px;border:1.5px solid var(--acc,#3b82f6);border-radius:inherit;opacity:0;transform:scale(.93);transition:.25s cubic-bezier(.34,1.6,.4,1);pointer-events:none}
+.mx-borderdraw:hover::after{opacity:1;transform:scale(1)}
+/* 14 Arrow Slide — لغزش فلش */
+.mx-arrow svg{transition:transform .25s cubic-bezier(.34,1.8,.4,1)}
+.mx-arrow:hover svg{transform:translateX(-4px)}
+/* 15 Flip — چرخش افقی گزینه */
+.mx-flip{animation:mxFlip .38s cubic-bezier(.34,1.6,.4,1)}
+@keyframes mxFlip{0%{transform:perspective(320px) rotateX(0)}45%{transform:perspective(320px) rotateX(82deg) scale(.92)}100%{transform:perspective(320px) rotateX(0)}}
+/* 10 Pixel Fill — پر شدن پیکسلی گزینهٔ انتخاب‌شده */
+.chip-row button.on,.seg-switch button.on{background-image:linear-gradient(135deg,var(--acc,#38bdf8),var(--acc2,#7c3aed));background-repeat:no-repeat;background-size:100% 100%;animation:mxPixelIn .45s steps(6,end)}
+@keyframes mxPixelIn{from{background-size:0% 100%}to{background-size:100% 100%}}
+/* 11 Spotlight — نور متمرکز زیر اشاره‌گر روی ردیف‌ها */
+.task-row,.habit-row{position:relative}
+.task-row::before,.habit-row::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(240px circle at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--acc,#38bdf8) 13%,transparent),transparent 68%);opacity:0;transition:opacity .25s;pointer-events:none}
+.task-row:hover::before,.habit-row:hover::before{opacity:1}
+/* 16 Peel — گوشهٔ کندن‌شوندهٔ دکمه‌های حذف */
+.t-act{position:relative}
+.t-act[data-projdel]::after,.t-act[data-habitdel]::after,.t-act[data-goaldel]::after,.t-act[data-routine-del]::after,.t-act[data-subdel]::after,.t-act[data-attdel]::after,.mini-btn.danger::after{content:'';position:absolute;top:0;inset-inline-end:0;width:0;height:0;background:linear-gradient(to bottom left,transparent 49%,color-mix(in srgb,var(--red,#f87171) 60%,#fff) 50%);transition:width .22s,height .22s;pointer-events:none}
+.t-act[data-projdel]:hover::after,.t-act[data-habitdel]:hover::after,.t-act[data-goaldel]:hover::after,.t-act[data-routine-del]:hover::after,.t-act[data-subdel]:hover::after,.t-act[data-attdel]:hover::after,.mini-btn.danger:hover::after{width:11px;height:11px}
+/* 17 Tooltip — برچسب شناور آیکن‌ها */
+.icon-btn::after{content:attr(data-tip);position:absolute;top:calc(100% + 9px);inset-inline-start:50%;transform:translateX(50%) translateY(-4px);background:#10131c;color:#f3eddc;font-size:11px;font-weight:700;line-height:1;padding:7px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:80;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.icon-btn:hover::after,.icon-btn:focus-visible::after{opacity:1;transform:translateX(50%) translateY(0)}
+/* 18 Gooey Split — حباب چسبی زیر دکمهٔ اصلی */
+.mx-gooey{isolation:isolate}
+.mx-gooey::after{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--acc2,#2563eb) 55%,transparent);border-radius:inherit;opacity:0;transform:scale(.82);transition:.35s cubic-bezier(.34,1.8,.4,1);pointer-events:none;z-index:-1}
+.mx-gooey:hover::after{opacity:.55;transform:scale(1)}
+/* 04 Pull — آهنربای اشاره‌گر */
+.mx-magnet::before{content:'';position:absolute;inset:-6px;border:1.5px dashed color-mix(in srgb,var(--acc,#3b82f6) 65%,transparent);border-radius:14px;opacity:0;transition:.25s;pointer-events:none}
+.mx-magnet:hover::before{opacity:1;inset:-4px}
+/* 05 Tilt — کج‌شدن سه‌بعدی */
+.mx-tilt{transition:transform .18s ease-out;will-change:transform}
+/* 21 Hold to Confirm — نگه‌داشتن برای تأیید */
+.mx-hold{isolation:isolate}
+.mx-hold::before{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--red,#f87171) 34%,transparent);transform:scaleX(0);transform-origin:inline-start;transition:transform 1.05s linear;z-index:-1;border-radius:inherit;pointer-events:none}
+.ghost-btn.mx-hold:hover::before{transform:scaleX(.22)}
+.ghost-btn.mx-hold:active::before{transform:scaleX(1)}
+/* 22 Slide to Unlock — کشوی قفل منطقهٔ خطر */
+.danger-btn.mx-slide{isolation:isolate}
+.mx-slide::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--red,#f87171) 20%,transparent));opacity:0;transition:.3s;z-index:-1;pointer-events:none}
+.mx-slide:hover::before{opacity:1}
+.mx-slide::after{content:'🔒';position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:7px;width:27px;height:27px;border-radius:50%;background:#fff;color:#17130c;display:grid;place-items:center;font-size:13px;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:inset-inline-start 1s cubic-bezier(.65,0,.35,1);pointer-events:none;z-index:2}
+.mx-slide:hover::after{inset-inline-start:calc(100% - 34px)}
+/* 27 Send — پرتاب هواپیمای کاغذی */
+.mx-send::after{content:'➤';position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);opacity:0;color:#fff;font-size:15px;pointer-events:none;z-index:3}
+.mx-send.is-sent::after{animation:mxSend .6s ease-in forwards}
+@keyframes mxSend{0%{opacity:0;transform:translate(0,-50%) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(-54px,-160%) scale(1.1) rotate(-14deg)}}
+/* 24 Error Shake — لرزش خطا */
+.mx-shake{animation:mxShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes mxShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+/* 28 Delete — تکان حذف */
+.mx-deleting{animation:mxDeleting .45s ease}
+@keyframes mxDeleting{0%{transform:scale(1) rotate(0)}35%{transform:scale(.88) rotate(-5deg)}70%{transform:scale(1.05) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+/* 29 Bell Ring — زنگ یادآور */
+.mx-ring{animation:mxBell .65s ease;transform-origin:50% 12%}
+@keyframes mxBell{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}35%{transform:rotate(-14deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+/* 31 Day/Night — چرخش خورشید/ماه */
+.mx-spinonce{animation:mxDayNight .55s cubic-bezier(.34,1.6,.4,1)}
+@keyframes mxDayNight{from{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.22)}to{transform:rotate(360deg) scale(1)}}
+/* 32 Play/Pause — موجک برابرایزر در حال اجرا */
+.mx-playpause{position:relative}
+.mx-playpause.is-playing::before{content:'';position:absolute;inset-inline-end:14px;top:50%;width:15px;height:14px;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px);transform:translateY(-50%) scaleY(.55);animation:mxEq .45s ease-in-out infinite alternate;pointer-events:none}
+@keyframes mxEq{from{transform:translateY(-50%) scaleY(.45)}to{transform:translateY(-50%) scaleY(1)}}
+/* 20 Download — جهش فلش دانلود */
+.mx-dlbounce{animation:mxDlBounce .55s cubic-bezier(.34,1.8,.4,1)}
+@keyframes mxDlBounce{0%{transform:translateY(0)}35%{transform:translateY(4px)}70%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+/* 33 Stepper — فشار پله‌ای */
+.mx-stepper svg{transition:transform .2s}
+.mx-stepper:hover svg{transform:scale(1.18)}
+.mx-stepper:active{transform:scale(.88)}
+/* 34 Share Split — دو حباب جداشوندهٔ اشتراک‌گذاری */
+.mx-sharesplit::before,.mx-sharesplit::after{content:'';position:absolute;top:50%;inset-inline-start:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:color-mix(in srgb,var(--acc,#3b82f6) 55%,transparent);opacity:0;pointer-events:none;z-index:-1}
+.mx-sharesplit.split-go::before{animation:mxSplitR .55s ease-out}
+.mx-sharesplit.split-go::after{animation:mxSplitL .55s ease-out}
+@keyframes mxSplitR{0%{opacity:.85;transform:translateX(0) scale(.4)}100%{opacity:0;transform:translateX(54px) scale(1.25)}}
+@keyframes mxSplitL{0%{opacity:.85;transform:translateX(0) scale(.4)}100%{opacity:0;transform:translateX(-54px) scale(1.25)}}
+/* 35 Search Expand — بازشدن جعبهٔ جستجو */
+.searchbox{transition:border-color .2s,background .2s,width .35s cubic-bezier(.65,0,.35,1)}
+.searchbox:focus-within{width:min(460px,56vw)}
+@media (max-width:760px){.searchbox:focus-within{width:min(300px,64vw)}}
+/* 25 Like Burst + 30 Confetti + 36 Reactions — ذرات جشن */
+.mx-fx-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.mx-particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:mxFly .85s cubic-bezier(.17,.84,.44,1) forwards}
+.mx-confetti{border-radius:2px;width:7px;height:10px}
+@keyframes mxFly{0%{transform:translate(-50%,-50%) rotate(0deg);opacity:1}100%{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) rotate(var(--rot,180deg));opacity:0}}
+.mx-react-pop{position:absolute;pointer-events:none;font-size:22px;line-height:1;animation:mxRise 1.15s ease-out forwards}
+@keyframes mxRise{0%{transform:translate(-50%,-50%) scale(.6) rotate(0deg);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% - 78px)) scale(1.15) rotate(var(--rot,10deg));opacity:0}}
+@media (prefers-reduced-motion:reduce){
+.mx-rip,.mx-ping-ring,.mx-jelly,.mx-flip,.mx-shake,.mx-ring,.mx-spinonce,.mx-dlbounce,.mx-deleting,.mx-send.is-sent::after,.mx-sharesplit.split-go::before,.mx-sharesplit.split-go::after,.mx-playpause.is-playing::before,.mx-liquid::before,.mx-particle,.mx-react-pop{animation:none!important}
+.mx-particle,.mx-react-pop{display:none}
+}
