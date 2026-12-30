@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نیم‌برا — پیشخوان</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.1.0/index.css">
+<style>
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+
+/* ===== توکن‌ها ===== */
+:root{
+  color-scheme: dark;
+  --bg:#050d1a;
+  --bg2:#081426;
+  --text:#eaf2ff;
+  --muted:#8ea3c0;
+  --faint:#5d7597;
+  --line:rgba(147,183,255,.12);
+  --line-soft:rgba(255,255,255,.06);
+  --glass:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  --glass-strong:linear-gradient(180deg, rgba(22,43,72,.97), rgba(11,24,44,.98));
+  --green:#34d399;
+  --green-t:#3dd68c;
+  --red:#f87171;
+  --amber:#fbbf24;
+  --radius:16px;
+  --acc:#3b82f6;
+  --acc2:#2563eb;
+  --glow-a:rgba(37,99,235,.28);
+  --glow-b:rgba(14,116,144,.20);
+  --glow-c:rgba(29,78,216,.14);
+  --shadow:0 18px 50px rgba(2,8,23,.55);
+}
+html[data-accent="teal"]{ --acc:#14b8a6; --acc2:#0d9488; --glow-a:rgba(20,184,166,.24); --glow-b:rgba(37,99,235,.18); }
+html[data-accent="violet"]{ --acc:#8b5cf6; --acc2:#7c3aed; --glow-a:rgba(139,92,246,.26); --glow-b:rgba(37,99,235,.16); }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:'Vazirmatn','Inter Variable','Inter',-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:radial-gradient(1200px 800px at 85% -10%, #0b1e38 0%, var(--bg) 55%) , var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.65;
+  overflow:hidden;
+}
+::selection{background:var(--acc);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+svg{display:block}
+svg:not([width]){width:20px;height:20px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(147,183,255,.18);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.glow{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.glow-a{width:520px;height:520px;background:var(--glow-a);inset-block-start:-180px;inset-inline-start:-120px}
+.glow-b{width:420px;height:420px;background:var(--glow-b);inset-block-end:-160px;inset-inline-end:-100px}
+.glow-c{width:300px;height:300px;background:var(--glow-c);inset-block-start:38%;inset-inline-start:44%}
+
+.app{display:flex;height:100dvh;position:relative;z-index:1}
+
+/* ===== سایدبار ===== */
+.sidebar{
+  width:252px;flex:0 0 auto;height:100%;
+  display:flex;flex-direction:column;gap:14px;
+  padding:18px 14px;
+  border-inline-end:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.005));
+  backdrop-filter:blur(14px);
+  overflow-y:auto;overflow-x:hidden;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 10px}
+.brand-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 22px rgba(37,99,235,.35)}
+.brand-mark svg{width:21px;height:21px}
+.brand-text{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.brand-text strong{font-size:16px;font-weight:800;white-space:nowrap}
+.brand-text small{color:var(--faint);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav-pill{
+  position:absolute;inset-inline-start:0;inset-inline-end:0;top:0;height:40px;
+  border-radius:12px;z-index:0;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--acc) 32%, transparent), color-mix(in srgb, var(--acc2) 18%, transparent));
+  border:1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  box-shadow:0 6px 18px rgba(2,8,23,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  will-change:top,height;pointer-events:none;
+}
+.nav-item{
+  position:relative;z-index:1;display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:12px;color:var(--muted);font-weight:600;font-size:14px;
+  transition:color .2s, background .2s;white-space:nowrap;
+}
+.nav-item svg{width:19px;height:19px;flex:0 0 auto}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-item.active{color:#fff}
+.nav-item .badge{
+  margin-inline-start:auto;background:var(--acc);color:#fff;font-size:11px;font-weight:800;
+  min-width:22px;height:20px;padding:0 6px;border-radius:99px;display:grid;place-items:center;
+}
+.nav-item .badge.warn{background:var(--red)}
+.sidebar-foot{margin-top:auto}
+.goal-mini{border:1px solid var(--line-soft);border-radius:14px;padding:12px;background:rgba(255,255,255,.025)}
+.goal-mini-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.goal-mini-top strong{color:var(--text)}
+.goal-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.07);margin:8px 0 6px;overflow:hidden}
+.goal-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green-t),var(--green));transition:width .8s cubic-bezier(.22,1,.36,1)}
+.goal-mini small{color:var(--faint);font-size:11px}
+
+/* ===== ستون اصلی ===== */
+.main{flex:1;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 26px;
+  background:linear-gradient(180deg, rgba(5,13,26,.88), rgba(5,13,26,.65));
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line-soft);
+}
+.crumb{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
+.crumb-ic{width:20px;height:20px;color:var(--acc)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.searchbox{
+  position:relative;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:12px;
+  padding:0 12px;height:40px;width:min(340px,42vw);transition:border-color .2s, background .2s;
+}
+.searchbox:focus-within{border-color:color-mix(in srgb, var(--acc) 55%, transparent);background:rgba(255,255,255,.07)}
+.searchbox svg{width:17px;height:17px;color:var(--faint);flex:0 0 auto}
+.searchbox input{background:none;border:none;outline:none;color:var(--text);width:100%;font-size:13.5px}
+.searchbox input::placeholder{color:var(--faint)}
+.searchbox.inline{width:min(300px,100%)}
+.icon-btn{
+  position:relative;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.045);border:1px solid var(--line-soft);color:var(--muted);transition:.2s;
+}
+.icon-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn .dot{position:absolute;top:9px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg);display:none}
+.icon-btn .dot.on{display:block}
+.primary-btn{
+  display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;font-size:13.5px;
+  box-shadow:0 8px 22px rgba(37,99,235,.3);transition:transform .15s, box-shadow .15s, filter .15s;
+}
+.primary-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.primary-btn:active{transform:translateY(0) scale(.98)}
+.primary-btn svg{width:17px;height:17px}
+.ghost-btn{
+  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:11px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line-soft);color:var(--muted);
+  font-weight:600;font-size:13px;transition:.2s;
+}
+.ghost-btn:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.ghost-btn svg{width:16px;height:16px}
+.ghost-btn.wide{width:100%;justify-content:center;margin-top:12px}
+.ghost-btn.on{background:color-mix(in srgb, var(--acc) 22%, transparent);color:#fff;border-color:color-mix(in srgb, var(--acc) 50%, transparent)}
+.danger-btn{
+  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:11px;
+  background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);color:var(--red);
+  font-weight:700;font-size:13px;transition:.2s;
+}
+.danger-btn:hover{background:rgba(248,113,113,.18)}
+.danger-btn svg{width:16px;height:16px}
+.link-btn{background:none;border:none;color:var(--acc);font-weight:700;font-size:13px;padding:4px 2px}
+.link-btn:hover{text-decoration:underline}
+
+.pop-wrap{position:relative}
+.pop{
+  position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:60;min-width:250px;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:10px;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top center;
+  transition:opacity .18s, transform .18s, visibility .18s;
+}
+.pop.open{opacity:1;visibility:visible;transform:none}
+.pop-head{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;border-bottom:1px solid var(--line-soft);margin-bottom:8px}
+#newMenu button{
+  display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:none;border-radius:10px;
+  background:none;color:var(--text);font-size:13.5px;font-weight:600;text-align:start;transition:background .15s;
+}
+#newMenu button:hover{background:rgba(255,255,255,.07)}
+#newMenu svg{width:17px;height:17px;color:var(--acc)}
+.search-panel{min-width:min(360px,86vw)}
+.sr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 10px;border:none;border-radius:10px;background:none;color:var(--text);transition:background .15s}
+.sr-item:hover{background:rgba(255,255,255,.07)}
+.sr-item small{color:var(--faint);display:block;font-size:11px}
+.sr-empty{padding:14px;color:var(--muted);font-size:13px;text-align:center}
+.bell-item{display:flex;gap:10px;padding:10px;border-radius:12px;transition:background .15s;cursor:pointer}
+.bell-item:hover{background:rgba(255,255,255,.05)}
+.bell-ic{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:rgba(248,113,113,.12);color:var(--red)}
+.bell-ic.ok{background:rgba(52,211,153,.12);color:var(--green)}
+.bell-ic svg{width:17px;height:17px}
+.bell-item p{margin:0;font-size:13px;line-height:1.6}
+.bell-item small{color:var(--faint);font-size:11px}
+
+/* ===== صفحات و کارت‌ها ===== */
+.pages{padding:26px;max-width:1440px;margin:0 auto}
+.page{display:none}
+.page.active{display:block;animation:pageIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.2px}
+.sub{color:var(--muted);margin:4px 0 0;font-size:13.5px}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.card{
+  background:var(--glass);border:1px solid var(--line-soft);border-radius:var(--radius);
+  padding:20px;margin-bottom:18px;
+  box-shadow:0 10px 34px rgba(2,8,23,.28);
+  backdrop-filter:blur(10px);
+}
+.page.active .card{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
+.page.active .card:nth-of-type(2){animation-delay:.05s}
+.page.active .card:nth-of-type(3){animation-delay:.1s}
+.page.active .card:nth-of-type(4){animation-delay:.15s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card h3{margin:0;font-size:16px;font-weight:800}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.card-head.wrap{gap:10px}
+.card-label{color:var(--faint);font-size:12px;font-weight:700;margin-bottom:6px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.sec-title{font-size:14px;font-weight:800;margin:20px 0 10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-2 .card{margin-bottom:18px}
+.split{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.seg-switch{display:flex;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:12px;padding:4px;gap:4px}
+.seg-switch button{border:none;background:none;color:var(--muted);font-weight:700;font-size:12.5px;padding:7px 14px;border-radius:9px;transition:.2s}
+.seg-switch button.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+
+/* هیرو و KPI */
+.hero-card{padding:24px}
+.hero-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.live-tag{display:inline-flex;align-items:center;gap:6px;color:var(--green-t);font-size:11px;font-weight:800;background:rgba(61,214,140,.1);border:1px solid rgba(61,214,140,.25);padding:2px 9px;border-radius:99px;vertical-align:middle}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green-t);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,214,140,.5)}70%{box-shadow:0 0 0 7px rgba(61,214,140,0)}100%{box-shadow:0 0 0 0 rgba(61,214,140,0)}}
+.hero-mrr{display:flex;align-items:center;gap:14px;font-size:clamp(30px,4.4vw,44px);font-weight:900;letter-spacing:-.5px;line-height:1.25}
+.delta{font-size:13px;font-weight:800;padding:4px 11px;border-radius:99px}
+.delta.up{color:var(--green-t);background:rgba(61,214,140,.12)}
+.hero-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.legend-item{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.swatch{width:11px;height:11px;border-radius:4px;display:inline-block}
+.chart-wrap{margin-top:14px}
+.chart-wrap canvas{width:100%;height:210px}
+.small-chart canvas{height:170px}
+.legend-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.kpi-grid.four{grid-template-columns:repeat(4,1fr)}
+.kpi{margin-bottom:18px}
+.kpi-val{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.3}
+.kpi-val.danger{color:var(--red)}
+.kpi-note{color:var(--faint);font-size:12px;margin-top:3px}
+.kpi-note.up{color:var(--green-t)}
+.up-txt{color:var(--green-t)}
+.down-txt{color:var(--red)}
+.movement{display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line-soft);margin-top:14px;padding-top:14px;color:var(--muted);font-size:13px}
+.plan-row{margin-bottom:13px}
+.plan-row-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.plan-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.plan-bar span{display:block;height:100%;width:0;border-radius:99px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+.goal-flex{display:flex;gap:22px;align-items:center}
+.ring-wrap{position:relative;width:132px;height:132px;flex:0 0 auto}
+.ring{width:132px;height:132px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring-bg{stroke:rgba(255,255,255,.07)}
+.ring-fg{stroke:url(#ringGrad);stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center strong{font-size:24px;font-weight:900}
+.ring-center small{color:var(--faint);font-size:11px}
+.goal-list{list-style:none;margin:0;padding:0;flex:1}
+.goal-list li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+.goal-list li:last-child{border-bottom:none}
+.goal-list span{color:var(--muted)}
+.goal-list strong{font-weight:800}
+
+/* جداول */
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+.tbl th{text-align:start;color:var(--faint);font-size:11.5px;font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;white-space:nowrap}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover{background:rgba(255,255,255,.03)}
+.tbl tbody tr.clickable{cursor:pointer}
+.tbl .sub-cell{color:var(--faint);font-size:11px;display:block}
+.table-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}
+.chip.green{background:rgba(52,211,153,.13);color:var(--green-t)}
+.chip.red{background:rgba(248,113,113,.13);color:var(--red)}
+.chip.amber{background:rgba(251,191,36,.13);color:var(--amber)}
+.chip.blue{background:color-mix(in srgb,var(--acc) 18%, transparent);color:#93c5fd}
+.health{display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.health-dot{width:9px;height:9px;border-radius:50%}
+.health-bar{width:64px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:inline-block;vertical-align:middle}
+.health-bar span{display:block;height:100%;border-radius:99px}
+.row-btn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);color:var(--muted);transition:.15s}
+.row-btn:hover{color:var(--text);background:rgba(255,255,255,.09)}
+.row-btn svg{width:16px;height:16px}
+.av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}
+.name-cell{display:flex;align-items:center;gap:10px;font-weight:700}
+.name-cell .av{width:36px;height:36px}
+
+/* قیف */
+.side-list{display:flex;flex-direction:column;gap:6px}
+.fn-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:12px;border-radius:12px;border:1px solid transparent;background:none;color:var(--text);transition:.15s}
+.fn-item:hover{background:rgba(255,255,255,.05)}
+.fn-item.on{background:color-mix(in srgb,var(--acc) 14%, transparent);border-color:color-mix(in srgb,var(--acc) 40%, transparent)}
+.fn-item small{color:var(--faint);font-size:11.5px}
+.fn-step{margin-bottom:10px;cursor:pointer}
+.fn-step-bar{display:flex;align-items:center;gap:12px}
+.fn-step-track{flex:1;height:38px;border-radius:11px;background:rgba(255,255,255,.045);overflow:hidden;position:relative}
+.fn-step-fill{height:100%;border-radius:11px;width:0;transition:width .8s cubic-bezier(.22,1,.36,1);opacity:.9}
+.fn-step.on .fn-step-fill{outline:2px solid #fff3;outline-offset:-2px}
+.fn-step-label{font-weight:700;font-size:13.5px;min-width:150px}
+.fn-step-nums{font-size:12px;color:var(--muted);min-width:150px;text-align:end}
+.leak-box{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:13.5px}
+.leak-box strong{color:var(--amber)}
+
+/* بورد کمپین */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+.board-col{background:rgba(255,255,255,.025);border:1px solid var(--line-soft);border-radius:16px;padding:14px;min-height:180px}
+.board-col-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:12px}
+.board-col-head .count{background:rgba(255,255,255,.08);color:var(--muted);font-size:11px;min-width:22px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
+.camp-card{background:var(--glass);border:1px solid var(--line-soft);border-radius:14px;padding:14px;margin-bottom:12px;transition:transform .2s, border-color .2s;animation:fadeUp .4s both}
+.camp-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 45%, transparent)}
+.camp-card h4{margin:0 0 4px;font-size:14px;line-height:1.55}
+.camp-card p{margin:0 0 10px;color:var(--muted);font-size:12px}
+.camp-card .camp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line-soft);padding-top:10px}
+.camp-rev{font-weight:800;color:var(--green-t);font-size:13px}
+.camp-actions{display:flex;gap:6px}
+.mini-btn{height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--line-soft);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.mini-btn:hover{color:var(--text);background:rgba(255,255,255,.1)}
+.mini-btn svg{width:14px;height:14px}
+.board-empty{color:var(--faint);font-size:12px;text-align:center;padding:18px 6px;border:1px dashed var(--line-soft);border-radius:12px}
+
+/* نتایج کمپین */
+.res-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.res-stat{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:13px;padding:12px;text-align:center}
+.res-stat strong{display:block;font-size:19px;font-weight:900}
+.res-stat span{color:var(--faint);font-size:11.5px}
+.res-funnel{display:flex;flex-direction:column;gap:8px}
+.res-step{display:flex;align-items:center;gap:12px}
+.res-step .lbl{min-width:96px;font-weight:700;font-size:13px}
+.res-track{flex:1;height:26px;border-radius:9px;background:rgba(255,255,255,.045);overflow:hidden}
+.res-fill{height:100%;width:0;border-radius:9px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.res-step .val{min-width:130px;font-size:12px;color:var(--muted);text-align:end}
+
+/* کوهورت */
+.cohort-tbl{border-collapse:separate;border-spacing:3px;min-width:680px}
+.cohort-tbl th,.cohort-tbl td{padding:8px 10px;text-align:center;font-size:12.5px;border-radius:8px}
+.cohort-tbl th{color:var(--faint);font-weight:700}
+.cohort-tbl td{background:rgba(52,211,153,.08);font-variant-numeric:tabular-nums}
+.cohort-tbl td.empty{background:rgba(255,255,255,.025);color:var(--faint)}
+.cohort-tbl td.rowname{text-align:start;font-weight:700;background:rgba(255,255,255,.045);cursor:pointer;white-space:nowrap}
+.cohort-tbl tr.sel td.rowname{background:color-mix(in srgb,var(--acc) 30%, transparent);color:#fff}
+.cohort-tbl td.n{color:var(--faint);font-size:11px}
+.read-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:6px}
+.read-grid div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line-soft);padding:8px 0;font-size:13.5px}
+.read-grid span{color:var(--muted)}
+
+/* بینش‌ها */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.ins-card{margin-bottom:0;display:flex;flex-direction:column;gap:9px}
+.ins-top{display:flex;align-items:center;justify-content:space-between}
+.ins-card h3{font-size:15px;line-height:1.6}
+.ins-card p{margin:0;color:var(--muted);font-size:13px;flex:1}
+.ins-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line-soft);padding-top:12px}
+.ins-link{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:700;font-size:13px;background:none;border:none}
+.ins-link:hover{text-decoration:underline}
+.ins-link svg{width:15px;height:15px}
+
+/* سگمنت‌ها */
+.seg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:18px}
+.seg-card{margin-bottom:0;display:flex;flex-direction:column;gap:8px;transition:transform .2s,border-color .2s;cursor:pointer}
+.seg-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 45%, transparent)}
+.seg-card h3{font-size:15px}
+.seg-card p{margin:0;color:var(--muted);font-size:12.5px;flex:1}
+.seg-stats{display:flex;gap:16px;border-top:1px solid var(--line-soft);padding-top:11px}
+.seg-stats div strong{display:block;font-size:17px;font-weight:900}
+.seg-stats div span{color:var(--faint);font-size:11px}
+.rules-summary{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.rule-line{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:11px;padding:9px 12px;font-size:13px}
+.rule-line .dot2{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+.rule-line b{color:var(--acc);font-weight:700}
+
+/* فرم‌ها */
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--muted)}
+.fld span{font-weight:700}
+.fld input,.fld select,.sel{
+  height:42px;border-radius:12px;border:1px solid var(--line-soft);
+  background:rgba(255,255,255,.045);color:var(--text);padding:0 13px;font-size:14px;outline:none;transition:border-color .2s;
+}
+.fld input:focus,.fld select:focus,.sel:focus{border-color:color-mix(in srgb,var(--acc) 55%, transparent)}
+.fld select{appearance:none}
+.sel.full{width:100%}
+.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=range]{width:100%;accent-color:var(--acc);height:auto;padding:0;border:none;background:none}
+.builder-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.big-num{font-size:clamp(28px,3.4vw,40px);font-weight:900;line-height:1.3;margin:4px 0}
+.rule-row{display:grid;grid-template-columns:1.1fr .9fr 1.2fr 36px;gap:8px;margin-bottom:9px;align-items:center}
+.rule-row .sel,.rule-row input{height:38px;font-size:13px}
+.rule-row input{background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:10px;color:var(--text);padding:0 11px;outline:none}
+.rule-del{width:36px;height:38px;border-radius:10px;border:1px solid rgba(248,113,113,.3);background:rgba(248,113,113,.08);color:var(--red);display:grid;place-items:center}
+.rule-del svg{width:15px;height:15px}
+.checklist{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:9px;color:var(--muted);font-size:13.5px}
+.checklist li{display:flex;gap:9px;align-items:center}
+.checklist svg{width:17px;height:17px;color:var(--green-t);flex:0 0 auto}
+.invoice-box{background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:13px;padding:14px;margin-top:16px;font-size:13.5px}
+.invoice-box .row{display:flex;justify-content:space-between;padding:5px 0}
+.usage-row{margin-bottom:16px}
+.usage-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.usage-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.usage-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .8s cubic-bezier(.22,1,.36,1)}
+.usage-bar span.over{background:linear-gradient(90deg,var(--amber),#f59e0b)}
+.card-box{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px;background:linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.015))}
+.card-brand{font-weight:900;letter-spacing:1px;font-size:17px;margin-bottom:8px}
+.accent-row{display:flex;gap:12px;padding-top:4px}
+.accent-dot{width:36px;height:36px;border-radius:50%;border:3px solid transparent;transition:.15s;position:relative}
+.accent-dot.blue{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+.accent-dot.teal{background:linear-gradient(135deg,#2dd4bf,#0d9488)}
+.accent-dot.violet{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+.accent-dot.on{border-color:#fff;transform:scale(1.08)}
+.danger-zone{border-color:rgba(248,113,113,.3)}
+
+/* فعالیت‌ها */
+.chip-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.chip-row button{border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--muted);font-weight:700;font-size:12.5px;padding:8px 15px;border-radius:99px;transition:.15s}
+.chip-row button:hover{color:var(--text)}
+.chip-row button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.activity-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.activity-list li{display:flex;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+.activity-list li:last-child{border-bottom:none}
+.act-ic{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--muted)}
+.act-ic svg{width:17px;height:17px}
+.act-ic.green{background:rgba(52,211,153,.12);color:var(--green-t)}
+.act-ic.red{background:rgba(248,113,113,.12);color:var(--red)}
+.act-ic.blue{background:color-mix(in srgb,var(--acc) 16%, transparent);color:#93c5fd}
+.act-ic.amber{background:rgba(251,191,36,.12);color:var(--amber)}
+.activity-list p{margin:0;font-size:13.5px;line-height:1.65}
+.activity-list small{color:var(--faint);font-size:11.5px}
+.activity-list.full li{padding-inline:6px}
+
+/* اتوماسیون */
+.flow{display:flex;flex-direction:column;gap:0}
+.flow-step{display:flex;gap:14px;position:relative;padding-bottom:22px}
+.flow-step:last-child{padding-bottom:0}
+.flow-step::before{content:'';position:absolute;inset-inline-start:19px;top:42px;bottom:2px;width:2px;background:var(--line)}
+.flow-step:last-child::before{display:none}
+.flow-ic{width:40px;height:40px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%, transparent);color:#93c5fd;border:1px solid color-mix(in srgb,var(--acc) 35%, transparent);z-index:1}
+.flow-ic svg{width:19px;height:19px}
+.flow-step h4{margin:2px 0 2px;font-size:14.5px}
+.flow-step p{margin:0;color:var(--muted);font-size:12.5px}
+
+/* دراور و مودال */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(2,8,23,.62);backdrop-filter:blur(4px)}
+.overlay[hidden]{display:none}
+.drawer{
+  position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(420px,94vw);
+  background:var(--glass-strong);border-inline-start:1px solid var(--line);
+  padding:22px;overflow-y:auto;box-shadow:var(--shadow);
+  transform:translateX(-105%);transition:transform .38s cubic-bezier(.22,1,.36,1);
+}
+.overlay.open .drawer{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.drawer-head h3{margin:0;font-size:18px}
+.drawer-health{display:flex;align-items:center;gap:14px;border:1px solid var(--line-soft);border-radius:14px;padding:14px;margin-bottom:18px;background:rgba(255,255,255,.03)}
+.drawer-health .big{font-size:30px;font-weight:900}
+.drawer-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.modal{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-46%) scale(.97);opacity:0;
+  width:min(480px,93vw);max-height:88dvh;overflow-y:auto;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  padding:24px;transition:transform .28s cubic-bezier(.22,1,.36,1), opacity .22s;
+}
+.overlay.open .modal{transform:translate(-50%,-50%) scale(1);opacity:1}
+.modal .fld{margin-bottom:13px}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-start;flex-wrap:wrap}
+.confirm-text{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
+
+/* توست */
+.toasts{position:fixed;bottom:22px;inset-inline-start:22px;z-index:200;display:flex;flex-direction:column;gap:10px}
+.toast{
+  display:flex;align-items:center;gap:10px;background:var(--glass-strong);border:1px solid var(--line);
+  border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);
+  animation:toastIn .3s cubic-bezier(.22,1,.36,1) both;max-width:min(380px,88vw);
+}
+.toast.out{animation:toastOut .25s both}
+.toast svg{width:18px;height:18px;color:var(--green-t);flex:0 0 auto}
+.toast.err svg{color:var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+
+/*:focus-visible{outline:2px solid var(--acc);outline-offset:2px}*/
+
+/* ===== ریسپانسیو ===== */
+@media (max-width:1180px){
+  .kpi-grid,.kpi-grid.four{grid-template-columns:repeat(2,1fr)}
+  .board{grid-template-columns:repeat(2,1fr)}
+  .res-stats{grid-template-columns:repeat(3,1fr)}
+  .sidebar{width:84px;padding:18px 10px;align-items:center}
+  .brand-text,.sidebar-foot .goal-mini small,.nav-item span:not(.badge){display:none}
+  .nav-item{justify-content:center;padding:11px}
+  .nav-item .badge{position:absolute;top:4px;inset-inline-end:4px;margin:0;min-width:18px;height:16px;font-size:10px}
+  .brand{padding-bottom:14px}
+}
+@media (max-width:900px){
+  .grid-2,.split{grid-template-columns:1fr}
+  .side-list{flex-direction:row;flex-wrap:wrap;overflow-x:auto}
+  .fn-item{width:auto}
+}
+@media (max-width:760px){
+  body{font-size:14px}
+  .pages{padding:16px 14px 96px}
+  .topbar{padding:11px 14px;gap:8px}
+  .crumb{font-size:14px}
+  .searchbox{width:auto;flex:1;min-width:0}
+  .searchbox input{font-size:12.5px}
+  #newBtn span{display:none}
+  #newBtn{padding:0 12px}
+  .sidebar{
+    position:fixed;bottom:0;top:auto;inset-inline:0;width:100%;height:68px;z-index:50;
+    flex-direction:row;align-items:center;padding:8px 6px;gap:2px;
+    border-inline-end:none;border-top:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(11,24,44,.96), rgba(8,20,38,.98));
+    overflow-x:auto;overflow-y:hidden;
+  }
+  .brand,.sidebar-foot{display:none}
+  .nav{flex-direction:row;gap:2px;flex:1}
+  .nav-pill{display:none}
+  .nav-item{flex-direction:column;gap:3px;padding:7px 10px;font-size:10px;border-radius:12px}
+  .nav-item svg{width:20px;height:20px}
+  .nav-item span:not(.badge){display:block;white-space:nowrap}
+  .nav-item.active{background:color-mix(in srgb,var(--acc) 26%, transparent)}
+  .nav-item .badge{top:2px;inset-inline-end:2px}
+  .kpi-grid,.kpi-grid.four{grid-template-columns:repeat(2,1fr);gap:12px}
+  .board{grid-template-columns:1fr}
+  .res-stats{grid-template-columns:repeat(2,1fr)}
+  .goal-flex{flex-direction:column;text-align:center}
+  .goal-list{width:100%}
+  .fn-step-label{min-width:110px}
+  .fn-step-nums{min-width:104px;font-size:11px}
+  .rule-row{grid-template-columns:1fr 1fr 36px}
+  .rule-row .rule-op{grid-column:1}
+  .fld-row{grid-template-columns:1fr 1fr}
+  .toasts{bottom:82px;inset-inline-start:12px}
+  .tbl{min-width:520px}
+}
+@media (max-width:430px){
+  .kpi-grid,.kpi-grid.four{grid-template-columns:1fr 1fr}
+  .hero-mrr{font-size:27px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ===== آیکن‌ها (SVG sprite) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></g></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h6.5L18 8v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M13.5 3.5V8H18"/><path d="M13.5 3.5V8H18M9.7 12.3h4.8M9.7 15.5h4.8"/></g></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.8 19.2c.7-2.5 2.6-3.9 5.2-3.9s4.5 1.4 5.2 3.9"/><path d="M15.3 5.3a3.1 3.1 0 0 1 0 5.8"/><path d="M17.2 15.4c1.7.5 2.9 1.8 3.4 3.8"/></g></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5 12.4 8.6 16.5 10l-4.1 1.4L11 15.5 9.6 11.4 5.5 10l4.1-1.4Z"/><path d="M18.6 3v2.6M17.3 4.3h2.6M19.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 19.4c1-3 3.5-4.6 6.8-4.6s5.8 1.6 6.8 4.6"/></g></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5.2A1.7 1.7 0 0 1 6.7 3.5h8.1A1.7 1.7 0 0 1 16.5 5.2V21"/><path d="M5 21h14M3 21h18"/><path d="M8.3 8h2.2M8.3 12h2.2M8.3 16h2.2M13.5 8h2.2M13.5 12h2.2M13.5 16h2.2"/></g></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9c-1.2-2.7.4-5.5 3.2-5.5C8 5.5 9.4 6.4 12 8.5c2.6-2.1 4-3 5.8-3C20.6 5.5 22.2 8.3 21 11c-2 4.5-9 9-9 9Z"/></g></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.8 8.5 4.4L12 12.6 3.5 8.2Z"/><path d="m4.3 12.7 7.7 4 7.7-4"/><path d="m4.3 16.5 7.7 4 7.7-4"/></g></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.4-6.2 4.3 12.4L15.7 12h5.8"/></g></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2.8 4.8 13.4h5.7L9.3 21.2l8.2-10.6h-5.7Z"/></g></symbol>
+    <symbol id="i-mega" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.6v3.2c0 .5.4.9.9.9h3.4a.9.9 0 0 0 .9-.9v-3.2a.9.9 0 0 0-.9-.9H4.7a.9.9 0 0 0-.9.9Z"/><path d="m8 9.1 10.5-4.5c.6-.3 1.3.2 1.3.9v13c0 .7-.7 1.2-1.3.9L8 15.3"/><path d="M6.2 15.5v3.3c0 1 .8 1.7 1.7 1.7h.7M16.5 14.5v2.4M18.3 15.7h2.4"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l1.9 1.9M5.6 18.4l1.9-1.9"/></g></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13.5" rx="2.2"/><path d="M3 10h18"/><path d="M6.8 15.4h4"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></g></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.8H6c1.4-1.9 2-3.4 2-5.6a4 4 0 1 1 8 0c0 2.2.6 3.7 2 5.6Z"/><path d="M10 18.6a2.1 2.1 0 0 0 4 0"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.7-1.8v-2"/></g></symbol>
+    <symbol id="i-chevr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.4-5.9"/><path d="M20.8 3.4v4.2h-4.2"/></g></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m0 0 5.5-5.5M4 12l5.5 5.5"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5Z"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="glow glow-a"></div><div class="glow glow-b"></div><div class="glow glow-c"></div>
+
+<div class="app">
+  <!-- ===== سایدبار ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg><use href="#i-layers"/></svg></span>
+      <span class="brand-text"><strong id="wsName">نیم‌برا</strong><small id="wsSub">فضای کاری Brightfold</small></span>
+    </div>
+    <nav class="nav" id="mainNav" aria-label="ناوبری اصلی">
+      <span class="nav-pill" id="navPill"></span>
+      <a class="nav-item" data-route="" href="#/"><svg><use href="#i-grid"/></svg><span>پیشخوان</span></a>
+      <a class="nav-item" data-route="funnels" href="#/funnels/trial"><svg><use href="#i-funnel"/></svg><span>قیف‌ها</span></a>
+      <a class="nav-item" data-route="campaigns" href="#/campaigns"><svg><use href="#i-mega"/></svg><span>کمپین‌ها</span></a>
+      <a class="nav-item" data-route="results" href="#/campaigns/results"><svg><use href="#i-doc"/></svg><span>نتایج کمپین</span></a>
+      <a class="nav-item" data-route="cohorts" href="#/cohorts"><svg><use href="#i-layers"/></svg><span>کوهورت‌ها</span></a>
+      <a class="nav-item" data-route="insights" href="#/insights"><svg><use href="#i-sparkles"/></svg><span>بینش‌ها</span><span class="badge" id="bdInsights">۵</span></a>
+      <a class="nav-item" data-route="users" href="#/users"><svg><use href="#i-users"/></svg><span>کاربران</span></a>
+      <a class="nav-item" data-route="accounts" href="#/accounts/all"><svg><use href="#i-building"/></svg><span>کلینیک‌ها</span></a>
+      <a class="nav-item" data-route="risk" href="#/accounts/risk"><svg><use href="#i-heart"/></svg><span>در معرض خطر</span><span class="badge warn" id="bdRisk">۲۴</span></a>
+      <a class="nav-item" data-route="segments" href="#/segments"><svg><use href="#i-filter"/></svg><span>سگمنت‌ها</span></a>
+      <a class="nav-item" data-route="reports" href="#/reports"><svg><use href="#i-doc"/></svg><span>گزارش‌ها</span></a>
+      <a class="nav-item" data-route="activity" href="#/activity"><svg><use href="#i-pulse"/></svg><span>فعالیت‌ها</span></a>
+      <a class="nav-item" data-route="integrations" href="#/integrations"><svg><use href="#i-cloud"/></svg><span>یکپارچه‌سازی‌ها</span></a>
+      <a class="nav-item" data-route="automations" href="#/automations"><svg><use href="#i-zap"/></svg><span>اتوماسیون‌ها</span></a>
+      <a class="nav-item" data-route="teams" href="#/teams"><svg><use href="#i-users"/></svg><span>تیم‌ها</span></a>
+      <a class="nav-item" data-route="settings" href="#/settings"><svg><use href="#i-gear"/></svg><span>تنظیمات</span></a>
+      <a class="nav-item" data-route="billing" href="#/billing"><svg><use href="#i-card"/></svg><span>صورتحساب</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="goal-mini">
+        <div class="goal-mini-top"><span>هدف MRR</span><strong id="goalMiniPct">۰٪</strong></div>
+        <div class="goal-bar"><span id="goalMiniBar"></span></div>
+        <small id="goalMiniText"></small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== ستون اصلی ===== -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">پیشخوان</span></div>
+      <div class="top-actions">
+        <div class="searchbox">
+          <svg><use href="#i-search"/></svg>
+          <input id="globalSearch" type="text" placeholder="جستجو در کلینیک‌ها، کاربران، سگمنت‌ها…" autocomplete="off">
+          <div class="search-panel pop" id="searchPanel"></div>
+        </div>
+        <div class="pop-wrap">
+          <button class="icon-btn" id="bellBtn" aria-label="اعلان‌ها">
+            <svg><use href="#i-bell"/></svg><span class="dot" id="bellBadge"></span>
+          </button>
+          <div class="pop panel-pop" id="bellPanel">
+            <div class="pop-head"><strong>اعلان‌ها</strong><button class="link-btn" id="bellRead">خواندن همه</button></div>
+            <div id="bellList"></div>
+          </div>
+        </div>
+        <div class="pop-wrap">
+          <button class="primary-btn" id="newBtn"><svg><use href="#i-plus"/></svg><span>جدید</span></button>
+          <div class="pop panel-pop" id="newMenu">
+            <button data-new="clinic"><svg><use href="#i-building"/></svg> کلینیک جدید</button>
+            <button data-new="campaign"><svg><use href="#i-mega"/></svg> کمپین جدید</button>
+            <button data-new="segment"><svg><use href="#i-filter"/></svg> سگمنت جدید</button>
+            <button data-new="report"><svg><use href="#i-doc"/></svg> گزارش جدید</button>
+            <button data-new="member"><svg><use href="#i-user"/></svg> عضو جدید تیم</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="pages" id="pages">
+
+      <!-- ===== پیشخوان ===== -->
+      <section class="page" id="page-overview">
+        <div class="page-head">
+          <div>
+            <h1 id="ovGreeting">سلام</h1>
+            <p class="sub" id="ovSub"></p>
+          </div>
+          <div class="seg-switch" id="ovRange">
+            <button data-range="30d" class="on">۳۰ روز اخیر</button>
+            <button data-range="12m">۱۲ ماه اخیر</button>
+          </div>
+        </div>
+
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="card-label">درآمد تکرارشونده ماهانه <span class="live-tag"><span class="pulse-dot"></span>زنده</span></div>
+              <div class="hero-mrr"><span id="heroMrr">۰</span><span class="delta up" id="heroDelta">↑ ۲٫۷٪</span></div>
+              <div class="muted small" id="heroArr"></div>
+            </div>
+            <div class="hero-legend">
+              <span class="legend-item"><span class="swatch" style="background:#34d399"></span>رشد جدید <strong id="heroLegendNew"></strong></span>
+              <span class="legend-item"><span class="swatch" style="background:#f87171"></span>ریزش <strong id="heroLegendChurn"></strong></span>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="heroChart"></canvas></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi"><div class="card-label">کلینیک‌های پرداخت‌کننده</div><div class="kpi-val" id="kpiPaying">۰</div><div class="kpi-note up" id="kpiPayingDelta"></div></div>
+          <div class="card kpi"><div class="card-label">حفظ درآمد خالص (NRR)</div><div class="kpi-val" id="kpiNrr">۰٪</div><div class="kpi-note" id="kpiNrrNote"></div></div>
+          <div class="card kpi"><div class="card-label">بازدید تا پرداخت</div><div class="kpi-val" id="kpiFunnel">۰٪</div><div class="kpi-note" id="kpiTrials"></div></div>
+          <div class="card kpi"><div class="card-label">کلینیک‌های در معرض خطر</div><div class="kpi-val danger" id="kpiRisk">۰</div><div class="kpi-note" id="kpiRiskNote"></div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>درآمد بر اساس پلن</h3><span class="muted small" id="planMonth"></span></div>
+            <div id="planBars"></div>
+            <div class="movement">
+              <span>جدید <strong class="up-txt" id="moveNew"></strong></span>
+              <span>گسترش <strong class="up-txt" id="moveExp"></strong></span>
+              <span>انقباض <strong class="down-txt" id="moveCon"></strong></span>
+              <span>ریزش‌کرده <strong class="down-txt" id="moveChu"></strong></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>مسیر رسیدن به هدف MRR</h3><span class="muted small">هدف سالانه از تنظیمات</span></div>
+            <div class="goal-flex">
+              <div class="ring-wrap">
+                <svg class="ring" viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+                  <circle class="ring-fg" id="goalRingFg" cx="60" cy="60" r="52"></circle>
+                </svg>
+                <div class="ring-center"><strong id="goalPct">۰٪</strong><small>از هدف</small></div>
+              </div>
+              <ul class="goal-list">
+                <li><span>اکنون</span><strong id="goalNow"></strong></li>
+                <li><span>هنوز باید اضافه شود</span><strong id="goalLeft"></strong></li>
+                <li><span>رشد ماهانه</span><strong id="goalRate"></strong></li>
+                <li><span>زمان‌بندی رسیدن</span><strong id="goalWhen"></strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>کلینیک‌های در معرض خطر</h3><a class="link-btn" href="#/accounts/risk">مشاهده همه</a></div>
+            <p class="muted small" id="riskMiniMeta"></p>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>آخرین فعالیت</th><th>MRR</th></tr></thead>
+              <tbody id="riskBody"></tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>فعالیت زنده</h3><span class="muted small" id="ovActMeta"></span></div>
+            <ul class="activity-list" id="ovActivityList"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>آزمایش‌ها بر اساس کانال</h3><span class="muted small">ماه جاری در برابر ماه قبل</span></div>
+          <div class="chart-wrap small-chart"><canvas id="ovTrialChart"></canvas></div>
+          <div class="legend-row" id="chanLegend"></div>
+        </div>
+      </section>
+
+      <!-- ===== قیف‌ها ===== -->
+      <section class="page" id="page-funnels">
+        <div class="page-head"><div><h1>قیف‌ها</h1><p class="sub" id="fnHeadMeta"></p></div></div>
+        <div class="split">
+          <aside class="card side-list"><div class="card-label">قیف‌های ذخیره‌شده</div><div id="funnelList"></div></aside>
+          <div class="card">
+            <div class="card-head"><div><h3 id="fnTitle"></h3><p class="muted small" id="fnSub"></p></div><span class="chip" id="fnOverall"></span></div>
+            <div id="fnSteps"></div>
+            <div class="leak-box" id="fnLeak"></div>
+            <h4 class="sec-title">بر اساس کانال — از شروع تا پایان</h4>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کانال</th><th>شروع</th><th>پایان</th><th>تبدیل</th><th></th></tr></thead>
+              <tbody id="fnChanBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== کمپین‌ها (بورد) ===== -->
+      <section class="page" id="page-campaigns">
+        <div class="page-head">
+          <div><h1>کمپین‌ها</h1><p class="sub" id="campHeadMeta"></p></div>
+          <button class="primary-btn" id="campAddBtn"><svg><use href="#i-plus"/></svg> کمپین جدید</button>
+        </div>
+        <div class="board" id="campBoard"></div>
+      </section>
+
+      <!-- ===== نتایج کمپین ===== -->
+      <section class="page" id="page-results">
+        <div class="page-head"><div><h1>نتایج کمپین‌ها</h1><p class="sub">عملکرد کمپین‌های این فصل</p></div></div>
+        <div class="card">
+          <div class="card-head"><h3 id="resTitle"></h3><span class="muted small">قیف کمپین انتخاب‌شده</span></div>
+          <div class="res-stats" id="resStats"></div>
+          <div id="resFunnel"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>درآمد بر اساس کمپین</h3></div><div class="chart-wrap small-chart"><canvas id="resChart"></canvas></div></div>
+          <div class="card">
+            <div class="card-head"><h3>همه کمپین‌های این فصل</h3><span class="muted small">برای دیدن قیف، روی ردیف کلیک کن</span></div>
+            <div class="table-wrap"><table class="tbl">
+              <thead><tr><th>کمپین</th><th>کانال</th><th>ارسال</th><th>باز شده</th><th>کلیک</th><th>تبدیل</th><th>درآمد</th></tr></thead>
+              <tbody id="resBody"></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== کوهورت‌ها ===== -->
+      <section class="page" id="page-cohorts">
+        <div class="page-head"><div><h1>کوهورت‌ها</h1><p class="sub" id="cohHeadMeta"></p></div></div>
+        <div class="kpi-grid four">
+          <div class="card kpi"><div class="card-label">ماه ۱</div><div class="kpi-val" id="cohM1"></div><div class="kpi-note">بعد از اولین تمدید</div></div>
+          <div class="card kpi"><div class="card-label">ماه ۶</div><div class="kpi-val" id="cohM6"></div><div class="kpi-note">نیم سال بعد</div></div>
+          <div class="card kpi"><div class="card-label">ماه ۱۲</div><div class="kpi-val" id="cohM12"></div><div class="kpi-note" id="cohM12Note"></div></div>
+          <div class="card kpi"><div class="card-label">قوی‌ترین شروع</div><div class="kpi-val" id="cohStrong"></div><div class="kpi-note" id="cohStrongNote"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>کلینیک‌هایی که هنوز پرداخت می‌کنند</h3><span class="muted small">ردیف‌ها ماه ثبت‌نام، ستون‌ها ماه‌های سپری‌شده — روی ردیف کلیک کن</span></div>
+          <div class="table-wrap"><div id="cohMatrix"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>فوریه ۲۰۲۶ در برابر میانگین</h3></div><div class="chart-wrap small-chart"><canvas id="cohChart"></canvas></div></div>
+          <div class="card" id="cohRead"></div>
+        </div>
+      </section>
+
+      <!-- ===== بینش‌ها ===== -->
+      <section class="page" id="page-insights">
+        <div class="page-head">
+          <div><h1>بینش‌ها</h1><p class="sub" id="insHeadMeta"></p></div>
+          <button class="ghost-btn" id="insRestoreBtn" hidden><svg><use href="#i-refresh"/></svg> بازگردانی بینش‌های حذف‌شده</button>
+        </div>
+        <div class="insights-grid" id="insList"></div>
+      </section>
+
+      <!-- ===== کاربران ===== -->
+      <section class="page" id="page-users">
+        <div class="page-head"><div><h1>کاربران</h1><p class="sub" id="usersMeta"></p></div>
+          <button class="ghost-btn" id="usersExport"><svg><use href="#i-download"/></svg> خروجی CSV</button></div>
+        <div class="card">
+          <div class="card-head">
+            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="usersSearch" type="text" placeholder="جستجوی نام یا کلینیک…"></div>
+            <span class="muted small" id="usersCount"></span>
+          </div>
+          <div class="table-wrap"><table class="tbl">
+            <thead><tr><th>کاربر</th><th>کلینیک</th><th>نقش</th><th>وضعیت</th><th>آخرین ورود</th><th>جلسات</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table></div>
+          <button class="ghost-btn wide" id="usersMore">نمایش بیشتر</button>
+        </div>
+      </section>
+
+      <!-- ===== کلینیک‌ها / در معرض خطر ===== -->
+      <section class="page" id="page-accounts">
+        <div class="page-head">
+          <div><h1 id="accTitle">همه کلینیک‌ها</h1><p class="sub" id="accMeta"></p></div>
+          <button class="primary-btn" id="accAddBtn"><svg><use href="#i-plus"/></svg> کلینیک جدید</button>
+        </div>
+        <div class="card">
+          <div class="card-head wrap">
+            <div class="searchbox inline"><svg><use href="#i-search"/></svg><input id="accSearch" type="text" placeholder="جستجوی نام کلینیک یا مالک…"></div>
+            <select id="accPlan" class="sel">
+              <option value="">همه پلن‌ها</option><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option>
+            </select>
+            <select id="accStatus" class="sel">
+              <option value="">همه وضعیت‌ها</option><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option>
+            </select>
+            <button class="ghost-btn" id="accExport"><svg><use href="#i-download"/></svg> CSV</button>
+          </div>
+          <div class="table-wrap"><table class="tbl">
+            <thead><tr><th>کلینیک</th><th>پلن</th><th>صندلی</th><th>سلامت</th><th>استفاده</th><th>مالک</th><th>وضعیت</th><th>MRR</th><th></th></tr></thead>
+            <tbody id="accBody"></tbody>
+          </table></div>
+          <div class="table-foot"><span class="muted small" id="accCount"></span><button class="ghost-btn" id="accMore">نمایش بیشتر</button></div>
+        </div>
+      </section>
+
+      <!-- ===== سگمنت‌ها ===== -->
+      <section class="page" id="page-segments">
+        <div class="page-head">
+          <div><h1>سگمنت‌ها</h1><p class="sub" id="segHeadMeta"></p></div>
+          <a class="primary-btn" href="#/segments/new"><svg><use href="#i-plus"/></svg> سگمنت جدید</a>
+        </div>
+        <div class="seg-grid" id="segList"></div>
+      </section>
+
+      <section class="page" id="page-segnew">
+        <div class="page-head"><div><h1>سگمنت جدید</h1><p class="sub">همه قواعد باید برقرار باشند؛ پاسخ لحظه‌ای به‌روز می‌شود</p></div></div>
+        <div class="grid-2 builder">
+          <div class="card">
+            <label class="fld"><span>نام سگمنت</span><input id="segName" type="text" placeholder="مثلاً: کلینیک‌های در معرض خطر"></label>
+            <label class="fld"><span>توضیح</span><input id="segDesc" type="text" placeholder="این گروه چه ویژگی‌ای دارد؟"></label>
+            <div class="card-label" style="margin-top:14px">قواعد</div>
+            <div id="segRules"></div>
+            <button class="ghost-btn" id="segAddRule"><svg><use href="#i-plus"/></svg> افزودن قاعده</button>
+            <div class="builder-actions">
+              <button class="primary-btn" id="segSaveBtn"><svg><use href="#i-check"/></svg> ذخیره سگمنت</button>
+              <a class="ghost-btn" href="#/segments">انصراف</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">کلینیک‌های منطبق</div>
+            <div class="big-num" id="segCount">۰</div>
+            <div class="muted" id="segMrr"></div>
+            <div class="rules-summary" id="segSummary"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-segdetail">
+        <div class="page-head">
+          <div><h1 id="segdTitle"></h1><p class="sub" id="segdDesc"></p></div>
+          <div class="head-actions">
+            <button class="ghost-btn" id="segdExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
+            <button class="danger-btn" id="segdDelete"><svg><use href="#i-trash"/></svg> حذف سگمنت</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-head"><h3>قواعد — همه باید برقرار باشند</h3></div><div id="segdRules" class="rules-summary"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>اندازه در ۱۲ ماه اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="segdChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>کلینیک‌ها</h3><span class="muted small">بزرگ‌ترین‌ها اول</span></div>
+            <div class="table-wrap"><table class="tbl"><thead><tr><th>کلینیک</th><th>پلن</th><th>سلامت</th><th>MRR</th></tr></thead><tbody id="segdBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== گزارش‌ها ===== -->
+      <section class="page" id="page-reports">
+        <div class="page-head">
+          <div><h1>گزارش‌ها</h1><p class="sub" id="repHeadMeta"></p></div>
+          <a class="primary-btn" href="#/reports/builder"><svg><use href="#i-plus"/></svg> گزارش جدید</a>
+        </div>
+        <div class="card"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>گزارش</th><th>معیار</th><th>گروه‌بندی</th><th>زمان‌بندی ارسال</th><th>آخرین اجرا</th><th></th></tr></thead>
+          <tbody id="repBody"></tbody>
+        </table></div></div>
+      </section>
+
+      <section class="page" id="page-repbuilder">
+        <div class="page-head"><div><h1>سازنده گزارش</h1><p class="sub" id="repBuilderMeta"></p></div></div>
+        <div class="grid-2 builder">
+          <div class="card">
+            <label class="fld"><span>نام گزارش</span><input id="repName" type="text" placeholder="مثلاً: MRR ماه اکتبر بر اساس پلن"></label>
+            <label class="fld"><span>معیار</span>
+              <select id="repMetric" class="sel full">
+                <option value="mrr">درآمد تکرارشونده (MRR)</option>
+                <option value="clinics">تعداد کلینیک‌ها</option>
+                <option value="trials">آزمایش‌های جدید</option>
+                <option value="risk">کلینیک‌های در معرض خطر</option>
+              </select></label>
+            <label class="fld"><span>گروه‌بندی بر اساس</span>
+              <select id="repGroup" class="sel full">
+                <option value="plan">پلن</option>
+                <option value="channel">کانال</option>
+                <option value="status">وضعیت کلینیک</option>
+              </select></label>
+            <label class="fld"><span>زمان‌بندی ارسال</span>
+              <select id="repSched" class="sel full">
+                <option value="manual">دستی</option>
+                <option value="weekly">هفتگی (دوشنبه)</option>
+                <option value="monthly">ماهانه (روز اول)</option>
+              </select></label>
+            <div class="builder-actions">
+              <button class="primary-btn" id="repSaveBtn"><svg><use href="#i-check"/></svg> ذخیره گزارش</button>
+              <button class="ghost-btn" id="repDeleteBtn" hidden><svg><use href="#i-trash"/></svg> حذف</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">پیش‌نمایش زنده</div>
+            <h3 id="repPreviewTitle"></h3>
+            <div class="big-num" id="repPreviewVal"></div>
+            <div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div>
+            <div id="repBreakdown" class="rules-summary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== فعالیت‌ها ===== -->
+      <section class="page" id="page-activity">
+        <div class="page-head">
+          <div><h1>فعالیت‌ها</h1><p class="sub" id="actHeadMeta"></p></div>
+          <button class="ghost-btn" id="actExport"><svg><use href="#i-download"/></svg> خروجی CSV</button>
+        </div>
+        <div class="chip-row" id="actFilters"></div>
+        <div class="card">
+          <div class="card-head"><h3>همه رویدادها</h3><span class="muted small" id="actCount"></span></div>
+          <ul class="activity-list full" id="actList"></ul>
+          <button class="ghost-btn wide" id="actMore">نمایش بیشتر</button>
+        </div>
+      </section>
+
+      <!-- ===== یکپارچه‌سازی‌ها ===== -->
+      <section class="page" id="page-integrations">
+        <div class="page-head"><div><h1>یکپارچه‌سازی‌ها</h1><p class="sub" id="intHeadMeta"></p></div></div>
+        <h4 class="sec-title">متصل‌شده</h4>
+        <div class="seg-grid" id="intConn"></div>
+        <h4 class="sec-title">در دسترس</h4>
+        <div class="seg-grid" id="intAvail"></div>
+      </section>
+
+      <!-- ===== اتوماسیون‌ها ===== -->
+      <section class="page" id="page-automations">
+        <div class="page-head"><div><h1>اتوماسیون‌ها</h1><p class="sub" id="autoHeadMeta"></p></div></div>
+        <div class="card"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>ورک‌فلو</th><th>اجراها</th><th>رسیدن به هدف</th><th>آخرین اجرا</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody id="autoBody"></tbody>
+        </table></div></div>
+      </section>
+
+      <section class="page" id="page-autodetail">
+        <div class="page-head">
+          <div><h1 id="autoTitle"></h1><p class="sub" id="autoMeta"></p></div>
+          <button class="ghost-btn" id="autoToggleBtn"></button>
+        </div>
+        <div class="card"><div class="card-head"><h3>جریان اجرا</h3></div><div id="autoFlow" class="flow"></div></div>
+      </section>
+
+      <!-- ===== تیم‌ها ===== -->
+      <section class="page" id="page-teams">
+        <div class="page-head">
+          <div><h1>تیم‌ها</h1><p class="sub" id="teamHeadMeta"></p></div>
+          <button class="primary-btn" id="memberAddBtn"><svg><use href="#i-plus"/></svg> افزودن عضو</button>
+        </div>
+        <div id="teamGroups"></div>
+      </section>
+
+      <!-- ===== تنظیمات ===== -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><h1>تنظیمات</h1><p class="sub">تغییرات بلافاصله اعمال و ذخیره می‌شوند</p></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>شرکت</h3><p class="muted small">نحوه نمایش Brightfold در گزارش‌ها و خروجی‌ها</p>
+            <label class="fld"><span>نام فضای کاری</span><input id="setWs" type="text"></label>
+            <label class="fld"><span>نام حقوقی</span><input id="setLegal" type="text"></label>
+            <label class="fld"><span>وب‌سایت</span><input id="setWeb" type="text" dir="ltr"></label>
+            <label class="fld"><span>نام مدیر</span><input id="setUser" type="text"></label>
+          </div>
+          <div class="card">
+            <h3>گزارش‌گیری</h3><p class="muted small">پول، تقویم و هدف سالانه</p>
+            <label class="fld"><span>واحد پول</span>
+              <select id="setCurrency" class="sel full">
+                <option value="دلار">دلار ($)</option>
+                <option value="تومان">تومان</option>
+                <option value="یورو">یورو (€)</option>
+              </select></label>
+            <label class="fld"><span>شروع سال مالی (ماه)</span><select id="setFiscal" class="sel full"></select></label>
+            <label class="fld"><span>منطقه زمانی</span>
+              <select id="setTz" class="sel full">
+                <option value="Asia/Tehran">تهران</option>
+                <option value="Europe/Berlin">برلین</option>
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">نیویورک</option>
+              </select></label>
+            <label class="fld"><span>هدف MRR سالانه</span><input id="setGoal" type="number" min="0" step="500"></label>
+            <div class="fld"><span>رنگ تم</span>
+              <div class="accent-row" id="accentRow">
+                <button data-accent="blue" class="accent-dot blue" aria-label="آبی"></button>
+                <button data-accent="teal" class="accent-dot teal" aria-label="سبزآبی"></button>
+                <button data-accent="violet" class="accent-dot violet" aria-label="بنفش"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card danger-zone">
+          <h3>داده‌های شما</h3>
+          <p class="muted small">همه اطلاعات واردشده در مرورگر خودتان ذخیره می‌شود. می‌توانید نسخه پشتیبان بگیرید یا همه‌چیز را به حالت اولیه برگردانید.</p>
+          <div class="head-actions">
+            <button class="ghost-btn" id="dataExport"><svg><use href="#i-download"/></svg> دریافت نسخه پشتیبان (JSON)</button>
+            <button class="danger-btn" id="dataReset"><svg><use href="#i-refresh"/></svg> بازنشانی همه داده‌ها</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== صورتحساب ===== -->
+      <section class="page" id="page-billing">
+        <div class="page-head"><div><h1>صورتحساب</h1><p class="sub" id="billHeadMeta"></p></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">پلن فعلی</div>
+            <h3><span id="billPlanName"></span> <span class="muted" id="billPlanPrice"></span></h3>
+            <ul class="checklist" id="billFeatures"></ul>
+            <label class="fld"><span>تغییر پلن</span>
+              <select id="planSelect" class="sel full">
+                <option value="growth">رشد — ۱۴۹ دلار/ماه</option>
+                <option value="scale">مقیاس — ۳۴۴ دلار/ماه</option>
+                <option value="enterprise">سازمانی — ۹۹۰ دلار/ماه</option>
+              </select></label>
+            <div class="invoice-box" id="billNext"></div>
+          </div>
+          <div class="card">
+            <h3>مصرف این ماه</h3><p class="muted small">۱ تا ۳۱ ماه جاری • اول ماه بعد بازنشانی می‌شود</p>
+            <div id="billUsage"></div>
+            <div class="card-box">
+              <div class="card-brand">VISA •••• ۴۴۱۷</div>
+              <div class="muted small">دارنده: <span id="billHolder"></span> • انقضا ۰۸/۲۸</div>
+              <div class="muted small">شارژ در روز اول هر ماه</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== دراور جزئیات/ویرایش کلینیک ===== -->
+<div class="overlay" id="drawerWrap" hidden>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">کلینیک</h3>
+      <button class="icon-btn" id="dClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="drawer-health" id="dHealthBox"></div>
+    <form id="drawerForm">
+      <label class="fld"><span>نام کلینیک</span><input id="dName" type="text" required></label>
+      <label class="fld"><span>پلن</span>
+        <select id="dPlan" class="sel full"><option value="Solo">انفرادی</option><option value="Practice">تمرینی</option><option value="Group">گروهی</option><option value="Enterprise">سازمانی</option></select></label>
+      <label class="fld"><span>وضعیت</span>
+        <select id="dStatus" class="sel full"><option value="paying">پرداخت‌کننده</option><option value="trial">آزمایشی</option><option value="pastdue">معوق</option><option value="cancelled">لغوشده</option></select></label>
+      <label class="fld"><span>مالک حساب</span><input id="dOwner" type="text"></label>
+      <div class="fld-row">
+        <label class="fld"><span>تعداد صندلی</span><input id="dSeats" type="number" min="1" max="500"></label>
+        <label class="fld"><span>MRR ماهانه (<span class="cur-name">دلار</span>)</span><input id="dMrr" type="number" min="0" step="1"></label>
+      </div>
+      <label class="fld"><span>امتیاز سلامت: <strong id="dHealthVal"></strong></span>
+        <input id="dHealth" type="range" min="0" max="100" step="1"></label>
+      <label class="fld"><span>شهر</span><input id="dCity" type="text"></label>
+      <div class="drawer-actions">
+        <button type="submit" class="primary-btn" id="dSave"><svg><use href="#i-check"/></svg> ذخیره تغییرات</button>
+        <button type="button" class="danger-btn" id="dDelete"><svg><use href="#i-trash"/></svg> حذف کلینیک</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== مودال عمومی ===== -->
+<div class="overlay" id="modalWrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="drawer-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="mClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ===== Nimbra V6 — Store: seed فارسی، state، persistence ===== */
+(function () {
+  'use strict';
+
+  /* ---------- RNG قطعی ---------- */
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20261028);
+  const ri = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const pick = arr => arr[Math.floor(rng() * arr.length)];
+  const uid = p => p + Math.random().toString(36).slice(2, 9);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- فرمت‌ها (فارسی) ---------- */
+  const LOC = 'fa-IR';
+  const nf = new Intl.NumberFormat(LOC);
+  const nfDec = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
+  function fn(n) { return nf.format(Math.round(+n || 0)); }
+  function money(n) { return fn(n) + ' ' + (S.settings ? S.settings.currency : 'دلار'); }
+  function pct(v, dec = 1) {
+    const f = new Intl.NumberFormat(LOC, { style: 'percent', maximumFractionDigits: dec, minimumFractionDigits: dec === 1 ? 1 : 0 });
+    return f.format((+v || 0) / 100);
+  }
+  const rtf = new Intl.RelativeTimeFormat(LOC, { numeric: 'auto' });
+  function relDay(daysAgo) { return rtf.format(-Math.round(daysAgo || 0), 'day'); }
+  function faDate(ts) {
+    try { return new Intl.DateTimeFormat(LOC, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(ts)); }
+    catch (e) { return ''; }
+  }
+  function faMonth(ts) {
+    try { return new Intl.DateTimeFormat(LOC, { month: 'long', year: 'numeric' }).format(new Date(ts)); }
+    catch (e) { return ''; }
+  }
+
+  /* ---------- ثوابت ---------- */
+  const PLANS = [
+    { key: 'Solo', label: 'انفرادی', color: '#60a5fa' },
+    { key: 'Practice', label: 'تمرینی', color: '#34d399' },
+    { key: 'Group', label: 'گروهی', color: '#fbbf24' },
+    { key: 'Enterprise', label: 'سازمانی', color: '#a78bfa' },
+  ];
+  const planLabel = k => (PLANS.find(p => p.key === k) || {}).label || k;
+  const planColor = k => (PLANS.find(p => p.key === k) || {}).color || '#94a3b8';
+  const STATUS = {
+    paying: { label: 'پرداخت‌کننده', cls: 'green' },
+    trial: { label: 'آزمایشی', cls: 'blue' },
+    pastdue: { label: 'معوق', cls: 'amber' },
+    cancelled: { label: 'لغوشده', cls: 'red' },
+  };
+  const SEED_MRR_TARGET = { Solo: 5478, Practice: 17500, Group: 12781, Enterprise: 13026 };
+
+  /* ---------- ساخت داده اولیه (Seed) ---------- */
+  function seedClinics() {
+    const cores = ['لبخند', 'مهر', 'آفتاب', 'آرامش', 'سلامت', 'نور', 'شفا', 'امید', 'پارس', 'سینا', 'بهار', 'گلستان', 'یاس', 'نیلوفر', 'ارم', 'تندرست', 'بهبود', 'آوا', 'درمان', 'همراه'];
+    const kinds = ['کلینیک', 'درمانگاه', 'مرکز درمانی', 'مطب تخصصی'];
+    const cities = ['تهران', 'مشهد', 'اصفهان', 'شیراز', 'تبریز', 'کرج', 'قم', 'اهواز', 'کرمان', 'یزد', 'رشت', 'زاهدان'];
+    const owners = ['سارا محمدی', 'علی رضایی', 'مریم کریمی', 'رضا احمدی', 'زهرا حسینی', 'امیر صادقی', 'نگار موسوی', 'حسین نجفی', 'فاطمه عزیزی', 'مهدی قاسمی', 'لیلا مرادی', 'کامران پور'];
+    const used = new Set();
+    const name = () => {
+      for (let i = 0; i < 40; i++) {
+        const n = pick(kinds) + ' ' + pick(cores) + ' ' + pick(cities);
+        if (!used.has(n)) { used.add(n); return n; }
+      }
+      const n = pick(kinds) + ' ' + pick(cores) + ' ' + ri(2, 99); used.add(n); return n;
+    };
+    const planCount = { Solo: 66, Practice: 84, Group: 26, Enterprise: 9 }; // فقط پرداخت‌کننده+معوق = ۱۸۵
+    const planRange = { Solo: [29, 165], Practice: [90, 420], Group: [260, 760], Enterprise: [680, 2400] };
+    const planSeats = { Solo: [1, 3], Practice: [3, 9], Group: [8, 22], Enterprise: [18, 60] };
+    const clinics = [];
+    let serial = 0;
+    const mk = (plan, status) => {
+      serial++;
+      const [a, b] = planRange[plan];
+      return {
+        id: 'c' + serial,
+        name: name(),
+        plan, status,
+        owner: pick(owners),
+        city: pick(cities),
+        seats: ri(planSeats[plan][0], planSeats[plan][1]),
+        mrr: status === 'cancelled' ? 0 : ri(a, b),
+        health: ri(52, 98),
+        usage: ri(35, 100),
+        lastActiveDays: ri(0, 6),
+        createdDays: ri(30, 400),
+      };
+    };
+    PLANS.forEach(p => { for (let i = 0; i < planCount[p.key]; i++) clinics.push(mk(p.key, 'paying')); });
+    // ۶ معوق (از مجموع ۱۸۵ پرداخت‌کننده بیرون می‌آیند: ۶ تا از پرداخت‌کننده‌ها معوق می‌شوند)
+    for (let i = 0; i < 6; i++) clinics[i * 17].status = 'pastdue';
+    // دقیقاً ۲۴ در معرض خطر (سلامت زیر ۵۰)
+    const paying = clinics.filter(c => c.status === 'paying' || c.status === 'pastdue');
+    for (let i = 0; i < 24; i++) paying[i * 7 % paying.length].health = ri(14, 48);
+    // ۱۹ آزمایشی + ۸ لغوشده
+    for (let i = 0; i < 19; i++) { const c = mk(pick(PLANS).key, 'trial'); c.mrr = 0; c.health = ri(38, 92); c.lastActiveDays = ri(0, 3); clinics.push(c); }
+    for (let i = 0; i < 8; i++) { const c = mk(pick(PLANS).key, 'cancelled'); c.health = ri(3, 25); clinics.push(c); }
+    // تنظیم دقیق مجموع MRR هر پلن روی اعداد دمو
+    rebalancePlans(clinics);
+    return clinics;
+  }
+  function rebalancePlans(clinics) {
+    PLANS.forEach(p => {
+      const list = clinics.filter(c => c.plan === p.key && (c.status === 'paying' || c.status === 'pastdue'));
+      if (!list.length) return;
+      let diff = SEED_MRR_TARGET[p.key] - list.reduce((s, c) => s + c.mrr, 0);
+      // توزیع diff روی کلینیک‌ها در گام‌های حداکثر ۵۰ تایی (همگرایی قطعی)
+      let guard = 0;
+      while (diff !== 0 && guard++ < 200) {
+        let progressed = false;
+        for (const c of list) {
+          if (diff === 0) break;
+          let d;
+          if (diff > 0) d = Math.min(diff, 50);
+          else { d = Math.max(diff, -(c.mrr - 9), -50); if (d === 0) continue; }
+          c.mrr += d; diff -= d; progressed = true;
+        }
+        if (!progressed) break;
+      }
+      // ریزتنظیم نهایی روی بزرگ‌ترین کلینیک
+      if (diff !== 0) {
+        const big = list.reduce((m, c) => (c.mrr > m.mrr ? c : m), list[0]);
+        if (big.mrr + diff >= 9) big.mrr += diff;
+      }
+    });
+  }
+
+  function seedUsers(clinics) {
+    const first = ['سارا', 'علی', 'مریم', 'رضا', 'زهرا', 'امیر', 'نگار', 'حسین', 'فاطمه', 'مهدی', 'لیلا', 'کامران', 'آتنا', 'بهنام', 'شیدا', 'کیان', 'الناز', 'داریوش', 'پریسا', 'فرهاد'];
+    const last = ['محمدی', 'رضایی', 'کریمی', 'احمدی', 'حسینی', 'صادقی', 'موسوی', 'نجفی', 'عزیزی', 'قاسمی', 'مرادی', 'پور', 'رستمی', 'اکبری', 'جعفری', 'هاشمی', 'شریفی', 'کاظمی', 'رحیمی', 'عباسی'];
+    const roles = ['مدیر کلینیک', 'پزشک', 'مسئول پذیرش', 'حسابدار', 'دستیار درمان', 'مدیر شیفت'];
+    const users = [];
+    for (let i = 0; i < 664; i++) {
+      const clinic = clinics[ri(0, clinics.length - 1)];
+      const loginDays = rng() < 0.86 ? ri(0, 20) : ri(21, 90);
+      users.push({
+        id: 'u' + (i + 1),
+        name: pick(first) + ' ' + pick(last),
+        clinicId: clinic.id,
+        clinicName: clinic.name,
+        role: pick(roles),
+        status: loginDays > 45 ? 'غیرفعال' : (rng() < 0.12 ? 'دعوت‌شده' : 'فعال'),
+        lastLoginDays: loginDays,
+        sessions: ri(1, 64),
+      });
+    }
+    return users;
+  }
+
+  function seedFunnels() {
+    const chan = [
+      { key: 'referral', label: 'ارجاعی', started: 8678, finished: 442 },
+      { key: 'supplier', label: 'تأمین‌کننده', started: 5303, finished: 230 },
+      { key: 'direct', label: 'مستقیم', started: 4339, finished: 176 },
+      { key: 'organic', label: 'ارگانیک', started: 18320, finished: 686 },
+      { key: 'paid', label: 'پولی', started: 11570, finished: 312 },
+    ];
+    const mkChan = scale => chan.map(c => ({
+      key: c.key, label: c.label,
+      started: Math.round(c.started * scale),
+      finished: Math.round(c.finished * scale * (0.8 + rng() * 0.5)),
+    }));
+    return [
+      { id: 'trial', title: 'بازدید تا پرداخت', sub: 'از اولین بازدید از صفحه قیمت‌گذاری تا خرید پلن', steps: [
+        { label: 'بازدید از قیمت‌گذاری', value: 48210 },
+        { label: 'شروع آزمایش', value: 9605 },
+        { label: 'تکمیل پروفایل', value: 4389 },
+        { label: 'فعال‌سازی کلینیک', value: 2791 },
+        { label: 'تبدیل به پرداخت‌کننده', value: 1845 },
+      ], channels: chan },
+      { id: 'onboarding', title: 'آنبوردینگ', sub: 'از ثبت‌نام تا اولین رزرو موفق', steps: [
+        { label: 'ثبت‌نام', value: 19640 },
+        { label: 'تکمیل اطلاعات کلینیک', value: 14220 },
+        { label: 'اتصال تقویم', value: 9875 },
+        { label: 'اولین رزرو', value: 7210 },
+      ], channels: mkChan(0.42) },
+      { id: 'activation', title: 'فعال‌سازی', sub: 'از شروع آزمایش تا اولین پرداخت', steps: [
+        { label: 'شروع آزمایش', value: 9605 },
+        { label: 'دعوت از تیم', value: 6400 },
+        { label: 'ثبت اولین پرداخت', value: 3910 },
+        { label: 'پرداخت‌کننده', value: 1845 },
+      ], channels: mkChan(0.21) },
+      { id: 'purchase', title: 'خرید و ارتقا', sub: 'از مشاهده صفحه ارتقا تا خرید پلن بالاتر', steps: [
+        { label: 'مشاهده صفحه ارتقا', value: 8120 },
+        { label: 'انتخاب پلن', value: 2410 },
+        { label: 'ثبت اطلاعات پرداخت', value: 1395 },
+        { label: 'ارتقای موفق', value: 1024 },
+      ], channels: mkChan(0.17) },
+    ];
+  }
+
+  function seedCampaigns() {
+    return [
+      { id: 'cp1', title: 'راه‌اندازی پرداخت آنلاین', channel: 'ایمیل', stage: 'draft', goal: 'فعال‌کردن پرداخت آنلاین در ۵۰ کلینیک', sent: 0, revenue: 0, updatedDays: 1 },
+      { id: 'cp2', title: 'پیگیری تمدید پلن سازمانی', channel: 'تماس مستقیم', stage: 'draft', goal: 'تمدید ۹ قرارداد سازمانی پیش از پایان فصل', sent: 0, revenue: 0, updatedDays: 4 },
+      { id: 'cp3', title: 'پلن گروهی برای کلینیک‌های دو شعبه‌ای', channel: 'ایمیل', stage: 'scheduled', goal: 'تبدیل شعبه دوم به قرارداد گروهی', sent: 0, revenue: 0, updatedDays: 2 },
+      { id: 'cp4', title: 'فصل یادآوری: چکاپ‌های زمستانی', channel: 'ایمیل + پیامک', stage: 'live', goal: 'افزودن افزونه یادآوری', sent: 4120, revenue: 1102, updatedDays: 0 },
+      { id: 'cp5', title: 'تقویمت را وصل کن', channel: 'درون‌برنامه‌ای', stage: 'live', goal: 'اتصال تقویم در کلینیک‌های آزمایشی', sent: 2860, revenue: 0, updatedDays: 1 },
+      { id: 'cp6', title: 'یادآوری به‌روزرسانی کارت بانکی', channel: 'پیامک', stage: 'live', goal: 'جلوگیری از ریزش ناشی از پرداخت ناموفق', sent: 2161, revenue: 3216, updatedDays: 0 },
+      { id: 'cp7', title: 'پاداش ارجاع پاییزه', channel: 'ایمیل', stage: 'done', goal: 'افزایش ارجاع فعال', sent: 5120, revenue: 6840, updatedDays: 24 },
+      { id: 'cp8', title: 'اطلاعیه مالیات بر ارزش افزوده ایرلند', channel: 'ایمیل', stage: 'done', goal: 'اطلاع‌رسانی قانونی به مشتریان ایرلندی', sent: 4021, revenue: 0, updatedDays: 31 },
+    ];
+  }
+
+  function seedCampResults() {
+    return [
+      { id: 'cp4', title: 'فصل یادآوری: چکاپ‌های زمستانی', channel: 'ایمیل', sent: 4120, opened: 2390, clicked: 610, converted: 38, revenue: 1102 },
+      { id: 'cp6', title: 'یادآوری به‌روزرسانی کارت بانکی', channel: 'پیامک', sent: 2161, opened: 1690, clicked: 480, converted: 142, revenue: 3216 },
+      { id: 'cp7', title: 'پاداش ارجاع پاییزه', channel: 'ایمیل', sent: 5120, opened: 2960, clicked: 905, converted: 88, revenue: 6840 },
+      { id: 'cp5', title: 'تقویمت را وصل کن', channel: 'درون‌برنامه‌ای', sent: 2860, opened: 1510, clicked: 402, converted: 52, revenue: 0 },
+      { id: 'cp3', title: 'پلن گروهی برای کلینیک‌های دو شعبه‌ای', channel: 'ایمیل', sent: 1980, opened: 1040, clicked: 210, converted: 6, revenue: 0 },
+    ].map(r => ({
+      ...r,
+      funnel: [
+        { label: 'ارسال‌شده', value: r.sent },
+        { label: 'باز شده', value: r.opened },
+        { label: 'کلیک کرده', value: r.clicked },
+        { label: 'تبدیل‌شده', value: r.converted },
+      ],
+    }));
+  }
+
+  function seedCohorts() {
+    // ۱۲ کوهورت ماهانه: از نوامبر ۲۰۲۵ تا اکتبر ۲۰۲۶
+    const start = new Date(2025, 10, 1);
+    const avgCurve = [100, 91, 87, 85, 83, 81, 81, 79, 79, 77, 75, 75];
+    const rows = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth() + i, 1);
+      const observed = Math.min(12, 12 - i);
+      const n = ri(88, 176);
+      const values = [];
+      let v = 100;
+      for (let m = 0; m < observed; m++) {
+        if (m > 0) v = clamp(v - ri(1, 5) - (rng() < 0.3 ? 2 : 0), 68, 99);
+        values.push(m === 0 ? 100 : Math.round(v * 10) / 10);
+      }
+      rows.push({ id: 'co' + i, dateISO: d.toISOString(), clinics: n, values });
+    }
+    // فوریه ۲۰۲۶ — همان خوانش دمو
+    const feb = rows[3];
+    feb.clinics = 126;
+    feb.values = [100, 93, 90, 86, 83, 81, 79, 77];
+    return { rows, avgCurve };
+  }
+
+  function seedInsights() {
+    return [
+      { id: 'in1', kind: 'risk', tag: 'خطر', title: 'هاربورویو در حال آرام شدن است', body: 'سه کلینیک پرداخت‌کننده در ۱۰ هفته اخیر افت رزرو داشته‌اند و یکی از آن‌ها ۱۱ روز است وارد نشده. ارزش در معرض خطر: ۱٬۸۹۰ دلار MRR.', metric: '۱٬۸۹۰ دلار در معرض خطر', link: '#/accounts/risk', linkLabel: 'مشاهده کلینیک‌های در معرض خطر' },
+      { id: 'in2', kind: 'up', tag: 'فرصت', title: '۲۳ کلینیک تمرینی شعبه دوم دارند', body: '۲۳ کلینیک روی پلن تمرینی، دو شعبه فعال دارند ولی هنوز پلن گروهی نگرفته‌اند. پتانسیل ارتقا حدود ۴٬۲۰۰ دلار MRR است.', metric: '۴٬۲۰۰ دلار پتانسیل ارتقا', link: '#/segments', linkLabel: 'سگمنت نامزدهای ارتقا' },
+      { id: 'in3', kind: 'warn', tag: 'ناهنجاری', title: 'آزمایش‌های تبلیغات پولی دو برابر شده', body: 'ورودی کانال پولی این هفته نسبت به میانگین ۳۰ روز گذشته ۱۰۴٪ رشد کرده؛ نرخ تبدیلش ۲٫۷٪ است و پایین‌تر از ارگانیک مانده.', metric: '۱۰۴٪+ ورودی پولی', link: '#/funnels/trial', linkLabel: 'مشاهده قیف' },
+      { id: 'in4', kind: 'risk', tag: 'خطر', title: 'چهار پرداخت ناموفق در ایرلند', body: 'چهار پرداخت در ایرلند به دلیل کارت منقضی برگشت خورده‌اند. اگر تا پایان هفته پیگیری نشوند، حدود ۶۳۰ دلار MRR از دست می‌رود.', metric: '۶۳۰ دلار در معرض خطر', link: '#/accounts/all', linkLabel: 'مشاهده پرداخت‌های معوق' },
+      { id: 'in5', kind: 'up', tag: 'فرصت', title: 'آنبوردینگ در قدم تقویم گیر می‌کند', body: '۳۱٪ از آزمایش‌ها در قدم «اتصال تقویم» رها می‌شوند. ساده‌سازی این قدم می‌تواند تبدیل آزمایش به پرداخت را حدود ۰٫۴ واحد درصد بالا ببرد.', metric: '۳۱٪ ریزش در تقویم', link: '#/funnels/onboarding', linkLabel: 'قیف آنبوردینگ' },
+    ];
+  }
+
+  function seedSegments() {
+    return [
+      { id: 'sg1', name: 'سازمانی‌های در معرض خطر', desc: 'حساب‌های بزرگ که سلامت‌شان زیر ۵۰ آمده.', rules: [{ field: 'plan', op: 'is', value: 'Enterprise' }, { field: 'health', op: 'lt', value: 50 }] },
+      { id: 'sg2', name: 'نامزدهای ارتقا', desc: 'کلینیک‌های تمرینی با استفاده بالا و بیش از ۶ صندلی.', rules: [{ field: 'plan', op: 'is', value: 'Practice' }, { field: 'seats', op: 'gte', value: 6 }, { field: 'usage', op: 'gte', value: 75 }] },
+      { id: 'sg3', name: 'بدون یادآوری پیامکی', desc: 'کلینیک‌هایی که یادآوری پیامکی را فعال نکرده‌اند.', rules: [{ field: 'usage', op: 'lt', value: 40 }, { field: 'status', op: 'is', value: 'paying' }] },
+      { id: 'sg4', name: 'پرداخت معوق', desc: 'پرداخت ناموفق و پرداخت‌نشده دارند.', rules: [{ field: 'status', op: 'is', value: 'pastdue' }] },
+      { id: 'sg5', name: 'کلینیک‌های تهران', desc: 'مقر اصلی در تهران است.', rules: [{ field: 'city', op: 'is', value: 'تهران' }] },
+      { id: 'sg6', name: 'قهرمانان ارجاع', desc: 'کلینیک‌های سالم با بیش از ۱۰ صندلی.', rules: [{ field: 'health', op: 'gte', value: 85 }, { field: 'seats', op: 'gte', value: 10 }] },
+    ].map(s => ({ ...s, series: segSeriesSeed() }));
+  }
+  function segSeriesSeed() {
+    const out = []; let v = ri(18, 30);
+    for (let i = 0; i < 12; i++) { out.push(v); v = clamp(v + ri(-2, 4), 4, 60); }
+    return out;
+  }
+
+  function seedReports() {
+    return [
+      { id: 'rp1', name: 'MRR ماه اخیر بر اساس پلن', metric: 'mrr', group: 'plan', sched: 'monthly', lastRunDays: 6 },
+      { id: 'rp2', name: 'کلینیک‌های در معرض خطر — هفتگی', metric: 'risk', group: 'plan', sched: 'weekly', lastRunDays: 2 },
+      { id: 'rp3', name: 'آزمایش‌های جدید ماه بر اساس کانال', metric: 'trials', group: 'channel', sched: 'monthly', lastRunDays: 11 },
+      { id: 'rp4', name: 'تعداد کلینیک‌ها بر اساس وضعیت', metric: 'clinics', group: 'status', sched: 'weekly', lastRunDays: 3 },
+      { id: 'rp5', name: 'MRR بر اساس پلن — سالانه', metric: 'mrr', group: 'plan', sched: 'manual', lastRunDays: 40 },
+      { id: 'rp6', name: 'کلینیک‌های در معرض خطر بر اساس شهر', metric: 'risk', group: 'status', sched: 'weekly', lastRunDays: 5 },
+      { id: 'rp7', name: 'آزمایش‌های جدید بر اساس کانال — فصلی', metric: 'trials', group: 'channel', sched: 'monthly', lastRunDays: 18 },
+    ];
+  }
+
+  function seedEvents() {
+    const who = ['کلینیک لبخند تهران', 'درمانگاه مهر مشهد', 'کلینیک آفتاب شیراز', 'مطب تخصصی نور کرج', 'مرکز درمانی شفا تبریز', 'کلینیک سلامت اصفهان'];
+    const tpl = [
+      { t: 'pay', x: n => n + ' پرداخت پلن ماهانه را ثبت کرد' },
+      { t: 'trial', x: n => 'آزمایش جدید از ' + n + ' شروع شد' },
+      { t: 'up', x: n => n + ' به پلن بالاتر ارتقا داد' },
+      { t: 'risk', x: n => 'سلامت ' + n + ' زیر ۵۰ آمد و در معرض خطر قرار گرفت' },
+      { t: 'auto', x: () => 'اتوماسیون «نجات پرداخت‌های ناموفق» یک پرداخت را بازیابی کرد' },
+      { t: 'note', x: n => 'یادداشت جدید روی ' + n + ' ثبت شد' },
+    ];
+    const evts = [];
+    for (let i = 0; i < 140; i++) {
+      const dayOffset = i < 24 ? 0 : ri(1, 13);
+      const t = pick(tpl);
+      evts.push({ id: 'e' + i, type: t.t, text: t.x(pick(who)), ts: Date.now() - dayOffset * 864e5 - ri(0, 80000) * 1000 });
+    }
+    return evts.sort((a, b) => b.ts - a.ts);
+  }
+
+  function seedIntegrations() {
+    return [
+      { id: 'it1', name: 'Ledgerline', fa: 'حسابداری و دفترکل', connected: true, records: '1.9M', status: 'سالم', lastSyncMin: 4 },
+      { id: 'it2', name: 'Pipewise', fa: 'خط لوله داده', connected: true, records: '۱.۲M', status: 'سالم', lastSyncMin: 11 },
+      { id: 'it3', name: 'Chatterbox', fa: 'پیام‌رسانی تیمی', connected: true, records: '640K', status: 'سالم', lastSyncMin: 26 },
+      { id: 'it4', name: 'Deepwell', fa: 'انبار داده', connected: true, records: '380K', status: 'نیاز به بررسی', lastSyncMin: 60 * 26 },
+      { id: 'it5', name: 'Postmark Bay', fa: 'ایمیل تراکنشی', connected: true, records: '210K', status: 'سالم', lastSyncMin: 8 },
+      { id: 'it6', name: 'Trailmark', fa: 'ردیابی فعالیت', connected: true, records: '540K', status: 'سالم', lastSyncMin: 15 },
+      { id: 'it7', name: 'Helpdock', fa: 'پشتیبانی مشتری', connected: false, records: '—', status: '', lastSyncMin: 0 },
+      { id: 'it8', name: 'Signal SMS', fa: 'پیامک یادآوری', connected: false, records: '—', status: '', lastSyncMin: 0 },
+      { id: 'it9', name: 'Formstack Lane', fa: 'فرم‌های پذیرش', connected: false, records: '—', status: '', lastSyncMin: 0 },
+    ];
+  }
+
+  function seedAutomations() {
+    const flow = [
+      { icon: 'i-zap', title: 'شروع: پرداخت ناموفق', desc: 'وقتی پرداخت یک کلینیک برگشت می‌خورد' },
+      { icon: 'i-mail', title: 'ارسال ایمیل یادآوری', desc: 'ایمیل به مالک حساب با لینک به‌روزرسانی کارت' },
+      { icon: 'i-check', title: 'بررسی وضعیت پرداخت', desc: '۲۴ ساعت بعد دوباره وضعیت کارت چک می‌شود' },
+      { icon: 'i-heart', title: 'هدف: پرداخت موفق', desc: 'اگر پرداخت موفق شد، گردش به پایان می‌رسد؛ وگرنه به مالک حساب هشدار می‌رود' },
+    ];
+    return [
+      { id: 'au1', name: 'نجات پرداخت‌های ناموفق', desc: 'وقتی پرداخت ناموفق می‌شود، مشتری را در مسیر نگه می‌دارد', runs: 214, goalPct: 71, lastRunH: 6, running: true, flow },
+      { id: 'au2', name: 'خوش‌آمد آزمایش جدید', desc: 'برای آزمایش‌های تازه، راهنمای شروع ارسال می‌شود', runs: 486, goalPct: 64, lastRunH: 2, running: true, flow: flow.slice(0, 3) },
+      { id: 'au3', name: 'هشدار افت سلامت', desc: 'اگر سلامت کلینیکی زیر ۵۰ بیاید، به مالک حساب اطلاع می‌دهد', runs: 322, goalPct: 58, lastRunH: 9, running: true, flow: flow.slice(0, 3) },
+      { id: 'au4', name: 'گزارش هفتگی مدیران', desc: 'خلاصه MRR و ریسک هر دوشنبه صبح ارسال می‌شود', runs: 96, goalPct: 92, lastRunH: 30, running: true, flow: flow.slice(0, 2) },
+      { id: 'au5', name: 'پیگیری آزمایش‌های بلااستفاده', desc: 'اگر آزمایشی ۳ روز غیرفعال بود، پیام پیگیری می‌فرستد', runs: 731, goalPct: 47, lastRunH: 1, running: false, flow: flow.slice(0, 3) },
+      { id: 'au6', name: 'تبریک تولد کلینیک', desc: 'سالگرد شروع همکاری را با یک پیام تبریک می‌کند', runs: 58, goalPct: 83, lastRunH: 50, running: true, flow: flow.slice(0, 2) },
+    ];
+  }
+
+  function seedTeam() {
+    return [
+      { id: 'm1', name: 'امیر صادقی', role: 'مدیر محصول', team: 'محصول', access: 'ادمین', lastActiveDays: 0, status: 'فعال' },
+      { id: 'm2', name: 'سارا محمدی', role: 'طراح محصول', team: 'محصول', access: 'ویرایشگر', lastActiveDays: 0, status: 'فعال' },
+      { id: 'm3', name: 'رضا احمدی', role: 'توسعه‌دهنده فرانت', team: 'مهندسی', access: 'ویرایشگر', lastActiveDays: 0, status: 'فعال' },
+      { id: 'm4', name: 'نگار موسوی', role: 'توسعه‌دهنده بک‌اند', team: 'مهندسی', access: 'ویرایشگر', lastActiveDays: 1, status: 'فعال' },
+      { id: 'm5', name: 'حسین نجفی', role: 'مهندس داده', team: 'مهندسی', access: 'مشاهده‌گر', lastActiveDays: 2, status: 'فعال' },
+      { id: 'm6', name: 'مریم کریمی', role: 'مدیر موفقیت مشتری', team: 'پشتیبانی', access: 'ویرایشگر', lastActiveDays: 0, status: 'فعال' },
+      { id: 'm7', name: 'کیان رستمی', role: 'کارشناس پشتیبانی', team: 'پشتیبانی', access: 'مشاهده‌گر', lastActiveDays: 3, status: 'فعال' },
+      { id: 'm8', name: 'لیلا مرادی', role: 'بازاریاب رشد', team: 'رشد', access: 'ویرایشگر', lastActiveDays: 1, status: 'دعوت‌شده' },
+      { id: 'm9', name: 'فرهاد اکبری', role: 'تحلیل‌گر رشد', team: 'رشد', access: 'مشاهده‌گر', lastActiveDays: 6, status: 'فعال' },
+      { id: 'm10', name: 'شیدا جعفری', role: 'مدیر مالی', team: 'مالی', access: 'ادمین', lastActiveDays: 4, status: 'مرخصی' },
+    ];
+  }
+
+  function seedState() {
+    const clinics = seedClinics();
+    return {
+      v: 1,
+      settings: {
+        workspace: 'نیم‌برا', legal: 'Brightfold Software Ltd', website: 'brightfold.example',
+        user: 'امیر', currency: 'دلار', fiscalMonth: 1, tz: 'Asia/Tehran',
+        goal: 60000, accent: 'blue', growthRate: 2.5,
+      },
+      metrics: { nrr: 110.5, payingDeltaPct: 3.4, heroDeltaPct: 2.7 },
+      clinics,
+      users: seedUsers(clinics),
+      funnels: seedFunnels(),
+      campaigns: seedCampaigns(),
+      campResults: seedCampResults(),
+      cohorts: seedCohorts(),
+      insights: seedInsights(),
+      dismissedInsights: [],
+      segments: seedSegments(),
+      reports: seedReports(),
+      events: seedEvents(),
+      integrations: seedIntegrations(),
+      automations: seedAutomations(),
+      team: seedTeam(),
+      billing: { plan: 'scale', seatsLimit: 10 },
+      bellRead: false,
+      heroSeries: [31200, 32800, 34100, 35900, 37200, 38100, 39600, 40400, 41800, 42600, 43900, 44700, 45200, 46100, 46800, 47200, 47900, 48300, 48600, 48900, 49050, 48920, 48710, 48785],
+      movement: {
+        newM: [428, 455, 470, 492, 505, 518, 540, 552, 570, 590, 612, 645],
+        newC: [402, 430, 448, 470, 486, 500, 522, 535, 556, 575, 598, 645],
+        expM: [610, 640, 668, 700, 735, 760, 790, 820, 860, 900, 948, 996],
+        expC: [588, 615, 640, 675, 708, 732, 760, 792, 830, 868, 915, 996],
+        conM: [-62, -70, -66, -74, -80, -76, -82, -79, -84, -90, -86, -88],
+        conC: [-60, -68, -64, -72, -78, -74, -80, -77, -82, -88, -84, -88],
+        chuM: [-310, -338, -352, -366, -380, -392, -401, -414, -420, -428, -431, -435],
+        chuC: [-298, -325, -340, -354, -368, -380, -390, -402, -410, -418, -422, -435],
+      },
+      trialChannels: [
+        { label: 'ارگانیک', curr: 306, prev: 288 },
+        { label: 'پولی', curr: 229, prev: 198 },
+        { label: 'ارجاعی', curr: 144, prev: 131 },
+        { label: 'تأمین‌کننده', curr: 102, prev: 95 },
+        { label: 'مستقیم', curr: 68, prev: 74 },
+      ],
+    };
+  }
+
+  /* ---------- persistence ---------- */
+  const KEY = 'nimbra.fa.v1';
+  let S = null;
+  let storageOK = true;
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.v === 1 && parsed.clinics) { S = parsed; return; }
+      }
+    } catch (e) { storageOK = false; }
+    S = seedState();
+    save();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { storageOK = false; }
+  }
+  function resetAll() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    S = seedState();
+    save();
+  }
+  function logEvent(type, text) {
+    S.events.unshift({ id: uid('e'), type, text, ts: Date.now() });
+    if (S.events.length > 400) S.events.length = 400;
+  }
+
+  /* ---------- derived ---------- */
+  const isPayingLike = c => c.status === 'paying' || c.status === 'pastdue';
+  const payingClinics = () => S.clinics.filter(isPayingLike);
+  const totalMRR = () => payingClinics().reduce((s, c) => s + (+c.mrr || 0), 0);
+  const atRisk = () => payingClinics().filter(c => c.health < 50);
+  const planTotals = () => PLANS.map(p => {
+    const list = payingClinics().filter(c => c.plan === p.key);
+    return { ...p, count: list.length, mrr: list.reduce((s, c) => s + (+c.mrr || 0), 0) };
+  });
+
+  function matchRule(c, r) {
+    const v = c[r.field];
+    const num = Number(r.value);
+    switch (r.op) {
+      case 'is': return String(v) === String(r.value);
+      case 'contains': return String(v || '').includes(String(r.value || ''));
+      case 'lt': return (+v) < num;
+      case 'lte': return (+v) <= num;
+      case 'gt': return (+v) > num;
+      case 'gte': return (+v) >= num;
+      default: return true;
+    }
+  }
+  const matchSeg = seg => S.clinics.filter(c => (seg.rules || []).every(r => matchRule(c, r)));
+  function segRulesText(rules) {
+    const F = { plan: 'پلن', status: 'وضعیت', health: 'سلامت', mrr: 'MRR', seats: 'صندلی', usage: 'استفاده', city: 'شهر', lastActiveDays: 'آخرین فعالیت (روز)' };
+    const O = { is: 'است', contains: 'شامل', lt: 'کمتر از', lte: 'حداکثر', gt: 'بیشتر از', gte: 'حداقل' };
+    return (rules || []).map(r => {
+      let val = r.value;
+      if (r.field === 'plan') val = planLabel(r.value);
+      if (r.field === 'status') val = (STATUS[r.value] || {}).label || r.value;
+      if (['mrr', 'seats', 'health', 'usage'].includes(r.field) && !isNaN(+r.value)) val = fn(r.value);
+      return (F[r.field] || r.field) + ' ' + (O[r.op] || r.op) + ' «' + val + '»';
+    });
+  }
+
+  load();
+
+  window.Store = {
+    get state() { return S; },
+    save, resetAll, logEvent,
+    fn, money, pct, relDay, faDate, faMonth,
+    PLANS, planLabel, planColor, STATUS,
+    isPayingLike, payingClinics, totalMRR, atRisk, planTotals,
+    matchSeg, segRulesText, matchRule,
+    uid, clamp,
+    get storageOK() { return storageOK; },
+  };
+})();
+
+</script>
+<script>
+/* ===== Nimbra V6 — App: Router, Renders, CRUD, Charts ===== */
+(function () {
+  'use strict';
+  const Store = window.Store;
+  const S = Store.state;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
+  const avColor = name => AV_COLORS[[...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
+  const crumbIcons = { overview: 'i-grid', funnels: 'i-funnel', campaigns: 'i-mega', results: 'i-doc', cohorts: 'i-layers', insights: 'i-sparkles', users: 'i-users', accounts: 'i-building', risk: 'i-heart', segments: 'i-filter', segnew: 'i-filter', segdetail: 'i-filter', reports: 'i-doc', repbuilder: 'i-doc', activity: 'i-pulse', integrations: 'i-cloud', automations: 'i-zap', autodetail: 'i-zap', teams: 'i-users', settings: 'i-gear', billing: 'i-card' };
+  const ICON = id => '<svg><use href="#' + id + '"/></svg>';
+
+  /* ---------- Toast ---------- */
+  function toast(msg, type) {
+    const t = document.createElement('div');
+    t.className = 'toast' + (type === 'err' ? ' err' : '');
+    t.innerHTML = ICON(type === 'err' ? 'i-x' : 'i-check') + '<span>' + esc(msg) + '</span>';
+    $('#toasts').appendChild(t);
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, 3400);
+  }
+
+  /* ---------- Count-up ---------- */
+  function countUp(el, to, fmt) {
+    if (!el) return;
+    const from = 0, dur = 700, t0 = performance.now();
+    (function step(t) {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* ---------- Charts ---------- */
+  let chartRafs = [];
+  function prep(c) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth || 600, h = c.clientHeight || 200;
+    c.width = w * dpr; c.height = h * dpr;
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  function drawLine(c, series, opts) {
+    if (!c || !series || series.length < 2) return;
+    chartRafs.forEach(cancelAnimationFrame); chartRafs = [];
+    const { ctx, w, h } = prep(c);
+    const color = (opts && opts.color) || '#34d399';
+    const max = Math.max(...series, ...((opts && opts.second) || [])) * 1.06;
+    const min = 0, pad = 10;
+    const X = i => pad + i * (w - 2 * pad) / (series.length - 1);
+    const Y = v => h - 16 - ((v - min) / (max - min)) * (h - 38);
+    const t0 = performance.now();
+    function frame(t) {
+      const p = Math.min(1, (t - t0) / 750);
+      const e = 1 - Math.pow(1 - p, 3);
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1; ctx.setLineDash([]);
+      for (let g = 0; g <= 3; g++) { const y = 14 + g * (h - 34) / 3; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.stroke(); }
+      const plot = (data, col, fillIt, dash) => {
+        ctx.beginPath(); ctx.setLineDash(dash || []);
+        const n = Math.max(2, Math.floor(data.length * e));
+        for (let i = 0; i < n; i++) { const x = X(i), y = Y(data[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
+        if (fillIt) {
+          ctx.lineTo(X(n - 1), h - 12); ctx.lineTo(pad, h - 12); ctx.closePath();
+          const gr = ctx.createLinearGradient(0, 0, 0, h);
+          gr.addColorStop(0, col + '44'); gr.addColorStop(1, col + '00');
+          ctx.fillStyle = gr; ctx.fill();
+        }
+      };
+      if (opts && opts.second) plot(opts.second, 'rgba(148,163,184,.55)', false, [5, 5]);
+      plot(series, color, true);
+      const lx = X(series.length - 1), ly = Y(series[series.length - 1]);
+      ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, 7); ctx.fillStyle = color; ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, 7); ctx.strokeStyle = color + '66'; ctx.stroke();
+      ctx.fillStyle = 'rgba(234,242,255,.85)'; ctx.font = '700 12px Vazirmatn, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(Store.fn(series[series.length - 1]), w - pad - 12, Math.max(14, ly - 10));
+      if (p < 1) chartRafs.push(requestAnimationFrame(frame));
+    }
+    chartRafs.push(requestAnimationFrame(frame));
+  }
+  function drawGroupedBars(c, groups, opts) {
+    if (!c || !groups.length) return;
+    chartRafs.forEach(cancelAnimationFrame); chartRafs = [];
+    const { ctx, w, h } = prep(c);
+    const cols = (opts && opts.colors) || ['#34d399', 'rgba(148,163,184,.5)'];
+    const max = Math.max(...groups.flatMap(g => [g.a, g.b || 0])) * 1.12 || 1;
+    const base = h - 30, top = 14;
+    const slot = (w - 24) / groups.length;
+    const bw = Math.min(26, slot * 0.3);
+    const t0 = performance.now();
+    function frame(t) {
+      const p = Math.min(1, (t - t0) / 750); const e = 1 - Math.pow(1 - p, 3);
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(8, base); ctx.lineTo(w - 8, base); ctx.stroke();
+      groups.forEach((g, i) => {
+        const cx = 12 + slot * i + slot / 2;
+        [[g.a, cols[0], -bw - 3], [g.b, cols[1], 3]].forEach(([v, col, off]) => {
+          if (v == null) return;
+          const bh = (v / max) * (base - top) * e;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.roundRect(cx + off, base - bh, bw, bh, [5, 5, 0, 0]); ctx.fill();
+        });
+        ctx.fillStyle = 'rgba(142,163,192,.95)'; ctx.font = '11px Vazirmatn, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(g.label, cx, h - 9);
+        if (g.a != null) { ctx.fillStyle = 'rgba(234,242,255,.9)'; ctx.font = '700 11px Vazirmatn, sans-serif'; ctx.fillText(Store.fn(g.a), cx - bw / 2 - 3, base - (g.a / max) * (base - top) * e - 6); }
+      });
+      if (p < 1) chartRafs.push(requestAnimationFrame(frame));
+    }
+    chartRafs.push(requestAnimationFrame(frame));
+  }
+  function drawBars(c, items, color) {
+    drawGroupedBars(c, items.map(i => ({ label: i.label, a: i.value })), { colors: [color || '#34d399', 'transparent'] });
+  }
+
+  /* ---------- Slide Pill (مشخصات موشن دموی اصلی) ---------- */
+  let pillRaf = null, pillAnim = null;
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function slidePill(key, instant) {
+    const pill = $('#navPill'), nav = $('#mainNav');
+    const item = nav.querySelector('.nav-item[data-route="' + key + '"]');
+    $$('.nav-item').forEach(a => a.classList.toggle('active', a === item));
+    if (!pill || !item) return;
+    if (pill.offsetParent === null || !pill.offsetParent) return; // موبایل: pill مخفی
+    const toTop = item.offsetTop, toBot = item.offsetTop + item.offsetHeight;
+    const curTop = parseFloat(pill.style.top) || toTop;
+    const curH = parseFloat(pill.style.height) || item.offsetHeight;
+    const curBot = curTop + curH;
+    if (instant) { pill.style.top = toTop + 'px'; pill.style.height = item.offsetHeight + 'px'; return; }
+    if (pillAnim) cancelAnimationFrame(pillAnim);
+    const down = toTop >= curTop;
+    const t0 = performance.now();
+    function frame(t) {
+      const el = t - t0;
+      const lead = easeOutCubic(Math.min(1, el / 360));
+      const trail = easeInOutCubic(Math.min(1, el / 550));
+      let top, bot;
+      if (down) { bot = curBot + (toBot - curBot) * lead; top = curTop + (toTop - curTop) * trail; }
+      else { top = curTop + (toTop - curTop) * lead; bot = curBot + (toBot - curBot) * trail; }
+      pill.style.top = top + 'px'; pill.style.height = Math.max(0, bot - top) + 'px';
+      if (el < 560) pillAnim = requestAnimationFrame(frame);
+      else { pill.style.top = toTop + 'px'; pill.style.height = item.offsetHeight + 'px'; pillAnim = null; }
+    }
+    pillAnim = requestAnimationFrame(frame);
+  }
+
+  /* ---------- Helpers نمایشی ---------- */
+  function healthCell(c) {
+    const h = c.health;
+    const col = h < 50 ? '#f87171' : h < 75 ? '#fbbf24' : '#34d399';
+    return '<span class="health" style="color:' + col + '"><span class="health-dot" style="background:' + col + '"></span>' + Store.fn(h) + '<span class="health-bar"><span style="width:' + h + '%;background:' + col + '"></span></span></span>';
+  }
+  function statusChip(st) {
+    const m = Store.STATUS[st] || { label: st, cls: '' };
+    return '<span class="chip ' + m.cls + '">' + m.label + '</span>';
+  }
+  function planChip(p) {
+    return '<span class="chip"><span class="swatch" style="background:' + Store.planColor(p) + '"></span>' + esc(Store.planLabel(p)) + '</span>';
+  }
+  function avatar(name, size) {
+    const init = (String(name || '؟').trim().split(' ').map(w => w[0]).slice(0, 2).join(''));
+    return '<span class="av" style="background:' + avColor(name) + (size ? ';width:' + size + 'px;height:' + size + 'px' : '') + '">' + esc(init) + '</span>';
+  }
+  function evIcon(type) {
+    const map = { pay: ['i-check', 'green'], trial: ['i-play', 'blue'], up: ['i-arrow', 'green'], risk: ['i-heart', 'red'], auto: ['i-zap', 'amber'], note: ['i-doc', ''], clinic: ['i-building', 'blue'], campaign: ['i-mega', 'amber'], segment: ['i-filter', 'blue'], report: ['i-doc', ''], settings: ['i-gear', ''], team: ['i-users', 'blue'], integration: ['i-cloud', 'green'], user: ['i-user', 'blue'] };
+    const m = map[type] || ['i-pulse', ''];
+    return '<span class="act-ic ' + m[1] + '">' + ICON(m[0]) + '</span>';
+  }
+  function ago(ts) {
+    const d = Math.round((Date.now() - ts) / 864e5);
+    return d <= 0 ? Store.relDay(0) : Store.relDay(d);
+  }
+  function download(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type || 'text/plain;charset=utf-8' }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function csv(rows) {
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    return '\ufeff' + rows.map(r => r.map(q).join(',')).join('\n');
+  }
+  function updateBadges() {
+    const ins = S.insights.filter(i => !S.dismissedInsights.includes(i.id)).length;
+    const bd = $('#bdInsights'); if (bd) { bd.textContent = Store.fn(ins); bd.style.display = ins ? '' : 'none'; }
+    const risk = Store.atRisk().length;
+    const br = $('#bdRisk'); if (br) br.textContent = Store.fn(risk);
+    const dot = $('#bellBadge'); if (dot) dot.classList.toggle('on', !S.bellRead);
+  }
+
+  /* ================= صفحات ================= */
+  let ovRange = '12m';
+  function renderOverview() {
+    const st = S.settings;
+    const hour = new Date().getHours();
+    const greet = hour < 12 ? 'صبح بخیر' : hour < 18 ? 'عصر بخیر' : 'شب بخیر';
+    $('#ovGreeting').textContent = greet + '، ' + (st.user || '');
+    const risk = Store.atRisk();
+    const total = Store.totalMRR();
+    const paying = Store.payingClinics();
+    $('#ovSub').textContent = Store.faDate(Date.now()) + ' · MRR این ماه ' + Store.pct(S.metrics.heroDeltaPct) + ' رشد کرده و ' + Store.fn(risk.length) + ' کلینیک نیاز به توجه دارند';
+    countUp($('#heroMrr'), total, v => Store.money(v));
+    $('#heroDelta').textContent = '↑ ' + Store.pct(S.metrics.heroDeltaPct);
+    $('#heroArr').textContent = 'ARR ' + Store.money(total * 12) + ' · ' + Store.fn(paying.length) + ' کلینیک پرداخت‌کننده';
+    const mv = S.movement;
+    $('#heroLegendNew').textContent = Store.money(mv.newM[11]);
+    $('#heroLegendChurn').textContent = Store.money(mv.chuM[11]);
+    drawHeroChart(total);
+    // KPIها
+    countUp($('#kpiPaying'), paying.length, v => Store.fn(v));
+    $('#kpiPayingDelta').textContent = '↑ ' + Store.pct(S.metrics.payingDeltaPct) + ' نسبت به ماه قبل';
+    $('#kpiNrr').textContent = Store.pct(S.metrics.nrr);
+    $('#kpiNrrNote').textContent = 'گسترش از ریزش جلوتر است';
+    const tf = S.funnels.find(f => f.id === 'trial');
+    const overall = tf.steps[tf.steps.length - 1].value / tf.steps[0].value * 100;
+    $('#kpiFunnel').textContent = Store.pct(overall, overall < 10 ? 2 : 1);
+    const trialsOpen = S.clinics.filter(c => c.status === 'trial').length;
+    $('#kpiTrials').textContent = '↑ ' + Store.pct(6) + ' · ' + Store.fn(trialsOpen) + ' آزمایش باز';
+    countUp($('#kpiRisk'), risk.length, v => Store.fn(v));
+    const riskSum = risk.reduce((s, c) => s + c.mrr, 0);
+    $('#kpiRiskNote').textContent = Store.money(riskSum) + ' MRR در معرض خطر';
+    // پلن‌ها
+    const plans = Store.planTotals();
+    $('#planMonth').textContent = 'MRR ماه جاری: ' + Store.money(total);
+    const planDelta = { Solo: -0.6, Practice: 3.2, Group: 2.6, Enterprise: 3.4 };
+    $('#planBars').innerHTML = plans.map(p => {
+      const share = total ? p.mrr / total * 100 : 0;
+      const d = planDelta[p.key];
+      return '<div class="plan-row"><div class="plan-row-top"><span><span class="swatch" style="background:' + p.color + '"></span> <b>' + esc(p.label) + '</b> <span class="muted">· ' + Store.fn(p.count) + ' کلینیک</span></span><span><b>' + Store.money(p.mrr) + '</b> <span class="muted">' + Store.pct(share) + '</span> <span class="' + (d >= 0 ? 'up-txt' : 'down-txt') + '">' + (d >= 0 ? '↑' : '↓') + ' ' + Store.pct(Math.abs(d)) + '</span></span></div><div class="plan-bar"><span data-w="' + share + '" style="background:' + p.color + '"></span></div></div>';
+    }).join('');
+    requestAnimationFrame(() => $$('#planBars .plan-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+    $('#moveNew').textContent = '+' + Store.money(mv.newM[11]);
+    $('#moveExp').textContent = '+' + Store.money(mv.expM[11]);
+    $('#moveCon').textContent = Store.money(mv.conM[11]);
+    $('#moveChu').textContent = Store.money(mv.chuM[11]);
+    // هدف
+    renderGoal(total);
+    // در معرض خطر (مینی)
+    $('#riskMiniMeta').textContent = Store.fn(risk.length) + ' کلینیک پرداخت‌کننده زیر ۵۰ سلامت · ' + Store.money(riskSum);
+    const top5 = [...risk].sort((a, b) => a.health - b.health).slice(0, 5);
+    $('#riskBody').innerHTML = top5.map(c => '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '</span></span></td><td>' + esc(Store.planLabel(c.plan)) + '</td><td>' + healthCell(c) + '</td><td>' + Store.relDay(c.lastActiveDays) + '</td><td><b>' + Store.money(c.mrr) + '</b></td></tr>').join('') || '<tr><td colspan="5" class="muted">کلینیکی در معرض خطر نیست</td></tr>';
+    // فعالیت زنده
+    $('#ovActMeta').textContent = Store.fn(S.events.filter(e => Date.now() - e.ts < 864e5).length) + ' رویداد امروز';
+    $('#ovActivityList').innerHTML = S.events.slice(0, 6).map(e => '<li>' + evIcon(e.type) + '<div><p>' + esc(e.text) + '</p><small>' + ago(e.ts) + '</small></div></li>').join('');
+    // کانال‌ها
+    drawGroupedBars($('#ovTrialChart'), S.trialChannels.map(c => ({ label: c.label, a: c.curr, b: c.prev })), { colors: ['#34d399', 'rgba(148,163,184,.45)'] });
+    $('#chanLegend').innerHTML = '<span class="legend-item"><span class="swatch" style="background:#34d399"></span>ماه جاری</span><span class="legend-item"><span class="swatch" style="background:rgba(148,163,184,.6)"></span>ماه قبل</span>';
+  }
+  function drawHeroChart(total) {
+    const c = $('#heroChart'); if (!c) return;
+    const base = 48785;
+    const factor = total > 0 ? total / base : 1;
+    let series;
+    if (ovRange === '12m') series = S.heroSeries.slice(-12).map(v => Math.round(v * factor));
+    else {
+      series = []; let v = total * 0.93;
+      for (let i = 0; i < 30; i++) { series.push(Math.round(v)); v += (total - v) * 0.12 + (Math.sin(i * 1.7) * total * 0.004); }
+      series[29] = total;
+    }
+    drawLine(c, series, { color: '#34d399', second: series.map(v => Math.round(v * 0.965)) });
+  }
+  function renderGoal(total) {
+    const goal = +S.settings.goal || 60000;
+    const p = goal ? total / goal * 100 : 0;
+    const circ = 2 * Math.PI * 52;
+    const fg = $('#goalRingFg');
+    if (fg) { fg.style.strokeDasharray = circ; fg.style.strokeDashoffset = circ * (1 - Math.min(100, p) / 100); }
+    const pctEl = $('#goalPct'); if (pctEl) countUp(pctEl, Math.min(999, p), v => Store.pct(v, p < 10 ? 1 : 0));
+    if ($('#goalNow')) $('#goalNow').textContent = Store.money(total);
+    if ($('#goalLeft')) $('#goalLeft').textContent = Store.money(Math.max(0, goal - total));
+    if ($('#goalRate')) $('#goalRate').textContent = Store.pct(S.settings.growthRate) + ' در ماه';
+    if ($('#goalWhen')) {
+      if (total >= goal) $('#goalWhen').textContent = 'هدف محقق شده است';
+      else {
+        const r = (+S.settings.growthRate || 2.5) / 100;
+        const months = Math.ceil(Math.log(goal / Math.max(1, total)) / Math.log(1 + r));
+        const d = new Date(); d.setMonth(d.getMonth() + months);
+        $('#goalWhen').textContent = 'تا ' + Store.faMonth(d.getTime());
+      }
+    }
+    const mp = $('#goalMiniPct'), mb = $('#goalMiniBar'), mt = $('#goalMiniText');
+    if (mp) mp.textContent = Store.pct(p, 0);
+    if (mb) mb.style.width = Math.min(100, p) + '%';
+    if (mt) mt.textContent = Store.money(total) + ' از ' + Store.money(goal);
+  }
+
+  /* ----- قیف‌ها ----- */
+  let selFunnel = 'trial', selStep = -1;
+  function renderFunnels() {
+    const tf = S.funnels.find(f => f.id === 'trial');
+    const tOverall = tf.steps[tf.steps.length - 1].value / tf.steps[0].value * 100;
+    $('#fnHeadMeta').textContent = Store.fn(S.funnels.length) + ' قیف · بازدید تا پرداخت ' + Store.pct(tOverall, 2) + ' در ۳۰ روز گذشته';
+    $('#funnelList').innerHTML = S.funnels.map(f => {
+      const ov = f.steps[f.steps.length - 1].value / f.steps[0].value * 100;
+      return '<button class="fn-item' + (f.id === selFunnel ? ' on' : '') + '" data-funnel="' + f.id + '"><span><b>' + esc(f.title) + '</b></span><small>' + esc(f.sub) + '</small><small>تبدیل کلی: ' + Store.pct(ov, ov < 10 ? 2 : 1) + '</small></button>';
+    }).join('');
+    $$('#funnelList .fn-item').forEach(b => b.addEventListener('click', () => { selFunnel = b.dataset.funnel; selStep = -1; renderFunnels(); }));
+    const f = S.funnels.find(x => x.id === selFunnel) || S.funnels[0];
+    const first = f.steps[0].value;
+    const overall = f.steps[f.steps.length - 1].value / first * 100;
+    $('#fnTitle').textContent = f.title;
+    $('#fnSub').textContent = f.sub;
+    $('#fnOverall').textContent = 'تبدیل کلی ' + Store.pct(overall, overall < 10 ? 2 : 1);
+    let biggestIdx = 1, biggestDrop = -1;
+    f.steps.forEach((s, i) => { if (i > 0) { const d = f.steps[i - 1].value - s.value; if (d > biggestDrop) { biggestDrop = d; biggestIdx = i; } } });
+    if (selStep < 0) selStep = biggestIdx;
+    const grads = ['#60a5fa', '#38bdf8', '#2dd4bf', '#34d399', '#a3e635', '#fbbf24'];
+    $('#fnSteps').innerHTML = f.steps.map((s, i) => {
+      const share = s.value / first * 100;
+      const conv = i === 0 ? 100 : s.value / f.steps[i - 1].value * 100;
+      const drop = i === 0 ? 0 : f.steps[i - 1].value - s.value;
+      return '<div class="fn-step' + (i === selStep ? ' on' : '') + '" data-step="' + i + '">' +
+        '<div class="fn-step-bar"><span class="fn-step-label">' + (i + 1) + '. ' + esc(s.label) + (i === biggestIdx ? ' <span class="chip amber">بزرگ‌ترین نشت</span>' : '') + '</span>' +
+        '<div class="fn-step-track"><div class="fn-step-fill" data-w="' + share + '" style="background:linear-gradient(90deg,' + grads[i % grads.length] + ',' + grads[(i + 1) % grads.length] + ')"></div></div>' +
+        '<span class="fn-step-nums">' + Store.fn(s.value) + ' · ' + Store.pct(i === 0 ? 100 : conv) + (i > 0 ? '<br>' + Store.fn(drop) + ' نفر ریزش' : '') + '</span></div></div>';
+    }).join('');
+    requestAnimationFrame(() => $$('#fnSteps .fn-step-fill').forEach(el => el.style.width = el.dataset.w + '%'));
+    $$('#fnSteps .fn-step').forEach(el => el.addEventListener('click', () => { selStep = +el.dataset.step; renderFunnels(); }));
+    if (selStep === 0) {
+      $('#fnLeak').innerHTML = '<strong>نقطه شروع قیف:</strong> «' + esc(f.steps[0].label) + '» با ' + Store.fn(first) + ' رکورد شروع می‌شود. روی قدم بعدی کلیک کن تا نشت را ببینی.';
+    } else {
+      const cur = f.steps[selStep], prev = f.steps[selStep - 1];
+      const drop = prev.value - cur.value;
+      const conv = cur.value / prev.value;
+      const gain = Math.max(0, Math.round(prev.value * (conv + 0.05) - cur.value));
+      $('#fnLeak').innerHTML = '<strong>نشت اصلی: ' + esc(prev.label) + ' ← ' + esc(cur.label) + '</strong><br>' + Store.fn(drop) + ' مورد بعد از «' + esc(prev.label) + '» خارج شدند (تبدیل ' + Store.pct(conv * 100) + '). اگر تبدیل این قدم ۵ واحد درصد بهتر شود، حدود <strong>+' + Store.fn(gain) + '</strong> مورد بیشتر به انتهای قیف می‌رسد.';
+    }
+    const chans = [...f.channels].sort((a, b) => (b.finished / b.started) - (a.finished / a.started));
+    const maxConv = Math.max(...chans.map(c => c.finished / c.started * 100));
+    $('#fnChanBody').innerHTML = chans.map(c => {
+      const cv = c.finished / c.started * 100;
+      return '<tr><td><b>' + esc(c.label) + '</b></td><td>' + Store.fn(c.started) + '</td><td>' + Store.fn(c.finished) + '</td><td><b>' + Store.pct(cv, 2) + '</b></td><td><div class="plan-bar" style="width:110px"><span data-w="' + (cv / maxConv * 100) + '" style="background:#34d399"></span></div></td></tr>';
+    }).join('');
+    requestAnimationFrame(() => $$('#fnChanBody .plan-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+  }
+
+  /* ----- کمپین‌ها ----- */
+  const STAGES = [
+    { key: 'draft', label: 'پیش‌نویس', next: ['scheduled', 'زمان‌بندی کن'] },
+    { key: 'scheduled', label: 'زمان‌بندی‌شده', next: ['live', 'فعال کن'] },
+    { key: 'live', label: 'فعال', next: ['done', 'پایان بده'] },
+    { key: 'done', label: 'انجام‌شده', next: null },
+  ];
+  function renderCampaigns() {
+    const live = S.campaigns.filter(c => c.stage === 'live').length;
+    const attributed = S.campResults.reduce((s, r) => s + r.revenue, 0);
+    $('#campHeadMeta').textContent = Store.fn(live) + ' کمپین فعال · ' + Store.money(attributed) + ' درآمد منتسب این فصل';
+    $('#campBoard').innerHTML = STAGES.map(st => {
+      const items = S.campaigns.filter(c => c.stage === st.key);
+      const cards = items.map(c => {
+        const rev = c.revenue > 0 ? '<span class="camp-rev">' + Store.money(c.revenue) + '</span>' : '<span class="muted small">' + Store.fn(c.sent) + ' ارسال</span>';
+        const adv = st.next ? '<button class="mini-btn" data-advance="' + c.id + '">' + ICON('i-arrow') + esc(st.next[1]) + '</button>' : '';
+        return '<div class="camp-card"><h4>' + esc(c.title) + '</h4><p>' + esc(c.channel) + ' · هدف: ' + esc(c.goal) + '</p><div class="camp-foot">' + rev + '<span class="camp-actions">' + adv + '<button class="mini-btn" data-delcamp="' + c.id + '" aria-label="حذف">' + ICON('i-trash') + '</button></span></div></div>';
+      }).join('');
+      return '<div class="board-col"><div class="board-col-head">' + esc(st.label) + '<span class="count">' + Store.fn(items.length) + '</span></div>' + (cards || '<div class="board-empty">کمپینی اینجا نیست</div>') + '</div>';
+    }).join('');
+    $$('#campBoard [data-advance]').forEach(b => b.addEventListener('click', () => {
+      const c = S.campaigns.find(x => x.id === b.dataset.advance);
+      const st = STAGES.find(s => s.key === c.stage);
+      if (!st || !st.next) return;
+      c.stage = st.next[0];
+      if (c.stage === 'live' && !c.sent) c.sent = 800 + Math.floor(Math.random() * 3200);
+      if (c.stage === 'done' && !c.revenue) c.revenue = Math.floor(Math.random() * 2400);
+      c.updatedDays = 0;
+      Store.logEvent('campaign', 'کمپین «' + c.title + '» به مرحله «' + (STAGES.find(s => s.key === c.stage) || {}).label + '» منتقل شد');
+      Store.save(); renderCampaigns();
+      toast('کمپین به مرحله بعد رفت');
+    }));
+    $$('#campBoard [data-delcamp]').forEach(b => b.addEventListener('click', () => {
+      const c = S.campaigns.find(x => x.id === b.dataset.delcamp);
+      confirmModal('حذف کمپین', 'کمپین «' + c.title + '» حذف شود؟ این کار قابل بازگشت نیست.', 'حذف کن', () => {
+        S.campaigns = S.campaigns.filter(x => x.id !== c.id);
+        Store.logEvent('campaign', 'کمپین «' + c.title + '» حذف شد');
+        Store.save(); renderCampaigns(); toast('کمپین حذف شد');
+      });
+    }));
+  }
+  let selResult = null;
+  function renderResults() {
+    const rows = S.campResults;
+    if (!rows.length) { $('#resBody').innerHTML = '<tr><td colspan="7" class="muted">داده‌ای نیست</td></tr>'; return; }
+    if (!selResult || !rows.find(r => r.id === selResult)) selResult = rows[0].id;
+    const cur = rows.find(r => r.id === selResult);
+    const tSent = rows.reduce((s, r) => s + r.sent, 0);
+    const tOpen = rows.reduce((s, r) => s + r.opened, 0);
+    const tClick = rows.reduce((s, r) => s + r.clicked, 0);
+    const tConv = rows.reduce((s, r) => s + r.converted, 0);
+    const tRev = rows.reduce((s, r) => s + r.revenue, 0);
+    $('#resTitle').textContent = 'همه کمپین‌های این فصل';
+    $('#resStats').innerHTML =
+      '<div class="res-stat"><strong>' + Store.money(tRev) + '</strong><span>درآمد منتسب</span></div>' +
+      '<div class="res-stat"><strong>' + Store.fn(tSent) + '</strong><span>ارسال</span></div>' +
+      '<div class="res-stat"><strong>' + Store.pct(tOpen / tSent * 100) + '</strong><span>نرخ باز شدن</span></div>' +
+      '<div class="res-stat"><strong>' + Store.pct(tClick / tSent * 100) + '</strong><span>نرخ کلیک</span></div>' +
+      '<div class="res-stat"><strong>' + Store.fn(tConv) + '</strong><span>تبدیل‌شده</span></div>';
+    const maxV = cur.funnel[0].value || 1;
+    $('#resFunnel').innerHTML = '<h4 class="sec-title" style="margin-top:4px">' + esc(cur.title) + '</h4><div class="res-funnel">' + cur.funnel.map((s, i) => {
+      const share = s.value / maxV * 100;
+      const pctOfSent = s.value / maxV * 100;
+      const label = i === 0 ? Store.fn(s.value) : Store.fn(s.value) + ' (' + Store.pct(pctOfSent) + ')';
+      return '<div class="res-step"><span class="lbl">' + esc(s.label) + '</span><div class="res-track"><div class="res-fill" data-w="' + share + '" style="background:linear-gradient(90deg,#38bdf8,#34d399)"></div></div><span class="val">' + label + '</span></div>';
+    }).join('') + '</div>';
+    requestAnimationFrame(() => $$('#resFunnel .res-fill').forEach(el => el.style.width = el.dataset.w + '%'));
+    drawBars($('#resChart'), rows.map(r => ({ label: r.title.length > 16 ? r.title.slice(0, 16) + '…' : r.title, value: r.revenue })), '#34d399');
+    $('#resBody').innerHTML = rows.map(r =>
+      '<tr class="clickable' + (r.id === selResult ? ' sel-row' : '') + '" data-res="' + r.id + '"><td><b>' + esc(r.title) + '</b></td><td>' + esc(r.channel) + '</td><td>' + Store.fn(r.sent) + '</td><td>' + Store.pct(r.opened / r.sent * 100) + '</td><td>' + Store.pct(r.clicked / r.sent * 100) + '</td><td>' + Store.fn(r.converted) + '</td><td><b>' + Store.money(r.revenue) + '</b></td></tr>'
+    ).join('');
+    $$('#resBody tr[data-res]').forEach(tr => tr.addEventListener('click', () => { selResult = tr.dataset.res; renderResults(); }));
+  }
+
+  /* ----- کوهورت‌ها ----- */
+  let selCohort = null;
+  function weightedAvg(rows, monthIdx) {
+    let sw = 0, sv = 0;
+    rows.forEach(r => { if (r.values[monthIdx] != null) { sw += r.clinics; sv += r.values[monthIdx] * r.clinics; } });
+    return sw ? sv / sw : 0;
+  }
+  function renderCohorts() {
+    const { rows, avgCurve } = S.cohorts;
+    const totalClinics = rows.reduce((s, r) => s + r.clinics, 0);
+    $('#cohHeadMeta').textContent = Store.fn(totalClinics) + ' کلینیک در ' + Store.fn(rows.length) + ' کوهورت ماهانه · سهمی که هنوز پرداخت می‌کنند';
+    const m1 = weightedAvg(rows, 0), m6 = weightedAvg(rows, 5), m12 = weightedAvg(rows, 11);
+    countUp($('#cohM1'), m1, v => Store.pct(v));
+    countUp($('#cohM6'), m6, v => Store.pct(v));
+    countUp($('#cohM12'), m12, v => Store.pct(v));
+    const lastRow = rows[rows.length - 1];
+    $('#cohM12Note').textContent = 'کوهورت ' + Store.faMonth(Date.parse(lastRow.dateISO));
+    let strong = rows[0];
+    rows.forEach(r => { if (r.values[2] != null && (strong.values[2] == null || r.values[2] > strong.values[2])) strong = r; });
+    $('#cohStrong').textContent = Store.faMonth(Date.parse(strong.dateISO));
+    $('#cohStrongNote').textContent = Store.pct(strong.values[2]) + ' در ماه سوم';
+    if (!selCohort || !rows.find(r => r.id === selCohort)) selCohort = rows[3] ? rows[3].id : rows[0].id;
+    let html = '<table class="cohort-tbl"><thead><tr><th>کوهورت</th><th>کلینیک</th>';
+    for (let m = 1; m <= 12; m++) html += '<th>M' + Store.fn(m) + '</th>';
+    html += '</tr></thead><tbody>';
+    rows.forEach(r => {
+      html += '<tr><td class="rowname" data-coh="' + r.id + '">' + Store.faMonth(Date.parse(r.dateISO)) + '</td><td class="n">' + Store.fn(r.clinics) + '</td>';
+      for (let m = 0; m < 12; m++) {
+        const v = r.values[m];
+        if (v == null) html += '<td class="empty">·</td>';
+        else {
+          const a = Math.max(0.05, Math.min(0.55, (v - 65) / 70));
+          html += '<td style="background:rgba(52,211,153,' + a.toFixed(2) + ')" data-coh="' + r.id + '">' + Store.pct(v, 0) + '</td>';
+        }
+      }
+      html += '</tr>';
+    });
+    html += '<tr><td class="rowname">میانگین وزنی</td><td class="n">—</td>';
+    for (let m = 0; m < 12; m++) {
+      const v = weightedAvg(rows, m);
+      html += '<td style="background:rgba(96,165,250,.16);font-weight:800">' + Store.pct(v, 0) + '</td>';
+    }
+    html += '</tr></tbody></table>';
+    $('#cohMatrix').innerHTML = html;
+    $$('#cohMatrix [data-coh]').forEach(el => el.addEventListener('click', () => { selCohort = el.dataset.coh; renderCohorts(); }));
+    const sel = rows.find(r => r.id === selCohort);
+    const obs = sel.values.length;
+    const latest = sel.values[obs - 1];
+    const avgAt = weightedAvg(rows, obs - 1);
+    const gap = latest - avgAt;
+    const avgRow = [];
+    for (let m = 0; m < obs; m++) avgRow.push(weightedAvg(rows, m));
+    drawLine($('#cohChart'), sel.values, { color: '#34d399', second: avgRow });
+    $('#cohRead').innerHTML = '<div class="card-head"><h3>خوانش ' + Store.faMonth(Date.parse(sel.dateISO)) + '</h3></div>' +
+      '<p class="muted small">' + Store.fn(sel.clinics) + ' کلینیک ثبت‌نام کردند</p>' +
+      '<div class="read-grid">' +
+      '<div><span>ماه‌های مشاهده‌شده</span><b>' + Store.fn(obs) + '</b></div>' +
+      '<div><span>آخرین مقدار</span><b>' + Store.pct(latest, 0) + '</b></div>' +
+      '<div><span>میانگین در این ماه</span><b>' + Store.pct(avgAt, 0) + '</b></div>' +
+      '<div><span>شکاف</span><b style="color:' + (gap >= 0 ? 'var(--green-t)' : 'var(--red)') + '">' + (gap >= 0 ? '+' : '−') + Store.pct(Math.abs(gap), 0).replace('٪', '') + ' واحد درصد</b></div>' +
+      '</div>' +
+      '<p class="muted small" style="margin-top:12px">' + (gap >= -2 ? 'این کوهورت تقریباً هم‌سطح میانگین حرکت می‌کند؛ شکاف بزرگی دیده نمی‌شود.' : 'این کوهورت پایین‌تر از میانگین افت کرده و ارزش پیگیری دارد.') + '</p>';
+  }
+
+  /* ----- بینش‌ها ----- */
+  function renderInsights() {
+    const visible = S.insights.filter(i => !S.dismissedInsights.includes(i.id));
+    $('#insHeadMeta').textContent = 'بررسی‌های قانون‌محور روی داده‌های زنده · ' + Store.fn(visible.length) + ' بینش جدید';
+    $('#insRestoreBtn').hidden = !S.dismissedInsights.length;
+    const chipCls = { risk: 'red', up: 'green', warn: 'amber' };
+    $('#insList').innerHTML = visible.map(i =>
+      '<div class="card ins-card"><div class="ins-top"><span class="chip ' + chipCls[i.kind] + '">' + esc(i.tag) + '</span><SPAN class="muted small">' + esc(i.metric) + '</span></div><h3>' + esc(i.title) + '</h3><p>' + esc(i.body) + '</p><div class="ins-foot"><a class="ins-link" href="' + esc(i.link) + '">' + esc(i.linkLabel) + ' ' + ICON('i-arrow') + '</a><button class="mini-btn" data-dismiss="' + i.id + '">بستن</button></div></div>'
+    ).join('') || '<div class="card"><p class="muted" style="margin:0">همه بینش‌ها خوانده شده‌اند.</p></div>';
+    $$('#insList [data-dismiss]').forEach(b => b.addEventListener('click', () => {
+      S.dismissedInsights.push(b.dataset.dismiss);
+      Store.save(); updateBadges(); renderInsights();
+      toast('بینش بسته شد (از تنظیمات قابل بازگردانی است)');
+    }));
+  }
+
+  /* ----- کاربران ----- */
+  let usersShown = 25, usersQ = '';
+  function filteredUsers() {
+    const clinicName = id => { const c = S.clinics.find(x => x.id === id); return c ? c.name : ''; };
+    return S.users.filter(u => !usersQ || u.name.includes(usersQ) || clinicName(u.clinicId).includes(usersQ))
+      .map(u => ({ ...u, clinicName: clinicName(u.clinicId) || u.clinicName }));
+  }
+  function renderUsers() {
+    const list = filteredUsers();
+    const active = S.users.filter(u => u.status === 'فعال').length;
+    const avgSessions = S.users.length ? (S.users.reduce((s, u) => s + u.sessions, 0) / S.users.length) : 0;
+    $('#usersMeta').textContent = Store.fn(S.users.length) + ' نفر در ' + Store.fn(S.clinics.length) + ' کلینیک · ' + Store.fn(active) + ' نفر این ماه وارد شده‌اند · میانگین ' + Store.pct(avgSessions * 100 / 100, 0).replace('٪', '') + ' جلسه به‌ازای هر کاربر فعال';
+    $('#usersCount').textContent = Store.fn(Math.min(usersShown, list.length)) + ' از ' + Store.fn(list.length) + ' نفر';
+    const chipCls = u => u.status === 'فعال' ? 'green' : u.status === 'دعوت‌شده' ? 'blue' : 'red';
+    $('#usersBody').innerHTML = list.slice(0, usersShown).map(u =>
+      '<tr><td><span class="name-cell">' + avatar(u.name) + '<span>' + esc(u.name) + '</span></span></td><td>' + esc(u.clinicName) + '</td><td>' + esc(u.role) + '</td><td><span class="chip ' + chipCls(u) + '">' + esc(u.status) + '</span></td><td>' + Store.relDay(u.lastLoginDays) + '</td><td>' + Store.fn(u.sessions) + '</td></tr>'
+    ).join('') || '<tr><td colspan="6" class="muted">کاربری پیدا نشد</td></tr>';
+    $('#usersMore').style.display = list.length > usersShown ? '' : 'none';
+  }
+
+  /* ----- کلینیک‌ها ----- */
+  let accQ = '', accPlan = '', accStatus = '', accShown = 25, accRiskMode = false;
+  function filteredClinics() {
+    let list = S.clinics;
+    if (accRiskMode) list = list.filter(c => Store.isPayingLike(c) && c.health < 50);
+    if (accQ) list = list.filter(c => (c.name + ' ' + c.owner + ' ' + c.city).includes(accQ));
+    if (accPlan) list = list.filter(c => c.plan === accPlan);
+    if (accStatus) list = list.filter(c => c.status === accStatus);
+    return [...list].sort((a, b) => (b.mrr || 0) - (a.mrr || 0));
+  }
+  function renderAccounts() {
+    const risk = Store.atRisk();
+    if (accRiskMode) {
+      $('#accTitle').textContent = 'کلینیک‌های در معرض خطر';
+      $('#accMeta').textContent = Store.fn(risk.length) + ' کلینیک پرداخت‌کننده · ' + Store.money(risk.reduce((s, c) => s + c.mrr, 0)) + ' MRR در معرض خطر';
+    } else {
+      $('#accTitle').textContent = 'همه کلینیک‌ها';
+      $('#accMeta').textContent = Store.fn(Store.payingClinics().length) + ' پرداخت‌کننده · ' + Store.money(Store.totalMRR()) + ' MRR · ' + Store.fn(risk.length) + ' در معرض خطر';
+    }
+    renderAccountRows();
+  }
+  function renderAccountRows() {
+    const list = filteredClinics();
+    $('#accCount').textContent = Store.fn(Math.min(accShown, list.length)) + ' از ' + Store.fn(list.length) + ' کلینیک';
+    $('#accMore').style.display = list.length > accShown ? '' : 'none';
+    $('#accBody').innerHTML = list.slice(0, accShown).map(c =>
+      '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '<span class="sub-cell">' + esc(c.city || '') + '</span></span></span></td>' +
+      '<td>' + planChip(c.plan) + '</td><td>' + Store.fn(c.seats) + '</td><td>' + healthCell(c) + '</td><td>' + Store.fn(c.usage) + '٪</td><td>' + esc(c.owner || '—') + '</td><td>' + statusChip(c.status) + '</td><td><b>' + Store.money(c.mrr) + '</b></td>' +
+      '<td><button class="row-btn" data-edit="' + c.id + '" aria-label="ویرایش">' + ICON('i-pencil') + '</button></td></tr>'
+    ).join('') || '<tr><td colspan="9" class="muted">کلینیکی با این فیلترها پیدا نشد</td></tr>';
+    $$('#accBody tr[data-clinic]').forEach(tr => tr.addEventListener('click', () => openDrawer(tr.dataset.clinic)));
+    $$('#accBody [data-edit]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); openDrawer(b.dataset.edit); }));
+  }
+
+  /* ----- سگمنت‌ها ----- */
+  function renderSegments() {
+    $('#segHeadMeta').textContent = Store.fn(S.segments.length) + ' گروه ذخیره‌شده · اندازه‌ها با تغییر کلینیک‌ها به‌روز می‌شوند';
+    $('#segList').innerHTML = S.segments.map(sg => {
+      const m = Store.matchSeg(sg);
+      const sum = m.reduce((x, c) => x + (+c.mrr || 0), 0);
+      return '<div class="card seg-card" data-seg="' + sg.id + '"><h3>' + esc(sg.name) + '</h3><p>' + esc(sg.desc || '') + '</p><div class="seg-stats"><div><strong>' + Store.fn(m.length) + '</strong><span>کلینیک</span></div><div><strong>' + Store.money(sum) + '</strong><span>MRR</span></div><div><strong>' + Store.fn((sg.rules || []).length) + '</strong><span>قاعده</span></div></div></div>';
+    }).join('') || '<div class="card"><p class="muted" style="margin:0">هنوز سگمنتی نیست. از دکمه «سگمنت جدید» شروع کن.</p></div>';
+    $$('#segList [data-seg]').forEach(el => el.addEventListener('click', () => { location.hash = '#/segments/' + el.dataset.seg; }));
+  }
+  const RULE_FIELDS = [
+    { key: 'plan', label: 'پلن', type: 'enum', options: () => Store.PLANS.map(p => ({ v: p.key, t: p.label })) },
+    { key: 'status', label: 'وضعیت', type: 'enum', options: () => Object.entries(Store.STATUS).map(([k, v]) => ({ v: k, t: v.label })) },
+    { key: 'health', label: 'سلامت', type: 'number' },
+    { key: 'mrr', label: 'MRR', type: 'number' },
+    { key: 'seats', label: 'صندلی', type: 'number' },
+    { key: 'usage', label: 'استفاده (٪)', type: 'number' },
+    { key: 'city', label: 'شهر', type: 'text' },
+    { key: 'lastActiveDays', label: 'آخرین فعالیت (روز پیش)', type: 'number' },
+  ];
+  const RULE_OPS = {
+    enum: [{ v: 'is', t: 'است' }],
+    number: [{ v: 'gte', t: 'حداقل' }, { v: 'lte', t: 'حداکثر' }, { v: 'gt', t: 'بیشتر از' }, { v: 'lt', t: 'کمتر از' }, { v: 'is', t: 'دقیقاً' }],
+    text: [{ v: 'is', t: 'است' }, { v: 'contains', t: 'شامل' }],
+  };
+  let builderRules = [{ field: 'plan', op: 'is', value: 'Practice' }, { field: 'health', op: 'gte', value: 60 }];
+  function renderRuleRows() {
+    $('#segRules').innerHTML = builderRules.map((r, i) => {
+      const f = RULE_FIELDS.find(x => x.key === r.field) || RULE_FIELDS[0];
+      const ops = RULE_OPS[f.type];
+      const valCtrl = f.type === 'enum'
+        ? '<select class="sel" data-rf="value" data-i="' + i + '">' + f.options().map(o => '<option value="' + o.v + '"' + (String(r.value) === o.v ? ' selected' : '') + '>' + esc(o.t) + '</option>').join('') + '</select>'
+        : '<input type="' + (f.type === 'number' ? 'number' : 'text') + '" data-rf="value" data-i="' + i + '" value="' + esc(r.value) + '">';
+      return '<div class="rule-row">' +
+        '<select class="sel" data-rf="field" data-i="' + i + '">' + RULE_FIELDS.map(x => '<option value="' + x.key + '"' + (x.key === r.field ? ' selected' : '') + '>' + x.label + '</option>').join('') + '</select>' +
+        '<select class="sel rule-op" data-rf="op" data-i="' + i + '">' + ops.map(o => '<option value="' + o.v + '"' + (o.v === r.op ? ' selected' : '') + '>' + o.t + '</option>').join('') + '</select>' +
+        valCtrl +
+        '<button class="rule-del" data-rdel="' + i + '" aria-label="حذف قاعده">' + ICON('i-x') + '</button></div>';
+    }).join('');
+    $$('#segRules [data-rf]').forEach(el => el.addEventListener('change', () => {
+      const i = +el.dataset.i, k = el.dataset.rf;
+      builderRules[i][k] = el.value;
+      if (k === 'field') {
+        const f = RULE_FIELDS.find(x => x.key === el.value);
+        if (f.type === 'enum') builderRules[i].value = f.options()[0].v;
+        builderRules[i].op = RULE_OPS[f.type][0].v;
+        renderRuleRows(); return;
+      }
+      updateSegPreview();
+    }));
+    $$('#segRules [data-rdel]').forEach(b => b.addEventListener('click', () => {
+      if (builderRules.length <= 1) { toast('حداقل یک قاعده لازم است', 'err'); return; }
+      builderRules.splice(+b.dataset.rdel, 1);
+      renderRuleRows();
+    }));
+  }
+  function updateSegPreview() {
+    const m = S.clinics.filter(c => builderRules.every(r => Store.matchRule(c, r)));
+    countUp($('#segCount'), m.length, v => Store.fn(v));
+    $('#segMrr').textContent = Store.money(m.reduce((s, c) => s + (+c.mrr || 0), 0)) + ' MRR';
+    $('#segSummary').innerHTML = Store.segRulesText(builderRules).map(t => '<div class="rule-line"><span class="dot2"></span><span>' + esc(t) + '</span></div>').join('') || '<p class="muted small">قاعده‌ای تعریف نشده</p>';
+  }
+  function renderSegNew() { renderRuleRows(); updateSegPreview(); }
+  function renderSegDetail(id) {
+    const sg = S.segments.find(x => x.id === id);
+    if (!sg) { location.hash = '#/segments'; return; }
+    $('#segdTitle').textContent = sg.name;
+    $('#segdDesc').textContent = sg.desc || '';
+    $('#segdRules').innerHTML = Store.segRulesText(sg.rules).map(t => '<div class="rule-line"><span class="dot2"></span><span>' + esc(t) + '</span></div>').join('');
+    const m = Store.matchSeg(sg);
+    const series = (sg.series && sg.series.length === 12) ? [...sg.series] : Array.from({ length: 12 }, () => m.length);
+    series[11] = m.length;
+    drawLine($('#segdChart'), series, { color: '#60a5fa' });
+    const top = [...m].sort((a, b) => b.mrr - a.mrr).slice(0, 25);
+    $('#segdBody').innerHTML = top.map(c => '<tr class="clickable" data-clinic="' + c.id + '"><td><span class="name-cell">' + avatar(c.name) + '<span>' + esc(c.name) + '</span></span></td><td>' + esc(Store.planLabel(c.plan)) + '</td><td>' + healthCell(c) + '</td><td><b>' + Store.money(c.mrr) + '</b></td></tr>').join('') || '<tr><td colspan="4" class="muted">کلینیکی مطابق نیست</td></tr>';
+    $$('#segdBody tr[data-clinic]').forEach(tr => tr.addEventListener('click', () => openDrawer(tr.dataset.clinic)));
+  }
+
+  /* ----- گزارش‌ها ----- */
+  const METRICS = { mrr: 'درآمد تکرارشونده (MRR)', clinics: 'تعداد کلینیک‌ها', trials: 'آزمایش‌های جدید', risk: 'کلینیک‌های در معرض خطر' };
+  const GROUPS = { plan: 'پلن', channel: 'کانال', status: 'وضعیت' };
+  const SCHED = { manual: 'دستی', weekly: 'هفتگی (دوشنبه)', monthly: 'ماهانه (روز اول)' };
+  function reportBreakdown(metric, group) {
+    if (group === 'plan') {
+      const totals = Store.planTotals();
+      if (metric === 'mrr') return totals.map(p => ({ label: p.label, value: p.mrr }));
+      if (metric === 'clinics') return totals.map(p => ({ label: p.label, value: p.count }));
+      if (metric === 'risk') return totals.map(p => ({ label: p.label, value: Store.atRisk().filter(c => c.plan === p.key).length }));
+      const w = { Solo: 0.18, Practice: 0.42, Group: 0.24, Enterprise: 0.16 };
+      return totals.map(p => ({ label: p.label, value: Math.round(849 * w[p.key]) }));
+    }
+    if (group === 'channel') {
+      if (metric === 'trials' || metric === 'clinics') return S.trialChannels.map(c => ({ label: c.label, value: c.curr }));
+      const total = metric === 'mrr' ? Store.totalMRR() : Store.atRisk().reduce((s, c) => s + c.mrr, 0);
+      const w = [0.30, 0.22, 0.20, 0.16, 0.12];
+      return S.trialChannels.map((c, i) => ({ label: c.label, value: Math.round(total * w[i]) }));
+    }
+    // وضعیت
+    const counts = {};
+    S.clinics.forEach(c => { counts[c.status] = counts[c.status] || { n: 0, m: 0 }; counts[c.status].n++; if (Store.isPayingLike(c)) counts[c.status].m += +c.mrr || 0; });
+    return Object.entries(Store.STATUS).map(([k, v]) => ({
+      label: v.label,
+      value: metric === 'mrr' ? (counts[k] ? counts[k].m : 0) : metric === 'risk' ? (k === 'paying' || k === 'pastdue' ? Store.atRisk().length : 0) : (counts[k] ? counts[k].n : 0),
+    }));
+  }
+  function renderReports() {
+    const scheduled = S.reports.filter(r => r.sched !== 'manual').length;
+    $('#repHeadMeta').textContent = Store.fn(S.reports.length) + ' گزارش ذخیره‌شده · ' + Store.fn(scheduled) + ' با زمان‌بندی ارسال';
+    $('#repBody').innerHTML = S.reports.map(r =>
+      '<tr class="clickable" data-rep="' + r.id + '"><td><b>' + esc(r.name) + '</b></td><td>' + METRICS[r.metric] + '</td><td>' + GROUPS[r.group] + '</td><td>' + SCHED[r.sched] + '</td><td>' + Store.relDay(r.lastRunDays) + '</td>' +
+      '<td><span class="camp-actions"><button class="mini-btn" data-runrep="' + r.id + '">' + ICON('i-play') + 'اجرا</button><button class="mini-btn" data-delrep="' + r.id + '">' + ICON('i-trash') + '</button></span></td></tr>'
+    ).join('') || '<tr><td colspan="6" class="muted">گزارشی نیست</td></tr>';
+    $$('#repBody tr[data-rep]').forEach(tr => tr.addEventListener('click', ev => {
+      if (ev.target.closest('button')) return;
+      location.hash = '#/reports/builder/' + tr.dataset.rep;
+    }));
+    $$('#repBody [data-runrep]').forEach(b => b.addEventListener('click', () => {
+      const r = S.reports.find(x => x.id === b.dataset.runrep);
+      r.lastRunDays = 0; Store.save(); renderReports(); toast('گزارش «' + r.name + '» اجرا شد');
+    }));
+    $$('#repBody [data-delrep]').forEach(b => b.addEventListener('click', () => {
+      const r = S.reports.find(x => x.id === b.dataset.delrep);
+      confirmModal('حذف گزارش', 'گزارش «' + r.name + '» حذف شود؟', 'حذف کن', () => {
+        S.reports = S.reports.filter(x => x.id !== r.id);
+        Store.save(); renderReports(); toast('گزارش حذف شد');
+      });
+    }));
+  }
+  let editingReport = null;
+  function renderRepBuilder(id) {
+    editingReport = id ? (S.reports.find(r => r.id === id) || null) : null;
+    $('#repName').value = editingReport ? editingReport.name : '';
+    $('#repMetric').value = editingReport ? editingReport.metric : 'mrr';
+    $('#repGroup').value = editingReport ? editingReport.group : 'plan';
+    $('#repSched').value = editingReport ? editingReport.sched : 'monthly';
+    $('#repDeleteBtn').hidden = !editingReport;
+    const totalScheduled = S.reports.filter(r => r.sched !== 'manual').length;
+    $('#repBuilderMeta').textContent = Store.fn(S.reports.length) + ' گزارش ذخیره‌شده · ' + Store.fn(totalScheduled) + ' با زمان‌بندی ارسال';
+    updateRepPreview();
+  }
+  function updateRepPreview() {
+    const metric = $('#repMetric').value, group = $('#repGroup').value;
+    const rows = reportBreakdown(metric, group);
+    const total = rows.reduce((s, r) => s + r.value, 0);
+    const name = $('#repName').value.trim();
+    $('#repPreviewTitle').textContent = name || (METRICS[metric] + ' بر اساس ' + GROUPS[group]);
+    countUp($('#repPreviewVal'), total, v => metric === 'mrr' ? Store.money(v) : Store.fn(v));
+    drawBars($('#repChart'), rows, '#60a5fa');
+    $('#repBreakdown').innerHTML = rows.map(r => '<div class="rule-line"><span class="dot2"></span><span style="flex:1">' + esc(r.label) + '</span><b>' + (metric === 'mrr' ? Store.money(r.value) : Store.fn(r.value)) + '</b></div>').join('');
+  }
+
+  /* ----- فعالیت‌ها ----- */
+  const ACT_FILTERS = [
+    { key: 'all', label: 'همه' }, { key: 'pay', label: 'پرداخت‌ها' }, { key: 'trial', label: 'آزمایش‌ها' },
+    { key: 'up', label: 'ارتقاها' }, { key: 'risk', label: 'خطرها' }, { key: 'auto', label: 'اتوماسیون' }, { key: 'other', label: 'سایر اقدامات من' },
+  ];
+  let actFilter = 'all', actShown = 40;
+  function renderActivity() {
+    $('#actHeadMeta').textContent = 'رویدادهای اخیر فضای کاری · ' + Store.fn(S.events.filter(e => Date.now() - e.ts < 864e5).length) + ' رویداد امروز';
+    $('#actFilters').innerHTML = ACT_FILTERS.map(f => '<button data-af="' + f.key + '" class="' + (actFilter === f.key ? 'on' : '') + '">' + f.label + '</button>').join('');
+    $$('#actFilters [data-af]').forEach(b => b.addEventListener('click', () => { actFilter = b.dataset.af; actShown = 40; renderActivity(); }));
+    const list = S.events.filter(e => actFilter === 'all' ? true : actFilter === 'other' ? !['pay', 'trial', 'up', 'risk', 'auto', 'note'].includes(e.type) : e.type === actFilter);
+    $('#actCount').textContent = Store.fn(Math.min(actShown, list.length)) + ' از ' + Store.fn(list.length) + ' رویداد';
+    $('#actList').innerHTML = list.slice(0, actShown).map(e => '<li>' + evIcon(e.type) + '<div><p>' + esc(e.text) + '</p><small>' + ago(e.ts) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date(e.ts)) + '</small></div></li>').join('') || '<li class="muted">رویدادی نیست</li>';
+    $('#actMore').style.display = list.length > actShown ? '' : 'none';
+  }
+
+  /* ----- یکپارچه‌سازی‌ها ----- */
+  function syncText(it) {
+    if (!it.connected) return 'متصل نیست';
+    const m = it.lastSyncMin;
+    if (m < 60) return Store.fn(m) + ' دقیقه پیش همگام شد';
+    if (m < 1440) return Store.fn(Math.round(m / 60)) + ' ساعت پیش همگام شد';
+    return Store.relDay(Math.round(m / 1440)) + ' همگام شد';
+  }
+  function renderIntegrations() {
+    const conn = S.integrations.filter(i => i.connected);
+    const avail = S.integrations.filter(i => !i.connected);
+    const need = conn.filter(i => i.status !== 'سالم').length;
+    $('#intHeadMeta').textContent = Store.fn(conn.length) + ' ابزار متصل · ' + (need ? Store.fn(need) + ' ابزار نیاز به توجه دارد' : 'همه سالم‌اند');
+    const card = it => '<div class="card seg-card"><h3>' + esc(it.name) + '</h3><p>' + esc(it.fa) + '<br><span class="muted small">' + esc(it.records) + ' رکورد در حال جریان · ' + syncText(it) + '</span></p><div class="seg-stats"><div style="flex:1">' + (it.connected ? '<span class="chip ' + (it.status === 'سالم' ? 'green' : 'amber') + '">' + esc(it.status) + '</span>' : '<span class="chip">قطع</span>') + '</div><button class="' + (it.connected ? 'ghost-btn' : 'primary-btn') + '" data-int="' + it.id + '" style="height:34px">' + (it.connected ? 'قطع اتصال' : 'اتصال') + '</button></div></div>';
+    $('#intConn').innerHTML = conn.map(card).join('') || '<div class="card"><p class="muted" style="margin:0">ابزار متصلی نیست</p></div>';
+    $('#intAvail').innerHTML = avail.map(card).join('') || '<div class="card"><p class="muted" style="margin:0">همه ابزارهای در دسترس متصل شده‌اند</p></div>';
+    $$('#page-integrations [data-int]').forEach(b => b.addEventListener('click', () => {
+      const it = S.integrations.find(x => x.id === b.dataset.int);
+      it.connected = !it.connected;
+      if (it.connected) { it.status = 'سالم'; it.lastSyncMin = 1; it.records = it.records === '—' ? Store.fn(120 + Math.floor(Math.random() * 800)) + 'K' : it.records; }
+      Store.logEvent('integration', 'یکپارچه‌سازی «' + it.name + '» ' + (it.connected ? 'متصل شد' : 'قطع شد'));
+      Store.save(); renderIntegrations();
+      toast(it.connected ? '«' + it.name + '» متصل شد' : '«' + it.name + '» قطع شد');
+    }));
+  }
+
+  /* ----- اتوماسیون‌ها ----- */
+  function hoursText(h) {
+    if (h < 1) return 'همین الان';
+    if (h < 24) return Store.fn(Math.round(h)) + ' ساعت پیش';
+    return Store.relDay(Math.round(h / 24));
+  }
+  function renderAutomations() {
+    const running = S.automations.filter(a => a.running).length;
+    const runs = S.automations.reduce((s, a) => s + a.runs, 0);
+    $('#autoHeadMeta').textContent = Store.fn(running) + ' از ' + Store.fn(S.automations.length) + ' ورک‌فلو در حال اجرا · مجموعاً ' + Store.fn(runs) + ' اجرا';
+    $('#autoBody').innerHTML = S.automations.map(a =>
+      '<tr class="clickable" data-auto="' + a.id + '"><td><b>' + esc(a.name) + '</b><span class="sub-cell">' + esc(a.desc) + '</span></td><td>' + Store.fn(a.runs) + '</td><td>' + Store.pct(a.goalPct, 0) + '</td><td>' + hoursText(a.lastRunH) + '</td><td><span class="chip ' + (a.running ? 'green' : 'red') + '">' + (a.running ? 'فعال' : 'متوقف') + '</span></td>' +
+      '<td><button class="mini-btn" data-autotoggle="' + a.id + '">' + ICON(a.running ? 'i-pause' : 'i-play') + (a.running ? 'توقف' : 'اجرا') + '</button></td></tr>'
+    ).join('');
+    $$('#autoBody tr[data-auto]').forEach(tr => tr.addEventListener('click', ev => { if (!ev.target.closest('button')) location.hash = '#/automations/' + tr.dataset.auto; }));
+    $$('#autoBody [data-autotoggle]').forEach(b => b.addEventListener('click', () => toggleAutomation(b.dataset.autotoggle)));
+  }
+  function toggleAutomation(id) {
+    const a = S.automations.find(x => x.id === id);
+    a.running = !a.running;
+    if (a.running) { a.runs++; a.lastRunH = 0; }
+    Store.logEvent('auto', 'اتوماسیون «' + a.name + '» ' + (a.running ? 'فعال شد' : 'متوقف شد'));
+    Store.save();
+    const route = currentRoute();
+    if (route.page === 'autodetail') renderAutoDetail(id); else renderAutomations();
+    toast('اتوماسیون «' + a.name + '» ' + (a.running ? 'فعال شد' : 'متوقف شد'));
+  }
+  function renderAutoDetail(id) {
+    const a = S.automations.find(x => x.id === id);
+    if (!a) { location.hash = '#/automations'; return; }
+    $('#autoTitle').textContent = a.name;
+    $('#autoMeta').textContent = Store.fn(a.runs) + ' اجرا · ' + Store.pct(a.goalPct, 0) + ' به هدف رسیدند · آخرین اجرا ' + hoursText(a.lastRunH);
+    const btn = $('#autoToggleBtn');
+    btn.innerHTML = ICON(a.running ? 'i-pause' : 'i-play') + (a.running ? 'توقف اتوماسیون' : 'فعال‌کردن اتوماسیون');
+    btn.onclick = () => toggleAutomation(a.id);
+    $('#autoFlow').innerHTML = (a.flow || []).map(s =>
+      '<div class="flow-step"><span class="flow-ic">' + ICON(s.icon) + '</span><div><h4>' + esc(s.title) + '</h4><p>' + esc(s.desc) + '</p></div></div>'
+    ).join('');
+  }
+
+  /* ----- تیم‌ها ----- */
+  function renderTeams() {
+    const active = S.team.filter(m => m.status === 'فعال').length;
+    $('#teamHeadMeta').textContent = Store.fn(S.team.length) + ' نفر · ' + Store.fn(active) + ' فعال';
+    const teams = [...new Set(S.team.map(m => m.team))];
+    $('#teamGroups').innerHTML = teams.map(t => {
+      const members = S.team.filter(m => m.team === t);
+      const chipCls = s => s === 'فعال' ? 'green' : s === 'دعوت‌شده' ? 'blue' : 'amber';
+      return '<div class="card"><div class="card-head"><h3>' + esc(t) + '</h3><span class="muted small">' + Store.fn(members.length) + ' نفر</span></div><div class="table-wrap"><table class="tbl"><thead><tr><th>فرد</th><th>نقش</th><th>دسترسی</th><th>آخرین فعالیت</th><th>وضعیت</th><th></th></tr></thead><tbody>' +
+        members.map(m => '<tr><td><span class="name-cell">' + avatar(m.name) + '<span>' + esc(m.name) + '</span></span></td><td>' + esc(m.role) + '</td><td><span class="chip blue">' + esc(m.access) + '</span></td><td>' + Store.relDay(m.lastActiveDays) + '</td><td><span class="chip ' + chipCls(m.status) + '">' + esc(m.status) + '</span></td><td><button class="row-btn" data-delmember="' + m.id + '" aria-label="حذف عضو">' + ICON('i-trash') + '</button></td></tr>').join('') +
+        '</tbody></table></div></div>';
+    }).join('');
+    $$('#teamGroups [data-delmember]').forEach(b => b.addEventListener('click', () => {
+      const m = S.team.find(x => x.id === b.dataset.delmember);
+      confirmModal('حذف عضو', '«' + m.name + '» از تیم حذف شود؟', 'حذف کن', () => {
+        S.team = S.team.filter(x => x.id !== m.id);
+        Store.logEvent('team', 'عضویت «' + m.name + '» حذف شد');
+        Store.save(); renderTeams(); toast('عضو حذف شد');
+      });
+    }));
+  }
+
+  /* ----- تنظیمات و صورتحساب ----- */
+  const BILL_PLANS = {
+    growth: { name: 'رشد', price: 149, limit: 5, features: ['۱M رویداد رهگیری‌شده', '۵ صندلی', 'همگام‌سازی زنده', 'بینش‌های پایه'] },
+    scale: { name: 'مقیاس', price: 344, limit: 10, features: ['۴M رویداد رهگیری‌شده', '۱۰ صندلی', 'همگام‌سازی زنده + انبار داده', 'بینش‌های قانون‌محور'] },
+    enterprise: { name: 'سازمانی', price: 990, limit: 50, features: ['۲۰M رویداد رهگیری‌شده', '۵۰ صندلی', 'SSO و ممیزی پیشرفته', 'پشتیبانی اختصاصی'] },
+  };
+  function renderBilling() {
+    const bp = BILL_PLANS[S.billing.plan] || BILL_PLANS.scale;
+    const seatsUsed = Math.max(S.team.filter(m => m.status !== 'دعوت‌شده').length, 1);
+    const seatsLimit = bp.limit;
+    const over = 288;
+    $('#billHeadMeta').textContent = 'پلن ' + bp.name + ' · تمدید اول ماه بعد · ' + Store.money(bp.price + over) + ' سررسید';
+    $('#billPlanName').textContent = bp.name;
+    $('#billPlanPrice').textContent = '— ' + Store.money(bp.price) + '/ماه';
+    $('#billFeatures').innerHTML = bp.features.map(f => '<li>' + ICON('i-check') + esc(f) + '</li>').join('');
+    $('#planSelect').value = S.billing.plan;
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 1);
+    $('#billNext').innerHTML =
+      '<div class="row"><span>فاکتور بعدی · ' + Store.faMonth(d.getTime()) + ' (روز ۱)</span><b>' + Store.money(bp.price + over) + '</b></div>' +
+      '<div class="row muted"><span>پلن</span><span>' + Store.money(bp.price) + '</span></div>' +
+      '<div class="row muted"><span>' + Store.fn(seatsLimit) + ' صندلی × ۳۹</span><span>' + Store.money(seatsLimit * 39) + '</span></div>' +
+      '<div class="row muted"><span>رویداد مازاد بر پلن</span><span>' + Store.money(over) + '</span></div>';
+    const usage = [
+      { label: 'رویدادهای رهگیری‌شده', val: '۳٫۵M', limit: '۴٫۰M', pctv: 87, note: '۱۶٪ بالاتر از سقف — حدود ' + Store.money(over) + ' با نرخ ۰٫۴۶۵ به‌ازای هر هزار', over: true },
+      { label: 'فراخوانی API', val: '۱۴۰k', limit: '۵۰۰k', pctv: 28, note: '۲۸٪ از سهمیه ماهانه', over: false },
+      { label: 'صندلی‌ها', val: Store.fn(seatsUsed), limit: Store.fn(seatsLimit), pctv: seatsUsed / seatsLimit * 100, note: seatsUsed >= seatsLimit ? 'ظرفیت تکمیل است — پلن را ارتقا بده' : 'جای خالی برای دعوت عضو جدید هست', over: seatsUsed >= seatsLimit },
+    ];
+    $('#billUsage').innerHTML = usage.map(u =>
+      '<div class="usage-row"><div class="top"><span>' + esc(u.label) + '</span><span><b>' + u.val + '</b> / ' + u.limit + '</span></div><div class="usage-bar"><span class="' + (u.over ? 'over' : '') + '" data-w="' + Math.min(100, u.pctv) + '"></span></div><div class="muted small" style="margin-top:5px">' + esc(u.note) + '</div></div>'
+    ).join('');
+    requestAnimationFrame(() => $$('#billUsage .usage-bar span').forEach(s => s.style.width = s.dataset.w + '%'));
+    $('#billHolder').textContent = S.settings.legal;
+  }
+
+  /* ================= دراور کلینیک ================= */
+  let editingClinic = null;
+  function clinicReason(c) {
+    if (c.status === 'cancelled') return 'اشتراک این کلینیک لغو شده است.';
+    if (c.status === 'pastdue') return 'یک پرداخت ناموفق وجود دارد و هنوز پرداخت نشده است.';
+    if (c.status === 'trial') return 'این کلینیک در دوره آزمایش است.';
+    if (c.health < 50) return c.lastActiveDays > 7 ? Store.fn(c.lastActiveDays) + ' روز است کسی وارد نشده است.' : 'استفاده در ۱۰ هفته اخیر پایین آمده است.';
+    return 'وضعیت سلامت این کلینیک خوب است.';
+  }
+  function openDrawer(id) {
+    editingClinic = id ? (S.clinics.find(c => c.id === id) || null) : null;
+    const c = editingClinic;
+    $('#drawerTitle').textContent = c ? 'ویرایش کلینیک' : 'کلینیک جدید';
+    $('#dName').value = c ? c.name : '';
+    $('#dPlan').value = c ? c.plan : 'Practice';
+    $('#dStatus').value = c ? c.status : 'paying';
+    $('#dOwner').value = c ? (c.owner || '') : '';
+    $('#dSeats').value = c ? c.seats : 5;
+    $('#dMrr').value = c ? (c.mrr || 0) : 150;
+    $('#dHealth').value = c ? c.health : 75;
+    $('#dHealthVal').textContent = Store.fn(c ? c.health : 75);
+    $('#dCity').value = c ? (c.city || '') : '';
+    $('#dDelete').style.display = c ? '' : 'none';
+    updateDrawerHealth(c ? { ...c, health: +$('#dHealth').value } : null);
+    const wrap = $('#drawerWrap');
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('open'));
+    setTimeout(() => $('#dName').focus(), 120);
+  }
+  function updateDrawerHealth(preview) {
+    const box = $('#dHealthBox');
+    if (!preview) { box.innerHTML = '<span class="muted small">کلینیک جدید — سلامت اولیه ۷۵ در نظر گرفته می‌شود و با فعالیت واقعی به‌روز خواهد شد.</span>'; return; }
+    const h = preview.health;
+    const col = h < 50 ? 'var(--red)' : h < 75 ? 'var(--amber)' : 'var(--green-t)';
+    box.innerHTML = '<span class="big" style="color:' + col + '">' + Store.fn(h) + '</span><div><b>امتیاز سلامت</b><div class="muted small">' + esc(clinicReason(preview)) + '</div></div>';
+  }
+  function closeDrawer() {
+    const wrap = $('#drawerWrap');
+    wrap.classList.remove('open');
+    setTimeout(() => { wrap.hidden = true; }, 380);
+  }
+
+  /* ================= مودال ================= */
+  function openModal(title, bodyHTML) {
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = bodyHTML;
+    const wrap = $('#modalWrap');
+    wrap.hidden = false;
+    requestAnimationFrame(() => wrap.classList.add('open'));
+  }
+  function closeModal() {
+    const wrap = $('#modalWrap');
+    wrap.classList.remove('open');
+    setTimeout(() => { wrap.hidden = true; }, 280);
+  }
+  function confirmModal(title, text, btnLabel, onYes) {
+    openModal(title, '<p class="confirm-text">' + esc(text) + '</p><div class="modal-actions"><button class="danger-btn" id="cfYes">' + esc(btnLabel) + '</button><button class="ghost-btn" id="cfNo">انصراف</button></div>');
+    $('#cfYes').addEventListener('click', () => { closeModal(); onYes(); });
+    $('#cfNo').addEventListener('click', closeModal);
+  }
+  function openCampaignModal() {
+    openModal('کمپین جدید',
+      '<form id="campForm">' +
+      '<label class="fld"><span>عنوان کمپین</span><input id="cpTitle" type="text" required placeholder="مثلاً: کمپین یادآوری زمستانی"></label>' +
+      '<label class="fld"><span>کانال</span><select id="cpChannel" class="sel full"><option>ایمیل</option><option>پیامک</option><option>پوش</option><option>درون‌برنامه‌ای</option><option>تماس مستقیم</option></select></label>' +
+      '<label class="fld"><span>مرحله شروع</span><select id="cpStage" class="sel full">' + STAGES.map(s => '<option value="' + s.key + '">' + s.label + '</option>').join('') + '</select></label>' +
+      '<label class="fld"><span>هدف کمپین</span><input id="cpGoal" type="text" placeholder="این کمپین چه چیزی را باید محقق کند؟"></label>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' ساخت کمپین</button><button type="button" class="ghost-btn" id="cpCancel">انصراف</button></div></form>');
+    $('#cpCancel').addEventListener('click', closeModal);
+    $('#campForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = $('#cpTitle').value.trim();
+      if (!title) { toast('عنوان کمپین را وارد کن', 'err'); return; }
+      const stage = $('#cpStage').value;
+      S.campaigns.push({ id: Store.uid('cp'), title, channel: $('#cpChannel').value, stage, goal: $('#cpGoal').value.trim() || 'بدون هدف مشخص', sent: 0, revenue: 0, updatedDays: 0 });
+      Store.logEvent('campaign', 'کمپین «' + title + '» ساخته شد');
+      Store.save(); closeModal();
+      if (currentRoute().page !== 'campaigns') location.hash = '#/campaigns';
+      renderCampaigns(); updateBadges();
+      toast('کمپین «' + title + '» ساخته شد');
+    });
+  }
+  function openMemberModal() {
+    const teams = [...new Set(S.team.map(m => m.team))];
+    openModal('افزودن عضو تیم',
+      '<form id="memForm">' +
+      '<label class="fld"><span>نام و نام خانوادگی</span><input id="mmName" type="text" required placeholder="مثلاً: سارا محمدی"></label>' +
+      '<label class="fld"><span>نقش</span><input id="mmRole" type="text" placeholder="مثلاً: طراح محصول"></label>' +
+      '<label class="fld"><span>تیم</span><select id="mmTeam" class="sel full">' + teams.map(t => '<option>' + esc(t) + '</option>').join('') + '<option>تیم جدید</option></select></label>' +
+      '<label class="fld"><span>سطح دسترسی</span><select id="mmAccess" class="sel full"><option>ویرایشگر</option><option>مشاهده‌گر</option><option>ادمین</option></select></label>' +
+      '<div class="modal-actions"><button type="submit" class="primary-btn">' + ICON('i-check') + ' افزودن عضو</button><button type="button" class="ghost-btn" id="mmCancel">انصراف</button></div></form>');
+    $('#mmCancel').addEventListener('click', closeModal);
+    $('#memForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#mmName').value.trim();
+      if (!name) { toast('نام عضو را وارد کن', 'err'); return; }
+      S.team.push({ id: Store.uid('m'), name, role: $('#mmRole').value.trim() || 'عضو تیم', team: $('#mmTeam').value, access: $('#mmAccess').value, lastActiveDays: 0, status: 'دعوت‌شده' });
+      Store.logEvent('team', 'عضو جدید «' + name + '» به تیم دعوت شد');
+      Store.save(); closeModal();
+      if (currentRoute().page !== 'teams') location.hash = '#/teams';
+      renderTeams(); renderBilling();
+      toast('دعوت برای «' + name + '» ارسال شد');
+    });
+  }
+
+  /* ================= روتر ================= */
+  function parseRoute() {
+    const h = (location.hash || '#/').replace(/^#\/?/, '');
+    const parts = h.split('/').filter(Boolean);
+    return parts;
+  }
+  function currentRoute() { return routeInfo(parseRoute()); }
+  function routeInfo(parts) {
+    if (!parts.length) return { page: 'overview', nav: '', title: 'پیشخوان' };
+    const [a, b, c] = parts;
+    if (a === 'funnels') return { page: 'funnels', nav: 'funnels', title: 'قیف‌ها', param: b || 'trial' };
+    if (a === 'campaigns' && b === 'results') return { page: 'results', nav: 'results', title: 'نتایج کمپین' };
+    if (a === 'campaigns') return { page: 'campaigns', nav: 'campaigns', title: 'کمپین‌ها' };
+    if (a === 'cohorts') return { page: 'cohorts', nav: 'cohorts', title: 'کوهورت‌ها' };
+    if (a === 'insights') return { page: 'insights', nav: 'insights', title: 'بینش‌ها' };
+    if (a === 'users') return { page: 'users', nav: 'users', title: 'کاربران' };
+    if (a === 'accounts') return b === 'risk'
+      ? { page: 'accounts', nav: 'risk', title: 'در معرض خطر', risk: true }
+      : { page: 'accounts', nav: 'accounts', title: 'کلینیک‌ها' };
+    if (a === 'segments' && b === 'new') return { page: 'segnew', nav: 'segments', title: 'سگمنت جدید' };
+    if (a === 'segments' && b) return { page: 'segdetail', nav: 'segments', title: 'جزئیات سگمنت', param: b };
+    if (a === 'segments') return { page: 'segments', nav: 'segments', title: 'سگمنت‌ها' };
+    if (a === 'reports' && b === 'builder') return { page: 'repbuilder', nav: 'reports', title: 'سازنده گزارش', param: c || null };
+    if (a === 'reports') return { page: 'reports', nav: 'reports', title: 'گزارش‌ها' };
+    if (a === 'activity') return { page: 'activity', nav: 'activity', title: 'فعالیت‌ها' };
+    if (a === 'integrations') return { page: 'integrations', nav: 'integrations', title: 'یکپارچه‌سازی‌ها' };
+    if (a === 'automations' && b) return { page: 'autodetail', nav: 'automations', title: 'جزئیات اتوماسیون', param: b };
+    if (a === 'automations') return { page: 'automations', nav: 'automations', title: 'اتوماسیون‌ها' };
+    if (a === 'teams') return { page: 'teams', nav: 'teams', title: 'تیم‌ها' };
+    if (a === 'settings') return { page: 'settings', nav: 'settings', title: 'تنظیمات' };
+    if (a === 'billing') return { page: 'billing', nav: 'billing', title: 'صورتحساب' };
+    return { page: 'overview', nav: '', title: 'پیشخوان' };
+  }
+  const PAGE_EL = { overview: 'page-overview', funnels: 'page-funnels', campaigns: 'page-campaigns', results: 'page-results', cohorts: 'page-cohorts', insights: 'page-insights', users: 'page-users', accounts: 'page-accounts', segments: 'page-segments', segnew: 'page-segnew', segdetail: 'page-segdetail', reports: 'page-reports', repbuilder: 'page-repbuilder', activity: 'page-activity', integrations: 'page-integrations', automations: 'page-automations', autodetail: 'page-autodetail', teams: 'page-teams', settings: 'page-settings', billing: 'page-billing' };
+  function renderRoute(r) {
+    switch (r.page) {
+      case 'overview': renderOverview(); break;
+      case 'funnels': if (r.param && S.funnels.find(f => f.id === r.param)) selFunnel = r.param; renderFunnels(); break;
+      case 'campaigns': renderCampaigns(); break;
+      case 'results': renderResults(); break;
+      case 'cohorts': renderCohorts(); break;
+      case 'insights': renderInsights(); break;
+      case 'users': renderUsers(); break;
+      case 'accounts': accRiskMode = !!r.risk; accShown = 25; renderAccounts(); break;
+      case 'segments': renderSegments(); break;
+      case 'segnew': renderSegNew(); break;
+      case 'segdetail': renderSegDetail(r.param); break;
+      case 'reports': renderReports(); break;
+      case 'repbuilder': renderRepBuilder(r.param); break;
+      case 'activity': renderActivity(); break;
+      case 'integrations': renderIntegrations(); break;
+      case 'automations': renderAutomations(); break;
+      case 'autodetail': renderAutoDetail(r.param); break;
+      case 'teams': renderTeams(); break;
+      case 'settings': break; // فرم از قبل پر شده
+      case 'billing': renderBilling(); break;
+    }
+  }
+  function navigate() {
+    const r = currentRoute();
+    Object.entries(PAGE_EL).forEach(([k, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', k === r.page);
+    });
+    $('#crumbTitle').textContent = r.title;
+    const ic = document.querySelector('.crumb-ic use');
+    if (ic) ic.setAttribute('href', '#' + (crumbIcons[r.page] || 'i-grid'));
+    slidePill(r.nav);
+    const active = document.querySelector('.nav-item.active');
+    if (active && window.innerWidth <= 760) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    const main = $('.main'); if (main) main.scrollTop = 0;
+    renderRoute(r);
+    updateBadges();
+  }
+  function rerenderCurrent() { renderRoute(currentRoute()); updateBadges(); }
+
+  /* ================= تنظیمات اعمال ================= */
+  function applySettingsMeta() {
+    const st = S.settings;
+    $('#wsName').textContent = st.workspace || 'نیم‌برا';
+    $('#wsSub').textContent = 'فضای کاری ' + (st.legal || '');
+    document.title = (st.workspace || 'نیم‌برا') + ' — پیشخوان';
+    document.documentElement.setAttribute('data-accent', st.accent || 'blue');
+    $$('.accent-dot').forEach(d => d.classList.toggle('on', d.dataset.accent === st.accent));
+    $$('.cur-name').forEach(el => el.textContent = st.currency);
+    renderGoal(Store.totalMRR());
+  }
+  function fillSettings() {
+    const st = S.settings;
+    $('#setWs').value = st.workspace || '';
+    $('#setLegal').value = st.legal || '';
+    $('#setWeb').value = st.website || '';
+    $('#setUser').value = st.user || '';
+    $('#setCurrency').value = st.currency;
+    $('#setFiscal').value = String(st.fiscalMonth || 1);
+    $('#setTz').value = st.tz || 'Asia/Tehran';
+    $('#setGoal').value = st.goal;
+    applySettingsMeta();
+  }
+
+  /* ================= اعلان‌ها (زنگوله) ================= */
+  function alerts() {
+    const risk = Store.atRisk();
+    const riskSum = risk.reduce((s, c) => s + c.mrr, 0);
+    const pastdue = S.clinics.filter(c => c.status === 'pastdue');
+    const out = [
+      { icon: 'i-heart', cls: '', text: Store.fn(risk.length) + ' کلینیک در معرض خطر است · ' + Store.money(riskSum) + ' MRR در خطر', sub: 'کمترین سلامت را اول ببین', href: '#/accounts/risk' },
+      { icon: 'i-card', cls: '', text: Store.fn(pastdue.length) + ' پرداخت معوق · ' + Store.money(pastdue.reduce((s, c) => s + c.mrr, 0)), sub: 'پیگیری پرداخت‌های برگشتی', href: '#/accounts/all' },
+      { icon: 'i-zap', cls: 'ok', text: 'اتوماسیون «نجات پرداخت‌ها» امروز ' + Store.fn(6) + ' پرداخت را بازیابی کرد', sub: 'آخرین اجرا چند ساعت پیش', href: '#/automations/au1' },
+    ];
+    const stopped = S.automations.find(a => !a.running);
+    if (stopped) out.push({ icon: 'i-pause', cls: '', text: 'اتوماسیون «' + stopped.name + '» متوقف است', sub: 'برای فعال‌کردن کلیک کن', href: '#/automations/' + stopped.id });
+    return out;
+  }
+  function renderBell() {
+    $('#bellList').innerHTML = alerts().map(a =>
+      '<div class="bell-item" data-href="' + a.href + '"><span class="bell-ic ' + a.cls + '">' + ICON(a.icon) + '</span><div><p>' + esc(a.text) + '</p><small>' + esc(a.sub) + '</small></div></div>'
+    ).join('');
+    $$('#bellList .bell-item').forEach(el => el.addEventListener('click', () => {
+      closePops(); location.hash = el.dataset.href;
+    }));
+  }
+
+  /* ================= جستجوی سراسری ================= */
+  let searchTimer = null;
+  function renderSearch(q) {
+    const panel = $('#searchPanel');
+    if (!q || q.length < 2) { panel.classList.remove('open'); return; }
+    const items = [];
+    S.clinics.filter(c => (c.name + ' ' + c.owner + ' ' + c.city).includes(q)).slice(0, 4)
+      .forEach(c => items.push({ icon: 'i-building', t: c.name, s: Store.planLabel(c.plan) + ' · ' + (c.owner || ''), act: () => openDrawer(c.id) }));
+    S.users.filter(u => u.name.includes(q)).slice(0, 3)
+      .forEach(u => items.push({ icon: 'i-user', t: u.name, s: u.role + ' · ' + u.clinicName, act: () => { usersQ = q; const inp = $('#usersSearch'); if (inp) inp.value = q; location.hash = '#/users'; } }));
+    S.segments.filter(s => s.name.includes(q)).slice(0, 2)
+      .forEach(s => items.push({ icon: 'i-filter', t: s.name, s: 'سگمنت', act: () => { location.hash = '#/segments/' + s.id; } }));
+    S.campaigns.filter(c => c.title.includes(q)).slice(0, 2)
+      .forEach(c => items.push({ icon: 'i-mega', t: c.title, s: 'کمپین · ' + c.channel, act: () => { location.hash = '#/campaigns'; } }));
+    panel.innerHTML = items.length ? items.map((it, i) => '<button class="sr-item" data-sri="' + i + '"><span class="bell-ic" style="background:color-mix(in srgb,var(--acc) 16%,transparent);color:#93c5fd">' + ICON(it.icon) + '</span><span><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></button>').join('') : '<div class="sr-empty">نتیجه‌ای پیدا نشد</div>';
+    panel.classList.add('open');
+    $$('#searchPanel [data-sri]').forEach((b, i) => b.addEventListener('click', () => { panel.classList.remove('open'); items[i].act(); }));
+  }
+
+  /* ================= پاپ‌اورها ================= */
+  function closePops(except) {
+    $$('.pop').forEach(p => { if (p !== except) p.classList.remove('open'); });
+  }
+  function togglePop(panel) {
+    const was = panel.classList.contains('open');
+    closePops(panel);
+    panel.classList.toggle('open', !was);
+    if (!was && panel.id === 'bellPanel') renderBell();
+  }
+
+  /* ================= اتصال رویدادها ================= */
+  function bindGlobal() {
+    // زنگوله و منوی جدید
+    $('#bellBtn').addEventListener('click', e => { e.stopPropagation(); togglePop($('#bellPanel')); });
+    $('#newBtn').addEventListener('click', e => { e.stopPropagation(); togglePop($('#newMenu')); });
+    $('#bellRead').addEventListener('click', () => {
+      S.bellRead = true; Store.save(); updateBadges(); toast('همه اعلان‌ها خوانده شدند');
+    });
+    $$('#newMenu [data-new]').forEach(b => b.addEventListener('click', () => {
+      closePops();
+      const k = b.dataset.new;
+      if (k === 'clinic') openDrawer(null);
+      else if (k === 'campaign') openCampaignModal();
+      else if (k === 'segment') location.hash = '#/segments/new';
+      else if (k === 'report') location.hash = '#/reports/builder';
+      else if (k === 'member') openMemberModal();
+    }));
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.pop-wrap') && !e.target.closest('.searchbox')) closePops();
+    });
+    // جستجو
+    $('#globalSearch').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderSearch(e.target.value.trim()), 140);
+    });
+    $('#globalSearch').addEventListener('focus', e => renderSearch(e.target.value.trim()));
+    // بازه پیشخوان
+    $$('#ovRange button').forEach(b => b.addEventListener('click', () => {
+      ovRange = b.dataset.range;
+      $$('#ovRange button').forEach(x => x.classList.toggle('on', x === b));
+      drawHeroChart(Store.totalMRR());
+    }));
+    // دراور
+    $('#dClose').addEventListener('click', closeDrawer);
+    $('#drawerWrap').addEventListener('click', e => { if (e.target === e.currentTarget) closeDrawer(); });
+    $('#dHealth').addEventListener('input', e => {
+      $('#dHealthVal').textContent = Store.fn(e.target.value);
+      const base = editingClinic || { status: 'paying', lastActiveDays: 0, health: +e.target.value };
+      updateDrawerHealth({ ...base, health: +e.target.value });
+    });
+    $('#drawerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#dName').value.trim();
+      if (!name) { toast('نام کلینیک را وارد کن', 'err'); return; }
+      const data = {
+        name,
+        plan: $('#dPlan').value,
+        status: $('#dStatus').value,
+        owner: $('#dOwner').value.trim(),
+        city: $('#dCity').value.trim(),
+        seats: Math.max(1, parseInt($('#dSeats').value, 10) || 1),
+        mrr: Math.max(0, parseInt($('#dMrr').value, 10) || 0),
+        health: Math.max(0, Math.min(100, parseInt($('#dHealth').value, 10) || 50)),
+      };
+      if (editingClinic) {
+        Object.assign(editingClinic, data);
+        Store.logEvent('clinic', 'کلینیک «' + name + '» ویرایش شد');
+        toast('تغییرات «' + name + '» ذخیره شد');
+      } else {
+        const nc = { id: Store.uid('c'), ...data, usage: 50, lastActiveDays: 0, createdDays: 0 };
+        S.clinics.push(nc);
+        Store.logEvent('clinic', 'کلینیک جدید «' + name + '» اضافه شد');
+        toast('کلینیک «' + name + '» ساخته شد');
+      }
+      Store.save(); closeDrawer(); rerenderCurrent();
+    });
+    $('#dDelete').addEventListener('click', () => {
+      if (!editingClinic) return;
+      const c = editingClinic;
+      confirmModal('حذف کلینیک', 'کلینیک «' + c.name + '» برای همیشه حذف شود؟ همه آمارها لحظه‌ای به‌روز می‌شوند.', 'حذف کن', () => {
+        S.clinics = S.clinics.filter(x => x.id !== c.id);
+        Store.logEvent('clinic', 'کلینیک «' + c.name + '» حذف شد');
+        Store.save(); closeDrawer(); rerenderCurrent();
+        toast('کلینیک حذف شد');
+      });
+    });
+    // مودال
+    $('#mClose').addEventListener('click', closeModal);
+    $('#modalWrap').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeDrawer(); closeModal(); closePops(); }
+    });
+    // فیلترها و دکمه‌های صفحات
+    $('#accAddBtn').addEventListener('click', () => openDrawer(null));
+    $('#campAddBtn').addEventListener('click', openCampaignModal);
+    $('#memberAddBtn').addEventListener('click', openMemberModal);
+    $('#accSearch').addEventListener('input', e => { accQ = e.target.value.trim(); accShown = 25; renderAccountRows(); });
+    $('#accPlan').addEventListener('change', e => { accPlan = e.target.value; accShown = 25; renderAccountRows(); });
+    $('#accStatus').addEventListener('change', e => { accStatus = e.target.value; accShown = 25; renderAccountRows(); });
+    $('#accMore').addEventListener('click', () => { accShown += 25; renderAccountRows(); });
+    $('#accExport').addEventListener('click', () => {
+      const rows = [['نام', 'پلن', 'صندلی', 'سلامت', 'استفاده', 'مالک', 'شهر', 'وضعیت', 'MRR']];
+      filteredClinics().forEach(c => rows.push([c.name, Store.planLabel(c.plan), c.seats, c.health, c.usage, c.owner, c.city, Store.STATUS[c.status].label, c.mrr]));
+      download('clinics.csv', csv(rows), 'text/csv;charset=utf-8');
+      toast('خروجی کلینیک‌ها دانلود شد');
+    });
+    $('#usersSearch').addEventListener('input', e => { usersQ = e.target.value.trim(); usersShown = 25; renderUsers(); });
+    $('#usersMore').addEventListener('click', () => { usersShown += 25; renderUsers(); });
+    $('#usersExport').addEventListener('click', () => {
+      const rows = [['نام', 'کلینیک', 'نقش', 'وضعیت', 'آخرین ورود (روز پیش)', 'جلسات']];
+      filteredUsers().forEach(u => rows.push([u.name, u.clinicName, u.role, u.status, u.lastLoginDays, u.sessions]));
+      download('users.csv', csv(rows), 'text/csv;charset=utf-8');
+      toast('خروجی کاربران دانلود شد');
+    });
+    $('#actMore').addEventListener('click', () => { actShown += 40; renderActivity(); });
+    $('#actExport').addEventListener('click', () => {
+      const rows = [['زمان', 'رویداد']];
+      S.events.forEach(e => rows.push([new Date(e.ts).toLocaleString('fa-IR'), e.text]));
+      download('activity.csv', csv(rows), 'text/csv;charset=utf-8');
+      toast('خروجی فعالیت‌ها دانلود شد');
+    });
+    $('#insRestoreBtn').addEventListener('click', () => {
+      S.dismissedInsights = [];
+      Store.save(); updateBadges(); renderInsights();
+      toast('بینش‌های حذف‌شده بازگردانده شدند');
+    });
+    // سگمنت ساز
+    $('#segAddRule').addEventListener('click', () => {
+      builderRules.push({ field: 'health', op: 'gte', value: 50 });
+      renderRuleRows();
+    });
+    $('#segSaveBtn').addEventListener('click', () => {
+      const name = $('#segName').value.trim();
+      if (!name) { toast('نام سگمنت را وارد کن', 'err'); $('#segName').focus(); return; }
+      const m = S.clinics.filter(c => builderRules.every(r => Store.matchRule(c, r)));
+      const series = []; let v = Math.max(1, Math.round(m.length * 0.72));
+      for (let i = 0; i < 11; i++) { series.push(v); v = Math.max(1, v + Math.round((m.length - v) * 0.25) + (Math.random() * 4 - 2)); }
+      series.push(m.length);
+      const sg = { id: Store.uid('sg'), name, desc: $('#segDesc').value.trim(), rules: JSON.parse(JSON.stringify(builderRules)), series };
+      S.segments.push(sg);
+      Store.logEvent('segment', 'سگمنت «' + name + '» ساخته شد (' + Store.fn(m.length) + ' کلینیک)');
+      Store.save();
+      toast('سگمنت «' + name + '» ذخیره شد');
+      location.hash = '#/segments/' + sg.id;
+    });
+    $('#segdDelete').addEventListener('click', () => {
+      const parts = parseRoute();
+      const sg = S.segments.find(x => x.id === parts[1]);
+      if (!sg) return;
+      confirmModal('حذف سگمنت', 'سگمنت «' + sg.name + '» حذف شود؟', 'حذف کن', () => {
+        S.segments = S.segments.filter(x => x.id !== sg.id);
+        Store.logEvent('segment', 'سگمنت «' + sg.name + '» حذف شد');
+        Store.save();
+        location.hash = '#/segments';
+        toast('سگمنت حذف شد');
+      });
+    });
+    $('#segdExport').addEventListener('click', () => {
+      const parts = parseRoute();
+      const sg = S.segments.find(x => x.id === parts[1]);
+      if (!sg) return;
+      const rows = [['نام', 'پلن', 'سلامت', 'MRR']];
+      Store.matchSeg(sg).forEach(c => rows.push([c.name, Store.planLabel(c.plan), c.health, c.mrr]));
+      download('segment.csv', csv(rows), 'text/csv;charset=utf-8');
+      toast('خروجی سگمنت دانلود شد');
+    });
+    // گزارش‌ساز
+    ['repMetric', 'repGroup'].forEach(id => $('#' + id).addEventListener('change', updateRepPreview));
+    $('#repName').addEventListener('input', updateRepPreview);
+    $('#repSaveBtn').addEventListener('click', () => {
+      const name = $('#repName').value.trim() || (METRICS[$('#repMetric').value] + ' بر اساس ' + GROUPS[$('#repGroup').value]);
+      if (editingReport) {
+        editingReport.name = name;
+        editingReport.metric = $('#repMetric').value;
+        editingReport.group = $('#repGroup').value;
+        editingReport.sched = $('#repSched').value;
+        Store.logEvent('report', 'گزارش «' + name + '» ویرایش شد');
+        toast('گزارش به‌روز شد');
+      } else {
+        S.reports.push({ id: Store.uid('rp'), name, metric: $('#repMetric').value, group: $('#repGroup').value, sched: $('#repSched').value, lastRunDays: 0 });
+        Store.logEvent('report', 'گزارش «' + name + '» ساخته شد');
+        toast('گزارش «' + name + '» ذخیره شد');
+      }
+      Store.save();
+      location.hash = '#/reports';
+    });
+    $('#repDeleteBtn').addEventListener('click', () => {
+      if (!editingReport) return;
+      const r = editingReport;
+      confirmModal('حذف گزارش', 'گزارش «' + r.name + '» حذف شود؟', 'حذف کن', () => {
+        S.reports = S.reports.filter(x => x.id !== r.id);
+        Store.save();
+        location.hash = '#/reports';
+        toast('گزارش حذف شد');
+      });
+    });
+    // تنظیمات
+    const monthNames = [];
+    for (let m = 0; m < 12; m++) monthNames.push(new Intl.DateTimeFormat('fa-IR', { month: 'long' }).format(new Date(2026, m, 1)));
+    $('#setFiscal').innerHTML = monthNames.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
+    $('#setFiscal').value = String(S.settings.fiscalMonth || 1);
+    const bindText = (id, key, after) => {
+      const el = $('#' + id);
+      el.addEventListener('input', () => { S.settings[key] = el.value; Store.save(); applySettingsMeta(); if (after) after(); });
+    };
+    bindText('setWs', 'workspace');
+    bindText('setLegal', 'legal', () => renderBilling());
+    bindText('setWeb', 'website');
+    bindText('setUser', 'user', () => { if (currentRoute().page === 'overview') renderOverview(); });
+    $('#setGoal').addEventListener('input', e => {
+      S.settings.goal = Math.max(0, parseInt(e.target.value, 10) || 0);
+      Store.save(); applySettingsMeta();
+      if (currentRoute().page === 'overview') renderOverview();
+    });
+    $('#setCurrency').addEventListener('change', e => {
+      S.settings.currency = e.target.value;
+      Store.save(); applySettingsMeta();
+      toast('واحد پول به «' + e.target.value + '» تغییر کرد');
+      rerenderCurrent();
+    });
+    $('#setFiscal').addEventListener('change', e => { S.settings.fiscalMonth = +e.target.value; Store.save(); toast('شروع سال مالی ذخیره شد'); });
+    $('#setTz').addEventListener('change', e => { S.settings.tz = e.target.value; Store.save(); toast('منطقه زمانی ذخیره شد'); });
+    $$('.accent-dot').forEach(d => d.addEventListener('click', () => {
+      S.settings.accent = d.dataset.accent;
+      Store.save(); applySettingsMeta();
+      toast('تم رنگی اعمال شد');
+    }));
+    $('#dataExport').addEventListener('click', () => {
+      download('nimbra-backup.json', JSON.stringify(S, null, 2), 'application/json');
+      toast('نسخه پشتیبان دانلود شد');
+    });
+    $('#dataReset').addEventListener('click', () => {
+      confirmModal('بازنشانی همه داده‌ها', 'همه کلینیک‌ها، کمپین‌ها، سگمنت‌ها و تنظیمات به حالت اولیه (داده‌های نمونه) برمی‌گردد. این کار قابل بازگشت نیست مگر اینکه نسخه پشتیبان گرفته باشی.', 'بله، بازنشانی کن', () => {
+        Store.resetAll();
+        toast('داده‌ها بازنشانی شدند');
+        setTimeout(() => location.reload(), 500);
+      });
+    });
+    // صورتحساب
+    $('#planSelect').addEventListener('change', e => {
+      S.billing.plan = e.target.value;
+      Store.save(); renderBilling();
+      toast('پلن به «' + BILL_PLANS[e.target.value].name + '» تغییر کرد');
+    });
+    // تغییر اندازه: جای pill
+    let rsz;
+    window.addEventListener('resize', () => {
+      clearTimeout(rsz);
+      rsz = setTimeout(() => slidePill(currentRoute().nav, true), 150);
+    });
+  }
+
+  /* ================= شروع ================= */
+  function init() {
+    fillSettings();
+    bindGlobal();
+    updateBadges();
+    window.addEventListener('hashchange', navigate);
+    navigate();
+    // pill بعد از چیدمان اولیه
+    setTimeout(() => slidePill(currentRoute().nav, true), 60);
+    if (!Store.storageOK) setTimeout(() => toast('هشدار: ذخیره‌سازی مرورگر در دسترس نیست؛ تغییرات فقط در همین نشست می‌مانند', 'err'), 800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
