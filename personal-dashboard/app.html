@@ -937,6 +937,26 @@ input[data-subdone]:active,input[data-call-toggle]:active{transform:scale(.85)}
 .chip-row button{transition:transform .15s cubic-bezier(.34,1.8,.64,1),background .2s,border-color .2s,color .2s,box-shadow .2s}
 .chip-row button.on{background:linear-gradient(135deg,var(--acc,#38bdf8),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 8px 18px -6px rgba(56,189,248,.55)}
 .chip-row button:active{transform:scale(.93)}
+/* ===== Correction 12: پیکر ساعت دایره‌ای Bottom Sheet (الگوی وایرال) ===== */
+.tp-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:590}
+.tp-sheet{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(400px,94vw);z-index:600;background:var(--card,#0f172a);border:1px solid var(--line,#1e293b);border-radius:26px;box-shadow:0 30px 70px -14px rgba(0,0,0,.7);padding:10px 16px 16px;animation:tpSlideUp .45s cubic-bezier(.34,1.4,.64,1)}
+@keyframes tpSlideUp{from{transform:translate(-50%,46px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.tp-grab{width:44px;height:5px;border-radius:99px;background:rgba(148,163,184,.45);margin:2px auto 10px}
+.tp-preview{font-size:22px;font-weight:900;color:var(--acc,#38bdf8);font-variant-numeric:tabular-nums}
+.tp-dial{display:block;width:min(230px,62vw);height:auto;margin:2px auto 2px;touch-action:none}
+.tp-tick{stroke:rgba(148,163,184,.5);stroke-width:2;stroke-linecap:round}
+.tp-dial-sel{fill:transparent;transition:fill .25s}
+.tp-dial-sel.on{fill:var(--acc,#38bdf8)}
+.tp-dial-num{fill:var(--muted,#94a3b8);font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central;cursor:pointer;font-variant-numeric:tabular-nums;user-select:none}
+.tp-dial-num.on{fill:#fff}
+.tp-hand{stroke:var(--acc,#38bdf8);stroke-width:4.5;stroke-linecap:round;transform-box:view-box;transform-origin:110px 110px;transition:transform .5s cubic-bezier(.34,1.4,.64,1);pointer-events:none}
+.tp-center{fill:var(--acc,#38bdf8);stroke:#fff;stroke-width:2.5;pointer-events:none}
+.tp-min-lbl{text-align:center;font-size:12px;color:var(--muted,#94a3b8);font-weight:700;margin-top:4px}
+.tp-mins{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}
+.tp-mins::-webkit-scrollbar{display:none}
+.tp-min-pill{flex:0 0 auto;padding:8px 14px;border-radius:99px;border:1px solid var(--line,#1e293b);background:transparent;color:inherit;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s,color .2s,transform .15s}
+.tp-min-pill:active{transform:scale(.93)}
+.tp-min-pill.sel{background:linear-gradient(135deg,var(--acc,#38bdf8),#7c3aed);color:#fff;border-color:transparent;box-shadow:0 6px 14px -4px rgba(56,189,248,.6)}
 
 </style>
 </head>
@@ -5635,53 +5655,97 @@ input[data-subdone]:active,input[data-call-toggle]:active{transform:scale(.85)}
     syncTimeBtns();
     setInterval(syncTimeBtns, 800);
   }
-  function tpWheelHTML(kind, sel, vals) {
-    return vals.map(v => '<button type="button" class="tp-opt' + (v === sel ? ' sel' : '') + '" data-tp-' + kind + '="' + v + '">' + Store.fn(String(v).padStart(2, '0')) + '</button>').join('');
+  let tpRot = 0;
+  function tpDialSVG(selH) {
+    let parts = '';
+    for (let h = 0; h < 24; h++) {
+      const a = (h * 15 - 90) * Math.PI / 180;
+      const nx = (110 + 80 * Math.cos(a)).toFixed(1), ny = (110 + 80 * Math.sin(a)).toFixed(1);
+      parts += '<line x1="' + (110 + 95 * Math.cos(a)).toFixed(1) + '" y1="' + (110 + 95 * Math.sin(a)).toFixed(1) + '" x2="' + (110 + 101 * Math.cos(a)).toFixed(1) + '" y2="' + (110 + 101 * Math.sin(a)).toFixed(1) + '" class="tp-tick"/>' +
+        '<circle class="tp-dial-sel' + (h === selH ? ' on' : '') + '" data-sel-h="' + h + '" cx="' + nx + '" cy="' + ny + '" r="15"/>' +
+        '<text class="tp-dial-num' + (h === selH ? ' on' : '') + '" data-tp-dial-h="' + h + '" x="' + nx + '" y="' + ny + '">' + Store.fn(String(h).padStart(2, '0')) + '</text>';
+    }
+    return '<svg class="tp-dial" id="tpDial" viewBox="0 0 220 220">' + parts +
+      '<line id="tpHand" x1="110" y1="110" x2="110" y2="54" class="tp-hand"/><circle cx="110" cy="110" r="6" class="tp-center"/></svg>';
   }
   function tpOutside(e) {
-    if (tpEl && !tpEl.contains(e.target) && !(tpState.btn && tpState.btn.contains(e.target))) closeTimePicker();
+    if (tpEl && !tpEl.contains(e.target) && !(tpState.btn && tpState.btn.contains(e.target)) && !(e.target && e.target.id === 'tpBackdrop')) closeTimePicker();
   }
+  function tpEsc(e) { if (e.key === 'Escape') closeTimePicker(); }
   function closeTimePicker() {
     if (tpEl) { tpEl.remove(); tpEl = null; }
+    const bd = document.getElementById('tpBackdrop');
+    if (bd) bd.remove();
     document.removeEventListener('mousedown', tpOutside, true);
+    document.removeEventListener('keydown', tpEsc, true);
   }
   function openTimePicker(btn, inp) {
     closeTimePicker();
     const cur = String(inp.value || '08:00').split(':');
     tpState = { h: parseInt(cur[0], 10) || 0, m: parseInt(cur[1], 10) || 0, inp, btn };
-    const hours = Array.from({ length: 24 }, (_, i) => i);
+    tpState.m = Math.min(55, Math.round(tpState.m / 5) * 5);
+    tpRot = tpState.h * 15;
     const mins = Array.from({ length: 12 }, (_, i) => i * 5);
-    const snappedM = Math.round(tpState.m / 5) * 5;
-    tpState.m = snappedM > 55 ? 55 : snappedM;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'tp-backdrop';
+    backdrop.id = 'tpBackdrop';
+    document.body.appendChild(backdrop);
     const panel = document.createElement('div');
-    panel.className = 'tp-panel';
+    panel.className = 'tp-sheet';
     panel.id = 'tpPanel';
     panel.innerHTML =
-      '<div class="tp-head"><b>انتخاب ساعت</b><button type="button" class="tp-x" aria-label="بستن">✕</button></div>' +
-      '<div class="tp-wheels"><div class="tp-wheel" data-wheel="h">' + tpWheelHTML('h', tpState.h, hours) + '</div><span class="tp-colon">:</span><div class="tp-wheel" data-wheel="m">' + tpWheelHTML('m', tpState.m, mins) + '</div></div>' +
-      '<div class="tp-presets">' + ['07:00', '08:00', '12:00', '17:00', '21:00'].map(t => '<button type="button" data-tp-preset="' + t + '">' + Store.fn(t) + '</button>').join('') + '</div>' +
+      '<div class="tp-grab"></div>' +
+      '<div class="tp-head"><b>انتخاب ساعت</b><span class="tp-preview" id="tpPreview"></span><button type="button" class="tp-x" aria-label="بستن">✕</button></div>' +
+      tpDialSVG(tpState.h) +
+      '<div class="tp-min-lbl">دقیقه</div>' +
+      '<div class="tp-mins" id="tpMins">' + mins.map(v => '<button type="button" class="tp-min-pill' + (v === tpState.m ? ' sel' : '') + '" data-tp-m="' + v + '">' + Store.fn(String(v).padStart(2, '0')) + '</button>').join('') + '</div>' +
+      '<div class="tp-presets">' + ['07:00', '08:00', '12:00', '17:00', '21:00'].map(t => '<button type="button" data-tp-preset="' + t + '">' + Store.fn(t) + '</button>').join('') + '<button type="button" data-tp-now>الان</button></div>' +
       '<button type="button" class="primary-btn big tp-ok">تأیید ساعت</button>';
     document.body.appendChild(panel);
     tpEl = panel;
-    const r = btn.getBoundingClientRect();
-    const pw = 268, ph = 340;
-    panel.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8)) + 'px';
-    let top = r.bottom + 8;
-    if (top + ph > window.innerHeight) top = Math.max(8, r.top - ph - 8);
-    panel.style.top = top + 'px';
-    const markSel = () => {
-      panel.querySelectorAll('[data-tp-h]').forEach(b => b.classList.toggle('sel', +b.dataset.tpH === tpState.h));
+    const hand = panel.querySelector('#tpHand');
+    if (hand) hand.style.transform = 'rotate(' + tpRot + 'deg)';
+    const preview = () => {
+      const pv = panel.querySelector('#tpPreview');
+      if (pv) pv.textContent = tpFmt(String(tpState.h).padStart(2, '0') + ':' + String(tpState.m).padStart(2, '0'));
+    };
+    const setHour = h => {
+      tpState.h = ((h % 24) + 24) % 24;
+      let target = tpState.h * 15;
+      while (target - tpRot > 180) target -= 360;
+      while (target - tpRot < -180) target += 360;
+      tpRot = target;
+      if (hand) hand.style.transform = 'rotate(' + tpRot + 'deg)';
+      panel.querySelectorAll('[data-sel-h]').forEach(c => c.classList.toggle('on', +c.dataset.selH === tpState.h));
+      panel.querySelectorAll('[data-tp-dial-h]').forEach(c => c.classList.toggle('on', +c.dataset.tpDialH === tpState.h));
+      preview();
+    };
+    const setMin = m => {
+      tpState.m = m;
       panel.querySelectorAll('[data-tp-m]').forEach(b => b.classList.toggle('sel', +b.dataset.tpM === tpState.m));
+      preview();
     };
-    const scrollSel = () => {
-      [['h', tpState.h], ['m', tpState.m]].forEach(pair => {
-        const w = panel.querySelector('[data-wheel="' + pair[0] + '"]');
-        const sel = w && w.querySelector('.sel');
-        if (w && sel) w.scrollTop = Math.max(0, sel.offsetTop - w.clientHeight / 2 + sel.clientHeight / 2);
-      });
+    const dial = panel.querySelector('#tpDial');
+    const hourFromEvent = e => {
+      const r = dial.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let ang = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI + 90;
+      ang = ((ang % 360) + 360) % 360;
+      return Math.round(ang / 15) % 24;
     };
+    let dialDrag = false;
+    if (dial) {
+      dial.addEventListener('pointerdown', e => { dialDrag = true; try { dial.setPointerCapture(e.pointerId); } catch (err) {} setHour(hourFromEvent(e)); });
+      dial.addEventListener('pointermove', e => { if (dialDrag) setHour(hourFromEvent(e)); });
+      dial.addEventListener('pointerup', () => { dialDrag = false; });
+    }
+    panel.querySelectorAll('[data-tp-m]').forEach(b => b.addEventListener('click', () => {
+      setMin(+b.dataset.tpM);
+      const wrap = panel.querySelector('#tpMins');
+      if (wrap) wrap.scrollLeft = Math.max(0, b.offsetLeft - wrap.clientWidth / 2 + b.clientWidth / 2);
+    }));
     panel.addEventListener('click', e => {
-      const opt = e.target.closest ? e.target.closest('[data-tp-h],[data-tp-m],[data-tp-preset],.tp-ok,.tp-x') : null;
+      const opt = e.target.closest ? e.target.closest('[data-tp-dial-h],[data-tp-preset],[data-tp-now],.tp-ok,.tp-x') : null;
       if (!opt) return;
       if (opt.classList.contains('tp-x')) { closeTimePicker(); return; }
       if (opt.classList.contains('tp-ok')) {
@@ -5692,15 +5756,26 @@ input[data-subdone]:active,input[data-call-toggle]:active{transform:scale(.85)}
         closeTimePicker();
         return;
       }
+      if (opt.dataset.tpNow !== undefined) {
+        const now = new Date();
+        setHour(now.getHours());
+        setMin(Math.min(55, Math.round(now.getMinutes() / 5) * 5));
+        return;
+      }
       if (opt.dataset.tpPreset) {
         const pp = opt.dataset.tpPreset.split(':');
-        tpState.h = parseInt(pp[0], 10); tpState.m = parseInt(pp[1], 10);
-      } else if (opt.dataset.tpH !== undefined) tpState.h = +opt.dataset.tpH;
-      else if (opt.dataset.tpM !== undefined) tpState.m = +opt.dataset.tpM;
-      markSel();
+        setHour(parseInt(pp[0], 10)); setMin(parseInt(pp[1], 10));
+        return;
+      }
+      if (opt.dataset.tpDialH !== undefined) setHour(+opt.dataset.tpDialH);
     });
-    markSel(); scrollSel();
+    backdrop.addEventListener('click', closeTimePicker);
+    preview();
+    const selPill = panel.querySelector('.tp-min-pill.sel');
+    const minsWrap = panel.querySelector('#tpMins');
+    if (selPill && minsWrap) minsWrap.scrollLeft = Math.max(0, selPill.offsetLeft - minsWrap.clientWidth / 2 + selPill.clientWidth / 2);
     document.addEventListener('mousedown', tpOutside, true);
+    document.addEventListener('keydown', tpEsc, true);
   }
   enhanceTimeInputs();
   function renderExercise() {
