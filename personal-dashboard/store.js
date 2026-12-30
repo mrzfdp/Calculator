@@ -89,15 +89,14 @@
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
-      meals: [], workouts: [], calls: [], emails: [],
+      meals: [], workouts: [], calls: [], emails: [], water: {},
     };
   }
   function nextSaturdayISO() {
-    const d = new Date(); d.setHours(12, 0, 0, 0);
+    const d = parseISO(todayISO());
     let off = (6 - d.getDay() + 7) % 7;
     if (off === 0) off = 7;
-    d.setDate(d.getDate() + off);
-    return isoDay(d);
+    return addDaysISO(todayISO(), off);
   }
 
   /* ---------- تکرار و رخدادها ---------- */
@@ -193,29 +192,35 @@
     if (m = rest.match(/هر\s+روز/)) { out.recurrence = { type: 'daily', every: 1, weekdays: [] }; rest = rest.replace(m[0], ' '); }
     else if (m = rest.match(/هر\s+هفته/)) { out.recurrence = { type: 'weekly', every: 1, weekdays: [today.getDay()] }; rest = rest.replace(m[0], ' '); }
     else if (m = rest.match(/هر\s+ماه/)) { out.recurrence = { type: 'monthly', every: 1, weekdays: [] }; rest = rest.replace(m[0], ' '); }
+    else if (m = rest.match(/ماهانه|ماهی\s+(یک|دو|سه|چهار|پنج|\d+)\s*بار?/)) { out.recurrence = { type: 'monthly', every: 1, weekdays: [] }; rest = rest.replace(m[0], ' '); }
     // روزهای هفته
-    const WD = [['شنبه', 6], ['یکشنبه', 0], ['دوشنبه', 1], ['سه‌شنبه', 2], ['سه شنبه', 2], ['چهارشنبه', 3], ['پنجشنبه', 4], ['پنج شنبه', 4], ['جمعه', 5]];
+    const WD = [['چهارشنبه', 3], ['پنجشنبه', 4], ['سه‌شنبه', 2], ['سه شنبه', 2], ['یکشنبه', 0], ['دوشنبه', 1], ['شنبه', 6], ['جمعه', 5]];
     for (const [name, wd] of WD) {
-      const mm = rest.match(new RegExp('هر\\s*' + name + '|' + name + '(\\s+آینده)?'));
+      const mm = rest.match(new RegExp('(^|\\s)(هر\\s+)?' + name + '(\\s*ها)?(\\s+آینده)?(\\s|$)'));
       if (mm) {
-        if (mm[0].indexOf('هر') === 0) { out.recurrence = { type: 'weekly', every: 1, weekdays: [wd] }; }
-        else { let off = (wd - today.getDay() + 7) % 7; if (mm[0].indexOf('آینده') > -1) off += 7; setDate(off); }
+        if (mm[2] || mm[3]) { out.recurrence = { type: 'weekly', every: 1, weekdays: [wd] }; }
+        else { let off = (wd - today.getDay() + 7) % 7; if (mm[4]) off += 7; setDate(off); }
         rest = rest.replace(mm[0], ' ');
         break;
       }
     }
     if (/پس[‌ ]فردا/.test(rest)) { setDate(2); rest = rest.replace(/پس[‌ ]فردا/g, ' '); }
     else if (/فردا/.test(rest)) { setDate(1); rest = rest.replace(/فردا/g, ' '); }
+    else if (/دیروز/.test(rest)) { setDate(-1); rest = rest.replace(/دیروز/g, ' '); }
+    else if (/امشب/.test(rest)) { setDate(0); rest = rest.replace(/امشب/g, ' '); }
     else if (/امروز/.test(rest)) { setDate(0); rest = rest.replace(/امروز/g, ' '); }
     // ساعت
-    const to24 = (h, mer) => { h = +h; if ((mer === 'شب' || mer === 'عصر') && h < 12) h += 12; if (mer === 'صبح' && h === 12) h = 0; return h; };
+    const to24 = (h, mer) => { h = +h; if ((mer === 'شب' || mer === 'عصر') && h < 12) h += 12; if (mer === 'صبح' && h === 12) h = 0; return (h >= 0 && h <= 23) ? h : -1; };
+    const validHM = (h, mi) => h >= 0 && h <= 23 && mi >= 0 && mi <= 59;
     const range = rest.match(/ساعت\s*(\d{1,2})(?::(\d{2}))?\s*(صبح|ظهر|عصر|شب)?\s*تا\s*(\d{1,2})(?::(\d{2}))?\s*(صبح|ظهر|عصر|شب)?/);
     if (range) {
-      out.start = pad(to24(range[1], range[3] || range[6])) + ':' + (range[2] || '00');
-      out.end = pad(to24(range[4], range[6] || range[3])) + ':' + (range[5] || '00');
+      const _h1 = to24(range[1], range[3] || range[6]), _m1 = +(range[2] || 0), _h2 = to24(range[4], range[6] || range[3]), _m2 = +(range[5] || 0);
+      if (validHM(_h1, _m1)) out.start = pad(_h1) + ':' + pad(_m1);
+      if (validHM(_h2, _m2)) out.end = pad(_h2) + ':' + pad(_m2);
       rest = rest.replace(range[0], ' ');
     } else if (m = rest.match(/ساعت\s*(\d{1,2})(?::(\d{2}))?\s*(صبح|ظهر|عصر|شب)?/)) {
-      out.start = pad(to24(m[1], m[3])) + ':' + (m[2] || '00');
+      const _h = to24(m[1], m[3]), _mi = +(m[2] || 0);
+      if (validHM(_h, _mi)) out.start = pad(_h) + ':' + pad(_mi);
       rest = rest.replace(m[0], ' ');
     }
     // مدت
@@ -276,6 +281,7 @@
   let userEmail = '';
   let S = seedState();
   let storageOK = true;
+  let restoredBak = false;
   let lastBackupAt = 0;
   function save() {
     try {
@@ -287,6 +293,7 @@
         S.backups.unshift({ ts: now, data: JSON.stringify({ ...S, backups: [] }) });
         if (S.backups.length > 5) S.backups.length = 5;
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+        try { localStorage.setItem(KEY + '.bak', JSON.stringify(Object.assign({}, S, { backups: [] }))); } catch (e) {}
       }
     } catch (e) { storageOK = false; }
   }
@@ -294,22 +301,26 @@
     Object.keys(S).forEach(k => { delete S[k]; });
     Object.assign(S, obj);
   }
+  function normalizeState(p) {
+    if (!p || typeof p !== 'object' || p.v !== 1 || !Array.isArray(p.tasks)) return false;
+    const seed = seedState();
+    ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails']
+      .forEach(k => { if (!Array.isArray(p[k])) p[k] = seed[k]; });
+    ['habitLog','routineDays','journal','doneMap','notified','water']
+      .forEach(k => { if (!p[k] || typeof p[k] !== 'object' || Array.isArray(p[k])) p[k] = seed[k] || {}; });
+    p.settings = Object.assign({}, seed.settings, (p.settings && typeof p.settings === 'object' && !Array.isArray(p.settings)) ? p.settings : {});
+    refill(p);
+    return true;
+  }
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p && p.v === 1 && Array.isArray(p.tasks)) {
-          const seed = seedState();
-          ['projects','tasks','goals','habits','habitLog','routines','routineDays','journal','focusSessions','doneMap','notified','activity','backups','meals','workouts','calls','emails']
-            .forEach(k => { if (p[k] === undefined) p[k] = seed[k]; });
-          p.settings = Object.assign({}, seed.settings, p.settings || {});
-          p.backups = p.backups || [];
-          refill(p);
-          return;
-        }
-      }
+      if (raw && normalizeState(JSON.parse(raw))) return;
     } catch (e) { storageOK = false; }
+    try {
+      const bakRaw = localStorage.getItem(KEY + '.bak');
+      if (bakRaw && normalizeState(JSON.parse(bakRaw))) { restoredBak = true; save(); return; }
+    } catch (e) {}
     refill(seedState());
     save();
   }
@@ -337,11 +348,12 @@
     return (h >>> 0).toString(16);
   }
   function userKey(email) { return 'nimbra.planner.v2.u.' + String(email).toLowerCase().replace(/[^a-z0-9@._-]/g, '_'); }
+  let memAcc = null;
   function loadAccounts() {
     try { const a = JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); if (a && Array.isArray(a.users)) return a; } catch (e) {}
-    return { users: [], session: null };
+    return memAcc || { users: [], session: null };
   }
-  function saveAccounts(a) { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} }
+  function saveAccounts(a) { memAcc = a; try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} }
   function currentUser() {
     const a = loadAccounts();
     if (!a.session) return null;
@@ -396,8 +408,9 @@
 
   /* ---------- کد تأیید ایمیل/پیامک ---------- */
   const VFY_KEY = 'nimbra.planner.verify';
-  function loadPending() { try { return JSON.parse(localStorage.getItem(VFY_KEY) || 'null'); } catch (e) { return null; } }
-  function savePending(p) { try { if (p) localStorage.setItem(VFY_KEY, JSON.stringify(p)); else localStorage.removeItem(VFY_KEY); } catch (e) {} }
+  let memPending = null;
+  function loadPending() { try { const v = JSON.parse(localStorage.getItem(VFY_KEY) || 'null'); if (v) return v; } catch (e) {} return memPending; }
+  function savePending(p) { memPending = p; try { if (p) localStorage.setItem(VFY_KEY, JSON.stringify(p)); else localStorage.removeItem(VFY_KEY); } catch (e) {} }
   function sendCode(email) {
     email = String(email || '').trim().toLowerCase();
     const now = Date.now();
@@ -449,5 +462,6 @@
     parseQuickAdd, toICS, parseICS,
     currentUser, signup, login, logout, useUser, loadAccounts, sendCode, verifyCode, loadPending,
     get storageOK() { return storageOK; },
+    get restoredBak() { return restoredBak; },
   };
 })();
