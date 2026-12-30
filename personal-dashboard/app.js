@@ -1311,6 +1311,92 @@
   }
 
   /* ================= روتر ================= */
+  /* ---------- راهنمای هر بخش ---------- */
+  const TIPS = {
+    today: { title: 'راهنمای امروز', items: [
+      'کار جدید را همین‌جا بنویس و Enter بزن؛ تاریخ، ساعت، اولویت و برچسب خودکار فهمیده می‌شود (مثلاً: «فردا ساعت ۹ جلسه !فوری #کاری»).',
+      'با میکروفون هم می‌توانی کار بگویی؛ دکمه «برنامه‌ریزی هوشمند روز» مهم‌ترین کارهای بدون تاریخ را به امروز می‌آورد.',
+      'مربع کنار هر کار یعنی انجام‌شده؛ روی خود کار بزن تا ویرایش شود؛ با دکمه ⚡ تمرکز روی همان کار شروع می‌شود.',
+      'کارهای عقب‌افتاده و تداخل زمانی را همین صفحه هشدار می‌دهد.',
+    ]},
+    calendar: { title: 'راهنمای تقویم', items: [
+      'نما را از بالا بین «ماه»، «هفته» و «فهرست» عوض کن؛ روی هر روز بزن تا کارهایش را در پنل پایین ببینی.',
+      'کار را از فهرست امروز بگیر و روی روز دلخواه رها کن تا منتقل شود.',
+      'روی یک روز خالی دکمه «افزودن کار برای این روز» می‌آید؛ تداخل ساعت‌ها هم این‌جا مشخص می‌شود.',
+    ]},
+    projects: { title: 'راهنمای پروژه‌ها', items: [
+      'برای هر موضوع (مثلاً کار، شخصی، یادگیری) یک پروژه بساز و کارهایش را گروه‌بندی کن.',
+      'روی کارت پروژه بزن تا همه کارهایش زیرش نمایش داده شود؛ مداد یعنی ویرایش، سطل یعنی حذف.',
+      'در ویرایش هر کار می‌توانی پروژه‌اش را انتخاب کنی؛ رنگ پروژه در تقویم هم دیده می‌شود.',
+    ]},
+    habits: { title: 'راهنمای عادت‌ها و روتین‌ها', items: [
+      'عادت بساز (مثلاً «مطالعه ۲۰ دقیقه») و هر روز که انجامش دادی تیک بزن تا زنجیره‌ات ساخته شود.',
+      'روتین یعنی چک‌لیست ثابت صبح یا شب؛ «اعمال برای امروز» را بزن و مرحله‌به‌مرحله انجامش بده.',
+      'پایبندی ۳۰ روز اخیر هر عادت روی کارتش نمایش داده می‌شود.',
+    ]},
+    focus: { title: 'راهنمای تمرکز', items: [
+      'کار را انتخاب کن و «شروع تمرکز» را بزن؛ پومودورو یعنی ۲۵ دقیقه تمرکز و بعد استراحت کوتاه.',
+      'حین تمرکز، هر چیزی حواست را پرت کرد ثبت کن تا بعداً الگویش را ببینی.',
+      'حالت تمرکز ناوبری را پنهان می‌کند؛ خروج با دکمه بالای صفحه یا کلید Esc است و زمان تمرکز روی همان کار ثبت می‌شود.',
+    ]},
+    goals: { title: 'راهنمای اهداف', items: [
+      'هدف عددی بساز (مثلاً «۲۰ کار در هفته») و بازه‌اش را انتخاب کن: روزانه، هفتگی یا ماهانه.',
+      'در ویرایش هر کار، «هدف مرتبط» را وصل کن تا پیشرفت به‌صورت خودکار شمرده شود.',
+      'حلقه پیشرفت هر هدف همیشه زنده است و تکمیل‌شدن هدف را نشان می‌دهد.',
+    ]},
+    review: { title: 'راهنمای مرور و ژورنال', items: [
+      'آخر روز در چند خط بنویس چه چیزی خوب پیش رفت و چه چیزی مانع شد؛ حس کلی روز را هم ثبت کن.',
+      'روی «تبدیل به کار» بزن تا اولین خط نوشته‌ات به یک کار واقعی برای همان روز تبدیل شود.',
+      'خلاصه هفته (کارهای انجام‌شده، دقایق تمرکز و پایبندی عادت‌ها) در همین صفحه است.',
+    ]},
+    reports: { title: 'راهنمای گزارش‌ها', items: [
+      'روند تکمیل کارها در ۱۴ روز اخیر و دقایق تمرکز ۷ روز اخیر را با نمودار می‌بینی.',
+      '«ساعت‌های پربازده» بهترین ساعت‌های کاری‌ات را بر اساس داده‌های خودت نشان می‌دهد.',
+      'با دکمه خروجی CSV گزارش همه کارها را به‌صورت فایل دانلود کن.',
+    ]},
+    archive: { title: 'راهنمای آرشیو', items: [
+      'کارهای انجام‌شده، لغوشده و بایگانی‌شده این‌جا می‌مانند و پاک نمی‌شوند.',
+      'با «بازیابی» می‌توانی هر کاری را به فهرست برگردانی.',
+      '«حذف دائمی» قابل برگشت نیست؛ دکمه بالای صفحه همه آرشیو را یک‌جا خالی می‌کند.',
+    ]},
+    settings: { title: 'راهنمای تنظیمات', items: [
+      'تم، رنگ، اندازه فونت و نمای پیش‌فرض هنگام بازشدن برنامه این‌جاست؛ همه تغییرات خودکار ذخیره می‌شوند.',
+      'قفل پین، ساعت کاری، منطقه زمانی و وب‌هوک هم در همین صفحه تنظیم می‌شود.',
+      'برای انتقال داده بین دستگاه‌ها از «خروجی داده» و «ورود داده» استفاده کن؛ پشتیبان خودکار هم دوره‌ای گرفته می‌شود.',
+    ]},
+  };
+  let tipsBound = false;
+  function mountTips() {
+    const hiddenTips = (S.settings && S.settings.hiddenTips) || [];
+    Object.entries(TIPS).forEach(([page, tip]) => {
+      if (hiddenTips.includes(page)) return;
+      const sec = document.getElementById('page-' + page);
+      if (!sec || sec.querySelector('.tip-box[data-tip="' + page + '"]')) return;
+      const box = document.createElement('div');
+      box.className = 'tip-box';
+      box.dataset.tip = page;
+      box.innerHTML = '<span class="tip-ic">' + ICON('i-zap') + '</span>' +
+        '<div class="tip-body"><strong>' + esc(tip.title) + '</strong><ul>' +
+        tip.items.map(i => '<li>' + esc(i) + '</li>').join('') +
+        '</ul></div>' +
+        '<button type="button" class="t-act tip-close" data-tip-close="' + page + '" aria-label="بستن راهنما" title="فهمیدم، دیگر نشان نده">' + ICON('i-x') + '</button>';
+      const head = sec.querySelector('.page-head');
+      if (head && head.nextSibling) sec.insertBefore(box, head.nextSibling);
+      else sec.insertBefore(box, sec.firstChild);
+    });
+    if (!tipsBound) {
+      tipsBound = true;
+      document.addEventListener('click', e => {
+        const c = e.target.closest ? e.target.closest('[data-tip-close]') : null;
+        if (!c) return;
+        const page = c.dataset.tipClose;
+        const cur = (S.settings.hiddenTips || []);
+        if (!cur.includes(page)) { S.settings.hiddenTips = [...cur, page]; Store.save(); }
+        const box = c.closest('.tip-box');
+        if (box) { box.classList.add('closing'); setTimeout(() => box.remove(), 260); }
+      });
+    }
+  }
   function parseRoute() { return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean); }
   function currentRoute() { return routeInfo(parseRoute()); }
   function routeInfo(parts) {
@@ -1572,6 +1658,13 @@
     $('#pinRemoveBtn').addEventListener('click', removePinFlow);
     $('#lockNowBtn').addEventListener('click', showLock);
     $('#dataExport').addEventListener('click', exportJSON);
+    const tipsResetB = $('#tipsResetBtn');
+    if (tipsResetB) tipsResetB.addEventListener('click', () => {
+      S.settings.hiddenTips = [];
+      Store.save();
+      mountTips();
+      toast('راهنمای بخش‌ها دوباره نمایش داده شدند');
+    });
     $('#dataImport').addEventListener('change', importJSON);
     $('#icsExport').addEventListener('click', () => {
       download('planner.ics', Store.toICS(), 'text/calendar;charset=utf-8');
@@ -1808,6 +1901,7 @@
     if (S.settings.pinHash) showLock();
     navigate();
     setTimeout(() => slidePill(currentRoute().nav, true), 60);
+    mountTips();
     showOnboarding();
     reminderTick();
     setInterval(reminderTick, 20000);

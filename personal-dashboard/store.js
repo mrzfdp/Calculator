@@ -72,7 +72,7 @@
       settings: {
         theme: 'system', fontSize: 'm', accent: 'blue', defaultView: 'today', user: '',
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
-        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: '',
+        webhookUrl: '', onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
       },
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
