@@ -1144,3 +1144,9 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-stage[data-sport="judo"] .wo-char{animation-name:woBikeRock}
 .wo-stage[data-sport="weightlifting"] .wo-char{animation-name:woGymLift}
 .wo-stage[data-sport="hiit"] .wo-char{animation-name:woRunBounce}
+
+/* ===== C20-SPORTPHOTOS3: حرکت چهار ورزش پایانی ===== */
+.wo-stage[data-sport="dance"] .wo-char{animation-name:woRunBounce}
+.wo-stage[data-sport="climbing"] .wo-char{animation-name:woWalkBob}
+.wo-stage[data-sport="rowing"] .wo-char{animation-name:woBikeRock}
+.wo-stage[data-sport="skating"] .wo-char{animation-name:woSwimWave}
