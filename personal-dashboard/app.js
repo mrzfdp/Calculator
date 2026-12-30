@@ -1910,6 +1910,7 @@
     if (swEl) swEl.value = st.wakeTime || '07:00';
     if (ssEl) ssEl.value = st.sleepTime || '23:30';
     if (scEl) scEl.value = st.calGoal || 2000;
+    const swgEl = $('#setWoGoal'); if (swgEl) swgEl.value = String(st.woGoalMins || 60);
     const tpl = $('#setDayTemplate');
     tpl.innerHTML = '<option value="">هیچ‌کدام</option>' + S.routines.filter(r => r.when === 'morning').map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
     tpl.value = st.dayTemplate || '';
@@ -2097,6 +2098,7 @@
     if (swB) swB.addEventListener('change', e => { S.settings.wakeTime = e.target.value || '07:00'; Store.save(); rerenderCurrent(); });
     if (ssB) ssB.addEventListener('change', e => { S.settings.sleepTime = e.target.value || '23:30'; Store.save(); rerenderCurrent(); });
     if (scB) scB.addEventListener('change', e => { const v = +e.target.value; if (v >= 500) { S.settings.calGoal = v; Store.save(); toast('هدف کالری ذخیره شد'); } });
+    const swgB = $('#setWoGoal'); if (swgB) swgB.addEventListener('change', e => { S.settings.woGoalMins = +e.target.value || 60; Store.save(); renderExercise(); toast('هدف روزانه ورزش ذخیره شد'); });
     const sgB = $('#setGender');
     if (sgB) sgB.addEventListener('change', e => { S.settings.gender = e.target.value || 'female'; S.settings.genderSet = true; Store.save(); renderExercise(); toast('انیمیشن ورزشی مطابق شما به‌روز شد'); });
     const loB = $('#logoutBtn');
@@ -2710,6 +2712,11 @@
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
     { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
     { name: 'طناب زدن', rate: 11 }, { name: 'فوتبال', rate: 9 }, { name: 'کوهنوردی', rate: 7 },
+    { name: 'والیبال', rate: 8 }, { name: 'بسکتبال', rate: 9 }, { name: 'تنیس', rate: 8 }, { name: 'بوکس', rate: 10 },
+    { name: 'بدمینتون', rate: 7 }, { name: 'تنیس روی میز', rate: 5 }, { name: 'کاراته', rate: 10 }, { name: 'تکواندو', rate: 10 },
+    { name: 'جودو', rate: 10 }, { name: 'کشتی', rate: 11 }, { name: 'وزنه‌برداری', rate: 6 }, { name: 'پیلاتس', rate: 4 },
+    { name: 'کراس‌فیت', rate: 12 }, { name: 'تمرین تناوبی', rate: 12 }, { name: 'رقص', rate: 7 },
+    { name: 'سنگنوردی', rate: 9 }, { name: 'قایقرانی', rate: 9 }, { name: 'اسکیت', rate: 8 },
   ];
   let foodQuery = '', selFood = null, selQty = 1, selMeal = 'lunch';
   let selWoType = 'پیاده‌روی', woSelMins = 20;
@@ -3297,6 +3304,146 @@
         '<line x1="116" y1="16" x2="116" y2="0" stroke="#78350f" stroke-width="3"/>' +
         '<path class="wa-flag" d="M116 1 h20 l-5 6 5 6 h-20Z" fill="#ef4444"/></svg>';
     }
+    if (type === 'والیبال') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<path d="M118 28 V94 M118 28 H168 M118 44 H168 M118 60 H168 M118 76 H168 M132 28 V94 M146 28 V94 M160 28 V94" stroke="#e2e8f0" stroke-width="2.2" fill="none" opacity=".9"/>' +
+        '<g class="wa-ball"><circle cx="102" cy="24" r="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/><path d="M94 18 q8 8 16 4 M100 32 q-2 -10 6 -14" stroke="#2563eb" stroke-width="2" fill="none"/></g></svg>';
+    }
+    if (type === 'بسکتبال') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<rect x="126" y="6" width="38" height="26" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="2.4"/><rect x="138" y="14" width="15" height="11" fill="none" stroke="#f97316" stroke-width="2.2"/>' +
+        '<ellipse cx="145" cy="36" rx="10" ry="3.2" fill="none" stroke="#f97316" stroke-width="2.4"/><path d="M137 38 l3 12 M145 39 v13 M153 38 l-3 12" stroke="#cbd5e1" stroke-width="1.8"/>' +
+        person('wa-runbob') +
+        '<path d="M96 50 Q122 16 142 32" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4 4" fill="none"/>' +
+        '<g class="wa-ball"><circle cx="98" cy="48" r="9" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/><path d="M89 48 h18 M98 39 v18" stroke="#9a3412" stroke-width="1.6"/></g></svg>';
+    }
+    if (type === 'تنیس') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-runbob') +
+        '<path d="M96 57 L112 42" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="121" cy="34" rx="10" ry="13" transform="rotate(35 121 34)" fill="none" stroke="#0f766e" stroke-width="3"/>' +
+        '<path d="M114 26 L128 42 M112 36 L130 32 M118 22 L124 44" stroke="#99f6e4" stroke-width="1.4"/>' +
+        '<path d="M126 48 Q140 40 148 50" stroke="#a3e635" stroke-width="2.4" stroke-dasharray="4 4" fill="none"/><circle cx="152" cy="54" r="4.5" fill="#bef264"/></svg>';
+    }
+    if (type === 'بوکس') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<path d="M85 41 L72 47 M85 41 L99 47" stroke="#f2c79b" stroke-width="6" stroke-linecap="round"/>' +
+        '<circle cx="70" cy="46" r="7.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="101" cy="46" r="7.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>' +
+        '<path d="M138 8 V34" stroke="#64748b" stroke-width="3"/><rect x="128" y="34" width="20" height="44" rx="9" fill="#334155"/><rect x="128" y="48" width="20" height="5" fill="#f59e0b"/><rect x="128" y="64" width="20" height="5" fill="#f59e0b"/></svg>';
+    }
+    if (type === 'بدمینتون') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<path d="M96 57 L108 46" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<ellipse cx="115" cy="38" rx="8" ry="11" transform="rotate(35 115 38)" fill="none" stroke="#0ea5e9" stroke-width="2.6"/>' +
+        '<path d="M104 44 Q122 18 136 22" stroke="#e2e8f0" stroke-width="2.2" stroke-dasharray="4 4" fill="none"/>' +
+        '<g><path d="M138 14 l12 -9 -2 14 -10 3Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/><circle cx="136" cy="24" r="3.2" fill="#f59e0b"/></g></svg>';
+    }
+    if (type === 'تنیس روی میز') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<circle cx="46" cy="28" r="8.5" fill="' + skin + '"/><path d="M38 26 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/>' +
+        '<path d="M47 36 L51 64" stroke="#2563eb" stroke-width="11" stroke-linecap="round"/>' +
+        '<path d="M50 44 L80 58" stroke="' + skin + '" stroke-width="6" stroke-linecap="round"/>' +
+        '<ellipse cx="88" cy="60" rx="9" ry="11" transform="rotate(-28 88 60)" fill="#dc2626" stroke="#78350f" stroke-width="2"/>' +
+        '<rect x="36" y="76" width="118" height="7" rx="3" fill="#2563eb"/><path d="M52 83 v13 M138 83 v13" stroke="#1e40af" stroke-width="5"/>' +
+        '<rect x="93" y="58" width="4" height="18" fill="#e2e8f0"/>' +
+        '<path d="M96 54 Q118 40 136 52" stroke="#f8fafc" stroke-width="2.2" stroke-dasharray="4 4" fill="none"/><circle cx="140" cy="56" r="4" fill="#ffffff"/></svg>';
+    }
+    if (type === 'کاراته') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<rect x="70" y="56" width="28" height="5.5" fill="#111827"/>' +
+        '<path d="M85 42 L116 42" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/><circle cx="121" cy="42" r="5.5" fill="' + skin + '"/>' +
+        '<rect x="76" y="19" width="18" height="4.4" rx="2.2" fill="#dc2626"/>' +
+        '<path d="M128 34 h14 M130 46 h12" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>';
+    }
+    if (type === 'تکواندو') {
+      return '<svg viewBox="0 0 170 115">' + ground +
+        '<ellipse class="wa-shadow" cx="82" cy="96" rx="17" ry="3.6" fill="rgba(0,0,0,.3)"/>' +
+        '<circle cx="66" cy="24" r="8.5" fill="' + skin + '"/><path d="M58 22 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#111827"/>' +
+        '<path d="M68 32 L82 54" stroke="#f8fafc" stroke-width="11" stroke-linecap="round"/>' +
+        '<path d="M70 38 L56 50" stroke="' + skin + '" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M82 54 L80 80 L82 94" stroke="' + pants + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M82 54 L106 42 L128 38" stroke="' + pants + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<ellipse cx="132" cy="38" rx="7" ry="4" fill="' + skin + '" transform="rotate(-14 132 38)"/>' +
+        '<path d="M104 26 a34 34 0 0 1 30 8" stroke="#93c5fd" stroke-width="3" stroke-dasharray="5 5" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (type === 'جودو') {
+      return '<svg viewBox="0 0 170 115"><rect x="18" y="84" width="134" height="13" rx="6" fill="#2563eb" opacity=".9"/>' +
+        '<circle cx="60" cy="32" r="8.5" fill="' + skin + '"/><path d="M68 40 L80 64" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M80 64 L72 86 M80 64 L92 86" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="106" cy="34" r="8.5" fill="' + skin + '"/><path d="M100 42 L88 64" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M92 64 L84 86 M92 64 L102 86" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<path d="M68 46 Q84 38 100 46" stroke="' + skin + '" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (type === 'کشتی') {
+      return '<svg viewBox="0 0 170 115"><rect x="20" y="84" width="130" height="13" rx="6" fill="#7f1d1d"/><rect x="28" y="88" width="114" height="5" rx="2.5" fill="#b91c1c"/>' +
+        '<circle cx="62" cy="52" r="8.5" fill="' + skin + '"/><path d="M64 60 L74 76" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M70 66 L58 84 M76 70 L86 84" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="104" cy="54" r="8.5" fill="' + skin + '"/><path d="M102 62 L92 76" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M96 68 L108 84 M90 70 L80 84" stroke="#1f2937" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<path d="M66 64 Q84 56 100 66" stroke="' + skin + '" stroke-width="6" fill="none" stroke-linecap="round"/></svg>';
+    }
+    if (type === 'وزنه‌برداری') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<path d="M85 38 L62 17 M85 38 L108 17" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M26 15 H144" stroke="#111827" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="36" cy="15" r="11" fill="#dc2626"/><circle cx="50" cy="15" r="8" fill="#374151"/><circle cx="134" cy="15" r="11" fill="#dc2626"/><circle cx="120" cy="15" r="8" fill="#374151"/>' +
+        '<circle cx="62" cy="24" r="3.4" fill="#ffffff" opacity=".8"/><circle cx="109" cy="25" r="3" fill="#ffffff" opacity=".8"/></svg>';
+    }
+    if (type === 'پیلاتس') {
+      return '<svg viewBox="0 0 170 115"><circle cx="140" cy="24" r="12" fill="#fde68a" opacity=".8"/>' +
+        '<rect x="32" y="92" width="108" height="9" rx="4.5" fill="#ec4899"/>' +
+        '<ellipse class="wa-shadow" cx="86" cy="103" rx="30" ry="3.4" fill="rgba(0,0,0,.25)"/>' +
+        '<circle cx="50" cy="84" r="8.5" fill="' + skin + '"/><path d="M42 82 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/>' +
+        '<path d="M56 87 Q84 60 106 76" stroke="#8b5cf6" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+        '<path d="M106 76 L122 92" stroke="' + pants + '" stroke-width="7" stroke-linecap="round"/>' +
+        '<ellipse cx="126" cy="93" rx="6" ry="3.4" fill="#16a34a"/>' +
+        '<path d="M54 90 L88 94" stroke="' + skin + '" stroke-width="5" stroke-linecap="round"/></svg>';
+    }
+    if (type === 'کراس‌فیت') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-runbob') +
+        '<rect x="14" y="78" width="36" height="17" rx="3" fill="#f97316"/><rect x="14" y="78" width="36" height="5" fill="#fb923c"/>' +
+        '<path d="M124 60 a11 11 0 0 1 22 0" fill="none" stroke="#111827" stroke-width="4.4"/>' +
+        '<circle cx="135" cy="76" r="12.5" fill="#111827"/><rect x="126.5" y="70" width="17" height="5" rx="2.4" fill="#f59e0b"/>' +
+        '<path d="M20 44 h18 M14 58 h22" stroke="#93c5fd" stroke-width="3.4" stroke-linecap="round" opacity=".8"/></svg>';
+    }
+    if (type === 'تمرین تناوبی') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-runbob') +
+        '<circle cx="142" cy="24" r="13" fill="#f8fafc" stroke="#dc2626" stroke-width="3"/><path d="M142 24 V15 M142 24 L149 28" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M126 62 a9 9 0 0 1 18 0" fill="none" stroke="#111827" stroke-width="3.6"/><circle cx="135" cy="76" r="10.5" fill="#111827"/>' +
+        '<circle class="wa-steam" cx="104" cy="28" r="3" fill="#38bdf8"/><circle class="wa-steam s2" cx="112" cy="38" r="2.4" fill="#38bdf8"/><circle class="wa-steam s3" cx="100" cy="40" r="2" fill="#38bdf8"/></svg>';
+    }
+    if (type === 'رقص') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-bob') +
+        '<polygon points="69,57 101,57 114,85 56,85" fill="#ec4899"/>' +
+        '<path d="M85 40 L62 24 M85 40 L108 24" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+        '<g fill="#f8fafc"><ellipse cx="124" cy="36" rx="5.4" ry="3.8" transform="rotate(-20 124 36)"/><path d="M129 34 V16 h7 v4" stroke="#f8fafc" stroke-width="2.6" fill="none"/></g>' +
+        '<circle cx="44" cy="28" r="3.4" fill="#fda4af"/><circle cx="52" cy="40" r="2.6" fill="#fda4af"/></svg>';
+    }
+    if (type === 'سنگنوردی') {
+      return '<svg viewBox="0 0 170 115"><polygon points="26,102 62,14 112,102" fill="#64748b"/>' +
+        '<polygon points="62,14 74,30 65,35 57,28 50,34" fill="#ffffff" opacity=".9"/>' +
+        '<circle cx="52" cy="52" r="3.4" fill="#ef4444"/><circle cx="74" cy="64" r="3.4" fill="#f59e0b"/><circle cx="58" cy="78" r="3.4" fill="#22c55e"/><circle cx="84" cy="84" r="3.4" fill="#38bdf8"/>' +
+        '<circle cx="66" cy="46" r="7.5" fill="' + skin + '"/><path d="M66 53 L62 70" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M64 56 L50 48 M64 60 L80 66" stroke="' + skin + '" stroke-width="5.4" stroke-linecap="round"/>' +
+        '<path d="M62 70 L54 84 M62 70 L76 78" stroke="' + pants + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+        '<path d="M66 42 Q84 62 82 90" stroke="#f8fafc" stroke-width="2.2" stroke-dasharray="4 4" fill="none"/></svg>';
+    }
+    if (type === 'قایقرانی') {
+      let waves2 = '';
+      for (let i = 0; i < 2; i++) waves2 += '<path d="M-10 ' + (88 + i * 10) + ' q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" fill="none" stroke="' + (i ? '#0ea5e9' : '#38bdf8') + '" stroke-width="3.2" stroke-linecap="round"/>';
+      return '<svg viewBox="0 0 170 115">' + waves2 +
+        '<circle cx="78" cy="42" r="8.5" fill="' + skin + '"/><path d="M70 40 a8.5 8.5 0 0 1 16 -1 q-8 -5 -16 1Z" fill="#451a03"/>' +
+        '<path d="M78 50 L84 74" stroke="#2563eb" stroke-width="9" stroke-linecap="round"/>' +
+        '<path d="M80 56 L106 72" stroke="' + skin + '" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M34 80 H138 L126 95 H48Z" fill="#dc2626"/>' +
+        '<path d="M106 72 L134 92" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><ellipse cx="137" cy="94" rx="7" ry="3.4" fill="#92400e" transform="rotate(38 137 94)"/></svg>';
+    }
+    if (type === 'اسکیت') {
+      return '<svg viewBox="0 0 170 115">' + ground + person('wa-runbob') +
+        '<path d="M66 97 h24 M84 97 h24" stroke="#e2e8f0" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="70" cy="101" r="2.6" fill="#f59e0b"/><circle cx="80" cy="101" r="2.6" fill="#f59e0b"/><circle cx="90" cy="101" r="2.6" fill="#f59e0b"/><circle cx="102" cy="101" r="2.6" fill="#f59e0b"/>' +
+        '<path d="M76 23 a9 9 0 0 1 18 -1 l0 4 h-18Z" fill="#f59e0b"/>' +
+        '<path d="M14 44 h24 M8 60 h28 M18 76 h20" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" opacity=".8"/></svg>';
+    }
     return '<svg viewBox="0 0 170 115" class="wa-walk">' + tree(20, .85) + tree(142, .7) + ground + person('wa-bob') + '</svg>';
   }
   function phoneSvgArt() {
@@ -3308,7 +3455,7 @@
       '<g class="wa-phone"><g transform="translate(47 27) scale(2.4)"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="#ffffff"/></g></g></svg>';
   }
   const WO_IMG_BASE = 'https://raw.githubusercontent.com/mrzfdp/Calculator/arena/5fd40b5e-calculator/personal-dashboard/img/';
-  const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike' };
+  const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike', 'والیبال': 'volleyball', 'بسکتبال': 'basketball', 'تنیس': 'tennis', 'بوکس': 'boxing' };
   function woImgErr(img) {
     const slug = img.dataset.slug;
     if (!img.dataset.fbk && slug) { img.dataset.fbk = '1'; img.src = WO_IMG_BASE + 'wo-' + slug + '.jpg'; return; }
@@ -3320,11 +3467,11 @@
   function woArt(type) {
     const slug = WO_IMG[type];
     const male = S.settings.gender === 'male';
-    const fb = '<div class="wo-svgwrap" style="display:none">' + woSvgArt(type) + '</div>';
+    const fb = '<div class="wo-svgwrap"' + (slug ? ' style="display:none"' : '') + '>' + woSvgArt(type) + '</div>';
     const core = slug
       ? '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + (male ? '-m' : '') + '.jpg" data-slug="' + slug + '" alt="' + esc(type) + '" loading="lazy" onerror="woImgErr(this)">' + fb
       : fb;
-    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-behindimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
+    return '<div class="wo-env" aria-hidden="true"><span class="env-sun"></span><span class="env-cloud c1"></span><span class="env-cloud c2"></span><span class="env-hills"></span><span class="env-waves"></span><span class="env-bub b1"></span><span class="env-bub b2"></span><span class="env-bub b3"></span><span class="env-drop d1"></span><span class="env-drop d2"></span></div>' + '<div class="wo-frame"><div class="wo-char">' + core + '<svg class="wo-prog wo-prog-behindimg" viewBox="0 0 100 100" aria-hidden="true"><circle class="wo-prog-bg" cx="50" cy="50" r="46"/><circle class="wo-prog-sel" cx="50" cy="50" r="46"/><circle class="wo-prog-fg" cx="50" cy="50" r="46"/></svg></div><span class="wo-shadow"></span></div><div class="wo-ground" aria-hidden="true"></div>';
   }
   function phoneArt() {
     return '<div class="wo-frame call-frame"><div class="wo-char">' +
@@ -3650,8 +3797,9 @@
     const wos = (S.workouts || []).filter(w2 => w2.date === today);
     const totMin = wos.reduce((s2, w2) => s2 + (+w2.mins || 0), 0);
     const totKcal = wos.reduce((s2, w2) => s2 + (+w2.kcal || Math.round((+w2.mins || 0) * 4)), 0);
+    const goalM = Math.max(10, +S.settings.woGoalMins || 60);
     const wt = $('#woTotalText');
-    if (wt) wt.textContent = wos.length ? ('امروز ' + Store.fn(totMin) + ' دقیقه ورزش کردی و حدود ' + Store.fn(totKcal) + ' کالری سوزوندی.') : 'امروز هنوز ورزشی ثبت نشده؛ حتی ۱۰ دقیقه پیاده‌روی هم شروع خوبی است.';
+    if (wt) wt.textContent = wos.length ? ('امروز ' + Store.fn(totMin) + ' دقیقه ورزش کردی و حدود ' + Store.fn(totKcal) + ' کالری سوزوندی' + (totMin >= goalM ? '؛ هدف روزانه‌ات کامل شد، آفرین!' : '؛ از هدف روزانه (' + Store.fn(goalM) + ' دقیقه) ' + Store.fn(goalM - totMin) + ' دقیقه مانده.')) : ('امروز هنوز ورزشی ثبت نشده؛ اولین قدمت را بزن — هدف روزانه ' + Store.fn(goalM) + ' دقیقه است.');
     const chip = $('#woStreakChip');
     const st = woStreak();
     if (chip) {
@@ -3697,8 +3845,11 @@
       stg.dataset.sport = WO_IMG[selWoType] || '';
       stg.dataset.intense = woSelMins >= 45 ? '1' : '';
       stg.style.setProperty('--wo-dur', Math.max(1.1, 3.4 - woSelMins / 22).toFixed(2) + 's');
+      const doneFrac = Math.min(1, totMin / goalM), selFrac = Math.min(1, woSelMins / goalM);
       const pf = stg.querySelector('.wo-prog-fg');
-      if (pf) pf.style.strokeDashoffset = String(Math.round(289 * (1 - Math.min(1, woSelMins / 60))));
+      if (pf) pf.style.strokeDashoffset = String(Math.round(289 * (1 - doneFrac)));
+      const ps = stg.querySelector('.wo-prog-sel');
+      if (ps) { const selLen = doneFrac >= 1 ? 0 : Math.round(289 * selFrac); ps.style.strokeDasharray = selLen + ' 289'; ps.style.strokeDashoffset = String(-Math.round(289 * doneFrac)); }
       const popKey = selWoType + '|' + woSelMins;
       if (stg.dataset.popKey !== popKey) {
         stg.dataset.popKey = popKey;

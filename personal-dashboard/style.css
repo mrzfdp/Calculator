@@ -1122,3 +1122,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-char .wo-prog{inset:-22.5%;width:145%;height:145%;z-index:0}
 .wo-char .wo-prog-bg{stroke:rgba(125,211,252,.38);stroke-width:6.5}
 .wo-char .wo-prog-fg{stroke-width:4}
+
+/* ===== C17-SPORTS: حلقهٔ واقعی امروز + پیش‌نمایش و حرکت ورزش‌های جدید ===== */
+.wo-char .wo-prog-sel{stroke:#ffb020;stroke-width:4;fill:none;stroke-linecap:round;opacity:.92;transition:stroke-dasharray .5s cubic-bezier(.34,1.56,.64,1),stroke-dashoffset .55s cubic-bezier(.34,1.56,.64,1)}
+.wo-stage[data-sport="volleyball"] .wo-char{animation-name:woRunBounce}
+.wo-stage[data-sport="basketball"] .wo-char{animation-name:woRunBounce}
+.wo-stage[data-sport="tennis"] .wo-char{animation-name:woWalkBob}
+.wo-stage[data-sport="boxing"] .wo-char{animation-name:woBikeRock}
+.wo-stage[data-sport=""] .wo-char{animation-name:woWalkBob}
