@@ -1137,3 +1137,10 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .wo-stage[data-sport="karate"] .wo-char{animation-name:woBikeRock}
 .wo-stage[data-sport="pilates"] .wo-char{animation-name:woBreatheImg}
 .wo-stage[data-sport="crossfit"] .wo-char{animation-name:woRunBounce}
+
+/* ===== C19-SPORTPHOTOS2: حرکت ورزشکارهای جدید ===== */
+.wo-stage[data-sport="badminton"] .wo-char{animation-name:woRunBounce}
+.wo-stage[data-sport="tabletennis"] .wo-char{animation-name:woWalkBob}
+.wo-stage[data-sport="judo"] .wo-char{animation-name:woBikeRock}
+.wo-stage[data-sport="weightlifting"] .wo-char{animation-name:woGymLift}
+.wo-stage[data-sport="hiit"] .wo-char{animation-name:woRunBounce}
