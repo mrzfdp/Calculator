@@ -1,295 +1,376 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-accent="blue">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>برنامه روزانه من | داشبورد شخصی</title>
-<meta name="description" content="داشبورد شخصی برنامه روزانه: کارهای امروز، برنامه ساعت‌به‌ساعت، عادت‌ها، تایمر تمرکز و گزارش هفتگی — فارسی و راست‌چین، با ذخیره روی مرورگر.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236c5ce7'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white'>✓</text></svg>">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/fonts/webfonts/Vazirmatn.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="layout">
 
+<!-- ===== آیکن‌ها (SVG Sprite) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></g></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.5 12.5 2.3 2.3L15.5 10"/><path d="M15 8.5h1.6M15 15.5h1.6"/></g></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21.5 20h-19Z"/><path d="M12 10v4.2"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4v5.1L10 19.5v-7.1Z"/></g></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 12 12 3.8a8.2 8.2 0 0 1 7.5 5L12 12Z"/></g></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 20v-7M12 20V5.5M18 20v-11"/></g></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.4-6.2 4.3 12.4L15.7 12h5.8"/></g></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.7 4.7"/></g></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.8H6c1.4-1.9 2-3.4 2-5.6a4 4 0 1 1 8 0c0 2.2.6 3.7 2 5.6Z"/><path d="M10 18.6a2.1 2.1 0 0 0 4 0"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></g></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5m0 0 3.8-3.8M12 14.5 8.2 10.7"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.8-1.8v-2"/></g></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V4m0 0L8.2 7.8M12 4l3.8 3.8"/><path d="M4.5 17.5v2A1.8 1.8 0 0 0 6.3 21.3h11.4a1.8 1.8 0 0 0 1.8-1.8v-2"/></g></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 4.5 12.4 8.6 16.5 10l-4.1 1.4L11 15.5 9.6 11.4 5.5 10l4.1-1.4Z"/><path d="M18.6 3v2.6M17.3 4.3h2.6M19.5 14.5v2.4M18.3 15.7h2.4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19.2 1.2-4.3L16.9 4.2a2.1 2.1 0 0 1 3 3L9.3 18Z"/><path d="m14.8 6.3 3 3"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V7"/><path d="M6 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h7.2a1.5 1.5 0 0 0 1.5-1.3L18 7"/><path d="M10 11v5.5M14 11v5.5"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8V12l2.9 1.7"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l10-6.2c.6-.4.6-1.4 0-1.8l-10-6.2c-.7-.4-1.6.1-1.6.9Z"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.3 4.3L19 7.6"/></g></symbol>
+    <symbol id="i-half" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor" stroke="none"/></g></symbol>
+    <symbol id="i-chevl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></g></symbol>
+    <symbol id="i-arrowl" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-14m0 0 5.5-5.5M5.5 12 11 17.5"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 18.2h9.6a4.1 4.1 0 0 0 .8-8.1 5.6 5.6 0 0 0-10.9 1.2A3.7 3.7 0 0 0 7 18.2Z"/></g></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="aurora" aria-hidden="true"></div>
+
+<div class="app">
   <!-- ===== سایدبار ===== -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo">✓</div>
-      <div class="brand-text">
-        <strong>برنامه روزانه</strong>
-        <span>داشبورد شخصی من</span>
-      </div>
+      <span class="brand-logo"><svg class="ic ic-lg"><use href="#i-cloud"/></svg></span>
+      <span class="brand-text">
+        <strong>برنامه‌ی روزانه</strong>
+        <small>داشبورد شخصی</small>
+      </span>
+      <span class="brand-toggle" title="پنل کناری"><svg class="ic"><use href="#i-panel"/></svg></span>
     </div>
 
-    <nav class="side-nav" aria-label="ناوبری اصلی">
-      <a href="#overview" class="nav-item active"><span class="nav-icon">📊</span> نمای کلی</a>
-      <a href="#tasksCard" class="nav-item"><span class="nav-icon">✅</span> کارهای امروز</a>
-      <a href="#scheduleCard" class="nav-item"><span class="nav-icon">🗓️</span> برنامه ساعت‌به‌ساعت</a>
-      <a href="#habitsCard" class="nav-item"><span class="nav-icon">🔁</span> عادت‌های روزانه</a>
-      <a href="#focusCard" class="nav-item"><span class="nav-icon">⏱️</span> تایمر تمرکز</a>
-      <a href="#notesCard" class="nav-item"><span class="nav-icon">📝</span> یادداشت سریع</a>
+    <nav class="sidenav" id="sideNav">
+      <button type="button" class="nav-item active" data-target="top">
+        <svg class="ic"><use href="#i-grid"/></svg><span class="nav-label">نمای کلی</span>
+      </button>
+      <p class="nav-cap">برنامه‌ریزی</p>
+      <button type="button" class="nav-item" data-target="tasksCard">
+        <svg class="ic"><use href="#i-checklist"/></svg><span class="nav-label">وظایف امروز</span>
+        <span class="nav-badge" id="badgeTasks">۰</span>
+      </button>
+      <button type="button" class="nav-item" data-target="riskCard">
+        <svg class="ic"><use href="#i-alert"/></svg><span class="nav-label">نیازمند توجه</span>
+        <span class="nav-badge danger" id="badgeRisk">۰</span>
+      </button>
+      <button type="button" class="nav-item" data-target="goalCard">
+        <svg class="ic"><use href="#i-target"/></svg><span class="nav-label">هدف هفته</span>
+      </button>
+      <p class="nav-cap">تحلیل و گزارش</p>
+      <button type="button" class="nav-item" data-target="funnelCard">
+        <svg class="ic"><use href="#i-funnel"/></svg><span class="nav-label">مسیر امروز</span>
+      </button>
+      <button type="button" class="nav-item" data-target="distCard">
+        <svg class="ic"><use href="#i-pie"/></svg><span class="nav-label">توزیع دسته‌ها</span>
+      </button>
+      <button type="button" class="nav-item" data-target="channelCard">
+        <svg class="ic"><use href="#i-bars"/></svg><span class="nav-label">تمرکز دسته‌ها</span>
+      </button>
+      <button type="button" class="nav-item" data-target="activityCard">
+        <svg class="ic"><use href="#i-pulse"/></svg><span class="nav-label">فعالیت‌ها</span>
+      </button>
     </nav>
 
-    <div class="side-progress">
-      <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 84 84">
-          <circle class="ring-bg" cx="42" cy="42" r="36"></circle>
-          <circle class="ring-fg" id="sideRingProgress" cx="42" cy="42" r="36"></circle>
-        </svg>
-        <div class="ring-center" id="sideRingPercent">۰٪</div>
-      </div>
-      <div>
-        <strong>پیشرفت امروز</strong>
-        <p id="sideTodaySummary">—</p>
+    <div class="side-profile">
+      <span class="avatar" id="avatarSide">س</span>
+      <span class="profile-text">
+        <strong id="sideName">سارا محمدی</strong>
+        <small>برنامه‌ریز روزانه</small>
+      </span>
+      <button type="button" class="icon-btn" id="profileMenuBtn" title="گزینه‌ها"><svg class="ic"><use href="#i-dots"/></svg></button>
+      <div class="profile-menu" id="profileMenu">
+        <button type="button" id="menuRename">تغییر نام</button>
+        <button type="button" id="menuExport">خروجی گرفتن از داده‌ها</button>
+        <button type="button" id="menuReset" class="danger-text">بازنشانی همه‌ی داده‌ها</button>
       </div>
     </div>
-
-    <div class="side-actions">
-      <button type="button" class="side-btn" id="exportBtn">⬇️ خروجی گرفتن (بکاپ)</button>
-      <button type="button" class="side-btn" id="importBtn">⬆️ وارد کردن بکاپ</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
-      <button type="button" class="side-btn danger" id="resetBtn">↺ شروع تازه (داده نمونه)</button>
-    </div>
-
-    <p class="side-hint">همه داده‌ها فقط روی همین مرورگر ذخیره می‌شوند (LocalStorage). برای انتقال به گوشی/مرورگر دیگر، بکاپ بگیر.</p>
   </aside>
 
-  <!-- ===== محتوای اصلی ===== -->
-  <main class="main" id="overview">
-
-    <header class="topbar card">
-      <div class="greeting">
-        <h1><span id="greetingText">سلام</span>،
-          <input id="userNameInput" type="text" placeholder="اسم تو؟" maxlength="24" aria-label="نام شما">
-        </h1>
-        <p id="todayDate">—</p>
+  <!-- ===== بخش اصلی ===== -->
+  <div class="mainwrap">
+    <header class="topbar">
+      <div class="crumb" title="مسیر صفحه">
+        <span>داشبورد</span>
+        <svg class="ic ic-sm"><use href="#i-chevl"/></svg>
+        <strong>نمای کلی</strong>
       </div>
-      <div class="topbar-actions">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input id="searchInput" type="search" placeholder="جستجو در کارها…" aria-label="جستجو در کارها">
-        </div>
-        <button type="button" class="btn btn-primary" id="exportBtnTop">⬇️ بکاپ</button>
-      </div>
+      <label class="searchbox">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="جستجوی وظایف، یادداشت‌ها، گزارش‌ها…" autocomplete="off">
+        <kbd>⌘K</kbd>
+      </label>
+      <span class="save-pill" id="savePill"><i class="dot"></i><span id="saveText">ذخیره‌شده</span></span>
+      <button type="button" class="icon-btn" id="accentBtn" title="تغییر رنگ پس‌زمینه"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" class="icon-btn has-badge" id="bellBtn" title="وظایف نیازمند توجه">
+        <svg class="ic"><use href="#i-bell"/></svg>
+        <span class="bell-badge" id="bellBadge">۰</span>
+      </button>
+      <button type="button" class="btn-blue btn-sm" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg><span>وظیفه‌ی جدید</span></button>
+      <span class="avatar" id="avatarTop">س</span>
     </header>
 
-    <!-- کارت‌های آماری -->
-    <section class="kpis" aria-label="شاخص‌های امروز">
-      <article class="kpi card">
-        <div class="kpi-top">
-          <div class="kpi-icon violet">✅</div>
-          <span class="kpi-label">کارهای امروز</span>
+    <main class="content" id="top">
+      <!-- تیتر صفحه -->
+      <section class="pagehead">
+        <div class="pagehead-text">
+          <h1><span id="greetWord">صبح بخیر</span>، <span id="userName" contenteditable="true" spellcheck="false" title="برای تغییر نام کلیک کنید">سارا</span></h1>
+          <p id="subtitleLine">در حال بارگذاری…</p>
         </div>
-        <div class="kpi-num" id="kpiTasksNum">۰</div>
-        <div class="kpi-foot"><span id="kpiTasksSub">—</span><span class="spark" id="kpiTasksSpark"></span></div>
-      </article>
-      <article class="kpi card">
-        <div class="kpi-top">
-          <div class="kpi-icon teal">🎯</div>
-          <span class="kpi-label">نرخ انجام امروز</span>
+        <div class="head-actions">
+          <button type="button" class="btn-glass" id="exportBtn"><svg class="ic"><use href="#i-download"/></svg><span>خروجی</span></button>
+          <button type="button" class="btn-blue" id="importBtn"><svg class="ic"><use href="#i-sparkles"/></svg><span>ورودی</span></button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
-        <div class="kpi-num" id="kpiRateNum">۰٪</div>
-        <div class="kpi-foot"><span id="kpiRateSub">—</span><span class="spark" id="kpiRateSpark"></span></div>
-      </article>
-      <article class="kpi card">
-        <div class="kpi-top">
-          <div class="kpi-icon amber">⏱️</div>
-          <span class="kpi-label">دقیقه تمرکز امروز</span>
-        </div>
-        <div class="kpi-num" id="kpiFocusNum">۰</div>
-        <div class="kpi-foot"><span id="kpiFocusSub">—</span><span class="spark" id="kpiFocusSpark"></span></div>
-      </article>
-      <article class="kpi card">
-        <div class="kpi-top">
-          <div class="kpi-icon pink">🔥</div>
-          <span class="kpi-label">زنجیره عادت‌ها</span>
-        </div>
-        <div class="kpi-num" id="kpiHabitNum">۰ روز</div>
-        <div class="kpi-foot"><span id="kpiHabitSub">—</span><span class="spark" id="kpiHabitSpark"></span></div>
-      </article>
-    </section>
+      </section>
 
-    <!-- نمودار روند + دونات -->
-    <section class="grid-2">
-      <article class="card chart-card">
-        <div class="card-head">
-          <div>
-            <h2 id="chartTitle">روند انجام کارها</h2>
-            <p class="muted">۷ روز گذشته</p>
-          </div>
-          <div class="chart-total">
-            <span class="muted" id="chartTotalLabel">مجموع هفته</span>
-            <strong id="chartTotalValue">۰</strong>
-            <span class="delta" id="chartDelta">—</span>
-          </div>
-        </div>
-        <div class="tabs" role="tablist" aria-label="انتخاب داده نمودار">
-          <button type="button" class="tab active" data-mode="done">کارهای انجام‌شده</button>
-          <button type="button" class="tab" data-mode="focus">دقیقه تمرکز</button>
-        </div>
-        <div class="chart-box"><canvas id="mainChart" aria-label="نمودار روند هفتگی"></canvas></div>
-      </article>
-
-      <article class="card chart-card">
-        <div class="card-head">
-          <div>
-            <h2>دسته‌بندی کارها</h2>
-            <p class="muted">توزیع کارهای امروز</p>
-          </div>
-        </div>
-        <div class="donut-box">
-          <canvas id="donutChart" aria-label="نمودار دونات دسته‌بندی کارها"></canvas>
-          <div class="donut-center">
-            <strong id="donutCenterNum">۰</strong>
-            <span>کار امروز</span>
-          </div>
-        </div>
-        <ul class="legend" id="donutLegend"></ul>
-      </article>
-    </section>
-
-    <!-- کارها + ستون کناری -->
-    <section class="grid-main">
-      <article class="card" id="tasksCard">
-        <div class="card-head">
-          <div>
-            <h2>کارهای امروز</h2>
-            <p class="muted" id="taskCountLabel">—</p>
-          </div>
-          <div class="filters" role="group" aria-label="فیلتر کارها">
-            <button type="button" class="filter-chip active" data-filter="all">همه</button>
-            <button type="button" class="filter-chip" data-filter="open">باز</button>
-            <button type="button" class="filter-chip" data-filter="done">انجام‌شده</button>
-          </div>
-        </div>
-
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" id="todoProgressBar"></div>
-        </div>
-        <p class="progress-text" id="todoProgressText">—</p>
-
-        <form class="add-form" id="taskForm">
-          <input id="taskTitle" type="text" placeholder="کار جدید… مثلاً: مرور فصل ۳ زبان" maxlength="120" required>
-          <select id="taskCategory" aria-label="دسته">
-            <option value="کار">💼 کار</option>
-            <option value="درس">📚 درس</option>
-            <option value="ورزش">🏃 ورزش</option>
-            <option value="شخصی" selected>🌱 شخصی</option>
-            <option value="خرید">🛒 خرید</option>
-            <option value="سلامت">❤️ سلامت</option>
-          </select>
-          <select id="taskPriority" aria-label="اولویت">
-            <option value="عادی" selected>عادی</option>
-            <option value="مهم">مهم</option>
-            <option value="فوری">فوری</option>
-          </select>
-          <input id="taskMinutes" type="number" min="1" max="1440" placeholder="دقیقه" aria-label="مدت به دقیقه">
-          <input id="taskTime" type="time" aria-label="ساعت انجام">
-          <button type="submit" class="btn btn-primary">＋ افزودن</button>
-        </form>
-
-        <ul class="task-list" id="taskList"></ul>
-        <p class="empty" id="taskEmpty" hidden>کاری پیدا نشد. اولین کارت رو اضافه کن 💪</p>
-      </article>
-
-      <div class="side-stack">
-        <article class="card" id="focusCard">
+      <!-- ردیف اول: کارت اصلی + سه KPI -->
+      <section class="row-hero">
+        <div class="card hero-card">
           <div class="card-head">
-            <div>
-              <h2>تایمر تمرکز</h2>
-              <p class="muted">پومودورو</p>
+            <div class="card-titles">
+              <h3>تمرکز هفته <span class="live-pill"><i class="dot"></i>زنده</span></h3>
+              <div class="hero-bigrow">
+                <span class="hero-big" id="heroBig">۰</span>
+                <span id="heroDelta"></span>
+              </div>
+              <p class="card-sub" id="heroSub">—</p>
+            </div>
+            <div class="seg-tabs" id="heroTabs">
+              <button type="button" class="seg-tab active" data-metric="minutes">دقیقه‌های تمرکز</button>
+              <button type="button" class="seg-tab" data-metric="done">وظایف انجام‌شده</button>
+              <button type="button" class="seg-tab" data-metric="added">جدیدها</button>
             </div>
           </div>
-          <div class="pomo-wrap">
-            <svg class="pomo-ring" viewBox="0 0 160 160">
-              <circle class="pomo-bg" cx="80" cy="80" r="70"></circle>
-              <circle class="pomo-fg" id="pomoRing" cx="80" cy="80" r="70"></circle>
-            </svg>
-            <div class="pomo-center">
-              <div class="pomo-time" id="pomoTime">۲۵:۰۰</div>
-              <div class="pomo-label" id="pomoSessions">۰ جلسه امروز</div>
-            </div>
-          </div>
-          <div class="pomo-presets">
-            <button type="button" class="preset active" data-min="25">۲۵</button>
-            <button type="button" class="preset" data-min="50">۵۰</button>
-            <button type="button" class="preset" data-min="15">۱۵</button>
-            <button type="button" class="preset" data-min="5">۵ استراحت</button>
-          </div>
-          <div class="pomo-actions">
-            <button type="button" class="btn btn-primary" id="pomoStartBtn">▶ شروع</button>
-            <button type="button" class="btn btn-ghost" id="pomoResetBtn">↺ ریست</button>
-          </div>
-          <p class="muted center" id="pomoFocusToday">تمرکز امروز: ۰ دقیقه</p>
-        </article>
+          <div class="chart-box"><canvas id="heroChart" height="210"></canvas></div>
+          <div class="hero-legend" id="heroLegend"></div>
+        </div>
 
-        <article class="card">
-          <div class="card-head">
-            <div>
-              <h2>آخرین فعالیت‌ها</h2>
-              <p class="muted">امروز</p>
+        <div class="kpi-col">
+          <div class="card kpi-card">
+            <div class="kpi-head"><svg class="ic"><use href="#i-checklist"/></svg><h4>وظایف امروز</h4></div>
+            <div class="kpi-big" id="kpiTasksBig">۰</div>
+            <div class="kpi-foot"><span id="kpiTasksDelta"></span><span class="kpi-caption">نسبت به دیروز</span></div>
+            <canvas class="spark" id="sparkTasks" width="150" height="34"></canvas>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-main">
+              <div class="kpi-head"><svg class="ic"><use href="#i-target"/></svg><h4>نرخ تکمیل امروز</h4></div>
+              <div class="kpi-big" id="kpiRateBig">۰٪</div>
+              <p class="kpi-caption-note" id="kpiRateSub">از وظایف امروز انجام شده</p>
             </div>
+            <div class="ring-wrap" id="ringRate">
+              <svg viewBox="0 0 84 84" class="ring">
+                <circle class="ring-bg" cx="42" cy="42" r="34"/>
+                <circle class="ring-fg" cx="42" cy="42" r="34"/>
+              </svg>
+              <span class="ring-text" id="ringRateText">۰٪</span>
+            </div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-head"><svg class="ic"><use href="#i-clock"/></svg><h4>تمرکز امروز</h4></div>
+            <div class="kpi-big" id="kpiFocusBig">۰ دقیقه</div>
+            <div class="kpi-foot"><span id="kpiFocusDelta"></span><span class="kpi-caption" id="kpiFocusSub">—</span></div>
+            <canvas class="spark" id="sparkFocus" width="150" height="34"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ردیف دوم: فانل + توزیع دسته‌ها -->
+      <section class="row-2">
+        <div class="card funnel-card" id="funnelCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>مسیر امروز</h3>
+              <p class="card-sub">از ثبت وظیفه تا انجامش. امروز، تا همین حالا.</p>
+            </div>
+            <div class="seg-tabs small" id="funnelTabs">
+              <button type="button" class="seg-tab active" data-cat="all">همه</button>
+              <button type="button" class="seg-tab" data-cat="work">کار</button>
+              <button type="button" class="seg-tab" data-cat="study">درس</button>
+              <button type="button" class="seg-tab" data-cat="sport">ورزش</button>
+              <button type="button" class="seg-tab" data-cat="personal">شخصی</button>
+            </div>
+          </div>
+          <div class="funnel-steps" id="funnelSteps"></div>
+          <div class="funnel-bars" id="funnelBars"></div>
+          <div class="funnel-foot">
+            <span>نرخ انجام به‌موقع‌ی امروز <strong id="funnelTotal">۰٪</strong></span>
+            <span class="faint">خط‌چین: دیروز</span>
+            <button type="button" class="link-arrow" id="funnelAllLink">مشاهده‌ی همه‌ی وظایف<svg class="ic"><use href="#i-arrowl"/></svg></button>
+          </div>
+        </div>
+
+        <div class="card dist-card" id="distCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>توزیع وظایف بر اساس دسته</h3>
+              <p class="card-sub" id="distSub">امروز</p>
+            </div>
+          </div>
+          <div class="dist-bar" id="distBar"></div>
+          <div class="dist-rows" id="distRows"></div>
+          <div class="move-strip">
+            <p class="move-title">تغییرات امروز</p>
+            <div class="move-grid" id="moveStrip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ردیف سوم: لیست وظایف + فعالیت -->
+      <section class="row-3">
+        <div class="card tasks-card" id="tasksCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>وظایف امروز</h3>
+              <p class="card-sub" id="tasksSub">—</p>
+            </div>
+            <div class="seg-tabs small" id="taskFilters">
+              <button type="button" class="seg-tab active" data-f="all">همه</button>
+              <button type="button" class="seg-tab" data-f="open">بازها</button>
+              <button type="button" class="seg-tab" data-f="doing">در حال انجام</button>
+              <button type="button" class="seg-tab" data-f="done">انجام‌شده‌ها</button>
+            </div>
+          </div>
+          <div class="tasks-progress">
+            <div class="progress-track"><div class="progress-fill" id="taskProgressFill"></div></div>
+            <span id="taskProgressText">۰ از ۰ انجام شد</span>
+          </div>
+          <form class="add-form" id="addForm">
+            <input type="text" id="taskTitle" placeholder="وظیفه‌ی جدید بنویس…" autocomplete="off">
+            <select id="taskCat">
+              <option value="work">کار</option>
+              <option value="study">درس</option>
+              <option value="sport">ورزش</option>
+              <option value="personal">شخصی</option>
+            </select>
+            <select id="taskPrio">
+              <option value="med">اولویت متوسط</option>
+              <option value="high">اولویت بالا</option>
+              <option value="low">اولویت پایین</option>
+            </select>
+            <input type="number" id="taskMinutes" min="5" max="480" step="5" value="30" title="مدت زمان (دقیقه)">
+            <input type="time" id="taskTime" title="ساعت شروع">
+            <button type="submit" class="btn-blue btn-sm"><svg class="ic"><use href="#i-plus"/></svg><span>افزودن</span></button>
+          </form>
+          <ul class="task-list" id="taskList"></ul>
+          <p class="empty-state" id="tasksEmpty" hidden>وظیفه‌ای اینجا نیست. یه کار جدید اضافه کن یا فیلتر رو عوض کن.</p>
+        </div>
+
+        <div class="card activity-card" id="activityCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>فعالیت زنده</h3>
+              <p class="card-sub" id="activityCount">—</p>
+            </div>
+            <button type="button" class="link-arrow" id="activityStreamBtn">جریان<svg class="ic"><use href="#i-arrowl"/></svg></button>
           </div>
           <ul class="activity-list" id="activityList"></ul>
-          <p class="empty" id="activityEmpty" hidden>هنوز فعالیتی ثبت نشده.</p>
-        </article>
-      </div>
-    </section>
+        </div>
+      </section>
 
-    <!-- برنامه، عادت‌ها، یادداشت -->
-    <section class="grid-3">
-      <article class="card" id="scheduleCard">
-        <div class="card-head">
-          <div>
-            <h2>برنامه ساعت‌به‌ساعت</h2>
-            <p class="muted">امروز، ساعت‌به‌ساعت</p>
+      <!-- ردیف چهارم: جدول نیازمند توجه + کانال‌ها -->
+      <section class="row-4">
+        <div class="card risk-card" id="riskCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>نیازمند توجه</h3>
+              <p class="card-sub" id="riskSub">—</p>
+            </div>
+            <button type="button" class="link-arrow" id="riskViewAll">مشاهده‌ی همه<svg class="ic"><use href="#i-arrowl"/></svg></button>
+          </div>
+          <div class="table-scroll">
+            <table class="risk-table">
+              <thead>
+                <tr><th>وظیفه</th><th>دسته</th><th>ریسک</th><th>روند</th><th>آخرین فعالیت</th><th>زمان باقی‌مانده</th><th></th></tr>
+              </thead>
+              <tbody id="riskTableBody"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="riskEmpty" hidden>همه‌چیز تحت کنترله؛ وظیفه‌ی پرخطری نداری.</p>
+        </div>
+
+        <div class="card channel-card" id="channelCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>تمرکز بر حسب دسته</h3>
+              <p class="card-sub">این هفته، در مقایسه با هفته‌ی قبل (خاکستری)</p>
+            </div>
+            <button type="button" class="link-arrow" id="channelReport">گزارش<svg class="ic"><use href="#i-arrowl"/></svg></button>
+          </div>
+          <div class="channel-rows" id="channelRows"></div>
+        </div>
+      </section>
+
+      <!-- ردیف پنجم: هدف هفته + یادداشت -->
+      <section class="row-5">
+        <div class="card goal-card" id="goalCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>هدف هفته</h3>
+              <p class="card-sub">هدفت برای این هفته، قابل تغییر</p>
+            </div>
+            <button type="button" class="icon-btn" id="goalEditBtn" title="تغییر هدف هفته"><svg class="ic"><use href="#i-pencil"/></svg></button>
+          </div>
+          <div class="goal-body">
+            <div class="goal-ring-wrap">
+              <svg viewBox="0 0 120 120" class="ring big">
+                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                <circle class="ring-fg" cx="60" cy="60" r="50" id="goalRingFg"/>
+              </svg>
+              <div class="goal-ring-center">
+                <strong id="goalBigPct">۰٪</strong>
+                <small>از هدف</small>
+              </div>
+            </div>
+            <div class="goal-stats">
+              <div class="goal-stat"><span>انجام‌شده تا حالا</span><strong id="goalNow">۰ وظیفه</strong></div>
+              <div class="goal-stat"><span>باقی‌مانده</span><strong id="goalRemain">۰ وظیفه</strong></div>
+              <div class="goal-stat"><span>میانگین روزانه</span><strong id="goalAvg">۰</strong></div>
+              <div class="goal-stat"><span>زمان تقریبی رسیدن</span><strong id="goalEta">—</strong></div>
+            </div>
+          </div>
+          <div class="goal-progress">
+            <div class="progress-track"><div class="progress-fill" id="goalBar"></div></div>
+            <span id="goalBarText">—</span>
           </div>
         </div>
-        <form class="add-form compact" id="scheduleForm">
-          <input id="schTime" type="time" required aria-label="ساعت">
-          <input id="schTitle" type="text" placeholder="مثلاً: باشگاه" maxlength="80" required>
-          <button type="submit" class="btn btn-primary">＋</button>
-        </form>
-        <ul class="timeline" id="scheduleList"></ul>
-        <p class="empty" id="scheduleEmpty" hidden>برنامه‌ای برای امروز ثبت نشده.</p>
-      </article>
 
-      <article class="card" id="habitsCard">
-        <div class="card-head">
-          <div>
-            <h2>عادت‌های روزانه</h2>
-            <p class="muted">۷ روز گذشته — روی دایره امروز بزن</p>
+        <div class="card notes-card" id="notesCard">
+          <div class="card-head">
+            <div class="card-titles">
+              <h3>یادداشت سریع</h3>
+              <p class="card-sub">هرچی بنویسی، خودکار ذخیره می‌شه</p>
+            </div>
+            <span class="note-state" id="noteState"></span>
           </div>
+          <textarea id="noteText" placeholder="یه یادداشت کوتاه برای امروز…"></textarea>
         </div>
-        <form class="add-form compact" id="habitForm">
-          <input id="habitEmoji" type="text" placeholder="🏃" maxlength="4" aria-label="ایموجی عادت">
-          <input id="habitName" type="text" placeholder="عادت جدید…" maxlength="60" required>
-          <button type="submit" class="btn btn-primary">＋</button>
-        </form>
-        <ul class="habit-list" id="habitList"></ul>
-        <p class="empty" id="habitEmpty" hidden>عادتی ثبت نشده. با اولین عادت کوچیک شروع کن 🌱</p>
-      </article>
+      </section>
 
-      <article class="card" id="notesCard">
-        <div class="card-head">
-          <div>
-            <h2>یادداشت سریع</h2>
-            <p class="muted">خودکار ذخیره می‌شود</p>
-          </div>
-          <span class="saved-flag" id="notesSaved">✓ ذخیره شد</span>
-        </div>
-        <textarea id="notesArea" rows="9" placeholder="هرچی توی ذهنته بنویس… ایده‌ها، کارهای فردا، چیزهایی که باید یادت بمونه." aria-label="یادداشت سریع"></textarea>
-      </article>
-    </section>
-
-    <footer class="footer-note">
-      داشبورد شخصی برنامه روزانه — داده‌ها فقط روی همین مرورگر (LocalStorage) ذخیره می‌شوند. با دکمه «بکاپ» یک فایل JSON بگیر تا روی دستگاه دیگر هم داشته باشی.
-    </footer>
-  </main>
+      <footer class="page-foot">
+        داده‌ها فقط روی همین مرورگر ذخیره می‌شن. برای امنیت، هر چند وقت یه بار از دکمه‌ی «خروجی» بکاپ بگیر.
+      </footer>
+    </main>
+  </div>
 </div>
 
-<div class="toast-box" id="toastBox" aria-live="polite"></div>
+<div class="toasts" id="toasts"></div>
+
 <script src="app.js"></script>
 </body>
 </html>
