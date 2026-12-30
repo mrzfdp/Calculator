@@ -735,6 +735,11 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
 @keyframes waShadowPulse{from{transform:scaleX(1);opacity:.5}to{transform:scaleX(.78);opacity:.28}}
 .food-count svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 
+.wo-img{width:min(220px,84%);border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 34px rgba(0,0,0,.45);animation:woFloat 2.6s ease-in-out infinite}
+.call-img{width:min(180px,72%)}
+.wo-svgwrap svg{width:min(230px,86%);height:auto}
+@keyframes woFloat{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-8px) rotate(1.1deg)}}
+
 </style>
 </head>
 <body>
@@ -1157,6 +1162,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
                 <span class="muted small" id="woBurnText"></span>
               </div>
             </div>
+            <div class="chip-row" id="woPresets" style="margin-top:2px"></div>
             <button class="primary-btn big" id="woSaveBtn" style="margin-top:4px">ثبت ورزش امروز</button>
             <div id="woTodayList" style="margin-top:10px"></div>
           </div>
@@ -4048,6 +4054,8 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       if (fb) { selectFood(fb.dataset.food); return; }
       const mc = e.target.closest ? e.target.closest('[data-meal]') : null;
       if (mc) { selMeal = mc.dataset.meal; updatePicker(); return; }
+      const wmn = e.target.closest ? e.target.closest('[data-wo-min]') : null;
+      if (wmn) { woSelMins = +wmn.dataset.woMin; renderExercise(); return; }
       const wc = e.target.closest ? e.target.closest('[data-wo-type]') : null;
       if (wc) { selWoType = wc.dataset.woType; renderExercise(); }
     });
@@ -4360,8 +4368,60 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     { id: 'falafel', name: 'فلافل', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'falafel فلافل' },
     { id: 'kashk', name: 'کشک بادمجان', kcal: 150, unit: 'کاسه', kind: 'bowl', aliases: 'کشک بادمجان' },
     { id: 'tuna', name: 'تن ماهی', kcal: 200, unit: 'نصف قوطی', kind: 'piece', aliases: 'tuna تن ماهی' },
+    { id: 'lasagna', name: 'لازانیا', kcal: 310, unit: 'یک برش', kind: 'piece', aliases: 'lasagna لازانیا پاستا' },
+    { id: 'spaghetti', name: 'اسپاگتی بولونز', kcal: 280, unit: '۱۰۰ گرم', kind: 'bowl', aliases: 'spaghetti اسپاگتی پاستا' },
+    { id: 'alfredo', name: 'پاستا آلفردو', kcal: 340, unit: '۱۰۰ گرم', kind: 'bowl', aliases: 'alfredo pasta پاستا آلفردو' },
+    { id: 'risotto', name: 'ریزوتو', kcal: 220, unit: 'کاسه', kind: 'bowl', aliases: 'risotto ریزوتو' },
+    { id: 'tiramisu', name: 'تیرامیسو', kcal: 340, unit: 'یک برش', kind: 'piece', aliases: 'tiramisu تیرامیسو دسر' },
+    { id: 'taco', name: 'تاکو', kcal: 180, unit: 'عدد', kind: 'piece', aliases: 'taco تاکو' },
+    { id: 'burrito', name: 'بوریتو', kcal: 520, unit: 'عدد', kind: 'piece', aliases: 'burrito بوریتو' },
+    { id: 'nachos', name: 'ناچوز با پنیر', kcal: 350, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'nachos ناچوز' },
+    { id: 'sushi', name: 'سوشی', kcal: 44, unit: 'عدد', kind: 'piece', aliases: 'sushi سوشی رول' },
+    { id: 'ramen', name: 'رامن', kcal: 480, unit: 'کاسه', kind: 'bowl', aliases: 'ramen رامن نودل ژاپنی' },
+    { id: 'noodles', name: 'نودل چینی', kcal: 320, unit: 'کاسه', kind: 'bowl', aliases: 'noodle نودل چینی' },
+    { id: 'dumpling', name: 'دامپلینگ', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'dumpling دامپلینگ' },
+    { id: 'friedRice', name: 'برنج سرخ‌شده چینی', kcal: 260, unit: 'کاسه', kind: 'bowl', aliases: 'fried rice برنج سرخ چینی' },
+    { id: 'biryani', name: 'بریانی مرغ', kcal: 420, unit: 'یک بشقاب', kind: 'piece', aliases: 'biryani بریانی' },
+    { id: 'curry', name: 'کاری مرغ', kcal: 260, unit: 'کاسه', kind: 'bowl', aliases: 'curry کاری' },
+    { id: 'samosa', name: 'سمبوسه', kcal: 120, unit: 'عدد', kind: 'piece', aliases: 'samosa سمبوسه' },
+    { id: 'hotdog', name: 'هات‌داگ', kcal: 290, unit: 'عدد', kind: 'piece', aliases: 'hot dog hotdog هات داگ' },
+    { id: 'steak', name: 'استیک گوشت', kcal: 300, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'steak استیک' },
+    { id: 'wings', name: 'بال مرغ', kcal: 90, unit: 'عدد', kind: 'piece', aliases: 'wings بال مرغ' },
+    { id: 'cookie', name: 'کوکی شکلاتی', kcal: 160, unit: 'عدد', kind: 'piece', aliases: 'cookie کوکی' },
+    { id: 'croissant', name: 'کروسان', kcal: 230, unit: 'عدد', kind: 'piece', aliases: 'croissant کروسان' },
+    { id: 'eclair', name: 'اکلر', kcal: 260, unit: 'عدد', kind: 'piece', aliases: 'eclair اکلر' },
+    { id: 'muffin', name: 'مافین', kcal: 300, unit: 'عدد', kind: 'piece', aliases: 'muffin مافین' },
+    { id: 'waffle', name: 'وافل', kcal: 290, unit: 'عدد', kind: 'piece', aliases: 'waffle وافل' },
+    { id: 'pancakes', name: 'پنکیک با عسل', kcal: 320, unit: 'یک وعده', kind: 'piece', aliases: 'pancakes pancake پنکیک' },
+    { id: 'omelette', name: 'املت', kcal: 160, unit: 'عدد', kind: 'piece', aliases: 'omelette املت' },
+    { id: 'hummus', name: 'حمص', kcal: 180, unit: 'کاسه کوچک', kind: 'bowl', aliases: 'hummus حمص نخود' },
+    { id: 'donerwrap', name: 'کباب ترکی (دونر)', kcal: 520, unit: 'عدد', kind: 'piece', aliases: 'doner kebab دورنر دونر کباب ترکی' },
+    { id: 'padthai', name: 'پد تای', kcal: 420, unit: 'یک بشقاب', kind: 'bowl', aliases: 'pad thai پدتای تایلندی' },
+    { id: 'kimchi', name: 'کیمچی', kcal: 15, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'kimchi کیمچی کره‌ای' },
+    { id: 'bibimbap', name: 'بیبیم‌باپ', kcal: 480, unit: 'کاسه', kind: 'bowl', aliases: 'bibimbap بیبیم باپ کره‌ای' },
+    { id: 'milkshake', name: 'میلک‌شیک', kcal: 350, unit: 'لیوان', kind: 'cup', aliases: 'milkshake میلک شیک' },
+    { id: 'latte', name: 'لاته', kcal: 120, unit: 'لیوان', kind: 'cup', aliases: 'latte لاته قهوه' },
+    { id: 'cappuccino', name: 'کاپوچینو', kcal: 90, unit: 'لیوان', kind: 'cup', aliases: 'cappuccino کاپوچینو قهوه' },
+    { id: 'smoothie', name: 'اسموتی', kcal: 180, unit: 'لیوان', kind: 'cup', aliases: 'smoothie اسموتی' },
+    { id: 'caesar', name: 'سالاد سزار', kcal: 320, unit: 'یک بشقاب', kind: 'bowl', aliases: 'caesar salad سالاد سزار' },
+    { id: 'seasonSalad', name: 'سالاد فصل', kcal: 80, unit: 'یک بشقاب', kind: 'bowl', aliases: 'salad سالاد فصل' },
+    { id: 'mushroomSoup', name: 'سوپ قارچ', kcal: 160, unit: 'کاسه', kind: 'bowl', aliases: 'mushroom soup سوپ قارچ' },
+    { id: 'shrimp', name: 'میگو سوخاری', kcal: 60, unit: 'عدد', kind: 'piece', aliases: 'shrimp میگو' },
+    { id: 'salmon', name: 'سالمون کبابی', kcal: 185, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'salmon سالمون ماهی' },
+    { id: 'abgoosht', name: 'آبگوشت', kcal: 380, unit: 'کاسه', kind: 'bowl', aliases: 'abgoosht آبگوشت دیزی' },
+    { id: 'kallepache', name: 'کله‌پاچه', kcal: 450, unit: 'یک دست', kind: 'piece', aliases: 'کله پاچه کله‌پاچه' },
+    { id: 'tahchin', name: 'ته‌چین مرغ', kcal: 350, unit: 'یک برش', kind: 'piece', aliases: 'tahchin ته چین ته‌چین' },
+    { id: 'zereshk', name: 'زرشک‌پلو با مرغ', kcal: 480, unit: 'یک بشقاب', kind: 'piece', aliases: 'زرشک پلو زرشک‌پلو' },
+    { id: 'istanbuli', name: 'استانبولی‌پلو', kcal: 300, unit: 'کاسه', kind: 'bowl', aliases: 'استانبولی پلو استانبولی‌پلو' },
+    { id: 'adaspolo', name: 'عدس‌پلو', kcal: 320, unit: 'کاسه', kind: 'bowl', aliases: 'عدس پلو عدس‌پلو' },
+    { id: 'sholezard', name: 'شله‌زرد', kcal: 180, unit: 'کاسه', kind: 'bowl', aliases: 'شله زرد شله‌زرد' },
+    { id: 'faloodeh', name: 'فالوده', kcal: 220, unit: 'لیوان', kind: 'cup', aliases: 'faloodeh فالوده' },
+    { id: 'icecream', name: 'بستنی', kcal: 150, unit: 'یک اسکوپ', kind: 'piece', aliases: 'ice cream بستنی' },
+    { id: 'tempura', name: 'تمپورا میگو', kcal: 280, unit: '۶ عدد', kind: 'piece', aliases: 'tempura تمپورا' },
+    { id: 'chapati', name: 'نان چاپاتی', kcal: 150, unit: 'عدد', kind: 'piece', aliases: 'chapati چاپاتی نان هندی' },
+    { id: 'toast', name: 'تست کره‌ای', kcal: 140, unit: 'یک برش', kind: 'piece', aliases: 'toast تست نان تست' },
   ];
-  const FOOD_POPULAR = ['pizza', 'rice', 'ghormeh', 'burger', 'egg', 'sangak', 'apple', 'soda'];
+  const FOOD_POPULAR = ['pizza', 'lasagna', 'rice', 'ghormeh', 'burger', 'sushi', 'egg', 'sangak'];
   const WO_TYPES = [
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
     { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
@@ -4627,6 +4687,124 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
       case 'boiledPotato': return plateArt('<ellipse cx="48" cy="56" rx="20" ry="15" fill="#b08954" stroke="#7c5a2e" stroke-width="1.8" transform="rotate(-12 48 56)"/>' +
         '<circle cx="42" cy="50" r="2.4" fill="#8a6535"/><circle cx="54" cy="60" r="2" fill="#8a6535"/>' +
         '<g transform="rotate(16 76 56)"><ellipse cx="76" cy="56" rx="17" ry="13" fill="#b08954" stroke="#7c5a2e" stroke-width="1.8"/><ellipse cx="76" cy="56" rx="11" ry="8" fill="#f3e3bc"/></g>');
+      case 'lasagna': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M14 34 h92 v42 a8 8 0 0 1 -8 8 H22 a8 8 0 0 1 -8 -8 Z" fill="#374151" stroke="#111827" stroke-width="2"/>' +
+        '<path d="M18 38 h84 v10 h-84Z" fill="#f6c453"/><path d="M18 48 h84 v8 h-84Z" fill="#b45309"/><path d="M18 56 h84 v8 h-84Z" fill="#f6c453"/><path d="M18 64 h84 v8 h-84Z" fill="#92400e"/>' +
+        '<path d="M18 38 q10 -6 20 0 q10 6 20 0 q10 -6 20 0 q10 6 20 0" fill="none" stroke="#fde68a" stroke-width="3"/>' +
+        '<path d="M22 44 q8 -5 16 0 q8 5 16 0 q8 -5 16 0 q8 5 16 0" fill="none" stroke="#fbbf24" stroke-width="2"/>' + dots(7, '#fde68a', 29, 1.8, 2.8) +
+        '<path d="M84 30 q10 -8 16 -1 q-6 8 -16 1Z" fill="#22c55e"/></svg>';
+      case 'sushi': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<rect x="10" y="34" width="100" height="48" rx="8" fill="#b45309" stroke="#78350f" stroke-width="2"/><rect x="10" y="34" width="100" height="10" rx="5" fill="#d97706"/>' +
+        '<g><circle cx="34" cy="58" r="13" fill="#ffffff" stroke="#14532d" stroke-width="4"/><circle cx="34" cy="58" r="6.5" fill="#fb923c"/></g>' +
+        '<g><circle cx="60" cy="58" r="13" fill="#ffffff" stroke="#14532d" stroke-width="4"/><circle cx="60" cy="58" r="6.5" fill="#4ade80"/></g>' +
+        '<g><circle cx="86" cy="58" r="13" fill="#ffffff" stroke="#14532d" stroke-width="4"/><circle cx="86" cy="58" r="6.5" fill="#f9a8d4"/></g>' +
+        '<path d="M96 66 q8 2 10 9 q-9 2 -13 -3 q-1 -5 3 -6Z" fill="#f9a8d4"/><circle cx="24" cy="74" r="5" fill="#84cc16"/></svg>';
+      case 'ramen': return bowlArt(id, '#f3d9a4', '#d9a94e', '<path d="M28 50 q10 -7 20 -1 q10 7 20 0 q10 -6 18 -1" fill="none" stroke="#facc15" stroke-width="2.6"/><path d="M34 44 q12 -6 24 -1" fill="none" stroke="#fde68a" stroke-width="2.2"/>' +
+        '<g><ellipse cx="78" cy="45" rx="8" ry="6" fill="#ffffff" stroke="#cbd5e1"/><circle cx="78" cy="45" r="3" fill="#f59e0b"/></g>' +
+        '<g><circle cx="34" cy="43" r="5.5" fill="#ffffff" stroke="#f9a8d4"/><path d="M34 40 a3 3 0 0 1 0 6 a1.8 1.8 0 0 1 0 -3.4" fill="none" stroke="#ec4899" stroke-width="1.4"/></g>' +
+        '<path d="M88 30 L108 12 M95 34 L116 18" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>');
+      case 'noodles': return bowlArt(id, '#fde68a', '#eab308', '<path d="M28 50 q10 -8 20 -1 q10 7 20 0 q10 -6 18 -1" fill="none" stroke="#facc15" stroke-width="2.6"/><path d="M96 34 L112 16 M101 40 L118 24" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>' + dots(7, '#16a34a', 67, 1.8, 2.8) + dots(5, '#dc2626', 89, 1.8, 2.6));
+      case 'spaghetti': return bowlArt(id, '#f6d365', '#d99a26', '<path d="M28 50 q10 -7 20 -1 q10 7 20 0 q10 -6 18 -1" fill="none" stroke="#facc15" stroke-width="2.6"/><path d="M36 44 q12 -5 24 0" fill="none" stroke="#b45309" stroke-width="3"/>' + dots(8, '#92400e', 37, 2.2, 3.4) + '<path d="M92 36 L110 18" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>');
+      case 'alfredo': return bowlArt(id, '#fff7e0', '#ecd9a8', '<path d="M28 50 q10 -7 20 -1 q10 7 20 0 q10 -6 18 -1" fill="none" stroke="#fde68a" stroke-width="2.8"/>' + dots(8, '#d9a441', 59, 1.8, 2.8) + dots(6, '#65a30d', 83, 1.5, 2.2));
+      case 'risotto': return bowlArt(id, '#f3e5c3', '#d9bd8a', dots(14, '#e8d5a8', 21, 2, 3) + dots(6, '#22c55e', 53, 1.8, 2.6) + '<path d="M40 48 q12 -5 24 -1" fill="none" stroke="#fef3c7" stroke-width="2.4"/>');
+      case 'curry': return bowlArt(id, '#e07b2a', '#a34d10', dots(6, '#f7c948', 43, 2.6, 3.8) + '<rect x="52" y="43" width="12" height="9" rx="3" fill="#fde68a" transform="rotate(-14 58 47)"/>' + dots(6, '#166534', 71, 1.6, 2.4));
+      case 'abgoosht': return bowlArt(id, '#d99a4e', '#a56a28', dots(8, '#f3e5c3', 31, 2.6, 3.6) + '<rect x="56" y="42" width="13" height="10" rx="3" fill="#8a4b2a" transform="rotate(-12 62 47)"/>' + '<ellipse cx="40" cy="50" rx="8" ry="6" fill="#f3e3bc" stroke="#d9bd8a"/>');
+      case 'kallepache': return bowlArt(id, '#e8d9b8', '#c4a46e', dots(7, '#a16207', 39, 2.4, 3.4) + '<rect x="54" y="42" width="14" height="10" rx="4" fill="#b08954" transform="rotate(10 61 47)"/>' + '<path d="M34 52 q10 -4 20 0" stroke="#fff7e0" stroke-width="2.4" fill="none"/>');
+      case 'mushroomSoup': return bowlArt(id, '#f5eedd', '#ddd0ae', '<path d="M38 44 a7 7 0 0 1 14 0Z" fill="#d6c3a3" stroke="#a08b62"/><path d="M68 50 a6 6 0 0 1 12 0Z" fill="#d6c3a3" stroke="#a08b62"/>' + dots(7, '#65a30d', 57, 1.6, 2.4));
+      case 'hummus': return bowlArt(id, '#efdfc0', '#d9bd8a', '<path d="M42 46 q14 -6 28 0 q-14 7 -28 0Z" fill="#f7ead0"/><ellipse cx="60" cy="47" rx="13" ry="4.4" fill="#d97706" opacity=".75"/>' + dots(6, '#dc2626', 23, 1.4, 2) + dots(5, '#f3e5c3', 101, 2.2, 3));
+      case 'bibimbap': return bowlArt(id, '#f8ecd4', '#e0c48f', dots(12, '#fffaf0', 47, 2.4, 3.4) + '<rect x="30" y="43" width="11" height="6" rx="3" fill="#fb923c"/><rect x="52" y="41" width="11" height="6" rx="3" fill="#4ade80"/><rect x="74" y="44" width="11" height="6" rx="3" fill="#f87171"/><circle cx="60" cy="49" r="4.6" fill="#f59e0b"/>');
+      case 'caesar': return bowlArt(id, '#86c06c', '#4e7a2e', '<rect x="38" y="42" width="13" height="7" rx="3" fill="#e8c99a" transform="rotate(-14 44 45)"/><rect x="62" y="40" width="13" height="7" rx="3" fill="#e8c99a" transform="rotate(10 68 43)"/><rect x="52" y="50" width="13" height="7" rx="3" fill="#dcb989"/>' + dots(8, '#fefce8', 77, 1.4, 2.2) + dots(4, '#f59e0b', 97, 2.2, 3));
+      case 'seasonSalad': return bowlArt(id, '#7fb069', '#4a7038', dots(6, '#f87171', 31, 2.4, 3.4) + dots(6, '#fde68a', 59, 2.2, 3.2) + dots(6, '#ffffff', 83, 1.8, 2.6));
+      case 'taco': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M16 66 a44 36 0 0 1 88 0Z" fill="#f2c14e" stroke="#b45309" stroke-width="2"/>' +
+        '<path d="M16 66 a44 36 0 0 1 88 0" fill="none" stroke="#d97706" stroke-width="3"/>' +
+        '<circle cx="38" cy="52" r="6" fill="#16a34a"/><circle cx="56" cy="44" r="7" fill="#16a34a"/><circle cx="74" cy="46" r="6.4" fill="#22c55e"/><circle cx="86" cy="54" r="5" fill="#16a34a"/>' +
+        '<rect x="44" y="54" width="9" height="7" rx="2" fill="#dc2626" transform="rotate(16 48 57)"/><rect x="66" y="56" width="9" height="7" rx="2" fill="#dc2626" transform="rotate(-12 70 59)"/>' +
+        '<rect x="52" y="58" width="12" height="7" rx="3" fill="#92400e"/><path d="M30 60 q30 -10 60 0" stroke="#f59e0b" stroke-width="2" fill="none"/></svg>';
+      case 'burrito': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<g transform="rotate(-14 60 52)"><rect x="16" y="36" width="88" height="32" rx="16" fill="#ecd9ae" stroke="#b08a4f" stroke-width="2"/>' +
+        '<path d="M26 44 q10 4 8 9 M48 42 q10 4 8 10 M70 43 q10 4 8 10" stroke="#b97f36" stroke-width="2" fill="none"/></g>' +
+        '<circle cx="96" cy="52" r="7" fill="#f87171"/><circle cx="102" cy="62" r="6" fill="#4ade80"/><circle cx="90" cy="64" r="5" fill="#fbbf24"/></svg>';
+      case 'nachos': return plateArt('<g fill="#f2c14e" stroke="#b45309"><path d="M34 58 l10 -14 8 12z"/><path d="M52 52 l11 -13 8 13z"/><path d="M70 56 l10 -13 8 12z"/><path d="M44 64 l10 -12 9 11z"/><path d="M64 64 l10 -12 8 11z"/></g><path d="M36 50 q24 -8 48 0" stroke="#fb923c" stroke-width="4" fill="none"/><circle cx="58" cy="46" r="3.4" fill="#dc2626"/><circle cx="72" cy="50" r="3" fill="#dc2626"/>');
+      case 'dumpling': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M16 58 h88 l-6 20 a8 8 0 0 1 -8 6 H30 a8 8 0 0 1 -8 -6Z" fill="#b45309" stroke="#78350f" stroke-width="2"/><path d="M16 58 h88 v5 h-88Z" fill="#92400e"/>' +
+        '<g fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"><path d="M28 52 a11 9 0 0 1 22 0Z"/><path d="M54 50 a11 9 0 0 1 22 0Z"/><path d="M80 52 a11 9 0 0 1 22 0Z"/></g>' +
+        '<path d="M34 44 q3 -3 6 0 M60 42 q3 -3 6 0 M86 44 q3 -3 6 0" stroke="#94a3b8" stroke-width="1.6" fill="none"/></svg>';
+      case 'samosa': return plateArt('<path d="M36 62 L52 34 L68 62Z" fill="#d97706" stroke="#92400e" stroke-width="1.8"/><path d="M64 62 L80 38 L94 62Z" fill="#e08a2e" stroke="#92400e" stroke-width="1.8"/><circle cx="52" cy="52" r="2.4" fill="#92400e"/><circle cx="79" cy="54" r="2.4" fill="#92400e"/>');
+      case 'hotdog': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="89" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M14 56 q46 -18 92 -4 q8 2 7 10 q-1 9 -11 10 l-80 8 q-9 1 -10 -9 q0 -9 2 -15Z" fill="#e8a33d" stroke="#92400e" stroke-width="2"/>' +
+        '<rect x="20" y="48" width="80" height="15" rx="7.5" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.6" transform="rotate(-4 60 55)"/>' +
+        '<path d="M26 52 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q8 6 16 0" fill="none" stroke="#facc15" stroke-width="3.4"/></svg>';
+      case 'steak': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="46" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<ellipse cx="60" cy="58" rx="48" ry="22" fill="#b45309" stroke="#78350f" stroke-width="3"/><ellipse cx="60" cy="56" rx="38" ry="16" fill="#a62828"/>' +
+        '<path d="M38 48 l6 16 M54 44 l6 20 M70 44 l6 20 M86 48 l6 14" stroke="#5f1414" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="72" y="36" width="11" height="8" rx="2" fill="#fde68a" transform="rotate(12 77 40)"/>' +
+        '<path d="M28 38 q-4 -8 2 -12 M36 34 q-3 -8 3 -11" stroke="#16a34a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+      case 'wings': return plateArt('<g><ellipse cx="44" cy="56" rx="13" ry="8" fill="#d97706" stroke="#92400e" transform="rotate(-20 44 56)"/><circle cx="56" cy="52" r="3.4" fill="#f8fafc"/></g><g><ellipse cx="68" cy="52" rx="13" ry="8" fill="#e08a2e" stroke="#92400e" transform="rotate(14 68 52)"/><circle cx="79" cy="48" r="3.4" fill="#f8fafc"/></g><g><ellipse cx="58" cy="64" rx="13" ry="8" fill="#b45309" stroke="#92400e" transform="rotate(-4 58 64)"/><circle cx="70" cy="61" r="3.4" fill="#f8fafc"/></g>');
+      case 'croissant': return '<svg viewBox="0 0 120 96"><ellipse cx="60" cy="88" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M18 62 q-4 -22 18 -28 q10 -3 16 3 q16 -8 30 -2 q24 8 20 27 q-14 16 -42 16 q-28 0 -42 -16Z" fill="#e0a24a" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M36 42 q-6 14 2 26 M54 34 q-7 16 0 32 M74 36 q6 15 0 30" stroke="#b97f36" stroke-width="3" fill="none"/>' +
+        '<path d="M30 40 q14 -8 28 -6" stroke="#f6d9a0" stroke-width="3" fill="none"/></svg>';
+      case 'eclair': return plateArt('<rect x="26" y="48" width="68" height="16" rx="8" fill="#e8b36a" stroke="#92600f" stroke-width="1.8"/><path d="M26 52 q34 -10 68 0 v5 q-34 8 -68 0Z" fill="#5b3413"/><path d="M38 52 q4 4 8 0 M56 50 q4 4 8 0 M74 52 q4 4 8 0" stroke="#fde68a" stroke-width="2" fill="none"/>');
+      case 'muffin': return '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="94" rx="36" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M28 38 h64 l-6 52 a6 6 0 0 1 -6 5 H40 a6 6 0 0 1 -6 -5Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>' +
+        '<path d="M38 38 l6 52 M52 38 v52 M66 38 v52 M80 38 l-5 52" stroke="#0284c7" stroke-width="2"/>' +
+        '<path d="M24 40 a36 24 0 0 1 72 0 q-36 10 -72 0Z" fill="#c98a4b" stroke="#92600f" stroke-width="2"/>' + dots(7, '#7c3f16', 41, 1.8, 2.6) + '<circle cx="60" cy="24" r="4" fill="#e11d48"/></svg>';
+      case 'waffle': return '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="40" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<rect x="24" y="26" width="72" height="58" rx="12" fill="#e0a24a" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M40 28 v54 M56 27 v56 M72 27 v54 M26 42 h68 M25 58 h70" stroke="#b97f36" stroke-width="3"/>' +
+        '<rect x="50" y="18" width="20" height="12" rx="3" fill="#fde68a" stroke="#d97706" transform="rotate(-8 60 24)"/>' +
+        '<path d="M36 34 q6 4 4 8 q-6 -1 -7 -6 q1 -4 3 -2Z" fill="#7dd3fc"/></svg>';
+      case 'pancakes': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="97" rx="44" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<ellipse cx="60" cy="86" rx="44" ry="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>' +
+        '<ellipse cx="60" cy="76" rx="38" ry="12" fill="#e8b36a" stroke="#92600f" stroke-width="1.8"/>' +
+        '<ellipse cx="60" cy="62" rx="36" ry="12" fill="#eec27f" stroke="#92600f" stroke-width="1.8"/>' +
+        '<ellipse cx="60" cy="48" rx="33" ry="12" fill="#f2cf8f" stroke="#92600f" stroke-width="1.8"/>' +
+        '<path d="M52 34 q8 -6 16 0 q-8 5 -16 0Z" fill="#fde68a" stroke="#d97706"/>' +
+        '<path d="M44 46 q-4 10 2 16 q3 -8 0 -16Z M66 44 q5 9 1 16 q-4 -7 -1 -16Z" fill="#b45309"/>' +
+        '<circle cx="84" cy="80" r="5" fill="#3b82f6"/><circle cx="38" cy="82" r="4.4" fill="#e11d48"/></svg>';
+      case 'omelette': return foodArt('nimroo');
+      case 'biryani': return plateArt('<ellipse cx="60" cy="56" rx="32" ry="15" fill="#e8a33d" stroke="#b97a1e"/>' + dots(12, '#f7c948', 37, 2, 3) + dots(6, '#dc2626', 73, 1.8, 2.6) + '<rect x="52" y="40" width="15" height="10" rx="4" fill="#a16207" transform="rotate(-14 59 45)"/><path d="M44 46 q-5 -8 1 -12 M72 44 q5 -8 -1 -12" stroke="#166534" stroke-width="2.2" fill="none"/>');
+      case 'zereshk': return plateArt('<ellipse cx="58" cy="56" rx="30" ry="13" fill="#fff7e0" stroke="#e5d9b8"/>' + dots(9, '#dc2626', 27, 1.8, 2.6) + '<rect x="64" y="40" width="15" height="11" rx="5" fill="#a16207" transform="rotate(12 71 45)"/><circle cx="70" cy="42" r="2.4" fill="#f7c948"/>');
+      case 'istanbuli': return plateArt('<ellipse cx="60" cy="56" rx="30" ry="13" fill="#f3c08a" stroke="#d99a4e"/>' + dots(8, '#e88b5a', 41, 2.2, 3.2) + '<rect x="48" y="47" width="9" height="7" rx="2" fill="#f7d774" transform="rotate(18 52 50)"/><rect x="68" y="50" width="9" height="7" rx="2" fill="#f7d774" transform="rotate(-14 72 53)"/>');
+      case 'adaspolo': return plateArt('<ellipse cx="60" cy="56" rx="30" ry="13" fill="#f3e5c8" stroke="#d9bd8a"/>' + dots(14, '#a16207', 53, 1.7, 2.5) + dots(6, '#7c2d12', 79, 1.8, 2.4));
+      case 'friedRice': return plateArt('<ellipse cx="60" cy="56" rx="30" ry="13" fill="#f0e0b8" stroke="#d9bd8a"/>' + dots(8, '#fb923c', 31, 2, 3) + dots(7, '#22c55e', 67, 1.8, 2.6) + dots(5, '#dc2626', 89, 1.8, 2.5));
+      case 'tahchin': return '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="42" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M22 78 a38 30 0 0 1 76 0 q-38 14 -76 0Z" fill="#e8a33d" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M28 70 a32 24 0 0 1 64 0 q-32 10 -64 0Z" fill="#f2c14e"/>' + dots(9, '#dc2626', 43, 1.8, 2.6) +
+        '<rect x="52" y="40" width="16" height="11" rx="5" fill="#a16207" transform="rotate(-10 60 45)"/><path d="M48 44 q-6 -7 0 -11 M72 42 q6 -7 0 -11" stroke="#166534" stroke-width="2.2" fill="none"/></svg>';
+      case 'tiramisu': return plateArt('<rect x="34" y="42" width="52" height="13" rx="3" fill="#8a5a2b"/><rect x="34" y="53" width="52" height="10" rx="2" fill="#fdf6ec"/><rect x="34" y="61" width="52" height="6" rx="2" fill="#c99b62"/><path d="M34 42 h52 v5 h-52Z" fill="#5b3413"/>' + dots(7, '#8a5a2b', 61, 1.2, 1.9));
+      case 'salmon': return plateArt('<path d="M30 44 q30 -12 60 0 q6 3 4 10 q-3 14 -34 14 q-28 0 -34 -13 q-2 -8 4 -11Z" fill="#fb8a6b" stroke="#c2410c" stroke-width="1.8"/>' +
+        '<path d="M44 42 q-2 12 2 22 M60 40 q-2 14 2 26 M76 42 q-2 12 2 20" stroke="#fed7c8" stroke-width="3.4" fill="none"/>' +
+        '<path d="M88 62 a10 10 0 0 0 10 -10 a12 12 0 0 1 -12 12Z" fill="#fde68a" stroke="#d97706"/></svg>');
+      case 'shrimp': return plateArt('<g fill="#f59e0b" stroke="#92400e" stroke-width="1.6"><path d="M36 60 q-6 -14 8 -18 q12 -3 16 8 q-8 12 -24 10Z"/><path d="M58 54 q2 -14 16 -14 q12 1 12 12 q-10 10 -28 2Z"/><path d="M48 68 q6 -12 20 -10 q10 2 8 11 q-13 7 -26 -2Z"/></g><path d="M52 44 l-6 -8 M84 46 l4 -8" stroke="#92400e" stroke-width="2"/>');
+      case 'tempura': return plateArt('<g fill="#f2c14e" stroke="#b45309" stroke-width="1.5"><path d="M38 58 q-4 -12 8 -16 q12 -3 15 8 q-8 10 -23 8Z"/><path d="M62 52 q4 -13 16 -12 q11 1 10 12 q-12 8 -26 0Z"/><path d="M52 66 q6 -11 18 -9 q10 2 8 11 q-13 7 -26 -2Z"/></g>');
+      case 'milkshake': return '<svg viewBox="0 0 96 112"><ellipse cx="48" cy="105" rx="28" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M58 6 L50 30" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M24 30 h48 l-4 66 a5 5 0 0 1 -5 5 H33 a5 5 0 0 1 -5 -5 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/>' +
+        '<path d="M26 28 q4 -12 12 -10 q2 -7 10 -7 q12 0 14 9 q8 1 8 8 q-22 6 -44 0Z" fill="#ffffff" stroke="#f9a8d4"/>' +
+        '<circle cx="48" cy="6" r="5" fill="#e11d48"/><circle cx="52" cy="2" r="2" fill="#16a34a"/>' +
+        '<circle cx="40" cy="56" r="2.4" fill="#fecdd3"/><circle cx="56" cy="70" r="2" fill="#fecdd3"/></svg>';
+      case 'smoothie': return glassArt(id, '#fda4af', '#be185d', false, true);
+      case 'latte': case 'cappuccino': return foodArt('coffee');
+      case 'faloodeh': return glassArt(id, '#fef9ec', '#fdeeda', false, false).replace('</svg>', '<path d="M36 40 q12 8 24 0 M38 52 q10 7 20 0" stroke="#ffffff" stroke-width="2.2" fill="none"/><circle cx="48" cy="34" r="2.4" fill="#f9a8d4"/></svg>');
+      case 'icecream': return '<svg viewBox="0 0 96 112"><ellipse cx="48" cy="105" rx="26" ry="5" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M28 44 h40 l-20 56Z" fill="#e8a33d" stroke="#92600f" stroke-width="2"/><path d="M34 56 l28 0 M38 68 l22 0" stroke="#b97f36" stroke-width="2.4"/>' +
+        '<circle cx="48" cy="36" r="19" fill="#f9a8d4" stroke="#be185d" stroke-width="1.8"/><circle cx="38" cy="28" r="3" fill="#fecdd3"/><circle cx="52" cy="24" r="2.4" fill="#fecdd3"/>' +
+        '<circle cx="48" cy="14" r="5.4" fill="#e11d48"/><path d="M50 10 q3 -5 7 -5" stroke="#16a34a" stroke-width="2" fill="none"/></svg>';
+      case 'cookie': return plateArt('<circle cx="46" cy="56" r="15" fill="#d99a4e" stroke="#92600f" stroke-width="1.8"/><circle cx="72" cy="58" r="14" fill="#e8a33d" stroke="#92600f" stroke-width="1.8"/>' + dots(6, '#451a03', 71, 2, 2.8) + '<circle cx="42" cy="52" r="2.6" fill="#451a03"/><circle cx="52" cy="60" r="2.3" fill="#451a03"/><circle cx="46" cy="62" r="2.1" fill="#451a03"/>');
+      case 'kimchi': return bowlArt(id, '#c92a1d', '#8f1d12', '<path d="M34 46 q8 -4 14 1 M54 42 q8 -4 14 1 M66 50 q8 -4 14 1" stroke="#f3b8a0" stroke-width="2.6" fill="none"/>' + dots(6, '#fde68a', 41, 1.6, 2.2));
+      case 'sholezard': return bowlArt(id, '#f7d774', '#d9a441', '<rect x="44" y="43" width="9" height="3" rx="1.5" fill="#65a30d" transform="rotate(-24 48 44)"/><rect x="64" y="45" width="9" height="3" rx="1.5" fill="#65a30d" transform="rotate(20 68 46)"/>' + dots(6, '#dc2626', 83, 1.6, 2.2) + dots(5, '#16a34a', 97, 1.4, 2));
+      case 'chapati': return plateArt('<circle cx="60" cy="56" r="24" fill="#ecd9ae" stroke="#b08a4f" stroke-width="1.8"/>' + dots(8, '#c99b62', 37, 1.8, 2.8) + '<circle cx="52" cy="48" r="3" fill="#b45309" opacity=".55"/><circle cx="70" cy="62" r="3.6" fill="#b45309" opacity=".5"/>');
+      case 'toast': return '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="93" rx="40" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M28 84 V44 a32 24 0 0 1 64 0 v40 Z" fill="#e8a33d" stroke="#92600f" stroke-width="2"/>' +
+        '<path d="M36 82 V46 a24 17 0 0 1 48 0 v36Z" fill="#f6e3ba"/>' +
+        '<rect x="48" y="34" width="24" height="10" rx="3" fill="#fde68a" stroke="#d97706" transform="rotate(-10 60 39)"/></svg>';
+      case 'donerwrap': return '<svg viewBox="0 0 120 104"><ellipse cx="60" cy="97" rx="40" ry="6" fill="rgba(0,0,0,.28)"/>' +
+        '<path d="M28 30 h64 l-8 58 a8 8 0 0 1 -8 7 H44 a8 8 0 0 1 -8 -7Z" fill="#f0dcae" stroke="#b08a4f" stroke-width="2"/>' +
+        '<path d="M28 30 h64 v9 h-64Z" fill="#e2c078"/>' +
+        '<path d="M36 24 q6 -10 12 -2 q6 -8 12 -1 q6 -7 12 0 q8 -4 12 3 l-2 8 h-48Z" fill="#a16207"/>' +
+        '<path d="M38 52 q10 5 6 11 M58 50 q10 5 6 12 M78 52 q10 5 6 11" stroke="#b97f36" stroke-width="2" fill="none"/></svg>';
       case 'cake': return cakeArt(0);
       default:
         if (id === 'joojeh' || id === 'koobideh' || id === 'kababBarg') return skewerArt(id, id === 'joojeh' ? 'joojeh' : id === 'koobideh' ? 'koobideh' : 'barg');
@@ -4713,7 +4891,7 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     while (days.has(cur) && guard++ < 365) { n++; cur = Store.addDaysISO(cur, -1); }
     return n;
   }
-  function woArt(type) {
+  function woSvgArt(type) {
     const skin = '#f2c79b', shirt = '#3b82f6', pants = '#1f2937';
     const ground = '<rect x="0" y="94" width="170" height="4" rx="2" fill="#334155"/>' +
       '<g class="wa-dash" fill="#64748b"><rect x="-10" y="103" width="20" height="4" rx="2"/><rect x="30" y="103" width="20" height="4" rx="2"/><rect x="70" y="103" width="20" height="4" rx="2"/><rect x="110" y="103" width="20" height="4" rx="2"/><rect x="150" y="103" width="20" height="4" rx="2"/><rect x="190" y="103" width="20" height="4" rx="2"/></g>';
@@ -4817,13 +4995,25 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     }
     return '<svg viewBox="0 0 170 115">' + tree(20, .85) + tree(142, .7) + ground + person('wa-bob') + '</svg>';
   }
-  function phoneArt() {
+  function phoneSvgArt() {
     return '<svg viewBox="0 0 150 104"><defs><linearGradient id="phG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>' +
       '<ellipse cx="66" cy="94" rx="36" ry="5" fill="rgba(0,0,0,.28)"/>' +
       '<rect x="30" y="12" width="72" height="72" rx="20" fill="url(#phG)" stroke="#14532d" stroke-width="2"/>' +
       '<path class="wa-ringwave" d="M110 34 a20 20 0 0 1 0 28" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>' +
       '<path class="wa-ringwave" style="animation-delay:.5s" d="M119 26 a30 30 0 0 1 0 44" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>' +
       '<g class="wa-phone"><g transform="translate(47 27) scale(2.4)"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="#ffffff"/></g></g></svg>';
+  }
+  const WO_IMG_BASE = 'https://raw.githubusercontent.com/mrzfdp/Calculator/arena/5fd40b5e-calculator/personal-dashboard/img/';
+  const WO_IMG = { 'پیاده‌روی': 'walk', 'دویدن': 'run', 'دوچرخه‌سواری': 'bike', 'شنا': 'swim', 'بدنساری': 'gym', 'یوگا': 'yoga', 'طناب زدن': 'rope', 'فوتبال': 'football', 'کوهنوردی': 'hike' };
+  function woArt(type) {
+    const slug = WO_IMG[type];
+    const fb = '<div class="wo-svgwrap" style="display:none">' + woSvgArt(type) + '</div>';
+    if (!slug) return fb;
+    return '<img class="wo-img" src="' + WO_IMG_BASE + 'wo-' + slug + '.jpg" alt="' + esc(type) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' + fb;
+  }
+  function phoneArt() {
+    return '<img class="wo-img call-img" src="' + WO_IMG_BASE + 'call-phone.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
+      '<div class="wo-svgwrap" style="display:none">' + phoneSvgArt() + '</div>';
   }
   function renderExercise() {
     const today = Store.todayISO();
@@ -4857,6 +5047,8 @@ kbd{background:rgba(127,150,190,.2);border:1px solid var(--line);border-bottom-w
     const mv = $('#woMinVal'); if (mv) mv.textContent = Store.fn(woSelMins) + ' دقیقه';
     const rate = (WO_TYPES.find(t => t.name === selWoType) || {}).rate || 4;
     const bt = $('#woBurnText'); if (bt) bt.textContent = '≈ ' + Store.fn(Math.round(woSelMins * rate)) + ' کالری می‌سوزونی';
+    const wp = $('#woPresets');
+    if (wp) wp.innerHTML = [10, 20, 30, 45, 60].map(m => '<button type="button" data-wo-min="' + m + '" class="' + (m === woSelMins ? 'on' : '') + '">' + Store.fn(m) + ' دقیقه</button>').join('');
     const stg = $('#woStage');
     if (stg && stg.dataset.forType !== selWoType) { stg.dataset.forType = selWoType; stg.innerHTML = woArt(selWoType); }
     const wl = $('#woTodayList');
