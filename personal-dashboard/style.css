@@ -1576,3 +1576,60 @@ html{overflow-x:clip}
 .bc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(127,150,190,.06);margin-top:8px;font-size:13px}
 .bc-row span{color:var(--muted)}
 .bc-row strong{color:var(--text);text-align:end}
+
+/* C69: داشبورد میوه + میوهٔ روز + هاب سلامت */
+.fruit-day-card{margin-bottom:14px;position:relative;overflow:hidden}
+.fruit-day-card::before{content:'';position:absolute;top:0;inset-inline:0;height:4px;background:linear-gradient(90deg,#34d399,#fbbf24,#f472b6)}
+.fruit-day-body{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.fruit-day-art svg{width:104px;height:104px;animation:fmFloat 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.fruit-day-info{flex:1;min-width:220px}
+.fruit-day-info h3{margin:0 0 2px;font-size:19px}
+.fd-row{display:flex;gap:8px;margin-top:7px;font-size:13px;line-height:1.7}
+.fd-row b{color:var(--green);flex:0 0 auto}
+.fruit-dash-card{margin-bottom:14px}
+.fruit-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:12px}
+.fkpi{border:1px solid var(--line);border-radius:14px;padding:10px 6px;background:rgba(127,150,190,.06);text-align:center}
+.fkpi b{display:block;font-size:19px}
+.fkpi span{font-size:11.5px;color:var(--muted)}
+.fruit-eat-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:rgba(127,150,190,.05);margin-bottom:12px}
+.fruit-eat-svg{width:104px;height:auto;flex:0 0 auto}
+.fruit-eat-txt{flex:1;min-width:180px}
+.fruit-dash-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.chal-bar{height:10px;border-radius:99px;background:rgba(127,150,190,.18);overflow:hidden;margin:7px 0 5px}
+.chal-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#a3e635);border-radius:inherit;transition:width .7s}
+.stickers-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sticker{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:rgba(127,150,190,.06)}
+.sticker svg{width:34px;height:34px}
+.sticker.locked svg{filter:grayscale(1);opacity:.32}
+.sticker i{position:absolute;bottom:-4px;inset-inline-end:-4px;background:#34d399;color:#052e16;font-style:normal;font-size:10px;font-weight:900;border-radius:99px;padding:0 5px;line-height:1.5}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin:12px 0}
+.hub-card{border:1px solid var(--line);border-radius:16px;padding:12px;background:rgba(127,150,190,.06);position:relative}
+.hub-card.wide{grid-column:1/-1}
+.hub-title{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.hub-ring-wrap{position:relative;width:76px;height:76px;display:block;margin:2px auto}
+.hub-ring-wrap svg{width:76px;height:76px}
+.hub-ring-c{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:15px;text-align:center;pointer-events:none}
+.hub-val{text-align:center;font-weight:800;font-size:14px;margin-top:4px}
+.hub-sub{text-align:center;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.7}
+.hub-quick{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.hub-quick button{font-size:11.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(127,150,190,.1);color:var(--text);cursor:pointer;font-family:inherit}
+.hub-quick button:hover{border-color:var(--green)}
+.bmi-gauge{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#38bdf8 0%,#38bdf8 14%,#34d399 14%,#34d399 40%,#fbbf24 40%,#fbbf24 60%,#f87171 60%,#f87171 100%);margin:16px 2px 8px}
+.bmi-marker{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--text);transform:translateX(-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.bmi-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.readiness-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(52,211,153,.12));margin-top:4px}
+.readiness-ring{position:relative;width:104px;height:104px;flex:0 0 auto;display:block}
+.readiness-ring svg{width:104px;height:104px}
+.readiness-side{flex:1;min-width:200px}
+.readiness-score{font-size:20px;font-weight:900}
+.rb-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:7px}
+.rb-row .rb-bar{flex:1;height:7px;border-radius:99px;background:rgba(127,150,190,.2);overflow:hidden}
+.rb-row .rb-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);border-radius:inherit;transition:width .7s}
+.rb-row b{color:var(--text);min-width:74px;text-align:end}
+.body-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 4px}
+.preset-btn{border:1px solid var(--line);background:rgba(127,150,190,.07);border-radius:14px;padding:10px;color:var(--text);cursor:pointer;text-align:center;font-family:inherit;transition:border-color .18s,background .18s}
+.preset-btn b{display:block;font-size:14px;margin-bottom:2px}
+.preset-btn span{font-size:11px;color:var(--muted)}
+.preset-btn:hover{border-color:rgba(56,189,248,.6)}
+.preset-btn.on{border-color:var(--green);background:rgba(52,211,153,.16)}
+#weightChart{width:100%;height:130px;display:block}

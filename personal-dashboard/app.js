@@ -1093,7 +1093,136 @@
     if (note) note += ' هدف سوزاندن با ورزش: ' + Store.fn(burnG) + ' کالری در روز.';
     set('hpNote', esc(note) + ' محاسبه‌ها تقریبی‌اند (هر کیلو ≈ ۷۷۰۰ کالری) و جایگزین نظر پزشک نیستند.');
   }
+  const BODY_PRESETS = [
+    { id: 'fatloss', t: 'کاهش چربی', d: 'کسری ۵۰۰ کالری در روز', act: 'moderate', burn: 400, adj: -500 },
+    { id: 'muscle', t: 'افزایش عضله', d: 'مازاد ۳۰۰ کالری در روز', act: 'active', burn: 150, adj: 300 },
+    { id: 'maintain', t: 'حفظ وزن', d: 'کالری نگهدارنده', act: 'moderate', burn: 250, adj: 0 },
+    { id: 'endurance', t: 'افزایش استقامت', d: 'مازاد ۱۵۰ کالری + سوزاندن بیشتر', act: 'athlete', burn: 500, adj: 150 }
+  ];
+  function hubRingSvg(pct, color, r) {
+    const rr = r || 30, vb = rr * 2 + 16, cc = vb / 2, c2 = 2 * Math.PI * rr;
+    const p = Math.max(0, Math.min(100, pct));
+    return '<svg class="mini-ring" viewBox="0 0 ' + vb + ' ' + vb + '"><circle class="ring-bg" cx="' + cc + '" cy="' + cc + '" r="' + rr + '"></circle><circle class="ring-fg" cx="' + cc + '" cy="' + cc + '" r="' + rr + '" style="stroke:' + color + ';stroke-dasharray:' + c2.toFixed(1) + ';stroke-dashoffset:' + (c2 * (1 - p / 100)).toFixed(1) + '"></circle></svg>';
+  }
+  function applyBodyPreset(id) {
+    const P = BODY_PRESETS.find(x => x.id === id); if (!P) return;
+    const c = bodyCalc();
+    if (!c || !c.tdee) { toast('اول قد و وزن را در فرم پایین کامل کن و ذخیره کن', { type: 'err' }); return; }
+    S.settings.activity = P.act;
+    S.settings.burnGoalKcal = P.burn;
+    S.settings.calGoal = Math.max(1200, c.tdee + P.adj);
+    S.settings.bodyPreset = id;
+    Store.save(); renderBodyCalc(); renderHealthPanel();
+    toast('هدف «' + P.t + '» فعال شد؛ کالری روزانه روی ' + Store.fn(S.settings.calGoal) + ' تنظیم شد');
+  }
+  function drawWeightChart() {
+    const cv = $('#weightChart'); if (!cv) return;
+    const hint = $('#weightChartHint');
+    const log = (S.weightLog || []).slice(-30);
+    if (log.length < 2) { if (hint) hint.textContent = 'با هر بار ذخیرهٔ پروفایل، وزن امروزت به نمودار روند اضافه می‌شود و پیشرفتت دیده می‌شود.'; return; }
+    let ctx = null;
+    try { ctx = cv.getContext('2d'); } catch (e) {}
+    if (!ctx) return;
+    const W = cv.clientWidth || 620, H = 130;
+    cv.width = W * 2; cv.height = H * 2; ctx.scale(2, 2);
+    const kgs = log.map(x => x.kg);
+    let mn = Math.min.apply(null, kgs), mx = Math.max.apply(null, kgs);
+    if (mx - mn < 2) { mx += 1; mn -= 1; }
+    const pad = 34, padB = 22;
+    const X = i => pad + i * (W - pad * 2) / (log.length - 1);
+    const Y = v => 12 + (1 - (v - mn) / (mx - mn)) * (H - padB - 16);
+    ctx.font = '11px system-ui'; ctx.lineWidth = 1;
+    [mx, (mx + mn) / 2, mn].forEach(v => {
+      const y = Y(v);
+      ctx.strokeStyle = 'rgba(127,150,190,.22)';
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      ctx.fillStyle = 'rgba(148,176,219,.95)'; ctx.textAlign = 'right'; ctx.fillText(faNum1(v), pad - 5, y + 3);
+    });
+    ctx.beginPath();
+    log.forEach((p, i) => { const x = X(i), y = Y(p.kg); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineTo(X(log.length - 1), H - padB); ctx.lineTo(X(0), H - padB); ctx.closePath();
+    ctx.fillStyle = 'rgba(52,211,153,.13)'; ctx.fill();
+    ctx.fillStyle = '#34d399';
+    log.forEach((p, i) => { ctx.beginPath(); ctx.arc(X(i), Y(p.kg), 3, 0, 7); ctx.fill(); });
+    ctx.fillStyle = 'rgba(148,176,219,.95)';
+    ctx.textAlign = 'right'; ctx.fillText(Store.faDateShort(log[0].date), pad + 44, H - 6);
+    ctx.textAlign = 'left'; ctx.fillText(Store.faDateShort(log[log.length - 1].date), W - pad - 44, H - 6);
+    if (hint) hint.textContent = 'از ' + faNum1(log[0].kg) + ' تا ' + faNum1(log[log.length - 1].kg) + ' کیلو در ' + Store.fn(log.length) + ' ثبت اخیر';
+  }
+  function renderHealthHub() {
+    const hub = $('#healthHub'); if (!hub) return;
+    const today = Store.todayISO();
+    const c = bodyCalc();
+    const sleepH = Math.max(0, Math.min(14, +(((S.sleepLog || {})[today]) || 0)));
+    const waterN = Math.max(0, Math.min(12, +(((S.water || {})[today]) || 0)));
+    const stepsN = Math.max(0, +(((S.steps || {})[today]) || 0));
+    const kcalToday = (S.meals || []).filter(m => m.date === today).reduce((a, m) => a + (+m.kcal || 0), 0);
+    const kcalGoal = +S.settings.calGoal || (c && c.intake) || 2000;
+    const woMins = (S.workouts || []).filter(w2 => w2.date === today).reduce((a, w2) => a + (+w2.mins || 0), 0);
+    const sComp = sleepH > 0 ? Math.min(1, sleepH / 8) * 35 : 17.5;
+    const aComp = Math.min(1, woMins / 30) * 30;
+    const wComp = Math.min(1, waterN / 8) * 20;
+    const bComp = c ? Math.max(0, 1 - Math.abs(c.bmi - 21.7) / 8.3) * 15 : 7.5;
+    const score = Math.round(sComp + aComp + wComp + bComp);
+    const sLabel = score >= 80 ? 'آمادهٔ عالی؛ امروز بهترین روزته' : score >= 65 ? 'آمادهٔ خوب' : score >= 45 ? 'آمادگی متوسط؛ کمی به بدنت برس' : 'کم‌خوابی یا کم‌تحرکی؛ امروز مراقب خودت باش';
+    const sColor = score >= 65 ? '#34d399' : score >= 45 ? '#38bdf8' : '#f59e0b';
+    const rb = (t, comp, wmax, val) => '<div class="rb-row"><span style="min-width:66px">' + t + '</span><span class="rb-bar"><i style="width:' + Math.round(comp / wmax * 100) + '%"></i></span><b>' + val + '</b></div>';
+    let bmiCard;
+    if (c) {
+      const mp = Math.max(0, Math.min(100, (c.bmi - 15) / 25 * 100));
+      bmiCard = '<div class="hub-card"><div class="hub-title">وزن و BMI</div>' +
+        '<div class="hub-val">' + faNum1(c.bmi) + ' · ' + c.bmiCat + '</div>' +
+        '<div class="bmi-gauge" dir="ltr"><span class="bmi-marker" style="left:' + mp.toFixed(1) + '%"></span></div>' +
+        '<div class="bmi-labels"><span>کم‌وزن</span><span>طبیعی</span><span>اضافه‌وزن</span><span>چاقی</span></div>' +
+        '<div class="hub-sub">بازهٔ سالم برای قد تو: ' + faNum1(c.idealMin) + ' تا ' + faNum1(c.idealMax) + ' کیلو</div></div>';
+    } else {
+      bmiCard = '<div class="hub-card"><div class="hub-title">وزن و BMI</div><div class="hub-val">—</div><div class="hub-sub">قد و وزن را در فرم پایین کامل کن تا شاخصت این‌جا نشان داده شود</div></div>';
+    }
+    const sleepCard = '<div class="hub-card"><div class="hub-title">خواب دیشب</div>' +
+      '<span class="hub-ring-wrap">' + hubRingSvg(sleepH / 8 * 100, '#a78bfa') + '<span class="hub-ring-c">' + (sleepH ? faNum1(sleepH) : '۰') + '</span></span>' +
+      '<div class="hub-sub">ساعت · هدف ۸ ساعت</div>' +
+      '<div class="hub-quick"><button type="button" data-hub-act="sleep-" aria-label="نیم ساعت کمتر">− نیم ساعت</button><button type="button" data-hub-act="sleep+" aria-label="نیم ساعت بیشتر">+ نیم ساعت</button></div></div>';
+    const waterCard = '<div class="hub-card"><div class="hub-title">آب امروز</div>' +
+      '<span class="hub-ring-wrap">' + hubRingSvg(waterN / 8 * 100, '#38bdf8') + '<span class="hub-ring-c">' + Store.fn(waterN) + '</span></span>' +
+      '<div class="hub-sub">از ۸ لیوان</div>' +
+      '<div class="hub-quick"><button type="button" data-hub-act="water+">+ یک لیوان</button></div></div>';
+    const stepsCard = '<div class="hub-card"><div class="hub-title">قدم امروز</div>' +
+      '<span class="hub-ring-wrap">' + hubRingSvg(stepsN / 8000 * 100, '#34d399') + '<span class="hub-ring-c">' + (stepsN >= 1000 ? faNum1(Math.round(stepsN / 100) / 10) + 'k' : Store.fn(stepsN)) + '</span></span>' +
+      '<div class="hub-sub">' + Store.fn(stepsN) + ' قدم · هدف ۸٬۰۰۰</div>' +
+      '<div class="hub-quick"><button type="button" data-hub-act="steps+250">+۲۵۰</button><button type="button" data-hub-act="steps+500">+۵۰۰</button><button type="button" data-hub-act="steps+1000">+۱۰۰۰ قدم</button></div></div>';
+    const kcalPct = kcalGoal ? Math.min(100, Math.round(kcalToday / kcalGoal * 100)) : 0;
+    const kcalCard = '<div class="hub-card"><div class="hub-title">کالری امروز</div>' +
+      '<span class="hub-ring-wrap">' + hubRingSvg(kcalPct, '#f59e0b') + '<span class="hub-ring-c">' + Store.fn(kcalPct) + '٪</span></span>' +
+      '<div class="hub-sub">' + Store.fn(kcalToday) + ' از ' + Store.fn(kcalGoal) + ' کالری' + (kcalToday >= kcalGoal && kcalGoal ? ' · کامل شد' : '') + '</div>' +
+      '<div class="hub-sub">فعالیت امروز: ' + Store.fn(woMins) + ' دقیقه ورزش</div></div>';
+    const presets = BODY_PRESETS.map(P => '<button type="button" class="preset-btn' + (S.settings.bodyPreset === P.id ? ' on' : '') + '" data-preset="' + P.id + '"><b>' + P.t + '</b><span>' + P.d + '</span></button>').join('');
+    hub.innerHTML =
+      '<div class="readiness-wrap"><span class="readiness-ring">' + hubRingSvg(score, sColor, 38) + '<span class="hub-ring-c" style="font-size:21px">' + Store.fn(score) + '</span></span>' +
+      '<div class="readiness-side"><div class="readiness-score">امتیاز آمادگی بدن</div><div class="muted small" style="margin-top:2px">' + sLabel + '</div>' +
+      rb('خواب', sComp, 35, sleepH ? faNum1(sleepH) + ' ساعت' : 'ثبت نشده') +
+      rb('فعالیت', aComp, 30, Store.fn(woMins) + ' دقیقه') +
+      rb('آب', wComp, 20, Store.fn(waterN) + ' لیوان') +
+      rb('وزن و BMI', bComp, 15, c ? faNum1(c.bmi) + ' · ' + c.bmiCat : 'پروفایل ناقص') +
+      '</div></div>' +
+      '<div class="health-grid">' + bmiCard + sleepCard + waterCard + stepsCard + kcalCard +
+      '<div class="hub-card wide"><div class="hub-title">روند وزن تو</div><canvas id="weightChart"></canvas><div class="hub-sub" id="weightChartHint"></div></div></div>' +
+      '<div class="hub-title" style="font-weight:800;font-size:13px;color:var(--text)">هدف بدنی من را انتخاب کن</div>' +
+      '<div class="body-presets">' + presets + '</div>' +
+      '<p class="muted small" style="margin:4px 0 12px">با انتخاب هر هدف، سطح فعالیت، هدف سوزاندن و کالری روزانه‌ات خودکار تنظیم می‌شود.</p>';
+    hub.querySelectorAll('[data-hub-act]').forEach(b => b.addEventListener('click', () => {
+      const act = b.dataset.hubAct, t2 = Store.todayISO();
+      if (act === 'sleep+') { S.sleepLog = S.sleepLog || {}; S.sleepLog[t2] = Math.min(14, Math.round((((+S.sleepLog[t2]) || 0) + 0.5) * 10) / 10); }
+      else if (act === 'sleep-') { S.sleepLog = S.sleepLog || {}; S.sleepLog[t2] = Math.max(0, Math.round((((+S.sleepLog[t2]) || 0) - 0.5) * 10) / 10); }
+      else if (act === 'water+') { S.water = S.water || {}; S.water[t2] = Math.min(12, (+S.water[t2] || 0) + 1); }
+      else if (act.indexOf('steps+') === 0) { const n = +act.slice(6) || 0; S.steps = S.steps || {}; S.steps[t2] = (+S.steps[t2] || 0) + n; }
+      Store.save(); renderHealthHub();
+    }));
+    hub.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyBodyPreset(b.dataset.preset)));
+    drawWeightChart();
+  }
   function renderBodyCalc() {
+    renderHealthHub();
     const box = $('#bodyCalc'); if (!box) return;
     const st = S.settings || {};
     const put = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
@@ -4811,6 +4940,9 @@ const FREE_SUMS = {
       const age = num('bdAge', 5, 100), hh2 = num('bdHeight', 100, 250), ww = num('bdWeight', 25, 400), tw2 = num('bdTarget', 25, 400), burn = num('bdBurnGoal', 0, 5000);
       if (!hh2 || !ww) { toast('قد و وزن فعلی را درست وارد کن', { type: 'err' }); return; }
       S.settings.age = age; S.settings.heightCm = hh2; S.settings.weightKg = ww; S.settings.targetWeightKg = tw2;
+      S.weightLog = S.weightLog || [];
+      const lastW = S.weightLog[S.weightLog.length - 1];
+      if (!lastW || lastW.kg !== ww || lastW.date !== Store.todayISO()) { S.weightLog.push({ date: Store.todayISO(), kg: ww }); if (S.weightLog.length > 180) S.weightLog = S.weightLog.slice(-180); }
       const actEl = $('#bdActivity'); if (actEl) S.settings.activity = actEl.value;
       S.settings.burnGoalKcal = Math.round(burn === null ? 300 : burn);
       Store.save(); renderBodyCalc(); renderHealthPanel();
@@ -5170,6 +5302,12 @@ const FREE_SUMS = {
       const foodName = selFood.name;
       S.meals = S.meals || [];
       S.meals.push({ id: Store.uid('meal'), name: foodName, kcal: selFood.kcal * selQty, qty: selQty, unit: selFood.unit, meal: selMeal, foodId: selFood.id, date: Store.todayISO() });
+      if (FRUIT_COLORS[selFood.id]) {
+        S.fruitStickers = S.fruitStickers || {};
+        const isNewSticker = !S.fruitStickers[selFood.id];
+        S.fruitStickers[selFood.id] = (S.fruitStickers[selFood.id] || 0) + 1;
+        if (isNewSticker) setTimeout(() => toast('استیکر جدید گرفتی: ' + foodName + ' — به کلکسیونت اضافه شد'), 500);
+      }
       Store.save();
       toast('«' + foodName + '» ثبت شد؛ نوش جان!');
       selFood = null;
@@ -6158,6 +6296,155 @@ const FREE_SUMS = {
     if (ff) ff.innerHTML = FOOD_FRUITS.map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('');
     const ffc = $('#foodFruitsCount'); if (ffc) ffc.textContent = Store.fn(FOOD_FRUITS.length) + ' میوه';
   }
+  const FRUIT_INFO = {
+    apple: { b: 'فیبر بالا؛ کمک به قلب و کنترل قند خون', f: 'سیب شناور می‌ماند چون یک‌چهارم حجمش هواست', s: 'با پوست بخور؛ بیشتر فیبرش در پوست است', v: 'ویتامین C و K، پتاسیم' },
+    banana: { b: 'انرژی سریع و پتاسیم برای عضله‌ها', f: 'موز از نظر گیاه‌شناسی توت است!', s: 'قبل یا بعد از ورزش یک عدد عالی است', v: 'ویتامین B6، پتاسیم، C' },
+    orange: { b: 'ضد سرماخوردگی و شاداب‌کنندهٔ پوست', f: 'پرتقال وحشی تلخ است؛ شیرینش نتیجهٔ قرن‌ها پیوند است', s: 'صبح یا میان‌وعده یک عدد کامل', v: 'ویتامین C فراوان' },
+    watermelon: { b: 'آبرسان قوی و خنک‌کنندهٔ بدن', f: '۹۲ درصد هندوانه آب است', s: 'با کمی نمک یا گلپر، خنک‌تر و خوشمزه‌تر', v: 'ویتامین A و C، لیکوپن' },
+    kharboze: { b: 'آبرسان و ملین ملایم', f: 'خربزهٔ مشهدی از معروف‌ترین رقم‌های دنیاست', s: 'میان‌وعدهٔ خنک تابستانی، یک برش', v: 'ویتامین A و C، فولات' },
+    talebi: { b: 'آرام‌بخش و آبرسان', f: 'طالبی ایرانی عطر بسیار قوی دارد', s: 'تازه و خنک، به‌جای دسر بعد از غذا', v: 'ویتامین A، C، پتاسیم' },
+    anar: { b: 'آنتی‌اکسیدان بالا؛ دوست قلب', f: 'یک انار می‌تواند تا ۶۰۰ دانه داشته باشد', s: 'دانه‌ها را با کمی گلپر و نمک بخور', v: 'ویتامین C و K، فولات' },
+    angur: { b: 'انرژی‌زا و سرشار از رسوراترول', f: 'انگور بعد از چیدن دیگر نمی‌رسد', s: 'یک خوشهٔ کامل به‌عنوان میان‌وعده', v: 'ویتامین C و K، B1' },
+    gilas: { b: 'کمک به خواب بهتر و ریکاوری عضله', f: 'گیلاس به‌طور طبیعی ملاتونین دارد', s: 'عصرها یک مشت برای خوابی بهتر', v: 'ویتامین C، پتاسیم، ملاتونین' },
+    holo: { b: 'آبرسان و مفید برای شفافیت پوست', f: 'هلو از بستگان نزدیک بادام است', s: 'کاملاً رسیده و نرمش را انتخاب کن', v: 'ویتامین A و C، فیبر' },
+    strawberry: { b: 'آنتی‌اکسیدان و روشن‌کنندهٔ پوست', f: 'توت‌فرنگی واقعی نیست؛ عضو خانوادهٔ گل رز است', s: 'شسته و تازه، با کمی عسل', v: 'ویتامین C فراوان، منگنز' },
+    kiwi: { b: 'تقریباً دو برابر پرتقال ویتامین C دارد', f: 'پوست کیوی هم خوردنی و پر از فیبر است', s: 'نصفش کن و با قاشق بخور', v: 'ویتامین C و K، E' },
+    mango: { b: 'پادشاه میوه‌ها؛ انرژی و نشاط', f: 'انبه بیش از ۵۰۰۰ سال در هند کشت می‌شود', s: 'کاملاً رسیده و شیرینش را انتخاب کن', v: 'ویتامین A و C، فولات' },
+    mandarin: { b: 'تقویت ایمنی در فصل سرما', f: 'راحت‌ترین میوه برای پوست‌کندن است', s: 'میان‌وعدهٔ سر کار و مدرسه', v: 'ویتامین C، بتاکاروتن' },
+    golabi: { b: 'ملین طبیعی و سرشار از فیبر', f: 'گلابی بعد از چیدن در یخچال بهتر می‌رسد', s: 'با پوست و کمی رسیده بخور', v: 'ویتامین C و K، مس' },
+    avocado: { b: 'چربی سالم؛ دوست قلب و پوست', f: 'آووکادو یک توت بزرگ با یک دانهٔ درشت است', s: 'با نمک و لیمو یا در سالاد', v: 'ویتامین E و K، فولات، پتاسیم' },
+    pineapple: { b: 'کمک به هضم و ضدالتهاب', f: 'آناناس باید روی گیاه برسد؛ بعد از چیدن شیرین‌تر نمی‌شود', s: 'برش تازه، نه کمپوت پرشکر', v: 'ویتامین C، منگنز، بروملین' },
+    albaloo: { b: 'خنک‌کننده و کمک به خواب', f: 'آلبالو ترش‌تر از خواهرش گیلاس است', s: 'تازه یا در شربت خنک تابستانی', v: 'ویتامین A و C، ملاتونین' },
+    zardaloo: { b: 'سلامت چشم و پوست', f: 'برگهٔ خشکش همان قیسی است', s: 'تازهٔ رسیده یا برگهٔ خشک انرژی‌زا', v: 'ویتامین A فراوان، پتاسیم' },
+    shalil: { b: 'همان هلو بدون کرک، پر از فیبر', f: 'شلیل یک جهش طبیعی هلو است', s: 'کمی نارس و ترد هم خوشمزه است', v: 'ویتامین A و C' },
+    aloo: { b: 'ملین طبیعی و ضد یبوست', f: 'آلوی خشک همان آلوی بخاراست', s: 'تازه در تابستان، خشک در زمستان', v: 'ویتامین K و A' },
+    anjir: { b: 'فیبر و کلسیم بالا؛ سلامت گوارش', f: 'انجیر در واقع گل‌های داخل میوه‌اش است', s: 'تازه یا خشک، همراه گردو', v: 'ویتامین K، کلسیم، منیزیم' },
+    khormaloo: { b: 'انرژی‌زا و سرشار از بتاکاروتن', f: 'خرمالوی نارس گس است چون تانن دارد', s: 'کاملاً رسیده و نرم بخور', v: 'ویتامین A و C' },
+    grapefruit: { b: 'کمک به کاهش وزن و چربی‌سوزی', f: 'نامش از خوشه‌ای رشد کردنش روی درخت آمده', s: 'نصف عدد قبل از صبحانه', v: 'ویتامین C فراوان، لیکوپن' },
+    lemon: { b: 'تقویت ایمنی و ضدعفونی‌کننده', f: 'لیمو قرن‌ها داروی نجات دریانوردان از اسکوربوت بود', s: 'چند قطره در آب ولرم صبحگاهی', v: 'ویتامین C بسیار بالا' },
+    lime: { b: 'طعم تازه و آب‌رسانی به غذا', f: 'نوع کوچک‌تر و ترش‌تر لیموترش زرد است', s: 'چند قطره روی سالاد و غذا', v: 'ویتامین C، فولات' },
+    limoShirin: { b: 'آرام‌بخش و ضد تشنگی', f: 'برخلاف اسمش ترشی ملایمی دارد', s: 'تازه با کمی نمک در تابستان', v: 'ویتامین C، پتاسیم' },
+    narenj: { b: 'عطر و طعم غذا را کامل می‌کند', f: 'آب نارنج جایگزین سنتی آب‌لیمو در سفرهٔ ایرانی است', s: 'روی خورشت و سالاد بریز', v: 'ویتامین C' },
+    pomelo: { b: 'بزرگ‌ترین مرکبات؛ سرشار از ویتامین C', f: 'پوملو جدّ همهٔ مرکبات امروزی مثل پرتقال و گریپ‌فروت است', s: 'برش‌های درشت با کمی نمک', v: 'ویتامین C بسیار بالا' },
+    kumquat: { b: 'با پوست شیرین خورده می‌شود', f: 'کوچک‌ترین مرکبات جهان است', s: 'کامل با پوست، لقمه‌ای', v: 'ویتامین C، فیبر' },
+    gojeSabz: { b: 'اشتها‌بازکن و سرشار از ویتامین', f: 'نوبرانهٔ محبوب بهار ایران است', s: 'با نمک، تازه و ترش', v: 'ویتامین C و A' },
+    beh: { b: 'مفید برای گلو و معده', f: 'عطر بهِ پخته خانه را پر می‌کند', s: 'کمپوت یا پخته با دارچین', v: 'ویتامین C، پتاسیم، فیبر' },
+    tootSefid: { b: 'انرژی‌زا و کمک به خون‌سازی', f: 'توت از میوه‌های اصیل جادهٔ ابریشم است', s: 'تازه در بهار یا خشک در سفرهٔ یلدا', v: 'ویتامین C، آهن، K' },
+    shahtut: { b: 'آنتی‌اکسیدان قوی برای حافظه', f: 'رنگ تیره‌اش از آنتوسیانین است', s: 'تازه؛ اگر ترش بود کمی شکر', v: 'ویتامین C و K، منگنز' },
+    azgil: { b: 'کمک به گوارش بعد از غذا', f: 'ازگیل باید در کاه «برسد» تا شیرین شود', s: 'کاملاً نرم و خرمایی‌رنگش را بخور', v: 'ویتامین C، پتاسیم، B3' },
+    tamashk: { b: 'فیبر بالا و قند کم', f: 'تمشک یک توت نیست؛ خوشه‌ای از ریزمیوه‌هاست', s: 'تازه روی ماست یا در دسر', v: 'ویتامین C و K، فیبر' },
+    blueberry: { b: 'بهترین دوست حافظه و مغز', f: 'بلوبری وحشی ریزتر و مغذی‌تر از پرورشی است', s: 'یک مشت روزانه روی صبحانه', v: 'ویتامین K و C، آنتوسیانین' },
+    bilberry: { b: 'تقویت بینایی در نور کم', f: 'خلبان‌های جنگ جهانی دوم قره‌قاط می‌خوردند', s: 'تازه یا مربای خانگی', v: 'ویتامین A و C، آنتوسیانین' },
+    elderberry: { b: 'تقویت ایمنی در فصل سرماخوردگی', f: 'آقطی در شربت و مربای سنتی جایگاه دارد', s: 'فقط پخته مصرف شود', v: 'ویتامین C و A' },
+    cranberry: { b: 'سلامت کلیه و مجاری ادراری', f: 'کرنبری روی آب شناور می‌ماند', s: 'خشک‌شدهٔ شیرین یا آب بدون قند', v: 'ویتامین C، آنتی‌اکسیدان' },
+    cornel: { b: 'ترش و اشتها‌آور، سرشار از آنتی‌اکسیدان', f: 'چوب درخت زغال‌اخته از سخت‌ترین چوب‌هاست', s: 'با نمک به‌عنوان مزه', v: 'ویتامین C و A' },
+    papaya: { b: 'کمک به هضم غذا با آنزیم پاپائین', f: 'بذرهای سیاهش هم خوردنی و کمی فلفلی‌اند', s: 'رسیده و نرم، با چند قطره لیمو', v: 'ویتامین A و C فراوان' },
+    guava: { b: 'ویتامین C اش بیشتر از پرتقال است', f: 'برگ گواوا هم به‌صورت دمنوش مصرف می‌شود', s: 'با پوست، حلقه‌ای با نمک', v: 'ویتامین C بسیار بالا، فیبر' },
+    lychee: { b: 'انرژی سریع و آبرسان تابستانی', f: 'پوست قرمز و خاردارش محافظ مغز شیرینش است', s: 'تازه و خنک بخور', v: 'ویتامین C، پتاسیم' },
+    rambutan: { b: 'آهن و انرژی برای روزهای کم‌انرژی', f: 'نامش از واژهٔ «مو» در زبان مالایی آمده', s: 'پوست را بشکن و مغز سفیدش را بخور', v: 'ویتامین C، مس، منگنز' },
+    mangosteen: { b: 'ملکهٔ میوه‌ها؛ ضدالتهاب قوی', f: 'پوست بنفش ضخیمش پر از آنتی‌اکسیدان زانتون است', s: 'با چاقو باز کن و پره‌های سفیدش را بخور', v: 'ویتامین C، فیبر' },
+    dragonFruit: { b: 'کم‌قند و سرشار از فیبر', f: 'گلش فقط یک شب در سال باز می‌شود', s: 'خنک و برش‌خورده با قاشق', v: 'ویتامین C، منیزیم' },
+    passionFruit: { b: 'آرام‌بخش و کمک به خواب بهتر', f: 'حدود ۶۰۰ گونه از خانواده‌اش وجود دارد', s: 'دانه‌ها و مغز داخلش را با قاشق بخور', v: 'ویتامین A و C، پتاسیم' },
+    starfruit: { b: 'کم‌کالری و آبرسان', f: 'برش‌های عرضی‌اش دقیقاً ستاره‌ای می‌شوند', s: 'حلقه‌ای در سالاد میوه', v: 'ویتامین C، پتاسیم' },
+    jackfruit: { b: 'بزرگ‌ترین میوهٔ روی درخت؛ بسیار انرژی‌زا', f: 'یک جک‌فروت بالغ می‌تواند تا ۴۰ کیلو وزن داشته باشد', s: 'حبه‌های زرد و چسبناکش را بخور', v: 'ویتامین B6، پتاسیم، C' },
+    durian: { b: 'یکی از پرانرژی‌ترین میوه‌های جهان', f: 'بویش تند است اما طعمش پادشاهانه توصیف می‌شود', s: 'کم‌کم شروع کن؛ مزه‌اش قوی است', v: 'ویتامین B6، پتاسیم، C' },
+    custardApple: { b: 'لطیف و خامه‌ای؛ انرژی‌زا', f: 'بافت داخلش مثل کاستارد نرم و شیرین است', s: 'با قاشق از وسط بخور', v: 'ویتامین B6 و C، منیزیم' },
+    longan: { b: 'آرام‌بخش و کمک به خواب', f: 'دانهٔ سیاهش از زیر پوست شفاف معلوم است؛ برای همین «چشم اژدها» نامیده می‌شود', s: 'تازه یا خشک در دمنوش', v: 'ویتامین C، پتاسیم' },
+    salak: { b: 'پتاسیم بالا؛ مفید برای فشار خون', f: 'پوستش دقیقاً شبیه پوست مار است', s: 'پوست را بکن و حبه‌های تردش را بخور', v: 'پتاسیم، کلسیم، فیبر' },
+    sapodilla: { b: 'شیرین و نرم مثل کارامل طبیعی', f: 'شیرهٔ درختش قدیم‌ها مادهٔ آدامس‌سازی بود', s: 'کاملاً رسیده و نرمش را بخور', v: 'ویتامین C، فیبر' },
+    pricklyPear: { b: 'کم‌قند و سرشار از فیبر', f: 'روی کاکتوس‌های بزرگ رشد می‌کند', s: 'خنک و پوست‌کنده‌اش عالی است', v: 'ویتامین C، منیزیم' },
+    goldenBerry: { b: 'آنتی‌اکسیدان و ویتامین A بالا', f: 'داخل یک کاسبرگ نارنجی بادکنکی پنهان است', s: 'تازه یا خشک‌شده به‌عنوان تنقلات', v: 'ویتامین A و C، گروه B' },
+    gooseberry: { b: 'کم‌کالری و پر از فیبر', f: 'پایهٔ پای انگلیسی سنتی است', s: 'تازه یا مربای ترش', v: 'ویتامین C و B5' },
+    breadfruit: { b: 'نشاسته‌ای و سیرکننده مثل نان', f: 'وقتی پخته می‌شود بافت و عطر نان می‌گیرد', s: 'پخته یا سرخ‌شده‌اش بهتر از خام است', v: 'ویتامین B6، پتاسیم، فیبر' },
+    nargil: { b: 'انرژی و چربی‌های مفید MCT', f: 'آب داخل نارگیل مایعی تقریباً استریل است', s: 'گوشت سفید تازه‌اش عالی است', v: 'پتاسیم، منیزیم' },
+    senjed: { b: 'در طب سنتی تقویت‌کنندهٔ استخوان و مفاصل', f: 'از پاییز تا بهار مهمان سفره‌های قدیمی ایرانی است', s: 'خشکشده با پوست بخور', v: 'کلسیم، ویتامین K' },
+    onnab: { b: 'آرام‌بخش و کمک به خواب', f: 'عناب خشک ستارهٔ دمنوش‌های سنتی ایران است', s: 'خشک یا تازه، چند عدد در روز', v: 'ویتامین C، پتاسیم' },
+    balang: { b: 'از والده‌های مرکبات؛ عطر دارویی', f: 'بالنگ از قدیمی‌ترین مرکبات کشت‌شدهٔ جهان است', s: 'خلال و مربایش عطر خوبی دارد', v: 'ویتامین C' },
+    tamarind: { b: 'ترش و اشتها‌آور؛ ملین طبیعی', f: 'خمیر تمرهندی پایهٔ غذاهای جنوب ایران است', s: 'کمی در غذا یا با نمک به‌عنوان مزه', v: 'ویتامین B، پتاسیم، منیزیم' },
+    berberis: { b: 'ترش و دوستدار کبد', f: 'زرشک تازه بسیار ترش است؛ بیشتر خشک مصرف می‌شود', s: 'در پلو و خورشت، با کمی شکر متعادلش کن', v: 'ویتامین C، بربرین' },
+    gheysi: { b: 'انرژی سفر و سلامت چشم', f: 'قیسی همان برگهٔ خشک زردآلوست', s: 'میان‌وعدهٔ همراه گردو', v: 'ویتامین A فراوان' },
+    alooBokhara: { b: 'رفع‌کنندهٔ معروف یبوست', f: 'نامش از شهر بخارا آمده است', s: 'چند عدد خیس‌خورده صبح ناشتا', v: 'ویتامین K، پتاسیم' },
+    moiz: { b: 'انرژی و آهن؛ خون‌ساز طبیعی', f: 'مویز همان کشمش سیاهِ درشت است', s: 'با گردو همراه چای عصر', v: 'آهن، پتاسیم، B6' },
+    dates: { b: 'انرژی فوری و فیبر بالا', f: 'درخت خرما می‌تواند صدها سال عمر کند', s: 'با گردو یا پنیر، یک میان‌وعدهٔ کامل', v: 'ویتامین B6، پتاسیم، منیزیم' },
+    cucumber: { b: 'آبرسان‌ترین خوردنی باغچه', f: '۹۶ درصد خیار آب است', s: 'با نمک و گلپر، خنک و ترد', v: 'ویتامین K، سیلیس برای پوست' },
+    tomatoe: { b: 'لیکپن ضدسرطان و دوستدار قلب', f: 'از نظر گیاه‌شناسی یک میوه است', s: 'کاملاً قرمز و رسیده، خام یا پخته', v: 'ویتامین C، لیکوپن، K' }
+  };
+  function fruitStickersOwned() { return S.fruitStickers || {}; }
+  function fruitEatSvg(units) {
+    const total = 3, eaten = Math.max(0, Math.min(total, units));
+    let w = '';
+    for (let i = 0; i < total; i++) {
+      const a1 = (-90 + i * 120) * Math.PI / 180, a2 = a1 + 104 * Math.PI / 180, mid = a1 + Math.PI / 3, gone = i < eaten;
+      w += '<path d="' + wedgePath(65, 60, 46, a1, a2) + '" fill="' + (gone ? 'rgba(255,255,255,.06)' : '#166534') + '" stroke="#0f3d22" stroke-width="1.6"' + (gone ? ' stroke-dasharray="4 3" opacity=".5"' : '') + '/>';
+      if (!gone) {
+        w += '<path d="' + wedgePath(65, 60, 39, a1, a2) + '" fill="#f8fafc"/>';
+        w += '<path d="' + wedgePath(65, 60, 35, a1, a2) + '" fill="#ef4444"/>';
+        w += '<circle cx="' + (65 + 26 * Math.cos(mid)).toFixed(1) + '" cy="' + (60 + 26 * Math.sin(mid)).toFixed(1) + '" r="2" fill="#1f2937"/><circle cx="' + (65 + 17 * Math.cos(mid + .35)).toFixed(1) + '" cy="' + (60 + 17 * Math.sin(mid + .35)).toFixed(1) + '" r="1.8" fill="#1f2937"/>';
+      }
+    }
+    return '<svg viewBox="0 0 130 122" class="fruit-eat-svg"><ellipse cx="65" cy="110" rx="44" ry="6" fill="rgba(0,0,0,.25)"/>' + w + '<circle cx="65" cy="60" r="5" fill="#f8fafc" stroke="#166534" stroke-width="1.6"/></svg>';
+  }
+  function renderFruitDay() {
+    const box = $('#fruitDayCard'); if (!box) return;
+    const now = new Date();
+    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
+    const id = FOOD_FRUITS[doy % FOOD_FRUITS.length];
+    const f = foodById(id); if (!f) return;
+    const inf = FRUIT_INFO[id] || { b: 'میوه‌ای خوشمزه و مفید برای بدن', f: 'امروز این میوه را امتحان کن!', s: 'تازه و در مقدار متعادل', v: 'ویتامین‌های متنوع' };
+    const owned = fruitStickersOwned()[id] > 0;
+    box.innerHTML =
+      '<div class="card-head"><h3>میوهٔ روز</h3><span class="chip green">' + esc(Store.faDateShort(Store.todayISO())) + (owned ? ' · استیکرش را داری' : '') + '</span></div>' +
+      '<div class="fruit-day-body"><div class="fruit-day-art">' + fruitMini(id) + '</div>' +
+      '<div class="fruit-day-info"><h3>' + esc(f.name) + '</h3>' +
+      '<div class="fd-row"><b>خواص:</b><span>' + esc(inf.b) + '</span></div>' +
+      '<div class="fd-row"><b>نکتهٔ جالب:</b><span>' + esc(inf.f) + '</span></div>' +
+      '<div class="fd-row"><b>پیشنهاد مصرف:</b><span>' + esc(inf.s) + '</span></div>' +
+      '<div class="fd-row"><b>ویتامین‌ها:</b><span>' + esc(inf.v) + '</span></div>' +
+      '<div style="margin-top:10px"><button type="button" class="primary-btn" data-food="' + f.id + '">ثبت خوردن این میوه · ' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</button></div>' +
+      '</div></div>';
+  }
+  function renderFruitDash() {
+    const box = $('#fruitDash'); if (!box) return;
+    const today = Store.todayISO();
+    const dc = $('#fruitDashDate'); if (dc) dc.textContent = Store.faDateShort(today);
+    const fm = (S.meals || []).filter(m => FRUIT_COLORS[m.foodId]);
+    const isF = m => FRUIT_COLORS[m.foodId];
+    const todayMs = fm.filter(m => m.date === today);
+    const unitsToday = todayMs.reduce((a, m) => a + (+m.qty || 1), 0);
+    const varToday = new Set(todayMs.map(m => m.foodId)).size;
+    const kcalToday = todayMs.reduce((a, m) => a + (+m.kcal || 0), 0);
+    const weekStart = Store.addDaysISO(today, -6), monthAgo = Store.addDaysISO(today, -29);
+    const weekMs = fm.filter(m => m.date >= weekStart);
+    const weekVar = new Set(weekMs.map(m => m.foodId)).size;
+    const daysSet = new Set(fm.map(m => m.date));
+    let streak = 0, cur = today;
+    if (!daysSet.has(cur)) cur = Store.addDaysISO(cur, -1);
+    while (daysSet.has(cur)) { streak++; cur = Store.addDaysISO(cur, -1); }
+    const owned = fruitStickersOwned();
+    const ownedCount = FOOD_FRUITS.filter(id => owned[id] > 0).length;
+    const chalPct = Math.min(100, Math.round(weekVar / 5 * 100));
+    const stickers = FOOD_FRUITS.map(id => {
+      const f = foodById(id); if (!f) return '';
+      const n = owned[id] || 0;
+      return '<span class="sticker' + (n ? '' : ' locked') + '" title="' + esc(f.name) + (n ? ' · ' + Store.fn(n) + ' بار خوردی' : ' · هنوز نخوردی') + '">' + fruitMini(id) + (n > 1 ? '<i>×' + Store.fn(n) + '</i>' : '') + '</span>';
+    }).join('');
+    box.innerHTML =
+      '<div class="fruit-kpis">' +
+      '<div class="fkpi"><b>' + Store.fn(unitsToday) + ' <small style="font-size:12px;color:var(--muted)">/ ' + Store.fn(3) + '</small></b><span>واحد میوه امروز</span></div>' +
+      '<div class="fkpi"><b>' + Store.fn(varToday) + '</b><span>تنوع میوه امروز</span></div>' +
+      '<div class="fkpi"><b>' + Store.fn(kcalToday) + '</b><span>کالری میوه امروز</span></div>' +
+      '<div class="fkpi"><b>' + Store.fn(weekVar) + ' <small style="font-size:12px;color:var(--muted)">نوع</small></b><span>تنوع این هفته</span></div>' +
+      '</div>' +
+      '<div class="fruit-eat-row">' + fruitEatSvg(unitsToday) +
+      '<div class="fruit-eat-txt"><strong>' + (unitsToday >= 3 ? 'هدف امروز کامل شد؛ آفرین!' : 'هنوز ' + Store.fn(3 - unitsToday) + ' واحد میوه تا هدف امروزت مانده') + '</strong>' +
+      '<p class="muted small" style="margin:4px 0 0">هر واحد میوه‌ای که امروز ثبت کنی، یک برش از هندوانه‌ات خورده می‌شود. هدف روزانه: ۳ واحد.</p></div></div>' +
+      '<div class="fruit-challenge"><div class="fruit-dash-h"><strong>چالش هفتگی: ۵ میوهٔ مختلف بخور</strong><span class="chip blue">' + Store.fn(weekVar) + ' از ۵ نوع</span></div>' +
+      '<div class="chal-bar"><i style="width:' + chalPct + '%"></i></div>' +
+      '<div class="muted small">' + (weekVar >= 5 ? 'چالش کامل شد؛ یک استیکر طلایی افتخار گرفتی!' : 'تا جایزهٔ این هفته ' + Store.fn(5 - weekVar) + ' نوع میوهٔ دیگر مانده') + ' · رشتهٔ روزهای میوه‌خوری: <b>' + Store.fn(streak) + ' روز</b></div></div>' +
+      '<div class="fruit-dash-h"><strong>کلکسیون استیکر میوه‌ها</strong><span class="chip green">' + Store.fn(ownedCount) + ' از ' + Store.fn(FOOD_FRUITS.length) + '</span></div>' +
+      '<p class="muted small" style="margin:2px 0 0">هر میوه‌ای را که برای اولین بار بخوری، استیکرش را می‌گیری و این‌جا جمع می‌شود.</p>' +
+      '<div class="stickers-row">' + stickers + '</div>';
+  }
   function selectFood(id) {
     const f = foodById(id); if (!f) return;
     selFood = f; selQty = 1;
@@ -6191,6 +6478,7 @@ const FREE_SUMS = {
     $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
   }
   function renderNutrition() {
+    renderFruitDay(); renderFruitDash();
     const today = Store.todayISO();
     const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
     renderWater();

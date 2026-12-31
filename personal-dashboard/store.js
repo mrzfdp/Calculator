@@ -90,7 +90,7 @@
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [], snoozedAlerts: {},
-      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {}, subjects: [], studySessions: [], studyExams: [],
+      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {}, steps: {}, sleepLog: {}, weightLog: [], fruitStickers: {}, subjects: [], studySessions: [], studyExams: [],
     };
   }
   function nextSaturdayISO() {
