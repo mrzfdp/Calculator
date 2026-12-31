@@ -21,7 +21,7 @@ This file is the `skillUi`-style inventory: tokens, components and motion spec.
 | `--amber` | `#fbbf24` | warning |
 | `--glow-a/b/c` | `rgba(37,99,235,.30)` / `rgba(14,116,144,.22)` / `rgba(29,78,216,.15)` | ambient background glows |
 
-Accent themes via `data-accent` on `<html>`: `blue` (default), `teal`, `violet`.
+Accent themes via `data-accent` on `<html>`: `blue` (default), `teal`, `violet`, `gold` (C58: warm dark + gold borders/glows, inspired by reference screenshot).
 
 ## Typography
 

@@ -1438,6 +1438,38 @@ img{max-width:100%}
 .bk-pg-dots{padding:0 2px}
 .bk-card-min .bk-body-min{padding:10px 8px;text-align:center}
 .bk-card-min h4{margin:0;font-size:15px;line-height:1.5}
+
+/* ===== C58: ارتقای طراحی — تم طلایی (الهام از تصویر) + پرداخت نهایی ===== */
+/* تم طلایی: پس‌زمینه تیره گرم با حاشیه و هاله طلایی ظریف */
+html[data-accent="gold"]{
+  --acc:#e3af3f; --acc2:#b98424;
+  --glow-a:rgba(227,175,63,.20); --glow-b:rgba(185,132,36,.15);
+  --line:rgba(227,175,63,.18); --line-soft:rgba(227,175,63,.10);
+  --glass:linear-gradient(180deg, rgba(227,175,63,.055), rgba(255,255,255,.018));
+}
+html[data-theme="light"][data-accent="gold"]{
+  --acc:#c08a1e; --acc2:#8f6508;
+  --line:rgba(143,101,8,.22); --line-soft:rgba(143,101,8,.12);
+  --glow-a:rgba(227,175,63,.18); --glow-b:rgba(217,164,65,.12);
+  --glass:linear-gradient(180deg, rgba(255,251,238,.9), rgba(255,255,255,.65));
+}
+.accent-dot.gold{background:linear-gradient(135deg,#f2cd6b,#a9781a)}
+/* تایپوگرافی: تیترهای متوازن و اعداد هم‌عرض در شاخص‌ها */
+.page-head h1,.card h3,.sec-title{text-wrap:balance}
+.kpi-val{font-variant-numeric:tabular-nums}
+/* پرداخت کارت‌ها: هایلایت لبه بالا و تغییر ملایم حاشیه هنگام هاور */
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 34px rgba(2,8,23,.14);transition:border-color .25s}
+.card:hover{border-color:var(--line)}
+html[data-theme="light"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 10px 34px rgba(30,64,120,.10)}
+/* حلقه فوکوس واضح برای ورودی‌ها (دسترسی‌پذیری) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,
+select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%, transparent)}
+.searchbox input:focus{box-shadow:none;border-color:transparent}
+/* احترام به تنظیم کاهش حرکت در کل برنامه */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html,.main{scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -2098,6 +2130,7 @@ img{max-width:100%}
                 <button data-accent="blue" class="accent-dot blue" aria-label="آبی"></button>
                 <button data-accent="teal" class="accent-dot teal" aria-label="سبزآبی"></button>
                 <button data-accent="violet" class="accent-dot violet" aria-label="بنفش"></button>
+                <button data-accent="gold" class="accent-dot gold" aria-label="طلایی"></button>
               </div></div>
             <label class="fld"><span>نمای پیش‌فرض هنگام بازشدن</span>
               <select id="setDefaultView" class="sel full">
