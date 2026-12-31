@@ -1480,3 +1480,12 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
 .st-progress i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .st-exam-row,.st-session-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .st-exam-row:last-child,.st-session-row:last-child{border-bottom:0}
+
+.st-advice-card{border-color:color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent)}
+.st-advice-item span{flex:1}
+.st-advice-start{flex:0 0 auto}
+.st-bar-col{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.st-seg-edu{display:block;width:100%;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 55%,transparent))}
+.st-seg-free{display:block;width:100%;background:#f0b429}
+.st-bar.today .st-bar-col{background:transparent;box-shadow:0 0 0 2px #f0b429}
+.st-timer-info{min-height:1.4em;margin-top:8px}

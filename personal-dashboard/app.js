@@ -4002,10 +4002,14 @@ const FREE_SUMS = {
     if (worst) {
       const daysLeft = 7 - ((new Date().getDay() + 1) % 7);
       const perDay = Math.ceil(worst.deficit / Math.max(1, daysLeft));
-      out.push(['target', 'درس «' + worst.sub.name + '» از هدف هفتگی عقب است: ' + stFmtDur(worst.w) + ' از ' + stFmtDur(worst.t) + ' خوانده‌ای. برای جبران، روزانه حدود ' + stFmtDur(perDay) + ' برایش وقت بگذار.']);
+      out.push(['target', 'درس «' + worst.sub.name + '» از هدف هفتگی عقب است: ' + stFmtDur(worst.w) + ' از ' + stFmtDur(worst.t) + ' خوانده‌ای. برای جبران، روزانه حدود ' + stFmtDur(perDay) + ' برایش وقت بگذار.', worst.sub.name]);
     }
     if (all.length && todayMin < 60) {
       out.push(['clock', 'مطالعهٔ امروزت تاکنون ' + stFmtDur(todayMin) + ' بوده است. حتی یک جلسهٔ ۴۵ تا ۶۰ دقیقه‌ای امروز، زنجیرهٔ روزانه‌ات را حفظ می‌کند.']);
+    }
+    const dailyGoal = +S.settings.stDailyMin || 0;
+    if (dailyGoal > 0 && all.length && todayMin < dailyGoal) {
+      out.push(['target', 'برای رسیدن به هدف روزانه‌ات (' + stFmtDur(dailyGoal) + ')، ' + stFmtDur(dailyGoal - todayMin) + ' دیگر مطالعه مانده است.', worst ? worst.sub.name : null]);
     }
     if (weekFree > weekEdu && weekFree >= 120) {
       out.push(['book', 'این هفته مطالعهٔ غیردرسی (' + stFmtDur(weekFree) + ') از درسی (' + stFmtDur(weekEdu) + ') بیشتر شده است. در دورهٔ کنکور، سهم درسی را دست‌کم دو برابر غیردرسی نگه دار.']);
@@ -4059,7 +4063,7 @@ const FREE_SUMS = {
     const elK = $('#stKpis');
     if (elK) {
       elK.innerHTML =
-        kpi('مطالعهٔ امروز', stFmtDur(todayMin), 'درسی: ' + stFmtDur(todayEdu)) +
+        kpi('مطالعهٔ امروز', stFmtDur(todayMin), 'درسی: ' + stFmtDur(todayEdu) + ((+S.settings.stDailyMin || 0) > 0 ? ' · از هدف روزانه: ' + Store.fn(Math.min(100, Math.round(todayMin / (+S.settings.stDailyMin) * 100))) + '٪' : '')) +
         kpi('این هفته (شنبه تا جمعه)', stFmtDur(weekMin), 'درسی: ' + stFmtDur(weekEdu) + ' · غیردرسی: ' + stFmtDur(weekMin - weekEdu)) +
         kpi('مجموع کل مطالعه', stFmtDur(totalMin), Store.fn(all.length) + ' جلسهٔ ثبت‌شده') +
         kpi('درس‌های فعال', Store.fn(S.subjects.length), 'مجموع هدف هفتگی: ' + stFmtDur(S.subjects.reduce((a, s) => a + (+s.targetH || 0) * 60, 0)));
@@ -4068,11 +4072,15 @@ const FREE_SUMS = {
     if (barsEl) {
       const days = [];
       for (let i = 6; i >= 0; i--) days.push(Store.addDaysISO(today, -i));
-      const vals = days.map(d => stSum(all, s => s.date === d));
+      const valsEdu = days.map(d => stSum(all, s => s.date === d && s.kind !== 'free'));
+      const valsFree = days.map(d => stSum(all, s => s.date === d && s.kind === 'free'));
+      const vals = days.map((d, i) => valsEdu[i] + valsFree[i]);
       const mx = Math.max(...vals, 60);
       barsEl.innerHTML = days.map((d, i) => {
         const h = Math.max(3, Math.round(vals[i] / mx * 100));
-        return '<div class="st-bar' + (d === today ? ' today' : '') + '"><span class="st-bar-val">' + (vals[i] >= 60 ? faNum1(vals[i] / 60) + ' س' : Store.fn(vals[i])) + '</span><div class="st-bar-col" style="height:' + h + '%"></div><span class="muted small">' + Store.weekdayFaShort(Store.parseISO(d)) + '</span></div>';
+        const eH = vals[i] > 0 ? Math.round(valsEdu[i] / vals[i] * 100) : 0;
+        const fH = Math.max(0, 100 - eH);
+        return '<div class="st-bar' + (d === today ? ' today' : '') + '"><span class="st-bar-val">' + (vals[i] >= 60 ? faNum1(vals[i] / 60) + ' س' : Store.fn(vals[i])) + '</span><div class="st-bar-col" style="height:' + h + '%">' + (fH ? '<i class="st-seg-free" style="height:' + fH + '%"></i>' : '') + (eH ? '<i class="st-seg-edu" style="height:' + eH + '%"></i>' : '') + '</div><span class="muted small">' + Store.weekdayFaShort(Store.parseISO(d)) + '</span></div>';
       }).join('');
     }
     const noteEl = $('#stWeekNote');
@@ -4092,9 +4100,9 @@ const FREE_SUMS = {
             ? '<div class="st-progress"><i style="width:' + pct + '%;background:' + esc(sub.color) + '"></i></div><span class="muted small">' + Store.fn(pct) + '٪ از هدف</span>'
             : '<span class="muted small">بدون هدف هفتگی</span>';
           return '<div class="st-subject-row"><span class="st-subject-dot" style="background:' + esc(sub.color) + '"></span>' +
-            '<b>' + esc(sub.name) + '</b>' + bar +
+            '<b>' + esc(sub.name) + '</b>' + bar + (tMin > 0 ? '' : '<span class="chip amber">امروز نشده</span>') +
             '<span class="muted small">این هفته: ' + stFmtDur(wMin) + (targetMin ? ' از ' + stFmtDur(targetMin) : '') + ' · امروز: ' + stFmtDur(tMin) + ' · مجموع: ' + stFmtDur(totMin) + '</span>' +
-            '<button class="ghost-btn st-del-subject" data-id="' + sub.id + '">حذف درس</button></div>';
+            '<button class="primary-btn" data-start-subject="' + esc(sub.name) + '">شروع مطالعه</button><button class="ghost-btn st-del-subject" data-id="' + sub.id + '">حذف درس</button></div>';
         }).join('');
         subsEl.querySelectorAll('.st-del-subject').forEach(b => b.addEventListener('click', () => {
           const sub = S.subjects.find(x => x.id === b.dataset.id); if (!sub) return;
@@ -4106,14 +4114,15 @@ const FREE_SUMS = {
       }
     }
     const advEl = $('#stAdvice');
-    if (advEl) advEl.innerHTML = stAdvice().map(pair => '<div class="st-advice-item">' + ICON('i-' + pair[0]) + '<span>' + esc(pair[1]) + '</span></div>').join('');
+    if (advEl) advEl.innerHTML = stAdvice().map(pair => '<div class="st-advice-item">' + ICON('i-' + pair[0]) + '<span>' + esc(pair[1]) + '</span>' + (pair[2] ? '<button class="primary-btn st-advice-start" data-start-subject="' + esc(pair[2]) + '">شروع مطالعه</button>' : '') + '</div>').join('');
     const exEl = $('#stExams'), exMeta = $('#stExamMeta');
     const exams = [...S.studyExams].sort((a, b) => (a.date < b.date ? 1 : -1));
     if (exMeta) {
       if (exams.length) {
         const withTotal = exams.filter(e => e.score != null && +e.total > 0);
         const best = withTotal.length ? Math.max(...withTotal.map(e => Math.round(e.score / e.total * 100))) : null;
-        exMeta.textContent = Store.fn(exams.length) + ' آزمون ثبت‌شده' + (best != null ? ' · بهترین درصد: ' + Store.fn(best) + '٪' : '');
+        const trend = withTotal.length >= 2 ? (Math.round(withTotal[0].score / withTotal[0].total * 100) - Math.round(withTotal[1].score / withTotal[1].total * 100)) : null;
+        exMeta.textContent = Store.fn(exams.length) + ' آزمون ثبت‌شده' + (best != null ? ' · بهترین درصد: ' + Store.fn(best) + '٪' : '') + (trend != null ? ' · روند اخیر: ' + (trend > 0 ? '+' + Store.fn(trend) : Store.fn(trend)) + '٪' : '');
       } else exMeta.textContent = '';
     }
     if (exEl) {
@@ -4174,6 +4183,38 @@ const FREE_SUMS = {
     const sel = $('#stTimerSubject'), kindEl = $('#stTimerKind');
     if (sel) sel.disabled = stTimer.running;
     if (kindEl) kindEl.disabled = stTimer.running;
+    stPaintTimerInfo();
+  }
+  function stTimerInfoText() {
+    stEnsure();
+    const selEl = $('#stTimerSubject');
+    const selVal = selEl ? selEl.value : '';
+    const name = stTimer.running ? stTimer.subject : (selVal && selVal !== '__new__' ? selVal : '');
+    const wk = stWeekSessions(), td = stTodaySessions();
+    const todayMin = stSum(td, () => true);
+    const dailyGoal = +S.settings.stDailyMin || 0;
+    let txt = 'مطالعهٔ امروز: ' + stFmtDur(todayMin);
+    if (dailyGoal > 0) txt += ' از هدف روزانه ' + stFmtDur(dailyGoal) + (todayMin >= dailyGoal ? ' — کامل شد ✓' : ' (' + stFmtDur(dailyGoal - todayMin) + ' مانده)');
+    if (name) {
+      const wMin = stSum(wk, s => s.kind !== 'free' && s.subject === name);
+      const sub = stSubjectByName(name);
+      const targetMin = sub ? (+sub.targetH || 0) * 60 : 0;
+      txt += ' · «' + name + '»: این هفته ' + stFmtDur(wMin) + (targetMin ? ' از ' + stFmtDur(targetMin) : '');
+    }
+    return txt;
+  }
+  function stPaintTimerInfo() { const el = $('#stTimerInfo'); if (el) el.textContent = stTimerInfoText(); }
+  function stQuickStart(name) {
+    stEnsure();
+    if (!name) return;
+    if (stTimer.running) { toast('تایمر در حال اجراست؛ اول جلسهٔ جاری را تمام کن', { type: 'err' }); return; }
+    stEnsureSubject(name);
+    Store.save();
+    const sel = $('#stTimerSubject');
+    if (sel) { sel.value = name; const nw = $('#stTimerSubjectNew'); if (nw) nw.hidden = true; }
+    const card = $('#stTimerCard');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    stStartTimer();
   }
   function stStartTimer() {
     if (stTimer.running) return;
@@ -4269,11 +4310,12 @@ const FREE_SUMS = {
     const rows = S.subjects.map(sub =>
       '<div class="st-subject-row"><span class="st-subject-dot" style="background:' + esc(sub.color) + '"></span><b style="min-width:120px">' + esc(sub.name) + '</b>' +
       '<label class="muted small">هدف هفتگی (ساعت) <input class="sel st-goal-in" data-id="' + sub.id + '" type="number" min="0" step="0.5" value="' + (+sub.targetH || 0) + '" style="width:90px;display:inline-block"></label></div>').join('');
-    openModal('هدف‌های هفتگی درس‌ها', rows +
+    openModal('هدف‌های هفتگی درس‌ها', '<label class="fld"><span>هدف مطالعهٔ روزانه (دقیقه) — خالی یا ۰ یعنی بدون هدف</span><input id="tgDaily" type="number" min="0" step="15" value="' + (+S.settings.stDailyMin || 0) + '"></label>' + rows +
       '<p class="muted small">هدف واقع‌بینانه تعیین کن: مجموع هدف‌ها نباید از ساعت‌های مفید مطالعهٔ هفتگی‌ات بیشتر شود.</p>' +
       '<div class="modal-actions"><button class="primary-btn" id="tgSave">ذخیرهٔ هدف‌ها</button><button class="ghost-btn" id="tgCancel">انصراف</button></div>');
     $('#tgCancel').addEventListener('click', closeModal);
     $('#tgSave').addEventListener('click', () => {
+      S.settings.stDailyMin = Math.max(0, Math.min(1440, +($('#tgDaily') ? $('#tgDaily').value : 0) || 0));
       document.querySelectorAll('.st-goal-in').forEach(inp => {
         const sub = S.subjects.find(x => x.id === inp.dataset.id);
         if (sub) sub.targetH = Math.max(0, Math.min(80, +inp.value || 0));
@@ -4293,7 +4335,16 @@ const FREE_SUMS = {
     on('stTimerSubject', 'change', () => {
       const sel = $('#stTimerSubject'), nw = $('#stTimerSubjectNew');
       if (nw && sel) nw.hidden = sel.value !== '__new__';
+      stPaintTimerInfo();
     });
+    const pg = document.getElementById('page-study');
+    if (pg && !pg.dataset.stDelBound) {
+      pg.dataset.stDelBound = '1';
+      pg.addEventListener('click', e => {
+        const b = e.target.closest ? e.target.closest('[data-start-subject]') : null;
+        if (b) stQuickStart(b.getAttribute('data-start-subject'));
+      });
+    }
     stPaintTimer();
   }
   bindStudy();

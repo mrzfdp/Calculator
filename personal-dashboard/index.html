@@ -472,7 +472,9 @@
         <div class="page-head"><div><h1>درس و کنکور</h1><p class="sub">ساعت مطالعهٔ درسی و غیردرسی، پیشرفت هر درس نسبت به هدف هفتگی و روند آزمون‌های آزمایشی — برنامه‌ریزی مثل یک مشاور کنکور</p></div>
           <div class="head-actions"><button class="primary-btn" id="stAddBtn"><svg><use href="#i-check"/></svg> ثبت جلسه مطالعه</button><button class="ghost-btn" id="stExamBtn">ثبت آزمون آزمایشی</button></div></div>
 
-        <div class="card st-timer-card">
+        <div class="card st-advice-card"><div class="card-head"><h3>پیشنهاد مشاور</h3><span class="chip blue">تحلیل خودکار</span></div><div id="stAdvice" class="st-advice"></div></div>
+
+        <div class="card st-timer-card" id="stTimerCard">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-clock"/></svg> تایمر مطالعه</h3><span class="chip amber" id="stTimerState" hidden></span></div>
           <div class="st-timer-controls">
             <select id="stTimerSubject" class="sel" aria-label="درس"></select>
@@ -484,17 +486,15 @@
             <button class="primary-btn" id="stStartBtn">شروع مطالعه</button>
             <button class="ghost-btn" id="stStopBtn" disabled>پایان و ثبت جلسه</button>
           </div>
+          <p class="muted small st-timer-info" id="stTimerInfo"></p>
           <p class="muted small" style="margin-top:10px">جلسه‌های کوتاه و منظم روزانه بهتر از مطالعهٔ طولانی و مقطعی‌اند؛ مدت مطالعه با تایمر خودکار ثبت می‌شود.</p>
         </div>
 
         <div class="kpi-grid" id="stKpis"></div>
 
-        <div class="grid-2">
-          <div class="card"><div class="card-head"><h3>ساعت مطالعه ۷ روز اخیر</h3></div><div id="stWeekBars" class="st-bars"></div><p class="muted small" id="stWeekNote" style="margin-top:10px"></p></div>
-          <div class="card"><div class="card-head"><h3>پیشنهاد مشاور</h3><span class="chip blue">تحلیل خودکار</span></div><div id="stAdvice" class="st-advice"></div></div>
-        </div>
-
         <div class="card"><div class="card-head"><h3>پیشرفت درس‌ها نسبت به هدف هفتگی</h3><button class="ghost-btn" id="stGoalsBtn">هدف‌های هفتگی</button></div><div id="stSubjects"></div></div>
+
+        <div class="card"><div class="card-head"><h3>ساعت مطالعه ۷ روز اخیر</h3><span><span class="chip blue">درسی</span> <span class="chip amber">غیردرسی</span></span></div><div id="stWeekBars" class="st-bars"></div><p class="muted small" id="stWeekNote" style="margin-top:10px"></p></div>
 
         <div class="card"><div class="card-head"><h3>آزمون‌های آزمایشی</h3><span id="stExamMeta" class="muted small"></span></div><div id="stExams"></div></div>
 
