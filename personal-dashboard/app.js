@@ -1048,7 +1048,20 @@
     }
     return { p: p, bmi: bmi, bmiCat: bmi < 18.5 ? 'کم‌وزن' : bmi < 25 ? 'طبیعی' : bmi < 30 ? 'اضافه‌وزن' : 'چاقی', idealMin: idealMin, idealMax: idealMax, tdee: tdee, intake: intake, days: days, dist: p.tw >= 25 ? p.w - p.tw : null };
   }
+  function renderFruitNudge() {
+    const box = $('#fruitNudge'); if (!box) return;
+    const today = Store.todayISO();
+    const eaten = (S.meals || []).filter(m => m.date === today && FRUIT_COLORS[m.foodId]);
+    const units = eaten.reduce((a, m) => a + (+m.qty || 1), 0);
+    const eatenIds = new Set(eaten.map(m => m.foodId));
+    const low = FOOD_FRUITS.map(foodById).filter(f => f && !eatenIds.has(f.id) && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 3);
+    const chips = low.map(f => '<a class="fruit-nudge-chip" href="#/food">' + fruitMini(f.id) + '<span><b>' + esc(f.name) + '</b><small>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</small></span></a>').join('');
+    box.innerHTML = '<div class="card-head"><h3>میوه‌ات را خوردی؟</h3>' + (units ? '<span class="chip green">' + Store.fn(units) + ' واحد امروز</span>' : '') + '</div>' +
+      '<p class="muted small" style="margin-top:0">' + (units ? 'آفرین! امروز ' + Store.fn(units) + ' واحد میوه خوردی. برای میان‌وعدهٔ بعدی، کم‌کالری‌های خوشمزه:' : 'امروز هنوز میوه نخوردی؛ بدنت یک میان‌وعدهٔ سبک و خوشمزه می‌خواهد. کم‌کالری‌ترین‌های امروز:') + '</p>' +
+      '<div class="fruit-nudge-row">' + chips + '</div>';
+  }
   function renderHealthPanel() {
+    renderFruitNudge();
     const box = $('#healthPanel'); if (!box) return;
     const iso = Store.todayISO();
     const st = S.settings || {};
@@ -5302,12 +5315,6 @@ const FREE_SUMS = {
       const foodName = selFood.name;
       S.meals = S.meals || [];
       S.meals.push({ id: Store.uid('meal'), name: foodName, kcal: selFood.kcal * selQty, qty: selQty, unit: selFood.unit, meal: selMeal, foodId: selFood.id, date: Store.todayISO() });
-      if (FRUIT_COLORS[selFood.id]) {
-        S.fruitStickers = S.fruitStickers || {};
-        const isNewSticker = !S.fruitStickers[selFood.id];
-        S.fruitStickers[selFood.id] = (S.fruitStickers[selFood.id] || 0) + 1;
-        if (isNewSticker) setTimeout(() => toast('استیکر جدید گرفتی: ' + foodName + ' — به کلکسیونت اضافه شد'), 500);
-      }
       Store.save();
       toast('«' + foodName + '» ثبت شد؛ نوش جان!');
       selFood = null;
@@ -5790,15 +5797,6 @@ const FREE_SUMS = {
     { id: 'blueberry', name: 'بلوبری', kcal: 57, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'بلوبری blueberry میوه' },
     { id: 'limoShirin', name: 'لیموشیرین', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'لیمو شیرین sweet lemon میوه مرکبات' },
     { id: 'narenj', name: 'نارنج', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'نارنج bitter orange میوه مرکبات' },
-    { id: 'papaya', name: 'پاپایا', kcal: 60, unit: 'یک برش', kind: 'piece', aliases: 'پاپایا papaya میوه' },
-    { id: 'guava', name: 'گواوا', kcal: 65, unit: 'عدد', kind: 'piece', aliases: 'گواوا guava میوه' },
-    { id: 'lychee', name: 'لیچی', kcal: 65, unit: '۱۰ عدد', kind: 'piece', aliases: 'لیچی lychee میوه' },
-    { id: 'rambutan', name: 'رامبوتان', kcal: 40, unit: '۵ عدد', kind: 'piece', aliases: 'رامبوتان rambutan میوه' },
-    { id: 'mangosteen', name: 'منگوستین', kcal: 70, unit: 'عدد', kind: 'piece', aliases: 'منگوستین mangosteen میوه' },
-    { id: 'dragonFruit', name: 'میوه اژدها', kcal: 70, unit: 'نصف عدد', kind: 'piece', aliases: 'میوه اژدها دراگون dragon fruit میوه' },
-    { id: 'passionFruit', name: 'شور', kcal: 18, unit: 'عدد', kind: 'piece', aliases: 'شور میوه شور پشن فروت passion fruit میوه ساعت' },
-    { id: 'pomelo', name: 'پوملو', kcal: 70, unit: 'یک برش', kind: 'piece', aliases: 'پوملو pomelo میوه مرکبات' },
-    { id: 'kumquat', name: 'کامکوات', kcal: 65, unit: '۵ عدد', kind: 'piece', aliases: 'کامکوات kumquat میوه مرکبات' },
     { id: 'lime', name: 'لیموی سبز', kcal: 20, unit: 'عدد', kind: 'piece', aliases: 'لیموی سبز لایم lime میوه مرکبات' },
     { id: 'cornel', name: 'زغال‌اخته', kcal: 40, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'زغال اخته cornelian cherry میوه' },
     { id: 'senjed', name: 'سنجد', kcal: 100, unit: '۱۰ عدد', kind: 'piece', aliases: 'سنجد oleaster میوه' },
@@ -5806,16 +5804,7 @@ const FREE_SUMS = {
     { id: 'cranberry', name: 'کرنبری', kcal: 46, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'کرنبری cranberry میوه' },
     { id: 'bilberry', name: 'قره‌قاط', kcal: 57, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'قره قاط bilberry میوه' },
     { id: 'elderberry', name: 'آقطی', kcal: 73, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'آقطی elderberry میوه' },
-    { id: 'starfruit', name: 'کارامبولا', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'کارامبولا میوه ستاره starfruit میوه' },
-    { id: 'jackfruit', name: 'جک‌فروت', kcal: 95, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'جک فروت jackfruit میوه' },
-    { id: 'durian', name: 'دوریان', kcal: 147, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'دوریان durian میوه' },
-    { id: 'custardApple', name: 'شریمویا', kcal: 120, unit: 'نصف عدد', kind: 'piece', aliases: 'شریمویا سیب کاستارد custard apple میوه' },
-    { id: 'tamarind', name: 'تمرهندی', kcal: 239, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'تمر هندی tamarind میوه' },
-    { id: 'pricklyPear', name: 'انجیر هندی', kcal: 40, unit: 'عدد', kind: 'piece', aliases: 'انجیر هندی گلابی خاردار prickly pear میوه کاکتوس' },
-    { id: 'goldenBerry', name: 'فیتالیس', kcal: 53, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'فیتالیس توت طلایی golden berry میوه' },
-    { id: 'longan', name: 'لانگان', kcal: 60, unit: '۱۰ عدد', kind: 'piece', aliases: 'لانگان longan میوه' },
-    { id: 'salak', name: 'سلاک', kcal: 70, unit: 'عدد', kind: 'piece', aliases: 'سلاک میوه مار salak میوه' },
-    { id: 'sapodilla', name: 'چیکو', kcal: 140, unit: 'عدد', kind: 'piece', aliases: 'چیکو ساپودیلا sapodilla میوه' },
+    { id: 'tamarind', name: 'تمر هندی', kcal: 239, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'تمر هندی tamarind میوه' },
     { id: 'berberis', name: 'زرشک', kcal: 320, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'زرشک barberry میوه' },
     { id: 'gheysi', name: 'قیسی', kcal: 120, unit: '۵ عدد', kind: 'piece', aliases: 'قیسی برگه زردآلو میوه خشک' },
     { id: 'alooBokhara', name: 'آلو بخارا', kcal: 100, unit: '۵ عدد', kind: 'piece', aliases: 'آلو بخارا prune میوه خشک' },
@@ -5824,7 +5813,6 @@ const FREE_SUMS = {
     { id: 'cucumber', name: 'خیار', kcal: 15, unit: 'عدد', kind: 'piece', aliases: 'خیار cucumber میوه' },
     { id: 'tomatoe', name: 'گوجه‌فرنگی', kcal: 22, unit: 'عدد', kind: 'piece', aliases: 'گوجه فرنگی گوجه tomato میوه' },
     { id: 'gooseberry', name: 'انگور فرنگی', kcal: 44, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'انگور فرنگی gooseberry میوه' },
-    { id: 'breadfruit', name: 'نان‌میوه', kcal: 103, unit: 'یک برش', kind: 'piece', aliases: 'نان میوه breadfruit میوه' },
     { id: 'dates', name: 'خرما', kcal: 25, unit: 'عدد', kind: 'piece', aliases: 'خرما date میوه خشک' },
     { id: 'gerdoo', name: 'گردو', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'گردو walnut مغز خشکبار' },
     { id: 'badam', name: 'بادام', kcal: 8, unit: 'عدد', kind: 'piece', aliases: 'بادام almond مغز خشکبار' },
@@ -5845,8 +5833,48 @@ const FREE_SUMS = {
     { id: 'penne', name: 'پاستا پنه', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'penne پنه پاستا pasta' },
   ];
   const FOOD_POPULAR = ['pizza', 'lasagna', 'rice', 'ghormeh', 'burger', 'sushi', 'egg', 'sangak'];
-  const FOOD_FRUITS = ['apple', 'banana', 'orange', 'watermelon', 'kharboze', 'talebi', 'anar', 'angur', 'gilas', 'holo', 'strawberry', 'kiwi', 'mango', 'mandarin', 'golabi', 'avocado', 'pineapple', 'albaloo', 'zardaloo', 'shalil', 'aloo', 'anjir', 'khormaloo', 'grapefruit', 'lemon', 'lime', 'limoShirin', 'narenj', 'pomelo', 'kumquat', 'gojeSabz', 'beh', 'tootSefid', 'shahtut', 'azgil', 'tamashk', 'blueberry', 'bilberry', 'elderberry', 'cranberry', 'cornel', 'papaya', 'guava', 'lychee', 'rambutan', 'mangosteen', 'dragonFruit', 'passionFruit', 'starfruit', 'jackfruit', 'durian', 'custardApple', 'longan', 'salak', 'sapodilla', 'pricklyPear', 'goldenBerry', 'gooseberry', 'breadfruit', 'nargil', 'senjed', 'onnab', 'balang', 'tamarind', 'berberis', 'gheysi', 'alooBokhara', 'moiz', 'dates', 'cucumber', 'tomatoe'];
-  const FRUIT_COLORS = { apple: ['#ef4444', '#991b1b'], banana: ['#fde047', '#ca8a04'], orange: ['#fb923c', '#ea580c'], watermelon: ['#ef4444', '#166534'], kharboze: ['#fbbf24', '#b45309'], talebi: ['#fde68a', '#d97706'], anar: ['#e11d48', '#881337'], angur: ['#a78bfa', '#6d28d9'], gilas: ['#dc2626', '#7f1d1d'], holo: ['#fdba74', '#ea580c'], strawberry: ['#f43f5e', '#be123c'], kiwi: ['#84cc16', '#3f6212'], mango: ['#fbbf24', '#f97316'], mandarin: ['#fb923c', '#c2410c'], golabi: ['#bef264', '#65a30d'], avocado: ['#4ade80', '#166534'], pineapple: ['#facc15', '#a16207'], albaloo: ['#e11d48', '#9f1239'], zardaloo: ['#fdba74', '#c2410c'], shalil: ['#fda4af', '#be185d'], aloo: ['#a78bfa', '#5b21b6'], anjir: ['#86efac', '#15803d'], khormaloo: ['#fb923c', '#9a3412'], grapefruit: ['#fda4af', '#e11d48'], lemon: ['#fde047', '#eab308'], lime: ['#a3e635', '#65a30d'], limoShirin: ['#fde68a', '#ca8a04'], narenj: ['#fdba74', '#ea580c'], pomelo: ['#fde047', '#ca8a04'], kumquat: ['#fb923c', '#ea580c'], gojeSabz: ['#86efac', '#16a34a'], beh: ['#fde68a', '#a16207'], tootSefid: ['#fef3c7', '#d97706'], shahtut: ['#7e22ce', '#581c87'], azgil: ['#d6a35c', '#92400e'], tamashk: ['#e11d48', '#881337'], blueberry: ['#6366f1', '#3730a3'], bilberry: ['#818cf8', '#4338ca'], elderberry: ['#8b5cf6', '#5b21b6'], cranberry: ['#ef4444', '#991b1b'], cornel: ['#dc2626', '#7f1d1d'], papaya: ['#fdba74', '#ea580c'], guava: ['#bef264', '#4d7c0f'], lychee: ['#fecdd3', '#f43f5e'], rambutan: ['#f87171', '#b91c1c'], mangosteen: ['#a855f7', '#6b21a8'], dragonFruit: ['#f472b6', '#be185d'], passionFruit: ['#a16207', '#713f12'], starfruit: ['#fde047', '#ca8a04'], jackfruit: ['#a3e635', '#3f6212'], durian: ['#bef264', '#65a30d'], custardApple: ['#86efac', '#16a34a'], longan: ['#d6a35c', '#b45309'], salak: ['#fbbf24', '#92400e'], sapodilla: ['#d97706', '#78350f'], pricklyPear: ['#fb7185', '#be123c'], goldenBerry: ['#fbbf24', '#d97706'], gooseberry: ['#a3e635', '#65a30d'], breadfruit: ['#86efac', '#15803d'], nargil: ['#e7c98a', '#a16207'], senjed: ['#fcd34d', '#b45309'], onnab: ['#f87171', '#b91c1c'], balang: ['#fde047', '#ca8a04'], tamarind: ['#b45309', '#78350f'], berberis: ['#ef4444', '#991b1b'], gheysi: ['#fdba74', '#ea580c'], alooBokhara: ['#7c2d12', '#451a03'], moiz: ['#4f46e5', '#1e1b4b'], dates: ['#92400e', '#451a03'], cucumber: ['#4ade80', '#15803d'], tomatoe: ['#ef4444', '#b91c1c'] };
+  const FOOD_FRUITS = ['apple', 'banana', 'orange', 'watermelon', 'kharboze', 'talebi', 'anar', 'angur', 'gilas', 'holo', 'strawberry', 'kiwi', 'mango', 'mandarin', 'golabi', 'avocado', 'pineapple', 'albaloo', 'zardaloo', 'shalil', 'aloo', 'anjir', 'khormaloo', 'grapefruit', 'lemon', 'lime', 'limoShirin', 'narenj', 'gojeSabz', 'beh', 'tootSefid', 'shahtut', 'azgil', 'tamashk', 'blueberry', 'bilberry', 'elderberry', 'cranberry', 'cornel', 'senjed', 'onnab', 'balang', 'tamarind', 'berberis', 'gheysi', 'alooBokhara', 'moiz', 'dates', 'cucumber', 'tomatoe', 'gooseberry', 'nargil'];
+  const FRUIT_COLORS = { apple: ['#ef4444', '#991b1b'], banana: ['#fde047', '#ca8a04'], orange: ['#fb923c', '#ea580c'], watermelon: ['#ef4444', '#166534'], kharboze: ['#fbbf24', '#b45309'], talebi: ['#fde68a', '#d97706'], anar: ['#e11d48', '#881337'], angur: ['#a78bfa', '#6d28d9'], gilas: ['#dc2626', '#7f1d1d'], holo: ['#fdba74', '#ea580c'], strawberry: ['#f43f5e', '#be123c'], kiwi: ['#84cc16', '#3f6212'], mango: ['#fbbf24', '#f97316'], mandarin: ['#fb923c', '#c2410c'], golabi: ['#bef264', '#65a30d'], avocado: ['#4ade80', '#166534'], pineapple: ['#facc15', '#a16207'], albaloo: ['#e11d48', '#9f1239'], zardaloo: ['#fdba74', '#c2410c'], shalil: ['#fda4af', '#be185d'], aloo: ['#a78bfa', '#5b21b6'], anjir: ['#86efac', '#15803d'], khormaloo: ['#fb923c', '#9a3412'], grapefruit: ['#fda4af', '#e11d48'], lemon: ['#fde047', '#eab308'], lime: ['#a3e635', '#65a30d'], limoShirin: ['#fde68a', '#ca8a04'], narenj: ['#fdba74', '#ea580c'], gojeSabz: ['#86efac', '#16a34a'], beh: ['#fde68a', '#a16207'], tootSefid: ['#fef3c7', '#d97706'], shahtut: ['#7e22ce', '#581c87'], azgil: ['#d6a35c', '#92400e'], tamashk: ['#e11d48', '#881337'], blueberry: ['#6366f1', '#3730a3'], bilberry: ['#818cf8', '#4338ca'], elderberry: ['#8b5cf6', '#5b21b6'], cranberry: ['#ef4444', '#991b1b'], cornel: ['#dc2626', '#7f1d1d'], gooseberry: ['#a3e635', '#65a30d'], nargil: ['#e7c98a', '#a16207'], senjed: ['#fcd34d', '#b45309'], onnab: ['#f87171', '#b91c1c'], balang: ['#fde047', '#ca8a04'], tamarind: ['#b45309', '#78350f'], berberis: ['#ef4444', '#991b1b'], gheysi: ['#fdba74', '#ea580c'], alooBokhara: ['#7c2d12', '#451a03'], moiz: ['#4f46e5', '#1e1b4b'], dates: ['#92400e', '#451a03'], cucumber: ['#4ade80', '#15803d'], tomatoe: ['#ef4444', '#b91c1c'] };
+  function fruitShape(id) {
+    const c = FRUIT_COLORS[id] || ['#fbbf24', '#d97706'];
+    const F = c[0], S = c[1];
+    const leaf = '<path d="M25 12 q-8 -6 -13 -1 q7 6 13 1Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/>';
+    const stem = '<path d="M24 13 q2 -6 8 -7 l1 6 q-5 3 -9 1Z" fill="#92400e"/>';
+    const shine = '<ellipse cx="18" cy="22" rx="4.4" ry="2.6" fill="#fff" opacity=".4" transform="rotate(-24 18 22)"/>';
+    const ball = (r, cy) => '<circle cx="24" cy="' + (cy || 28) + '" r="' + r + '" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>';
+    const groove = '<path d="M24 15 q5 13 0 26" stroke="' + S + '" stroke-width="1.6" fill="none" opacity=".55"/>';
+    const cluster = (pts, r) => '<g fill="' + F + '" stroke="' + S + '" stroke-width="1.2">' + pts.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '"/>').join('') + '</g>';
+    const drupe = () => { let pts = [[24, 28]]; for (let k = 0; k < 7; k++) { const a = k * Math.PI * 2 / 7; pts.push([Math.round(24 + 9 * Math.cos(a)), Math.round(28 + 9 * Math.sin(a))]); } return cluster(pts, 5.2); };
+    switch (id) {
+      case 'golabi': case 'beh': return stem + leaf + '<path d="M24 13 q10 2 10 12 q0 4 -3 7 q3 4 0 8 q-3 4 -7 4 q-4 0 -7 -4 q-3 -4 0 -8 q-3 -3 -3 -7 q0 -10 10 -12Z" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>' + shine;
+      case 'avocado': return '<path d="M24 8 q11 1 11 12 q0 5 -3 8 q3 4 0 9 q-3 5 -8 5 q-5 0 -8 -5 q-3 -5 0 -9 q-3 -3 -3 -8 q0 -11 11 -12Z" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><circle cx="24" cy="31" r="5" fill="#fef3c7" stroke="#b45309"/>';
+      case 'holo': case 'shalil': case 'aloo': case 'zardaloo': return ball(15) + groove + shine;
+      case 'gilas': case 'albaloo': return '<path d="M18 15 q8 -9 16 -6 M30 13 q4 -6 9 -7" stroke="#15803d" stroke-width="1.8" fill="none"/><circle cx="17" cy="31" r="10" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><circle cx="32" cy="28" r="10" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>' + shine;
+      case 'anar': return ball(15) + '<path d="M19 15 l2 -5 3 4 3 -4 2 5 q-5 2 -10 0Z" fill="' + F + '" stroke="' + S + '" stroke-width="1.6"/>';
+      case 'khormaloo': return ball(15) + '<path d="M13 16 q11 -6 22 0 q-11 4 -22 0Z" fill="#65a30d" stroke="#3f6212"/>';
+      case 'mandarin': case 'narenj': case 'limoShirin': return '<ellipse cx="24" cy="29" rx="16" ry="13" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>' + stem + leaf + shine;
+      case 'lemon': case 'lime': case 'balang': return '<path d="M9 28 q2 -11 15 -11 q13 0 15 11 q-2 11 -15 11 q-13 0 -15 -11Z" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><circle cx="9" cy="28" r="2.4" fill="' + S + '"/><circle cx="39" cy="28" r="2.4" fill="' + S + '"/>' + shine;
+      case 'talebi': case 'kharboze': return ball(16, 27) + '<path d="M14 20 q10 5 20 0 M12 28 h24 M14 36 q10 -5 20 0 M24 12 v31" stroke="' + S + '" stroke-width="1" fill="none" opacity=".5"/>' + shine;
+      case 'mango': return '<path d="M14 12 q16 -4 22 10 q5 12 -6 20 q-10 7 -18 0 q-8 -7 -5 -16 q2 -8 7 -14Z" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>' + shine;
+      case 'anjir': return '<path d="M24 10 q12 8 12 19 q0 12 -12 15 q-12 -3 -12 -15 q0 -11 12 -19Z" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><path d="M24 10 q1 -4 5 -5" stroke="#15803d" stroke-width="2" fill="none"/>' + shine;
+      case 'azgil': return ball(13, 30) + '<ellipse cx="24" cy="18" rx="6" ry="3.4" fill="' + S + '"/>';
+      case 'blueberry': case 'bilberry': case 'cranberry': return ball(14) + '<path d="M24 10 l2 4.4 4.8.7 -3.5 3.4.8 4.8 -4.3-2.3 -4.3 2.3.8-4.8 -3.5-3.4 4.8-.7Z" fill="#60a5fa" stroke="' + S + '"/>' + shine;
+      case 'tamashk': return drupe();
+      case 'tootSefid': case 'shahtut': return '<path d="M24 8 q1 5 0 8" stroke="#15803d" stroke-width="2"/>' + cluster([[24, 19], [18, 23], [30, 23], [17, 30], [24, 30], [31, 30], [19, 37], [29, 37], [24, 42]], 5);
+      case 'elderberry': return cluster([[20, 21], [28, 21], [24, 27], [17, 29], [31, 29], [24, 35]], 4.2) + '<path d="M24 17 q0 -6 5 -8" stroke="#92400e" stroke-width="1.8" fill="none"/>';
+      case 'berberis': return cluster([[18, 23], [26, 21], [22, 29], [30, 28], [19, 33], [27, 34], [23, 39]], 3.4) + '<path d="M24 17 q-2 -6 -7 -8" stroke="#15803d" stroke-width="1.6" fill="none"/>';
+      case 'senjed': return '<ellipse cx="19" cy="29" rx="6" ry="11" fill="' + F + '" stroke="' + S + '" stroke-width="1.8" transform="rotate(-14 19 29)"/><ellipse cx="30" cy="29" rx="6" ry="11" fill="' + F + '" stroke="' + S + '" stroke-width="1.8" transform="rotate(14 30 29)"/>';
+      case 'onnab': return '<ellipse cx="24" cy="28" rx="9" ry="14" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><path d="M20 20 q8 16 0 30 M28 20 q-8 16 0 30" stroke="' + S + '" stroke-width="1.2" fill="none" opacity=".6"/>';
+      case 'cornel': return '<ellipse cx="24" cy="29" rx="10" ry="13" fill="' + F + '" stroke="' + S + '" stroke-width="2"/>';
+      case 'cucumber': return '<g transform="rotate(-24 24 24)"><rect x="10" y="18" width="28" height="12" rx="6" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><path d="M17 19 v10 M24 18.5 v11 M31 19 v10" stroke="' + S + '" stroke-width="1.2" opacity=".6"/></g>';
+      case 'tomatoe': return ball(15) + '<path d="M24 13 l-2 5 h-6 l5 4 -2 6 5-3 5 3 -2-6 5-4 h-6Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/>';
+      case 'gooseberry': return ball(13) + '<path d="M15 20 q9 5 18 0 M13 28 h22 M15 36 q9 -5 18 0" stroke="' + S + '" stroke-width="1.2" fill="none" opacity=".6"/>';
+      case 'dates': return cluster([[20, 20], [28, 20], [24, 27], [19, 33], [29, 33], [24, 39]], 5);
+      case 'gheysi': return '<ellipse cx="24" cy="27" rx="14" ry="11" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><path d="M24 18 v18 M14 23 q10 5 20 0 M14 31 q10 -5 20 0" stroke="' + S + '" stroke-width="1.4" fill="none" opacity=".7"/>';
+      case 'alooBokhara': case 'moiz': return '<ellipse cx="24" cy="28" rx="12" ry="14" fill="' + F + '" stroke="' + S + '" stroke-width="2"/><path d="M18 20 q6 4 12 0 M17 28 q7 5 14 0 M19 36 q5 3 10 0" stroke="rgba(255,255,255,.35)" stroke-width="1.4" fill="none"/>';
+      default: return stem + leaf + ball(15) + shine;
+    }
+  }
   function fruitMini(id) {
     const c = FRUIT_COLORS[id] || ['#fbbf24', '#d97706'];
     const sh = '<ellipse cx="18" cy="20" rx="4.4" ry="2.6" fill="#fff" opacity=".4" transform="rotate(-24 18 20)"/>';
@@ -5857,11 +5885,10 @@ const FREE_SUMS = {
     if (id === 'pineapple') return '<svg viewBox="0 0 48 48"><path d="M24 3 l-3 9 h6Z M17 6 l-1 9 h6Z M31 6 l1 9 h-6Z" fill="#22c55e" stroke="#15803d"/><ellipse cx="24" cy="29" rx="13" ry="15" fill="#facc15" stroke="#a16207" stroke-width="1.8"/><path d="M14 22 q10 6 20 0 M13 29 h22 M14 36 q10 -6 20 0 M19 16 q-3 13 0 26 M24 14 v30 M29 16 q3 13 0 26" stroke="#a16207" stroke-width="1.2" fill="none" opacity=".7"/></svg>';
     if (id === 'kiwi') return '<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="17" fill="#92400e" stroke="#451a03" stroke-width="2"/><circle cx="24" cy="25" r="12.5" fill="#84cc16"/><ellipse cx="24" cy="25" rx="4.4" ry="5.6" fill="#fef9c3"/><g fill="#1f2937"><circle cx="24" cy="16" r="1.1"/><circle cx="29" cy="18.5" r="1.1"/><circle cx="31" cy="24" r="1.1"/><circle cx="29" cy="29.5" r="1.1"/><circle cx="24" cy="32" r="1.1"/><circle cx="19" cy="29.5" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="19" cy="18.5" r="1.1"/></g></svg>';
     if (id === 'nargil') return '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="16" fill="#e7c98a" stroke="#a16207" stroke-width="2"/><g fill="#78350f"><circle cx="19" cy="21" r="2.2"/><circle cx="29" cy="21" r="2.2"/><ellipse cx="24" cy="27" rx="3" ry="2.2"/></g>' + sh + '</svg>';
-    return '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.22)"/><path d="M24 11 q2 -6 8 -7 l1 6 q-5 3 -9 1Z" fill="#92400e"/><path d="M25 10 q-8 -6 -13 -1 q7 6 13 1Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/><circle cx="24" cy="28" r="15" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/>' + sh + '</svg>';
+    return '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.22)"/>' + fruitShape(id) + '</svg>';
   }
   function fruitHeroArt(id) {
-    const c = FRUIT_COLORS[id] || ['#fbbf24', '#d97706'];
-    return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="42" ry="6" fill="rgba(0,0,0,.25)"/><path d="M65 30 q5 -14 19 -16 l2 13 q-12 6 -21 3Z" fill="#92400e"/><path d="M66 28 q-18 -14 -29 -2 q15 13 29 2Z" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/><circle cx="65" cy="68" r="40" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/><ellipse cx="50" cy="52" rx="11" ry="6.5" fill="#fff" opacity=".35" transform="rotate(-24 50 52)"/><circle cx="52" cy="84" r="3.2" fill="rgba(0,0,0,.13)"/><circle cx="79" cy="90" r="3.2" fill="rgba(0,0,0,.13)"/><circle cx="83" cy="66" r="2.5" fill="rgba(0,0,0,.1)"/><circle cx="44" cy="70" r="2.5" fill="rgba(0,0,0,.1)"/></svg>';
+    return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="108" rx="42" ry="6" fill="rgba(0,0,0,.25)"/><g transform="translate(29,25) scale(1.5)">' + fruitShape(id) + '</g></svg>';
   }
   const WO_TYPES = [
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
@@ -6288,13 +6315,20 @@ const FREE_SUMS = {
     const q = foodQuery.trim().toLowerCase();
     const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q)));
     box.innerHTML = list.length ? list.map(f =>
-      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '"><b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
+      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + (FRUIT_COLORS[f.id] ? fruitMini(f.id) : '') + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
     const qc = $('#foodQuick');
     if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
     const ff = $('#foodFruits');
-    if (ff) ff.innerHTML = FOOD_FRUITS.map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('');
-    const ffc = $('#foodFruitsCount'); if (ffc) ffc.textContent = Store.fn(FOOD_FRUITS.length) + ' میوه';
+    if (ff) {
+      const mo = new Date().getMonth();
+      const seasonKey = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
+      const SEASONS = { spring: ['بهار', ['strawberry', 'gojeSabz', 'gilas', 'tootSefid']], summer: ['تابستان', ['watermelon', 'talebi', 'holo', 'angur']], autumn: ['پاییز', ['anar', 'khormaloo', 'mandarin', 'beh']], winter: ['زمستان', ['orange', 'mandarin', 'anar', 'kiwi']] };
+      ff.innerHTML = SEASONS[seasonKey][1].map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('');
+      const ffc = $('#foodFruitsCount'); if (ffc) ffc.textContent = 'میوه‌های فصل ' + SEASONS[seasonKey][0];
+      const fl = $('#fruitLowCal');
+      if (fl) fl.innerHTML = FOOD_FRUITS.map(foodById).filter(f => f && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 6).map(f => '<button type="button" class="lowcal-chip" data-food="' + f.id + '">' + fruitMini(f.id) + '<span>' + esc(f.name) + ' · ' + Store.fn(f.kcal) + '</span></button>').join('');
+    }
   }
   const FRUIT_INFO = {
     apple: { b: 'فیبر بالا؛ کمک به قلب و کنترل قند خون', f: 'سیب شناور می‌ماند چون یک‌چهارم حجمش هواست', s: 'با پوست بخور؛ بیشتر فیبرش در پوست است', v: 'ویتامین C و K، پتاسیم' },
@@ -6325,8 +6359,6 @@ const FREE_SUMS = {
     lime: { b: 'طعم تازه و آب‌رسانی به غذا', f: 'نوع کوچک‌تر و ترش‌تر لیموترش زرد است', s: 'چند قطره روی سالاد و غذا', v: 'ویتامین C، فولات' },
     limoShirin: { b: 'آرام‌بخش و ضد تشنگی', f: 'برخلاف اسمش ترشی ملایمی دارد', s: 'تازه با کمی نمک در تابستان', v: 'ویتامین C، پتاسیم' },
     narenj: { b: 'عطر و طعم غذا را کامل می‌کند', f: 'آب نارنج جایگزین سنتی آب‌لیمو در سفرهٔ ایرانی است', s: 'روی خورشت و سالاد بریز', v: 'ویتامین C' },
-    pomelo: { b: 'بزرگ‌ترین مرکبات؛ سرشار از ویتامین C', f: 'پوملو جدّ همهٔ مرکبات امروزی مثل پرتقال و گریپ‌فروت است', s: 'برش‌های درشت با کمی نمک', v: 'ویتامین C بسیار بالا' },
-    kumquat: { b: 'با پوست شیرین خورده می‌شود', f: 'کوچک‌ترین مرکبات جهان است', s: 'کامل با پوست، لقمه‌ای', v: 'ویتامین C، فیبر' },
     gojeSabz: { b: 'اشتها‌بازکن و سرشار از ویتامین', f: 'نوبرانهٔ محبوب بهار ایران است', s: 'با نمک، تازه و ترش', v: 'ویتامین C و A' },
     beh: { b: 'مفید برای گلو و معده', f: 'عطر بهِ پخته خانه را پر می‌کند', s: 'کمپوت یا پخته با دارچین', v: 'ویتامین C، پتاسیم، فیبر' },
     tootSefid: { b: 'انرژی‌زا و کمک به خون‌سازی', f: 'توت از میوه‌های اصیل جادهٔ ابریشم است', s: 'تازه در بهار یا خشک در سفرهٔ یلدا', v: 'ویتامین C، آهن، K' },
@@ -6338,24 +6370,7 @@ const FREE_SUMS = {
     elderberry: { b: 'تقویت ایمنی در فصل سرماخوردگی', f: 'آقطی در شربت و مربای سنتی جایگاه دارد', s: 'فقط پخته مصرف شود', v: 'ویتامین C و A' },
     cranberry: { b: 'سلامت کلیه و مجاری ادراری', f: 'کرنبری روی آب شناور می‌ماند', s: 'خشک‌شدهٔ شیرین یا آب بدون قند', v: 'ویتامین C، آنتی‌اکسیدان' },
     cornel: { b: 'ترش و اشتها‌آور، سرشار از آنتی‌اکسیدان', f: 'چوب درخت زغال‌اخته از سخت‌ترین چوب‌هاست', s: 'با نمک به‌عنوان مزه', v: 'ویتامین C و A' },
-    papaya: { b: 'کمک به هضم غذا با آنزیم پاپائین', f: 'بذرهای سیاهش هم خوردنی و کمی فلفلی‌اند', s: 'رسیده و نرم، با چند قطره لیمو', v: 'ویتامین A و C فراوان' },
-    guava: { b: 'ویتامین C اش بیشتر از پرتقال است', f: 'برگ گواوا هم به‌صورت دمنوش مصرف می‌شود', s: 'با پوست، حلقه‌ای با نمک', v: 'ویتامین C بسیار بالا، فیبر' },
-    lychee: { b: 'انرژی سریع و آبرسان تابستانی', f: 'پوست قرمز و خاردارش محافظ مغز شیرینش است', s: 'تازه و خنک بخور', v: 'ویتامین C، پتاسیم' },
-    rambutan: { b: 'آهن و انرژی برای روزهای کم‌انرژی', f: 'نامش از واژهٔ «مو» در زبان مالایی آمده', s: 'پوست را بشکن و مغز سفیدش را بخور', v: 'ویتامین C، مس، منگنز' },
-    mangosteen: { b: 'ملکهٔ میوه‌ها؛ ضدالتهاب قوی', f: 'پوست بنفش ضخیمش پر از آنتی‌اکسیدان زانتون است', s: 'با چاقو باز کن و پره‌های سفیدش را بخور', v: 'ویتامین C، فیبر' },
-    dragonFruit: { b: 'کم‌قند و سرشار از فیبر', f: 'گلش فقط یک شب در سال باز می‌شود', s: 'خنک و برش‌خورده با قاشق', v: 'ویتامین C، منیزیم' },
-    passionFruit: { b: 'آرام‌بخش و کمک به خواب بهتر', f: 'حدود ۶۰۰ گونه از خانواده‌اش وجود دارد', s: 'دانه‌ها و مغز داخلش را با قاشق بخور', v: 'ویتامین A و C، پتاسیم' },
-    starfruit: { b: 'کم‌کالری و آبرسان', f: 'برش‌های عرضی‌اش دقیقاً ستاره‌ای می‌شوند', s: 'حلقه‌ای در سالاد میوه', v: 'ویتامین C، پتاسیم' },
-    jackfruit: { b: 'بزرگ‌ترین میوهٔ روی درخت؛ بسیار انرژی‌زا', f: 'یک جک‌فروت بالغ می‌تواند تا ۴۰ کیلو وزن داشته باشد', s: 'حبه‌های زرد و چسبناکش را بخور', v: 'ویتامین B6، پتاسیم، C' },
-    durian: { b: 'یکی از پرانرژی‌ترین میوه‌های جهان', f: 'بویش تند است اما طعمش پادشاهانه توصیف می‌شود', s: 'کم‌کم شروع کن؛ مزه‌اش قوی است', v: 'ویتامین B6، پتاسیم، C' },
-    custardApple: { b: 'لطیف و خامه‌ای؛ انرژی‌زا', f: 'بافت داخلش مثل کاستارد نرم و شیرین است', s: 'با قاشق از وسط بخور', v: 'ویتامین B6 و C، منیزیم' },
-    longan: { b: 'آرام‌بخش و کمک به خواب', f: 'دانهٔ سیاهش از زیر پوست شفاف معلوم است؛ برای همین «چشم اژدها» نامیده می‌شود', s: 'تازه یا خشک در دمنوش', v: 'ویتامین C، پتاسیم' },
-    salak: { b: 'پتاسیم بالا؛ مفید برای فشار خون', f: 'پوستش دقیقاً شبیه پوست مار است', s: 'پوست را بکن و حبه‌های تردش را بخور', v: 'پتاسیم، کلسیم، فیبر' },
-    sapodilla: { b: 'شیرین و نرم مثل کارامل طبیعی', f: 'شیرهٔ درختش قدیم‌ها مادهٔ آدامس‌سازی بود', s: 'کاملاً رسیده و نرمش را بخور', v: 'ویتامین C، فیبر' },
-    pricklyPear: { b: 'کم‌قند و سرشار از فیبر', f: 'روی کاکتوس‌های بزرگ رشد می‌کند', s: 'خنک و پوست‌کنده‌اش عالی است', v: 'ویتامین C، منیزیم' },
-    goldenBerry: { b: 'آنتی‌اکسیدان و ویتامین A بالا', f: 'داخل یک کاسبرگ نارنجی بادکنکی پنهان است', s: 'تازه یا خشک‌شده به‌عنوان تنقلات', v: 'ویتامین A و C، گروه B' },
     gooseberry: { b: 'کم‌کالری و پر از فیبر', f: 'پایهٔ پای انگلیسی سنتی است', s: 'تازه یا مربای ترش', v: 'ویتامین C و B5' },
-    breadfruit: { b: 'نشاسته‌ای و سیرکننده مثل نان', f: 'وقتی پخته می‌شود بافت و عطر نان می‌گیرد', s: 'پخته یا سرخ‌شده‌اش بهتر از خام است', v: 'ویتامین B6، پتاسیم، فیبر' },
     nargil: { b: 'انرژی و چربی‌های مفید MCT', f: 'آب داخل نارگیل مایعی تقریباً استریل است', s: 'گوشت سفید تازه‌اش عالی است', v: 'پتاسیم، منیزیم' },
     senjed: { b: 'در طب سنتی تقویت‌کنندهٔ استخوان و مفاصل', f: 'از پاییز تا بهار مهمان سفره‌های قدیمی ایرانی است', s: 'خشکشده با پوست بخور', v: 'کلسیم، ویتامین K' },
     onnab: { b: 'آرام‌بخش و کمک به خواب', f: 'عناب خشک ستارهٔ دمنوش‌های سنتی ایران است', s: 'خشک یا تازه، چند عدد در روز', v: 'ویتامین C، پتاسیم' },
@@ -6369,82 +6384,6 @@ const FREE_SUMS = {
     cucumber: { b: 'آبرسان‌ترین خوردنی باغچه', f: '۹۶ درصد خیار آب است', s: 'با نمک و گلپر، خنک و ترد', v: 'ویتامین K، سیلیس برای پوست' },
     tomatoe: { b: 'لیکپن ضدسرطان و دوستدار قلب', f: 'از نظر گیاه‌شناسی یک میوه است', s: 'کاملاً قرمز و رسیده، خام یا پخته', v: 'ویتامین C، لیکوپن، K' }
   };
-  function fruitStickersOwned() { return S.fruitStickers || {}; }
-  function fruitEatSvg(units) {
-    const total = 3, eaten = Math.max(0, Math.min(total, units));
-    let w = '';
-    for (let i = 0; i < total; i++) {
-      const a1 = (-90 + i * 120) * Math.PI / 180, a2 = a1 + 104 * Math.PI / 180, mid = a1 + Math.PI / 3, gone = i < eaten;
-      w += '<path d="' + wedgePath(65, 60, 46, a1, a2) + '" fill="' + (gone ? 'rgba(255,255,255,.06)' : '#166534') + '" stroke="#0f3d22" stroke-width="1.6"' + (gone ? ' stroke-dasharray="4 3" opacity=".5"' : '') + '/>';
-      if (!gone) {
-        w += '<path d="' + wedgePath(65, 60, 39, a1, a2) + '" fill="#f8fafc"/>';
-        w += '<path d="' + wedgePath(65, 60, 35, a1, a2) + '" fill="#ef4444"/>';
-        w += '<circle cx="' + (65 + 26 * Math.cos(mid)).toFixed(1) + '" cy="' + (60 + 26 * Math.sin(mid)).toFixed(1) + '" r="2" fill="#1f2937"/><circle cx="' + (65 + 17 * Math.cos(mid + .35)).toFixed(1) + '" cy="' + (60 + 17 * Math.sin(mid + .35)).toFixed(1) + '" r="1.8" fill="#1f2937"/>';
-      }
-    }
-    return '<svg viewBox="0 0 130 122" class="fruit-eat-svg"><ellipse cx="65" cy="110" rx="44" ry="6" fill="rgba(0,0,0,.25)"/>' + w + '<circle cx="65" cy="60" r="5" fill="#f8fafc" stroke="#166534" stroke-width="1.6"/></svg>';
-  }
-  function renderFruitDay() {
-    const box = $('#fruitDayCard'); if (!box) return;
-    const now = new Date();
-    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5);
-    const id = FOOD_FRUITS[doy % FOOD_FRUITS.length];
-    const f = foodById(id); if (!f) return;
-    const inf = FRUIT_INFO[id] || { b: 'میوه‌ای خوشمزه و مفید برای بدن', f: 'امروز این میوه را امتحان کن!', s: 'تازه و در مقدار متعادل', v: 'ویتامین‌های متنوع' };
-    const owned = fruitStickersOwned()[id] > 0;
-    box.innerHTML =
-      '<div class="card-head"><h3>میوهٔ روز</h3><span class="chip green">' + esc(Store.faDateShort(Store.todayISO())) + (owned ? ' · استیکرش را داری' : '') + '</span></div>' +
-      '<div class="fruit-day-body"><div class="fruit-day-art">' + fruitMini(id) + '</div>' +
-      '<div class="fruit-day-info"><h3>' + esc(f.name) + '</h3>' +
-      '<div class="fd-row"><b>خواص:</b><span>' + esc(inf.b) + '</span></div>' +
-      '<div class="fd-row"><b>نکتهٔ جالب:</b><span>' + esc(inf.f) + '</span></div>' +
-      '<div class="fd-row"><b>پیشنهاد مصرف:</b><span>' + esc(inf.s) + '</span></div>' +
-      '<div class="fd-row"><b>ویتامین‌ها:</b><span>' + esc(inf.v) + '</span></div>' +
-      '<div style="margin-top:10px"><button type="button" class="primary-btn" data-food="' + f.id + '">ثبت خوردن این میوه · ' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</button></div>' +
-      '</div></div>';
-  }
-  function renderFruitDash() {
-    const box = $('#fruitDash'); if (!box) return;
-    const today = Store.todayISO();
-    const dc = $('#fruitDashDate'); if (dc) dc.textContent = Store.faDateShort(today);
-    const fm = (S.meals || []).filter(m => FRUIT_COLORS[m.foodId]);
-    const isF = m => FRUIT_COLORS[m.foodId];
-    const todayMs = fm.filter(m => m.date === today);
-    const unitsToday = todayMs.reduce((a, m) => a + (+m.qty || 1), 0);
-    const varToday = new Set(todayMs.map(m => m.foodId)).size;
-    const kcalToday = todayMs.reduce((a, m) => a + (+m.kcal || 0), 0);
-    const weekStart = Store.addDaysISO(today, -6), monthAgo = Store.addDaysISO(today, -29);
-    const weekMs = fm.filter(m => m.date >= weekStart);
-    const weekVar = new Set(weekMs.map(m => m.foodId)).size;
-    const daysSet = new Set(fm.map(m => m.date));
-    let streak = 0, cur = today;
-    if (!daysSet.has(cur)) cur = Store.addDaysISO(cur, -1);
-    while (daysSet.has(cur)) { streak++; cur = Store.addDaysISO(cur, -1); }
-    const owned = fruitStickersOwned();
-    const ownedCount = FOOD_FRUITS.filter(id => owned[id] > 0).length;
-    const chalPct = Math.min(100, Math.round(weekVar / 5 * 100));
-    const stickers = FOOD_FRUITS.map(id => {
-      const f = foodById(id); if (!f) return '';
-      const n = owned[id] || 0;
-      return '<span class="sticker' + (n ? '' : ' locked') + '" title="' + esc(f.name) + (n ? ' · ' + Store.fn(n) + ' بار خوردی' : ' · هنوز نخوردی') + '">' + fruitMini(id) + (n > 1 ? '<i>×' + Store.fn(n) + '</i>' : '') + '</span>';
-    }).join('');
-    box.innerHTML =
-      '<div class="fruit-kpis">' +
-      '<div class="fkpi"><b>' + Store.fn(unitsToday) + ' <small style="font-size:12px;color:var(--muted)">/ ' + Store.fn(3) + '</small></b><span>واحد میوه امروز</span></div>' +
-      '<div class="fkpi"><b>' + Store.fn(varToday) + '</b><span>تنوع میوه امروز</span></div>' +
-      '<div class="fkpi"><b>' + Store.fn(kcalToday) + '</b><span>کالری میوه امروز</span></div>' +
-      '<div class="fkpi"><b>' + Store.fn(weekVar) + ' <small style="font-size:12px;color:var(--muted)">نوع</small></b><span>تنوع این هفته</span></div>' +
-      '</div>' +
-      '<div class="fruit-eat-row">' + fruitEatSvg(unitsToday) +
-      '<div class="fruit-eat-txt"><strong>' + (unitsToday >= 3 ? 'هدف امروز کامل شد؛ آفرین!' : 'هنوز ' + Store.fn(3 - unitsToday) + ' واحد میوه تا هدف امروزت مانده') + '</strong>' +
-      '<p class="muted small" style="margin:4px 0 0">هر واحد میوه‌ای که امروز ثبت کنی، یک برش از هندوانه‌ات خورده می‌شود. هدف روزانه: ۳ واحد.</p></div></div>' +
-      '<div class="fruit-challenge"><div class="fruit-dash-h"><strong>چالش هفتگی: ۵ میوهٔ مختلف بخور</strong><span class="chip blue">' + Store.fn(weekVar) + ' از ۵ نوع</span></div>' +
-      '<div class="chal-bar"><i style="width:' + chalPct + '%"></i></div>' +
-      '<div class="muted small">' + (weekVar >= 5 ? 'چالش کامل شد؛ یک استیکر طلایی افتخار گرفتی!' : 'تا جایزهٔ این هفته ' + Store.fn(5 - weekVar) + ' نوع میوهٔ دیگر مانده') + ' · رشتهٔ روزهای میوه‌خوری: <b>' + Store.fn(streak) + ' روز</b></div></div>' +
-      '<div class="fruit-dash-h"><strong>کلکسیون استیکر میوه‌ها</strong><span class="chip green">' + Store.fn(ownedCount) + ' از ' + Store.fn(FOOD_FRUITS.length) + '</span></div>' +
-      '<p class="muted small" style="margin:2px 0 0">هر میوه‌ای را که برای اولین بار بخوری، استیکرش را می‌گیری و این‌جا جمع می‌شود.</p>' +
-      '<div class="stickers-row">' + stickers + '</div>';
-  }
   function selectFood(id) {
     const f = foodById(id); if (!f) return;
     selFood = f; selQty = 1;
@@ -6470,7 +6409,8 @@ const FREE_SUMS = {
       else if (selFood.id === 'cake') { hero = cakeArt(selQty); count = miniRow('slice', selQty); }
       else {
         hero = foodArt(selFood.id);
-        count = miniRow(selFood.unit === 'یک برش' ? 'slice' : (selFood.kind === 'bowl' ? 'ladle' : selFood.kind), selQty);
+        if (FRUIT_COLORS[selFood.id] && selFood.unit !== 'یک برش') { let fh = ''; const showN = Math.min(selQty, 10); for (let i2 = 0; i2 < showN; i2++) fh += fruitMini(selFood.id).replace('<svg', '<svg class="food-unit" style="--i:' + i2 + '"'); count = fh + (selQty > 10 ? '<span class="food-more">+' + Store.faDigits(String(selQty - 10)) + '</span>' : ''); }
+        else count = miniRow(selFood.unit === 'یک برش' ? 'slice' : (selFood.kind === 'bowl' ? 'ladle' : selFood.kind), selQty);
       }
       fv.innerHTML = '<div class="food-hero">' + hero + '</div><div class="food-count">' + count + '</div>';
     }
@@ -6478,7 +6418,6 @@ const FREE_SUMS = {
     $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
   }
   function renderNutrition() {
-    renderFruitDay(); renderFruitDash();
     const today = Store.todayISO();
     const nd = $('#nutDate'); if (nd) nd.textContent = Store.faDateShort(today);
     renderWater();
