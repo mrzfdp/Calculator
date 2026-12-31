@@ -858,12 +858,13 @@
     $('#goalGrid').innerHTML = S.goals.map(g => {
       const done = goalProgress(g);
       const pctv = g.target ? Math.min(100, Math.round(done / g.target * 100)) : 0;
+      const remain = g.target ? Math.max(0, g.target - done) : 0;
       const circ = 2 * Math.PI * 30;
       const perLabel = { daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه' }[g.period];
-      return '<div class="card goal-card"><div class="card-head"><h3>' + esc(g.title) + '</h3><span class="chip blue">' + perLabel + '</span>' +
+      return '<div class="card goal-card' + (g.target && done >= g.target ? ' done' : '') + '"><div class="card-head"><h3>' + ICON('i-target') + esc(g.title) + '</h3><span class="chip blue">' + perLabel + '</span>' +
         '<button class="t-act" data-goaldel="' + g.id + '" aria-label="حذف هدف">' + ICON('i-trash') + '</button></div>' +
         '<div class="goal-ring-wrap"><span style="position:relative;width:76px;height:76px;flex:0 0 auto"><svg class="mini-ring" viewBox="0 0 76 76"><circle class="ring-bg" cx="38" cy="38" r="30"></circle><circle class="ring-fg" cx="38" cy="38" r="30" style="stroke-dasharray:' + circ + ';stroke-dashoffset:' + circ * (1 - pctv / 100) + '"></circle></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:900">' + Store.fn(pctv) + '٪</span></span>' +
-        '<div><div style="font-size:15px;font-weight:800">' + Store.fn(done) + ' از ' + Store.fn(g.target) + ' ' + esc(g.unit || 'کار') + (done >= g.target ? ' · کامل شد' : '') + '</div><div class="muted small">کارهای مرتبط با این هدف در بازه: ' + Store.fn(S.tasks.filter(t => t.goalId === g.id).length) + ' کار</div></div></div></div>';
+        '<div><div style="font-size:15px;font-weight:800">' + Store.fn(done) + ' از ' + Store.fn(g.target) + ' ' + esc(g.unit || 'کار') + (done >= g.target ? ' · کامل شد' : '') + '</div><div class="muted small">کارهای مرتبط با این هدف در بازه: ' + Store.fn(S.tasks.filter(t => t.goalId === g.id).length) + ' کار</div></div></div><div class="goal-bar"><i style="width:' + pctv + '%"></i></div><div class="goal-remain">' + (remain === 0 && g.target ? 'هدف کامل شد؛ آفرین!' : 'فقط ' + Store.fn(remain) + ' ' + esc(g.unit || 'کار') + ' مانده تا هدف') + '</div></div>';
     }).join('') || '<div class="empty-box"><strong>هدفی ثبت نشده</strong>با فرم سمت راست اولین هدف را تعریف کن.</div>';
     $$('#goalGrid [data-goaldel]').forEach(b => b.addEventListener('click', () => {
       const g = S.goals.find(x => x.id === b.dataset.goaldel);
@@ -5628,6 +5629,17 @@ const FREE_SUMS = {
     { id: 'lemon', name: 'لیموترش', kcal: 15, unit: 'عدد', kind: 'piece', aliases: 'لیموترش lemon مرکبات' },
     { id: 'mandarin', name: 'نارنگی', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'نارنگی mandarin مرکبات' },
     { id: 'strawberry', name: 'توت‌فرنگی', kcal: 35, unit: '۱۰ عدد', kind: 'piece', aliases: 'توت فرنگی strawberry میوه' },
+    { id: 'golabi', name: 'گلابی', kcal: 100, unit: 'عدد', kind: 'piece', aliases: 'گلابی pear میوه' },
+    { id: 'gojeSabz', name: 'گوجه‌سبز', kcal: 35, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'گوجه سبز آلوچه greengage plum میوه' },
+    { id: 'beh', name: 'به', kcal: 80, unit: 'عدد', kind: 'piece', aliases: 'به quince میوه' },
+    { id: 'avocado', name: 'آووکادو', kcal: 160, unit: 'نصف عدد', kind: 'piece', aliases: 'آووکادو avocado میوه' },
+    { id: 'tootSefid', name: 'توت سفید', kcal: 45, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'توت سفید white mulberry میوه توت' },
+    { id: 'shahtut', name: 'شاه‌توت', kcal: 45, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'شاه توت شاتوت blackberry میوه توت' },
+    { id: 'azgil', name: 'ازگیل', kcal: 95, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'ازگیل medlar میوه' },
+    { id: 'tamashk', name: 'تمشک', kcal: 52, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'تمشک raspberry میوه' },
+    { id: 'blueberry', name: 'بلوبری', kcal: 57, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'بلوبری blueberry میوه' },
+    { id: 'limoShirin', name: 'لیموشیرین', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'لیمو شیرین sweet lemon میوه مرکبات' },
+    { id: 'narenj', name: 'نارنج', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'نارنج bitter orange میوه مرکبات' },
     { id: 'dates', name: 'خرما', kcal: 25, unit: 'عدد', kind: 'piece', aliases: 'خرما date میوه خشک' },
     { id: 'gerdoo', name: 'گردو', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'گردو walnut مغز خشکبار' },
     { id: 'badam', name: 'بادام', kcal: 8, unit: 'عدد', kind: 'piece', aliases: 'بادام almond مغز خشکبار' },
@@ -5648,6 +5660,7 @@ const FREE_SUMS = {
     { id: 'penne', name: 'پاستا پنه', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'penne پنه پاستا pasta' },
   ];
   const FOOD_POPULAR = ['pizza', 'lasagna', 'rice', 'ghormeh', 'burger', 'sushi', 'egg', 'sangak'];
+  const FOOD_FRUITS = ['apple', 'banana', 'orange', 'mandarin', 'watermelon', 'kharboze', 'talebi', 'anar', 'angur', 'gilas', 'holo', 'kiwi', 'strawberry', 'mango', 'golabi', 'avocado', 'zardaloo', 'albaloo'];
   const WO_TYPES = [
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
     { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
@@ -6072,6 +6085,7 @@ const FREE_SUMS = {
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
     const qc = $('#foodQuick');
     if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
+    const ff = $('#foodFruits'); if (ff) ff.innerHTML = FOOD_FRUITS.map(foodById).filter(Boolean).map(f => '<button type="button" class="fruit-chip" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
   }
   function selectFood(id) {
     const f = foodById(id); if (!f) return;
