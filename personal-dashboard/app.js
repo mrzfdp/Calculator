@@ -16,7 +16,7 @@
   const ICON = id => '<svg><use href="#' + id + '"/></svg>';
   const AV_COLORS = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'];
   const avColor = n => AV_COLORS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLORS.length];
-  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', food: 'i-bowl', workout: 'i-dumbbell', calls: 'i-phone' };
+  const crumbIcons = { today: 'i-grid', calendar: 'i-cal', projects: 'i-folder', habits: 'i-repeat', focus: 'i-zap', goals: 'i-target', review: 'i-book', reports: 'i-chart', finance: 'i-wallet', books: 'i-openbook', study: 'i-cap', archive: 'i-archive', settings: 'i-gear', dayplan: 'i-clock', food: 'i-bowl', workout: 'i-dumbbell', calls: 'i-phone' };
 
   /* ---------- Toast + Undo ---------- */
   function toast(msg, opts) {
@@ -3543,6 +3543,11 @@ const FREE_SUMS = {
       desc: 'برای هر کتاب مهلت بگذار و با دکمه‌های +۱۰ و +۳۰ صفحه پیشرفتت را ثبت کن؛ مهلت گذشته خودش هشدار می‌دهد.',
       html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>کتابخانه</span></div><div class="mock-row demo-rowin" style="--d:.3s"><span class="mock-line" style="width:60%"></span><span class="mock-chip demo-pop" style="--d:1.2s">٪۴۵ خوانده شده</span></div><div class="mock-row demo-rowin" style="--d:1s"><span class="mock-line" style="width:34%"></span><span class="mock-chip blue sm">تا مهلت مانده</span></div></div>',
     },
+    study: {
+      title: 'ساعت مطالعه و هدف هر درس',
+      desc: 'با تایمر یا ثبت دستی، ساعت مطالعهٔ درسی و غیردرسی هر درس را ثبت کن؛ پیشرفت نسبت به هدف هفتگی و روند آزمون‌ها خودش تحلیل می‌شود.',
+      html: '<div class="mock-win"><div class="mock-bar"><i></i><i></i><i></i><span>درس و کنکور</span></div><div class="mock-row demo-rowin" style="--d:.3s"><span class="mock-line" style="width:56%"></span><span class="mock-chip blue sm">مطالعهٔ امروز</span></div><div class="mock-row demo-rowin" style="--d:.9s"><span class="mock-line" style="width:40%"></span><span class="mock-chip demo-pop" style="--d:1.5s">فیزیک: ٪۸۰ هدف هفتگی</span></div></div>',
+    },
     today: {
       title: 'افزودن سریع با زبان طبیعی',
       desc: 'کافی است بنویسی «فردا ساعت ۹ جلسه» و Enter بزنی؛ تاریخ، ساعت، اولویت و برچسب خودش تشخیص داده می‌شود.',
@@ -3892,12 +3897,12 @@ const FREE_SUMS = {
     const map = {
       '': ['today', 'امروز'], dayplan: ['dayplan', 'برنامه روز'], nutrition: ['food', 'کالری و تغذیه'], food: ['food', 'کالری و تغذیه'], workout: ['workout', 'ورزش'], calls: ['calls', 'تماس‌ها'], calendar: ['calendar', 'تقویم'], projects: ['projects', 'پروژه‌ها'],
       habits: ['habits', 'عادت‌ها و روتین‌ها'], focus: ['focus', 'تمرکز'], goals: ['goals', 'اهداف'],
-      review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], finance: ['finance', 'مالی'], books: ['books', 'کتاب‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
+      review: ['review', 'مرور و ژورنال'], reports: ['reports', 'گزارش‌ها'], finance: ['finance', 'مالی'], study: ['study', 'درس و کنکور'], books: ['books', 'کتاب‌ها'], archive: ['archive', 'آرشیو'], settings: ['settings', 'تنظیمات'],
     };
     const m = map[a || ''] || map[''];
     return { page: m[0], nav: m[0], title: m[1] };
   }
-  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
+  const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', study: 'page-study', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
       case 'today': renderToday(); renderHealthPanel(); renderEmails(); break;
@@ -3913,6 +3918,7 @@ const FREE_SUMS = {
       case 'review': renderReview(); break;
       case 'reports': renderReports(); break;
       case 'finance': renderFinance(); break;
+      case 'study': renderStudy(); break;
       case 'books': renderBooks(); renderCatalog(); break;
       case 'archive': renderArchive(); break;
       case 'settings': break;
@@ -3941,6 +3947,356 @@ const FREE_SUMS = {
     const dot = $('#bellBadge');
     if (dot) dot.classList.toggle('on', buildAlerts().length > 0 && S.bellReadTs !== Store.todayISO());
   }
+
+  /* ================= درس و کنکور ================= */
+  const stEnsure = () => { if (!Array.isArray(S.subjects)) S.subjects = []; if (!Array.isArray(S.studySessions)) S.studySessions = []; if (!Array.isArray(S.studyExams)) S.studyExams = []; };
+  const stPad2 = n => String(n).padStart(2, '0');
+  const stFaDigits = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+  function stFmtDur(min) {
+    min = Math.round(+min || 0);
+    if (min < 60) return Store.fn(min) + ' دقیقه';
+    const h = Math.floor(min / 60), m = min % 60;
+    return Store.fn(h) + ' ساعت' + (m ? ' و ' + Store.fn(m) + ' دقیقه' : '');
+  }
+  function stSum(sessions, pred) { return sessions.reduce((a, s) => a + (pred(s) ? (+s.minutes || 0) : 0), 0); }
+  function stSubjectByName(name) {
+    const n = String(name || '').trim().toLowerCase();
+    return (S.subjects || []).find(s => s.name.trim().toLowerCase() === n) || null;
+  }
+  function stEnsureSubject(name) {
+    let sub = stSubjectByName(name);
+    if (!sub) {
+      sub = { id: Store.uid('sub'), name: String(name || '').trim(), color: PROJ_COLORS[(S.subjects || []).length % PROJ_COLORS.length], targetH: 0, createdAt: Date.now() };
+      S.subjects.push(sub);
+    }
+    return sub;
+  }
+  function stAddSession(subjectName, minutes, kind, dateISO, topic) {
+    stEnsure();
+    const sub = stEnsureSubject(subjectName);
+    const rec = { id: Store.uid('st'), subject: sub.name, minutes: Math.max(1, Math.round(+minutes || 0)), kind: kind === 'free' ? 'free' : 'edu', date: dateISO || Store.todayISO(), topic: String(topic || '').trim(), ts: Date.now() };
+    S.studySessions.push(rec);
+    Store.save();
+    return rec;
+  }
+  function stWeekStart() { return Store.startOfWeekSat(Store.todayISO()); }
+  function stWeekSessions() { const a = stWeekStart(), b = Store.addDaysISO(a, 6); return (S.studySessions || []).filter(s => s.date >= a && s.date <= b); }
+  function stTodaySessions() { const t = Store.todayISO(); return (S.studySessions || []).filter(s => s.date === t); }
+  function stAdvice() {
+    const out = [];
+    const td = stTodaySessions(), wk = stWeekSessions(), all = S.studySessions;
+    stEnsure();
+    const todayMin = stSum(td, () => true);
+    const weekEdu = stSum(wk, s => s.kind !== 'free');
+    const weekFree = stSum(wk, s => s.kind === 'free');
+    if (!all.length) {
+      out.push(['zap', 'هنوز جلسه‌ای ثبت نشده است. یک درس انتخاب کن، تایمر را بزن و اولین جلسهٔ امروز را ثبت کن؛ جلسه‌های کوتاه و منظم روزانه از مطالعهٔ طولانی و مقطعی مؤثرترند.']);
+    }
+    let worst = null;
+    (S.subjects || []).forEach(sub => {
+      const t = (+sub.targetH || 0) * 60; if (!t) return;
+      const w = stSum(wk, s => s.kind !== 'free' && s.subject === sub.name);
+      const deficit = t - w;
+      if (deficit > 0 && (!worst || deficit > worst.deficit)) worst = { sub, deficit, w, t };
+    });
+    if (worst) {
+      const daysLeft = 7 - ((new Date().getDay() + 1) % 7);
+      const perDay = Math.ceil(worst.deficit / Math.max(1, daysLeft));
+      out.push(['target', 'درس «' + worst.sub.name + '» از هدف هفتگی عقب است: ' + stFmtDur(worst.w) + ' از ' + stFmtDur(worst.t) + ' خوانده‌ای. برای جبران، روزانه حدود ' + stFmtDur(perDay) + ' برایش وقت بگذار.']);
+    }
+    if (all.length && todayMin < 60) {
+      out.push(['clock', 'مطالعهٔ امروزت تاکنون ' + stFmtDur(todayMin) + ' بوده است. حتی یک جلسهٔ ۴۵ تا ۶۰ دقیقه‌ای امروز، زنجیرهٔ روزانه‌ات را حفظ می‌کند.']);
+    }
+    if (weekFree > weekEdu && weekFree >= 120) {
+      out.push(['book', 'این هفته مطالعهٔ غیردرسی (' + stFmtDur(weekFree) + ') از درسی (' + stFmtDur(weekEdu) + ') بیشتر شده است. در دورهٔ کنکور، سهم درسی را دست‌کم دو برابر غیردرسی نگه دار.']);
+    }
+    let streak = 0;
+    const today = Store.todayISO();
+    for (let i = 0; i < 365; i++) {
+      const d = Store.addDaysISO(today, -i);
+      const m = stSum(all, s => s.date === d);
+      if (m >= 30) streak++;
+      else if (i === 0) continue;
+      else break;
+    }
+    if (streak >= 3) {
+      out.push(['zap', Store.fn(streak) + ' روز پیاپی دست‌کم ۳۰ دقیقه مطالعه داشته‌ای؛ همین نظم روزانه عامل اصلی جهش تراز است. ادامه بده!']);
+    }
+    const ex = [...(S.studyExams || [])].sort((a, b) => (a.date < b.date ? -1 : 1));
+    if (ex.length >= 2) {
+      const last = ex[ex.length - 1], prev = ex[ex.length - 2];
+      const lp = (last.score != null && +last.total > 0) ? Math.round(last.score / last.total * 100) : null;
+      const pp = (prev.score != null && +prev.total > 0) ? Math.round(prev.score / prev.total * 100) : null;
+      if (lp != null && pp != null) {
+        out.push(['chart', 'درصد آخرین آزمایشت ' + Store.fn(lp) + '٪ بوده و نسبت به آزمون قبل (' + Store.fn(pp) + '٪) ' + (lp > pp ? 'بهبود پیدا کرده است. همین روند را حفظ کن.' : lp === pp ? 'ثابت مانده است؛ تحلیل پاسخ‌های غلط را دقیق‌تر انجام بده.' : 'پایین‌تر آمده است؛ پاسخ‌های غلط را دسته‌بندی و برایشان جلسهٔ جبرانی بگذار.')]);
+      }
+    } else if (ex.length === 1) {
+      out.push(['chart', 'اولین آزمایشت ثبت شده است. هر دو هفته یک‌بار آزمون آزمایشی بده تا روند نمره‌ات مشخص شود و نقاط ضعف زودتر دیده شوند.']);
+    }
+    if (!out.length) out.push(['check', 'برنامه‌ات منظم پیش می‌رود؛ هدف‌های هفتگی درس‌ها را تنظیم کن تا پیشنهادهای دقیق‌تری بر اساس عقب‌ماندگی هر درس دریافت کنی.']);
+    return out.slice(0, 4);
+  }
+  function stFillSubjectSelect(sel, withNew) {
+    if (!sel) return;
+    const cur = sel.value;
+    let html = (S.subjects || []).map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('');
+    if (withNew) html += '<option value="__new__">درس جدید…</option>';
+    sel.innerHTML = html || '<option value="">هنوز درسی ثبت نشده</option>';
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    const nw = $('#stTimerSubjectNew');
+    if (nw) nw.hidden = sel.value !== '__new__';
+  }
+  function renderStudy() {
+    stEnsure();
+    const today = Store.todayISO();
+    const wk = stWeekSessions(), td = stTodaySessions(), all = S.studySessions;
+    const todayMin = stSum(td, () => true), todayEdu = stSum(td, s => s.kind !== 'free');
+    const weekMin = stSum(wk, () => true), weekEdu = stSum(wk, s => s.kind !== 'free');
+    const totalMin = stSum(all, () => true);
+    stFillSubjectSelect($('#stTimerSubject'), true);
+    stPaintTimer();
+    const kpi = (label, val, note) => '<div class="card kpi"><div class="card-label">' + label + '</div><div class="kpi-val">' + val + '</div><div class="kpi-note">' + note + '</div></div>';
+    const elK = $('#stKpis');
+    if (elK) {
+      elK.innerHTML =
+        kpi('مطالعهٔ امروز', stFmtDur(todayMin), 'درسی: ' + stFmtDur(todayEdu)) +
+        kpi('این هفته (شنبه تا جمعه)', stFmtDur(weekMin), 'درسی: ' + stFmtDur(weekEdu) + ' · غیردرسی: ' + stFmtDur(weekMin - weekEdu)) +
+        kpi('مجموع کل مطالعه', stFmtDur(totalMin), Store.fn(all.length) + ' جلسهٔ ثبت‌شده') +
+        kpi('درس‌های فعال', Store.fn(S.subjects.length), 'مجموع هدف هفتگی: ' + stFmtDur(S.subjects.reduce((a, s) => a + (+s.targetH || 0) * 60, 0)));
+    }
+    const barsEl = $('#stWeekBars');
+    if (barsEl) {
+      const days = [];
+      for (let i = 6; i >= 0; i--) days.push(Store.addDaysISO(today, -i));
+      const vals = days.map(d => stSum(all, s => s.date === d));
+      const mx = Math.max(...vals, 60);
+      barsEl.innerHTML = days.map((d, i) => {
+        const h = Math.max(3, Math.round(vals[i] / mx * 100));
+        return '<div class="st-bar' + (d === today ? ' today' : '') + '"><span class="st-bar-val">' + (vals[i] >= 60 ? faNum1(vals[i] / 60) + ' س' : Store.fn(vals[i])) + '</span><div class="st-bar-col" style="height:' + h + '%"></div><span class="muted small">' + Store.weekdayFaShort(Store.parseISO(d)) + '</span></div>';
+      }).join('');
+    }
+    const noteEl = $('#stWeekNote');
+    if (noteEl) noteEl.textContent = 'این هفته: درسی ' + stFmtDur(weekEdu) + ' · غیردرسی ' + stFmtDur(weekMin - weekEdu) + ' — میانگین روزانه: ' + stFmtDur(Math.round(weekMin / 7));
+    const subsEl = $('#stSubjects');
+    if (subsEl) {
+      if (!S.subjects.length) {
+        subsEl.innerHTML = '<p class="muted small">هنوز درسی اضافه نشده است. با تایمر بالا یا دکمهٔ «ثبت جلسه مطالعه»، اولین درس را بساز.</p>';
+      } else {
+        subsEl.innerHTML = S.subjects.map(sub => {
+          const wMin = stSum(wk, s => s.kind !== 'free' && s.subject === sub.name);
+          const tMin = stSum(td, s => s.kind !== 'free' && s.subject === sub.name);
+          const totMin = stSum(all, s => s.subject === sub.name);
+          const targetMin = (+sub.targetH || 0) * 60;
+          const pct = targetMin > 0 ? Math.min(100, Math.round(wMin / targetMin * 100)) : 0;
+          const bar = targetMin > 0
+            ? '<div class="st-progress"><i style="width:' + pct + '%;background:' + esc(sub.color) + '"></i></div><span class="muted small">' + Store.fn(pct) + '٪ از هدف</span>'
+            : '<span class="muted small">بدون هدف هفتگی</span>';
+          return '<div class="st-subject-row"><span class="st-subject-dot" style="background:' + esc(sub.color) + '"></span>' +
+            '<b>' + esc(sub.name) + '</b>' + bar +
+            '<span class="muted small">این هفته: ' + stFmtDur(wMin) + (targetMin ? ' از ' + stFmtDur(targetMin) : '') + ' · امروز: ' + stFmtDur(tMin) + ' · مجموع: ' + stFmtDur(totMin) + '</span>' +
+            '<button class="ghost-btn st-del-subject" data-id="' + sub.id + '">حذف درس</button></div>';
+        }).join('');
+        subsEl.querySelectorAll('.st-del-subject').forEach(b => b.addEventListener('click', () => {
+          const sub = S.subjects.find(x => x.id === b.dataset.id); if (!sub) return;
+          confirmModal('حذف درس', 'درس «' + sub.name + '» حذف شود؟ جلسه‌های ثبت‌شدهٔ آن در تاریخچه باقی می‌مانند.', 'حذف درس', () => {
+            S.subjects = S.subjects.filter(x => x.id !== sub.id);
+            Store.save(); renderStudy(); toast('درس حذف شد');
+          });
+        }));
+      }
+    }
+    const advEl = $('#stAdvice');
+    if (advEl) advEl.innerHTML = stAdvice().map(pair => '<div class="st-advice-item">' + ICON('i-' + pair[0]) + '<span>' + esc(pair[1]) + '</span></div>').join('');
+    const exEl = $('#stExams'), exMeta = $('#stExamMeta');
+    const exams = [...S.studyExams].sort((a, b) => (a.date < b.date ? 1 : -1));
+    if (exMeta) {
+      if (exams.length) {
+        const withTotal = exams.filter(e => e.score != null && +e.total > 0);
+        const best = withTotal.length ? Math.max(...withTotal.map(e => Math.round(e.score / e.total * 100))) : null;
+        exMeta.textContent = Store.fn(exams.length) + ' آزمون ثبت‌شده' + (best != null ? ' · بهترین درصد: ' + Store.fn(best) + '٪' : '');
+      } else exMeta.textContent = '';
+    }
+    if (exEl) {
+      exEl.innerHTML = exams.length ? exams.map(e => {
+        const pct = (e.score != null && +e.total > 0) ? Math.round(e.score / e.total * 100) : null;
+        return '<div class="st-exam-row"><b>' + esc(e.name) + '</b>' +
+          '<span class="chip blue">' + esc(Store.faDateShort(e.date)) + '</span>' +
+          (pct != null ? '<span class="chip">' + Store.fn(e.score) + ' از ' + Store.fn(e.total) + ' · ' + Store.fn(pct) + '٪</span>' : (e.score != null ? '<span class="chip">' + Store.fn(e.score) + ' امتیاز</span>' : '')) +
+          (e.rank != null ? '<span class="chip amber">رتبه ' + Store.fn(e.rank) + '</span>' : '') +
+          (e.note ? '<span class="muted small">' + esc(e.note) + '</span>' : '') +
+          '<button class="ghost-btn st-del-exam" data-id="' + e.id + '">حذف</button></div>';
+      }).join('') : '<p class="muted small">هنوز آزمایشی ثبت نشده است. با دکمهٔ «ثبت آزمون آزمایشی» اولین نتیجه را وارد کن تا روندت مشخص شود.</p>';
+      exEl.querySelectorAll('.st-del-exam').forEach(b => b.addEventListener('click', () => {
+        const e = exams.find(x => x.id === b.dataset.id); if (!e) return;
+        confirmModal('حذف آزمون', 'آزمون «' + e.name + '» حذف شود؟', 'حذف', () => {
+          S.studyExams = S.studyExams.filter(x => x.id !== e.id);
+          Store.save(); renderStudy(); toast('آزمون حذف شد');
+        });
+      }));
+    }
+    const sesEl = $('#stSessions');
+    if (sesEl) {
+      const rows = [...all].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 12);
+      sesEl.innerHTML = rows.length ? rows.map(s => {
+        const sub = stSubjectByName(s.subject);
+        return '<div class="st-session-row"><span class="st-subject-dot" style="background:' + esc(sub ? sub.color : '#3b82f6') + '"></span><b>' + esc(s.subject) + '</b>' +
+          '<span class="chip ' + (s.kind === 'free' ? 'amber' : 'blue') + '">' + (s.kind === 'free' ? 'غیردرسی' : 'درسی') + '</span>' +
+          '<span>' + stFmtDur(s.minutes) + '</span><span class="muted small">' + esc(Store.faDateShort(s.date)) + '</span>' +
+          (s.topic ? '<span class="muted small">«' + esc(s.topic) + '»</span>' : '') +
+          '<button class="ghost-btn st-del-session" data-id="' + s.id + '">حذف</button></div>';
+      }).join('') : '<p class="muted small">جلسه‌ای ثبت نشده است.</p>';
+      sesEl.querySelectorAll('.st-del-session').forEach(b => b.addEventListener('click', () => {
+        const idx = S.studySessions.findIndex(x => x.id === b.dataset.id);
+        if (idx < 0) return;
+        const removed = S.studySessions[idx];
+        S.studySessions.splice(idx, 1);
+        Store.save(); renderStudy();
+        toast('جلسه حذف شد', { undo: () => { S.studySessions.splice(Math.min(idx, S.studySessions.length), 0, removed); Store.save(); renderStudy(); } });
+      }));
+    }
+  }
+  /* ---------- تایمر مطالعه ---------- */
+  const stTimer = { running: false, startTs: 0, subject: '', kind: 'edu', int: null };
+  function stTimerElapsedSec() { return stTimer.running ? Math.max(0, Math.floor((Date.now() - stTimer.startTs) / 1000)) : 0; }
+  function stTimerText(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h > 0 ? stFaDigits(stPad2(h)) + ':' : '') + stFaDigits(stPad2(m)) + ':' + stFaDigits(stPad2(s));
+  }
+  function stPaintTimer() {
+    const el = $('#stTime'); if (!el) return;
+    el.textContent = stTimerText(stTimerElapsedSec());
+    el.classList.toggle('running', stTimer.running);
+    const chip = $('#stTimerState');
+    if (chip) { chip.hidden = !stTimer.running; if (stTimer.running) chip.textContent = 'در حال مطالعه: ' + stTimer.subject; }
+    const b1 = $('#stStartBtn'), b2 = $('#stStopBtn');
+    if (b1) b1.disabled = stTimer.running;
+    if (b2) b2.disabled = !stTimer.running;
+    const sel = $('#stTimerSubject'), kindEl = $('#stTimerKind');
+    if (sel) sel.disabled = stTimer.running;
+    if (kindEl) kindEl.disabled = stTimer.running;
+  }
+  function stStartTimer() {
+    if (stTimer.running) return;
+    stEnsure();
+    const sel = $('#stTimerSubject'), nw = $('#stTimerSubjectNew'), kindEl = $('#stTimerKind');
+    let name = '';
+    if (sel && sel.value === '__new__') name = nw ? nw.value.trim() : '';
+    else if (sel) name = sel.value;
+    if (!name) { toast('اول نام درس را انتخاب کن یا یک درس جدید بنویس', { type: 'err' }); return; }
+    stEnsureSubject(name);
+    Store.save();
+    stTimer.subject = stSubjectByName(name).name;
+    stTimer.kind = kindEl && kindEl.value === 'free' ? 'free' : 'edu';
+    stTimer.startTs = Date.now();
+    stTimer.running = true;
+    if (stTimer.int) clearInterval(stTimer.int);
+    stTimer.int = setInterval(stPaintTimer, 250);
+    stPaintTimer();
+  }
+  function stStopTimer() {
+    if (!stTimer.running) return;
+    const sec = stTimerElapsedSec();
+    if (stTimer.int) clearInterval(stTimer.int);
+    stTimer.int = null;
+    stTimer.running = false;
+    const finish = saveIt => {
+      if (saveIt) {
+        const mins = Math.max(1, Math.round(sec / 60));
+        stAddSession(stTimer.subject, mins, stTimer.kind, Store.todayISO(), '');
+        toast('جلسهٔ مطالعه ثبت شد: ' + stFmtDur(mins) + ' برای «' + stTimer.subject + '»');
+      }
+      stPaintTimer();
+      if (currentRoute().page === 'study') renderStudy();
+    };
+    if (sec < 60) {
+      stPaintTimer();
+      confirmModal('جلسهٔ کوتاه', 'مدت این جلسه کمتر از یک دقیقه است. ثبت شود یا دور ریخته شود؟', 'ثبت جلسه', () => finish(true));
+    } else finish(true);
+  }
+  /* ---------- مودال‌های درس ---------- */
+  function openStudyModal() {
+    stEnsure();
+    const opts = S.subjects.map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>').join('') + '<option value="__new__">درس جدید…</option>';
+    openModal('ثبت جلسه مطالعه',
+      '<label class="fld"><span>درس</span><select id="smSubject" class="sel full">' + opts + '</select></label>' +
+      '<label class="fld" id="smNewWrap" hidden><span>نام درس جدید</span><input id="smNew" type="text" placeholder="مثلاً شیمی آلی"></label>' +
+      '<label class="fld"><span>نوع مطالعه</span><select id="smKind" class="sel full"><option value="edu">درسی</option><option value="free">غیردرسی</option></select></label>' +
+      '<div class="fld-row"><label class="fld"><span>مدت (دقیقه)</span><input id="smMin" type="number" min="1" step="1" placeholder="60"></label>' +
+      '<label class="fld"><span>تاریخ</span><input id="smDate" type="date" value="' + Store.todayISO() + '"></label></div>' +
+      '<label class="fld"><span>مبحث / یادداشت (اختیاری)</span><input id="smTopic" type="text" placeholder="مثلاً فصل ۳، تست‌های کنکور سال‌های اخیر"></label>' +
+      '<div class="modal-actions"><button class="primary-btn" id="smSave">ثبت جلسه</button><button class="ghost-btn" id="smCancel">انصراف</button></div>');
+    const sel = $('#smSubject');
+    const syncNew = () => { const w = $('#smNewWrap'); if (w) w.hidden = sel.value !== '__new__'; };
+    sel.addEventListener('change', syncNew);
+    syncNew();
+    $('#smCancel').addEventListener('click', closeModal);
+    $('#smSave').addEventListener('click', () => {
+      const name = sel.value === '__new__' ? $('#smNew').value.trim() : sel.value;
+      const mins = +$('#smMin').value;
+      if (!name) { toast('نام درس را وارد کن', { type: 'err' }); return; }
+      if (!(mins > 0)) { toast('مدت مطالعه را وارد کن', { type: 'err' }); return; }
+      stAddSession(name, mins, $('#smKind').value, $('#smDate').value || Store.todayISO(), $('#smTopic').value);
+      closeModal();
+      toast('جلسهٔ مطالعه ثبت شد: ' + stFmtDur(mins) + ' برای «' + name + '»');
+      if (currentRoute().page === 'study') renderStudy();
+    });
+    setTimeout(() => { const m = $('#smMin'); if (m) m.focus(); }, 80);
+  }
+  function openExamModal() {
+    stEnsure();
+    openModal('ثبت آزمون آزمایشی',
+      '<label class="fld"><span>نام آزمون</span><input id="exName" type="text" placeholder="مثلاً قلمچی، مرحلهٔ ۵"></label>' +
+      '<div class="fld-row"><label class="fld"><span>تاریخ</span><input id="exDate" type="date" value="' + Store.todayISO() + '"></label>' +
+      '<label class="fld"><span>رتبه (اختیاری)</span><input id="exRank" type="number" min="1" placeholder="—"></label></div>' +
+      '<div class="fld-row"><label class="fld"><span>نمره / تعداد پاسخ درست</span><input id="exScore" type="number" step="any" placeholder="—"></label>' +
+      '<label class="fld"><span>از مجموع</span><input id="exTotal" type="number" step="any" placeholder="—"></label></div>' +
+      '<label class="fld"><span>یادداشت تحلیل (اختیاری)</span><input id="exNote" type="text" placeholder="مثلاً ضعف در فیزیک نوسان و موج"></label>' +
+      '<div class="modal-actions"><button class="primary-btn" id="exSave">ثبت آزمون</button><button class="ghost-btn" id="exCancel">انصراف</button></div>');
+    $('#exCancel').addEventListener('click', closeModal);
+    $('#exSave').addEventListener('click', () => {
+      const name = $('#exName').value.trim();
+      if (!name) { toast('نام آزمون را وارد کن', { type: 'err' }); return; }
+      const num = id => { const v = $(id).value; return v === '' ? null : +v; };
+      S.studyExams.push({ id: Store.uid('ex'), name, date: $('#exDate').value || Store.todayISO(), rank: num('#exRank'), score: num('#exScore'), total: num('#exTotal'), note: $('#exNote').value.trim(), ts: Date.now() });
+      Store.save(); closeModal();
+      toast('نتیجهٔ آزمون ثبت شد');
+      if (currentRoute().page === 'study') renderStudy();
+    });
+  }
+  function openGoalsModal() {
+    stEnsure();
+    if (!S.subjects.length) { toast('هنوز درسی ثبت نشده است؛ اول یک جلسه ثبت کن', { type: 'err' }); return; }
+    const rows = S.subjects.map(sub =>
+      '<div class="st-subject-row"><span class="st-subject-dot" style="background:' + esc(sub.color) + '"></span><b style="min-width:120px">' + esc(sub.name) + '</b>' +
+      '<label class="muted small">هدف هفتگی (ساعت) <input class="sel st-goal-in" data-id="' + sub.id + '" type="number" min="0" step="0.5" value="' + (+sub.targetH || 0) + '" style="width:90px;display:inline-block"></label></div>').join('');
+    openModal('هدف‌های هفتگی درس‌ها', rows +
+      '<p class="muted small">هدف واقع‌بینانه تعیین کن: مجموع هدف‌ها نباید از ساعت‌های مفید مطالعهٔ هفتگی‌ات بیشتر شود.</p>' +
+      '<div class="modal-actions"><button class="primary-btn" id="tgSave">ذخیرهٔ هدف‌ها</button><button class="ghost-btn" id="tgCancel">انصراف</button></div>');
+    $('#tgCancel').addEventListener('click', closeModal);
+    $('#tgSave').addEventListener('click', () => {
+      document.querySelectorAll('.st-goal-in').forEach(inp => {
+        const sub = S.subjects.find(x => x.id === inp.dataset.id);
+        if (sub) sub.targetH = Math.max(0, Math.min(80, +inp.value || 0));
+      });
+      Store.save(); closeModal();
+      toast('هدف‌های هفتگی ذخیره شد');
+      if (currentRoute().page === 'study') renderStudy();
+    });
+  }
+  function bindStudy() {
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el && !el.dataset.stBound) { el.dataset.stBound = '1'; el.addEventListener(ev, fn); } };
+    on('stAddBtn', 'click', openStudyModal);
+    on('stExamBtn', 'click', openExamModal);
+    on('stGoalsBtn', 'click', openGoalsModal);
+    on('stStartBtn', 'click', stStartTimer);
+    on('stStopBtn', 'click', stStopTimer);
+    on('stTimerSubject', 'change', () => {
+      const sel = $('#stTimerSubject'), nw = $('#stTimerSubjectNew');
+      if (nw && sel) nw.hidden = sel.value !== '__new__';
+    });
+    stPaintTimer();
+  }
+  bindStudy();
 
   /* ================= تنظیمات ================= */
   function fillSettings() {
@@ -6960,6 +7316,7 @@ const FREE_SUMS = {
       ['N', 'کار جدید (تمرکز روی افزودن سریع)'], ['/', 'جستجو'], ['T', 'نمای امروز'],
       ['C', 'تقویم'], ['H', 'عادت‌ها'], ['F', 'تمرکز'], ['Esc', 'بستن'],
     ].map(([k, v]) => '<div><span>' + v + '</span><kbd>' + k + '</kbd></div>').join('');
+
     window.addEventListener('hashchange', navigate);
     // نمای پیش‌فرض
     const dv = S.settings.defaultView || 'today';

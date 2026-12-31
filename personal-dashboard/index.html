@@ -24,6 +24,7 @@
 <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5Z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v3.5H6.2"/></g></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v2"/><path d="M4 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7Z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></g></symbol>
 <symbol id="i-openbook" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 4.9 7.7 4.2 5 4.5v13c2.7-.3 5.2.4 7 2 1.8-1.6 4.3-2.3 7-2v-13c-2.7-.3-5.2.4-7 2Z"/><path d="M12 6.5v13"/></g></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 8.6 12 13.2l9.5-4.6Z"/><path d="M6.2 10.9v4.9c0 1.8 2.6 3.2 5.8 3.2s5.8-1.4 5.8-3.2v-4.9"/><path d="M21.5 8.6V15"/></g></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6.5L19 4.5V16"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/></g></symbol>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8.5v7M8.5 6v12M15.5 6v12M19 8.5v7M8.5 12h7"/></g></symbol>
 <symbol id="i-pill" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 3.2a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7l7-7Z"/><path d="m6.8 10.2 7 7"/></g></symbol>
@@ -74,6 +75,8 @@
     <nav class="nav" id="mainNav" aria-label="ناوبری اصلی">
       <span class="nav-pill" id="navPill"></span>
       <a class="nav-item" data-route="today" href="#/"><svg><use href="#i-grid"/></svg><span>امروز</span><span class="badge warn" id="bdToday" hidden>۰</span></a>
+      <a class="nav-item" data-route="books" href="#/books"><svg><use href="#i-openbook"/></svg><span>کتابخانه</span></a>
+      <a class="nav-item" data-route="study" href="#/study"><svg><use href="#i-cap"/></svg><span>درس و کنکور</span></a>
       <a class="nav-item" data-route="dayplan" href="#/dayplan"><svg><use href="#i-clock"/></svg><span>برنامه روز</span></a>
       <a class="nav-item" data-route="food" href="#/food"><svg><use href="#i-bowl"/></svg><span>کالری و تغذیه</span></a>
       <a class="nav-item" data-route="workout" href="#/workout"><svg><use href="#i-dumbbell"/></svg><span>ورزش</span></a>
@@ -86,7 +89,6 @@
       <a class="nav-item" data-route="review" href="#/review"><svg><use href="#i-book"/></svg><span>مرور و ژورنال</span></a>
       <a class="nav-item" data-route="reports" href="#/reports"><svg><use href="#i-chart"/></svg><span>گزارش‌ها</span></a>
       <a class="nav-item" data-route="finance" href="#/finance"><svg><use href="#i-wallet"/></svg><span>مالی</span></a>
-      <a class="nav-item" data-route="books" href="#/books"><svg><use href="#i-openbook"/></svg><span>کتابخانه</span></a>
       <a class="nav-item" data-route="archive" href="#/archive"><svg><use href="#i-archive"/></svg><span>آرشیو</span></a>
       <a class="nav-item" data-route="settings" href="#/settings"><svg><use href="#i-gear"/></svg><span>تنظیمات</span></a>
     </nav>
@@ -466,6 +468,39 @@
       </section>
 
       <!-- ===== آرشیو ===== -->
+      <section class="page" id="page-study">
+        <div class="page-head"><div><h1>درس و کنکور</h1><p class="sub">ساعت مطالعهٔ درسی و غیردرسی، پیشرفت هر درس نسبت به هدف هفتگی و روند آزمون‌های آزمایشی — برنامه‌ریزی مثل یک مشاور کنکور</p></div>
+          <div class="head-actions"><button class="primary-btn" id="stAddBtn"><svg><use href="#i-check"/></svg> ثبت جلسه مطالعه</button><button class="ghost-btn" id="stExamBtn">ثبت آزمون آزمایشی</button></div></div>
+
+        <div class="card st-timer-card">
+          <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-clock"/></svg> تایمر مطالعه</h3><span class="chip amber" id="stTimerState" hidden></span></div>
+          <div class="st-timer-controls">
+            <select id="stTimerSubject" class="sel" aria-label="درس"></select>
+            <input id="stTimerSubjectNew" type="text" class="sel" placeholder="نام درس جدید" hidden>
+            <select id="stTimerKind" class="sel" aria-label="نوع مطالعه"><option value="edu">درسی</option><option value="free">غیردرسی</option></select>
+          </div>
+          <div class="st-timer-time" id="stTime">۰۰:۰۰</div>
+          <div class="st-timer-controls">
+            <button class="primary-btn" id="stStartBtn">شروع مطالعه</button>
+            <button class="ghost-btn" id="stStopBtn" disabled>پایان و ثبت جلسه</button>
+          </div>
+          <p class="muted small" style="margin-top:10px">جلسه‌های کوتاه و منظم روزانه بهتر از مطالعهٔ طولانی و مقطعی‌اند؛ مدت مطالعه با تایمر خودکار ثبت می‌شود.</p>
+        </div>
+
+        <div class="kpi-grid" id="stKpis"></div>
+
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>ساعت مطالعه ۷ روز اخیر</h3></div><div id="stWeekBars" class="st-bars"></div><p class="muted small" id="stWeekNote" style="margin-top:10px"></p></div>
+          <div class="card"><div class="card-head"><h3>پیشنهاد مشاور</h3><span class="chip blue">تحلیل خودکار</span></div><div id="stAdvice" class="st-advice"></div></div>
+        </div>
+
+        <div class="card"><div class="card-head"><h3>پیشرفت درس‌ها نسبت به هدف هفتگی</h3><button class="ghost-btn" id="stGoalsBtn">هدف‌های هفتگی</button></div><div id="stSubjects"></div></div>
+
+        <div class="card"><div class="card-head"><h3>آزمون‌های آزمایشی</h3><span id="stExamMeta" class="muted small"></span></div><div id="stExams"></div></div>
+
+        <div class="card"><div class="card-head"><h3>جلسات اخیر مطالعه</h3></div><div id="stSessions"></div></div>
+      </section>
+
       <section class="page" id="page-archive">
         <div class="page-head">
           <div><h1>آرشیو</h1><p class="sub">کارهای انجام‌شده و بایگانی‌شده — قابل بازیابی</p></div>
@@ -671,7 +706,7 @@
               </div></div>
             <label class="fld"><span>نمای پیش‌فرض هنگام بازشدن</span>
               <select id="setDefaultView" class="sel full">
-                <option value="today">امروز</option><option value="calendar">تقویم</option><option value="habits">عادت‌ها</option><option value="focus">تمرکز</option>
+                <option value="today">امروز</option><option value="books">کتابخانه</option><option value="study">درس و کنکور</option><option value="calendar">تقویم</option><option value="habits">عادت‌ها</option><option value="focus">تمرکز</option>
               </select></label>
             <label class="fld"><span>نام کاربر (برای سلام امروز)</span><input id="setUser" type="text"></label>
             <label class="fld"><span>جنسیت (انیمیشن ورزشی مطابق شما)</span><select id="setGender" class="sel full"><option value="female">خانم</option><option value="male">آقا</option><option value="">مشخص نشده</option></select></label>

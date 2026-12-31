@@ -90,7 +90,7 @@
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],
       doneMap: {}, notified: {}, activity: [], backups: [],
-      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {},
+      meals: [], workouts: [], calls: [], emails: [], transactions: [], books: [], customFoods: [], suppLog: {}, water: {}, subjects: [], studySessions: [], studyExams: [],
     };
   }
   function nextSaturdayISO() {
@@ -305,7 +305,7 @@
   function normalizeState(p) {
     if (!p || typeof p !== 'object' || p.v !== 1 || !Array.isArray(p.tasks)) return false;
     const seed = seedState();
-    ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails','transactions','books','customFoods']
+    ['projects','tasks','goals','habits','routines','focusSessions','activity','backups','meals','workouts','calls','emails','transactions','books','customFoods','subjects','studySessions','studyExams']
       .forEach(k => { if (!Array.isArray(p[k])) p[k] = seed[k]; });
     ['habitLog','routineDays','journal','doneMap','notified','water','suppLog']
       .forEach(k => { if (!p[k] || typeof p[k] !== 'object' || Array.isArray(p[k])) p[k] = seed[k] || {}; });
