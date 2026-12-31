@@ -138,6 +138,10 @@
         </div>
 
         <div class="card summary-card" id="todaySummary"></div>
+        <div class="card today-top3-card" id="todayTop3Card" hidden>
+          <div class="card-head"><h3>۳ اولویت امروز</h3><span class="muted small" id="todayInsight"></span></div>
+          <div id="todayTop3List" class="task-list"></div>
+        </div>
         <div class="card quote-card" id="quoteCard"><span class="quote-emoji">💬</span><p id="quoteText"></p></div>
         <div class="card hp-card" id="healthPanel">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> سلامت امروز</h3><span class="muted small" id="hpDate"></span></div>
@@ -380,6 +384,7 @@
       <!-- ===== گزارش‌ها ===== -->
       <section class="page" id="page-reports">
         <div class="page-head"><div><h1>گزارش‌ها و تحلیل</h1><p class="sub">روند تکمیل، زمان صرف‌شده، تمرکز و ساعت‌های پربازده تو</p></div>
+          <button class="primary-btn" id="wrapOpenBtn"><svg><use href="#i-zap"/></svg> مرور من</button>
           <button class="ghost-btn" id="repExport"><svg><use href="#i-download"/></svg> خروجی گزارش (CSV)</button></div>
         <div class="kpi-grid" id="repCards"></div>
         <div class="grid-2">
@@ -387,12 +392,13 @@
           <div class="card">
             <div class="card-head"><h3>نقشه فعالیت روزانه</h3></div>
             <p class="muted small" id="heatStats" style="margin-top:0"></p>
-            <div id="heatMap" class="heat-map" role="img" aria-label="نقشه حرارتی فعالیت شش ماه اخیر"></div>
-            <div class="heat-legend"><span>کم</span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>زیاد (تمرکز + ورزش + کار انجام‌شده)</span></div>
+            <div id="heatMap" class="heat-map" role="img" aria-label="نقشه حرارتی فعالیت دوازده ماه اخیر"></div>
+            <div class="heat-legend"><span>کم</span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>زیاد (تمرکز + مطالعه + ورزش + عادت + کار انجام‌شده)</span></div>
           </div>
           <div class="card"><div class="card-head"><h3>دقایق تمرکز — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repFocusChart" role="img" aria-label="نمودار دقایق تمرکز در ۷ روز اخیر"></canvas></div></div>
           <div class="card"><div class="card-head"><h3>دقایق ورزش — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repWoChart" role="img" aria-label="نمودار دقایق ورزش در ۷ روز اخیر"></canvas></div></div>
         </div>
+        <div class="card"><div class="card-head"><h3>دستاوردها</h3><span class="muted small" id="badgeMeta"></span></div><div id="badgeGrid" class="badge-grid"></div></div>
         <div class="grid-2">
           <div class="card"><div class="card-head"><h3>زمان صرف‌شده به تفکیک پروژه</h3></div><div id="repProjects"></div></div>
           <div class="card"><div class="card-head"><h3>ساعت‌های پربازده و پایبندی عادت‌ها</h3></div><div id="repHours"></div><div id="repHabits"></div></div>
@@ -772,6 +778,13 @@
           <p class="muted small">برنامهٔ شخصی مدیریت زندگی — نسخهٔ C62. هیچ داده‌ای به سرور خارجی فرستاده نمی‌شود؛ همهٔ اطلاعات (کارها، عادت‌ها، امور مالی، پروفایل بدن و ساعت مطالعه) فقط روی همین دستگاه و زیر حساب خودت ذخیره می‌شود و در هر زمان می‌توانی از بخش «داده‌ها» خروجی کامل (JSON) بگیری یا همهٔ داده‌ها را کامل حذف کنی. همگام‌سازی ابری فقط اگر خودت آن را فعال کنی انجام می‌شود.</p>
         </div>
         <div class="card">
+          <h3>دستیار هوشمند و اتصال</h3>
+          <p class="muted small">خلاصهٔ امروزت را به‌صورت متن آماده کن و در هر دستیار هوشمندی بچسبان تا بر اساس دادهٔ واقعی امروزت پاسخ دهد؛ داده‌ها همچنان فقط روی دستگاه تو می‌مانند. برای ابزارهای توسعه هم در کنسول مرورگر <span dir="ltr">NimbraAPI.summary()</span> و <span dir="ltr">NimbraAPI.stats()</span> در دسترس است.</p>
+          <div class="head-actions" style="margin-top:10px">
+            <button class="primary-btn" id="agentCopyBtn"><svg><use href="#i-zap"/></svg> کپی خلاصهٔ امروز برای هوش مصنوعی</button>
+          </div>
+        </div>
+        <div class="card">
           <h3>میانبرهای کیبورد</h3>
           <div class="shortcut-grid" id="shortcutList"></div>
           <button class="ghost-btn" id="tipsResetBtn" style="margin-top:12px">نمایش دوباره آموزش‌های تصویری</button>
@@ -779,6 +792,20 @@
       </section>
 
     </main>
+  </div>
+</div>
+
+<!-- ===== مرور دوره‌ای (Wrapped) ===== -->
+<div class="overlay wrap-overlay" id="wrapOverlay" hidden>
+  <div class="wrap-box" role="dialog" aria-modal="true" aria-label="مرور دوره‌ای مسیر من">
+    <div class="wrap-prog" id="wrapProg"></div>
+    <button type="button" class="icon-btn wrap-close" id="wrapClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button>
+    <div class="wrap-step" id="wrapStep"></div>
+    <div class="wrap-nav">
+      <button type="button" class="ghost-btn" id="wrapPrev">قبلی</button>
+      <span class="muted small" id="wrapCount"></span>
+      <button type="button" class="primary-btn" id="wrapNext">بعدی</button>
+    </div>
   </div>
 </div>
 

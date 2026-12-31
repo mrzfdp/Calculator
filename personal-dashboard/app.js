@@ -928,27 +928,30 @@
   function renderHeatmap() {
     const box = $('#heatMap'); if (!box) return;
     const today = Store.todayISO();
-    const start = Store.startOfWeekSat(Store.addDaysISO(today, -181));
-    const focusByDay = {}, woByDay = {};
+    const start = Store.startOfWeekSat(Store.addDaysISO(today, -363));
+    const focusByDay = {}, woByDay = {}, studyByDay = {}, habitByDay = {};
     (S.focusSessions || []).forEach(s => { const d = isoDayOfTs(s.ts); focusByDay[d] = (focusByDay[d] || 0) + (+s.minutes || 0); });
     (S.workouts || []).forEach(w => { if (w.date) woByDay[w.date] = (woByDay[w.date] || 0) + (+w.mins || 0); });
+    (S.studySessions || []).forEach(s => { if (s.date) studyByDay[s.date] = (studyByDay[s.date] || 0) + (+s.minutes || 0); });
+    Object.values(S.habitLog || {}).forEach(log => Object.keys(log || {}).forEach(d => { habitByDay[d] = (habitByDay[d] || 0) + 1; }));
     let html = '', active = 0;
-    for (let i = 0; i < 182; i++) {
+    const spanDays = Math.round((Store.parseISO(today) - Store.parseISO(start)) / 864e5);
+    for (let i = 0; i <= spanDays; i++) {
       const iso = Store.addDaysISO(start, i);
       if (iso > today) { html += '<span class="heat-cell ghost"></span>'; continue; }
-      const fm = focusByDay[iso] || 0, wm = woByDay[iso] || 0, dn = completionsOn(iso);
-      const score = fm + wm + dn * 15;
+      const fm = focusByDay[iso] || 0, wm = woByDay[iso] || 0, dn = completionsOn(iso), sm = studyByDay[iso] || 0, hc = habitByDay[iso] || 0;
+      const score = fm + wm + dn * 15 + sm + hc * 10;
       const lvl = score <= 0 ? 0 : score < 25 ? 1 : score < 60 ? 2 : score < 120 ? 3 : 4;
       if (lvl > 0) active++;
-      html += '<span class="heat-cell l' + lvl + '" data-heat="' + iso + '" data-fm="' + fm + '" data-wm="' + wm + '" data-dn="' + dn + '" title="' + esc(Store.faDateShort(iso)) + '"></span>';
+      html += '<span class="heat-cell l' + lvl + '" data-heat="' + iso + '" data-fm="' + fm + '" data-wm="' + wm + '" data-dn="' + dn + '" data-sm="' + sm + '" data-hc="' + hc + '" title="' + esc(Store.faDateShort(iso)) + '"></span>';
     }
     box.innerHTML = html;
     const hs = $('#heatStats');
-    if (hs) hs.textContent = 'در ۶ ماه اخیر ' + Store.fn(active) + ' روز فعال داشتی؛ روی هر خانه کلیک کن تا جزئیات آن روز را ببینی.';
+    if (hs) hs.textContent = 'در ۱۲ ماه اخیر ' + Store.fn(active) + ' روز فعال داشتی؛ روی هر خانه کلیک کن تا جزئیات آن روز را ببینی.';
     box.onclick = e => {
       const c = e.target.closest ? e.target.closest('[data-heat]') : null;
       if (!c) return;
-      toast(Store.faDateFull(Store.parseISO(c.dataset.heat)) + ' — تمرکز: ' + Store.fn(c.dataset.fm) + ' دقیقه · ورزش: ' + Store.fn(c.dataset.wm) + ' دقیقه · کار انجام‌شده: ' + Store.fn(c.dataset.dn));
+      toast(Store.faDateFull(Store.parseISO(c.dataset.heat)) + ' — تمرکز: ' + Store.fn(c.dataset.fm) + ' دقیقه · ورزش: ' + Store.fn(c.dataset.wm) + ' دقیقه · کار انجام‌شده: ' + Store.fn(c.dataset.dn) + ' · مطالعه: ' + Store.fn(c.dataset.sm) + ' دقیقه · عادت انجام‌شده: ' + Store.fn(c.dataset.hc));
     };
   }
 
@@ -3933,7 +3936,7 @@ const FREE_SUMS = {
   const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', study: 'page-study', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
-      case 'today': renderToday(); renderHealthPanel(); renderEmails(); break;
+      case 'today': renderToday(); renderTodayTop3(); renderHealthPanel(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
       case 'food': renderNutrition(); break;
       case 'workout': renderExercise(); renderSupplements(); break;
@@ -3944,7 +3947,7 @@ const FREE_SUMS = {
       case 'focus': renderFocus(); break;
       case 'goals': renderGoals(); renderBodyCalc(); break;
       case 'review': renderReview(); break;
-      case 'reports': renderReports(); break;
+      case 'reports': renderReports(); renderBadges(); break;
       case 'finance': renderFinance(); break;
       case 'study': renderStudy(); break;
       case 'books': renderBooks(); renderCatalog(); break;
@@ -4377,6 +4380,298 @@ const FREE_SUMS = {
     stPaintTimer();
   }
   bindStudy();
+  /* ================= تجربه: ۳ اولویت، دستاورد، Wrapped، دستیار ================= */
+  function dayActivityMap(daysBack) {
+    const today = Store.todayISO();
+    const start = Store.addDaysISO(today, -daysBack);
+    const map = {};
+    const get = iso => map[iso] || (map[iso] = { focus: 0, study: 0, wo: 0, habits: 0, tasks: 0, score: 0 });
+    (S.focusSessions || []).forEach(s => { const d = isoDayOfTs(s.ts); if (d >= start && d <= today) get(d).focus += +s.minutes || 0; });
+    stEnsure();
+    (S.studySessions || []).forEach(s => { if (s.date >= start && s.date <= today) get(s.date).study += +s.minutes || 0; });
+    (S.workouts || []).forEach(w => { if (w.date && w.date >= start && w.date <= today) get(w.date).wo += +w.mins || 0; });
+    Object.values(S.habitLog || {}).forEach(log => Object.keys(log || {}).forEach(iso => { if (iso >= start && iso <= today) get(iso).habits++; }));
+    (S.tasks || []).forEach(t => {
+      if (Store.isRecurring(t)) {
+        for (let i = 0; i <= daysBack; i++) { const iso = Store.addDaysISO(today, -i); if (Store.isDoneOn(t, iso)) get(iso).tasks++; }
+      } else if (t.status === 'done' && t.doneAt) {
+        const d = isoDayOfTs(t.doneAt); if (d >= start && d <= today) get(d).tasks++;
+      }
+    });
+    Object.values(map).forEach(v => { v.score = v.focus + v.study + v.wo + v.tasks * 15 + v.habits * 10; });
+    return map;
+  }
+  function streakFromDays(daySet, today) {
+    let cur = 0, d = today;
+    if (!daySet.has(d)) d = Store.addDaysISO(d, -1);
+    while (daySet.has(d)) { cur++; d = Store.addDaysISO(d, -1); }
+    return cur;
+  }
+  function longestStreakIn(daySet, fromISO, toISO) {
+    let best = 0, cur = 0, d = fromISO;
+    while (d <= toISO) { if (daySet.has(d)) { cur++; if (cur > best) best = cur; } else cur = 0; d = Store.addDaysISO(d, 1); }
+    return best;
+  }
+  function longestHabitStreak(h) {
+    const days = Object.keys((S.habitLog || {})[h.id] || {}).sort();
+    let best = 0, cur = 0, prev = null;
+    days.forEach(d => { cur = (prev && Store.addDaysISO(prev, 1) === d) ? cur + 1 : 1; if (cur > best) best = cur; prev = d; });
+    return best;
+  }
+  function todayInsightText() {
+    stEnsure();
+    const parts = [];
+    const od = liveTasks().filter(t => lastMissed(t)).length;
+    if (od > 0) parts.push(Store.fn(od) + ' کار عقب‌افتاده');
+    let maxStreak = 0;
+    (S.habits || []).filter(h => !h.archived).forEach(h => { maxStreak = Math.max(maxStreak, habitStreak(h)); });
+    if (maxStreak >= 2) parts.push('زنجیرهٔ عادت ' + Store.fn(maxStreak) + ' روزه');
+    const studyToday = stSum(stTodaySessions(), () => true);
+    if (studyToday > 0) parts.push('مطالعهٔ امروز ' + stFmtDur(studyToday));
+    const today = Store.todayISO();
+    const focusToday = (S.focusSessions || []).filter(s => isoDayOfTs(s.ts) === today).reduce((a, s) => a + (+s.minutes || 0), 0);
+    if (focusToday > 0) parts.push('تمرکز امروز ' + stFmtDur(focusToday));
+    return parts.length ? 'وضعیت: ' + parts.join(' · ') : 'روزت تازه شروع شده؛ اولین اولویت را انتخاب کن';
+  }
+  function renderTodayTop3() {
+    const card = $('#todayTop3Card'), list = $('#todayTop3List');
+    if (!card || !list) return;
+    const insight = $('#todayInsight');
+    if (insight) insight.textContent = todayInsightText();
+    const today = Store.todayISO();
+    const cand = instancesOn(today).filter(x => !x.done);
+    cand.sort((a, b) => ((a.t.priority || 3) - (b.t.priority || 3)) || String(a.t.start || '99:99').localeCompare(String(b.t.start || '99:99')));
+    const top = cand.slice(0, 3);
+    card.hidden = top.length === 0;
+    if (!top.length) { list.innerHTML = ''; return; }
+    list.innerHTML = top.map(x => taskRowHTML(x)).join('');
+    bindTaskRows(list);
+  }
+  const BADGE_TIERS = { common: ['عادی', '#94a3b8'], rare: ['کمیاب', '#38bdf8'], epic: ['حماسی', '#a78bfa'], legendary: ['افسانه‌ای', '#f0b429'] };
+  function computeBadges() {
+    stEnsure();
+    const tasksDone = (S.tasks || []).filter(t => t.status === 'done').length;
+    const focusTot = (S.focusSessions || []).reduce((a, s) => a + (+s.minutes || 0), 0);
+    const studyTot = (S.studySessions || []).reduce((a, s) => a + (+s.minutes || 0), 0);
+    const woTot = (S.workouts || []).length;
+    const booksDone = (S.books || []).filter(b => b.status === 'done' || (b.pages > 0 && (b.read || 0) >= b.pages)).length;
+    let habitLongest = 0;
+    (S.habits || []).forEach(h => { habitLongest = Math.max(habitLongest, longestHabitStreak(h)); });
+    const act = dayActivityMap(364);
+    const floor30 = Store.addDaysISO(Store.todayISO(), -29);
+    const activeDays30 = Object.keys(act).filter(d => d >= floor30).length;
+    const defs = [
+      ['i-check', 'اولین گام', 'اولین کارت را انجام بده', 'common', tasksDone >= 1],
+      ['i-target', 'تسک‌باز', '۵۰ کار را تمام کن', 'rare', tasksDone >= 50],
+      ['i-zap', 'افسانهٔ بهره‌وری', '۲۰۰ کار انجام‌شده', 'epic', tasksDone >= 200],
+      ['i-flame', 'زنجیرهٔ آتش', '۷ روز پیاپی یک عادت', 'rare', habitLongest >= 7],
+      ['i-flame', 'زنجیرهٔ افسانه‌ای', '۳۰ روز پیاپی یک عادت', 'legendary', habitLongest >= 30],
+      ['i-clock', 'متمرکز', '۱۰ ساعت تمرکز (۶۰۰ دقیقه)', 'rare', focusTot >= 600],
+      ['i-zap', 'عمیق', '۵۰ ساعت تمرکز (۳۰۰۰ دقیقه)', 'epic', focusTot >= 3000],
+      ['i-dumbbell', 'ورزشکار', '۱۰ جلسهٔ ورزش', 'rare', woTot >= 10],
+      ['i-cap', 'درس‌خوان کنکوری', '۲۰ ساعت مطالعه (۱۲۰۰ دقیقه)', 'rare', studyTot >= 1200],
+      ['i-openbook', 'کتاب‌خوان', '۵ کتاب کامل بخوان', 'epic', booksDone >= 5],
+      ['i-cal', 'پیوستگی ماهانه', 'در ۳۰ روز اخیر، ۲۵ روز فعال', 'epic', activeDays30 >= 25],
+      ['i-grid', 'همه‌فن‌حریف', 'تمرکز + مطالعه + ورزش را با هم جلو ببر', 'legendary', focusTot >= 300 && studyTot >= 300 && woTot >= 5],
+    ];
+    return defs.map(d0 => ({ icon: d0[0], name: d0[1], desc: d0[2], tier: d0[3], unlocked: d0[4] }));
+  }
+  function renderBadges() {
+    const grid = $('#badgeGrid'); if (!grid) return;
+    const badges = computeBadges();
+    const unlocked = badges.filter(b => b.unlocked).length;
+    const meta = $('#badgeMeta'); if (meta) meta.textContent = Store.fn(unlocked) + ' از ' + Store.fn(badges.length) + ' دستاورد باز شده';
+    grid.innerHTML = badges.map(b => {
+      const tier = BADGE_TIERS[b.tier] || BADGE_TIERS.common;
+      return '<div class="badge-card' + (b.unlocked ? '' : ' locked') + '"><span class="badge-ic" style="--bt:' + tier[1] + '">' + ICON(b.icon) + '</span><b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small><span class="chip badge-tier" style="color:' + tier[1] + ';border-color:' + tier[1] + '">' + tier[0] + '</span></div>';
+    }).join('');
+  }
+  const wrapState = { step: 0, period: 30, steps: [] };
+  function wrapCompute(days) {
+    const today = Store.todayISO();
+    const start = Store.addDaysISO(today, -(days - 1));
+    const map = dayActivityMap(days - 1);
+    let focus = 0, study = 0, wo = 0, tasks = 0, habitDays = 0;
+    const daySet = new Set();
+    Object.keys(map).forEach(iso => { const v = map[iso]; focus += v.focus; study += v.study; wo += v.wo; tasks += v.tasks; habitDays += v.habits; if (v.score > 0) daySet.add(iso); });
+    const woCount = (S.workouts || []).filter(w => w.date >= start && w.date <= today).length;
+    let bestIso = start, bestScore = -1;
+    for (let i = 0; i < days; i++) { const iso = Store.addDaysISO(start, i); const sc = map[iso] ? map[iso].score : 0; if (sc > bestScore) { bestScore = sc; bestIso = iso; } }
+    const actHabits = (S.habits || []).filter(h => !h.archived).length;
+    const adherence = actHabits > 0 ? Math.min(100, Math.round(habitDays / (actHabits * days) * 100)) : 0;
+    return { days, start, today, focus, study, wo, woCount, tasks, habitDays, adherence, activeDays: daySet.size, curStreak: streakFromDays(daySet, today), longStreak: longestStreakIn(daySet, start, today), bestIso, bestScore };
+  }
+  function wrapArchetype(s) {
+    const cand = [
+      [s.focus, 'متمرکزِ عمیق', 'جلسه‌های تمرکز، موتور اصلی پیشرفتت بوده‌اند'],
+      [s.study, 'درس‌خوانِ پیگیر', 'ساعت‌های مطالعه، ستون فقرات این دوره بوده‌اند'],
+      [s.wo, 'ورزشکارِ منظم', 'انرژی‌ات را از حرکت و تمرین گرفته‌ای'],
+      [s.tasks * 15, 'انجام‌دهندهٔ حرفه‌ای', 'کارها را یکی‌یکی به سرانجام رسانده‌ای'],
+      [s.habitDays * 10, 'سازندهٔ عادت', 'با قدم‌های کوچک روزانه ساخته‌ای‌اش'],
+    ];
+    cand.sort((a, b) => b[0] - a[0]);
+    return cand[0][0] > 0 ? { name: cand[0][1], sub: cand[0][2] } : { name: 'در حال ساختن مسیر', sub: 'این دوره، شروع حرکت توست' };
+  }
+  function wrapStepsBuild() {
+    const s = wrapCompute(wrapState.period);
+    const arch = wrapArchetype(s);
+    const badges = computeBadges();
+    const unlockedCount = badges.filter(b => b.unlocked).length;
+    const periodLabel = wrapState.period === 30 ? '۳۰ روز اخیر' : '۱۲ ماه اخیر';
+    return [
+      { html: '<div class="wrap-kicker">مرور تو</div><h2 class="wrap-big">نگاهی به مسیرت در ' + periodLabel + '</h2><p class="muted">در چند قدم، مهم‌ترین دستاوردهای این دوره را می‌بینی.</p><div class="wrap-periods"><button type="button" class="mini-btn' + (wrapState.period === 30 ? ' on' : '') + '" data-wrap-period="30">۳۰ روز اخیر</button><button type="button" class="mini-btn' + (wrapState.period === 365 ? ' on' : '') + '" data-wrap-period="365">۱۲ ماه اخیر</button></div>' },
+      { html: '<div class="wrap-kicker">اعداد کلیدی</div><div class="wrap-stats">' +
+          '<div class="wrap-stat"><b>' + Store.fn(s.tasks) + '</b><small>کار تمام‌شده</small></div>' +
+          '<div class="wrap-stat"><b>' + stFmtDur(s.focus) + '</b><small>تمرکز عمیق</small></div>' +
+          '<div class="wrap-stat"><b>' + stFmtDur(s.study) + '</b><small>ساعت مطالعه</small></div>' +
+          '<div class="wrap-stat"><b>' + Store.fn(s.woCount) + '</b><small>جلسهٔ ورزش</small></div>' +
+          '</div><p class="muted small">' + Store.fn(s.activeDays) + ' روز فعال از ' + Store.fn(s.days) + ' روز · زنجیرهٔ فعلی ' + Store.fn(s.curStreak) + ' روز</p>' },
+      { html: '<div class="wrap-kicker">بهترین روزها</div><h3 class="wrap-mid">بهترین روزت: ' + esc(Store.faDateShort(s.bestIso)) + '</h3><p class="muted">پایبندی به عادت‌ها: ' + Store.fn(s.adherence) + '٪</p><p class="muted">طولانی‌ترین زنجیرهٔ فعالیت: ' + Store.fn(s.longStreak) + ' روز پیاپی</p><p class="muted">دستاوردهای بازشده تا امروز: ' + Store.fn(unlockedCount) + ' از ' + Store.fn(badges.length) + '</p>' },
+      { html: '<div class="wrap-kicker">شخصیت این دوره</div><h2 class="wrap-big">' + esc(arch.name) + '</h2><p class="muted">' + esc(arch.sub) + '</p><canvas id="wrapCanvas" class="wrap-canvas" width="1080" height="1080" aria-label="کارت اشتراک مرور من"></canvas><div class="wrap-share"><button type="button" class="primary-btn" id="wrapDownload">دانلود کارت اشتراک</button><button type="button" class="ghost-btn" id="wrapCopyText">کپی متن خلاصه</button></div>' },
+    ];
+  }
+  function drawWrapCard(cv) {
+    const ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return;
+    const s = wrapCompute(Math.max(1, wrapState.period));
+    const arch = wrapArchetype(s);
+    const W = cv.width, H = cv.height;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#071426'); g.addColorStop(1, '#123a6d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9db8dd'; ctx.font = '600 44px Vazirmatn, sans-serif';
+    ctx.fillText(wrapState.period === 30 ? 'مرور ۳۰ روز اخیر من' : 'مرور ۱۲ ماه اخیر من', W / 2, 150);
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 92px Vazirmatn, sans-serif';
+    ctx.fillText(arch.name, W / 2, 290);
+    ctx.fillStyle = '#c9d9f2'; ctx.font = '500 42px Vazirmatn, sans-serif';
+    ctx.fillText(arch.sub, W / 2, 368);
+    const rows = [
+      Store.fn(s.tasks) + ' کار تمام‌شده',
+      stFmtDur(s.focus) + ' تمرکز',
+      stFmtDur(s.study) + ' مطالعه',
+      Store.fn(s.woCount) + ' جلسه ورزش',
+      Store.fn(s.activeDays) + ' روز فعال',
+    ];
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 56px Vazirmatn, sans-serif';
+    rows.forEach((r, i) => ctx.fillText(r, W / 2, 520 + i * 100));
+    ctx.fillStyle = '#f0b429'; ctx.font = '700 40px Vazirmatn, sans-serif';
+    ctx.fillText('NIMBRA · برنامه‌ریز شخصی من', W / 2, H - 70);
+  }
+  function copyText(txt, okMsg) {
+    const done = () => toast(okMsg || 'کپی شد');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => copyFallback(txt, done));
+    } else copyFallback(txt, done);
+  }
+  function copyFallback(txt, done) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      if (ok) done(); else toast('کپی خودکار ممکن نشد', { type: 'err' });
+    } catch (e) { toast('کپی ممکن نشد', { type: 'err' }); }
+  }
+  function wrapDownload() {
+    const cv = $('#wrapCanvas'); if (!cv) return;
+    try {
+      const url = cv.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url; a.download = 'nimbra-wrapped.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('کارت اشتراک دانلود شد');
+    } catch (e) { toast('دانلود تصویر در این مرورگر ممکن نشد', { type: 'err' }); }
+  }
+  function wrapCopy() {
+    const s = wrapCompute(wrapState.period);
+    const arch = wrapArchetype(s);
+    copyText('مرور من (' + (wrapState.period === 30 ? '۳۰ روز اخیر' : '۱۲ ماه اخیر') + '): ' + arch.name + ' — ' + Store.fn(s.tasks) + ' کار تمام‌شده، ' + stFmtDur(s.focus) + ' تمرکز، ' + stFmtDur(s.study) + ' مطالعه، ' + Store.fn(s.woCount) + ' جلسه ورزش، ' + Store.fn(s.activeDays) + ' روز فعال.', 'متن خلاصه کپی شد');
+  }
+  function wrapPaint() {
+    const ov = $('#wrapOverlay'); if (!ov) return;
+    wrapState.steps = wrapStepsBuild();
+    const prog = $('#wrapProg');
+    prog.innerHTML = wrapState.steps.map((_, i) => '<i class="' + (i <= wrapState.step ? 'on' : '') + '"></i>').join('');
+    $('#wrapStep').innerHTML = wrapState.steps[wrapState.step].html;
+    $('#wrapCount').textContent = Store.fn(wrapState.step + 1) + ' از ' + Store.fn(wrapState.steps.length);
+    $('#wrapPrev').disabled = wrapState.step === 0;
+    $('#wrapNext').textContent = wrapState.step === wrapState.steps.length - 1 ? 'تمام' : 'بعدی';
+    $$('#wrapStep [data-wrap-period]').forEach(b => b.addEventListener('click', () => { wrapState.period = +b.dataset.wrapPeriod || 30; wrapPaint(); }));
+    if (wrapState.step === wrapState.steps.length - 1) {
+      const cv = $('#wrapCanvas');
+      if (cv) drawWrapCard(cv);
+      const dl = $('#wrapDownload');
+      if (dl) dl.addEventListener('click', wrapDownload);
+      const cp = $('#wrapCopyText');
+      if (cp) cp.addEventListener('click', wrapCopy);
+    }
+  }
+  function openWrapped() {
+    const ov = $('#wrapOverlay'); if (!ov) return;
+    wrapState.step = 0;
+    ov.hidden = false;
+    wrapPaint();
+  }
+  function closeWrapped() { const ov = $('#wrapOverlay'); if (ov) ov.hidden = true; }
+  function wrapStepBy(d) {
+    const last = wrapState.steps.length - 1;
+    if (d > 0 && wrapState.step >= last) { closeWrapped(); return; }
+    wrapState.step = Math.max(0, Math.min(last, wrapState.step + d));
+    wrapPaint();
+  }
+  function bindWrapped() {
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el && !el.dataset.wBound) { el.dataset.wBound = '1'; el.addEventListener(ev, fn); } };
+    on('wrapOpenBtn', 'click', openWrapped);
+    on('wrapClose', 'click', closeWrapped);
+    on('wrapNext', 'click', () => wrapStepBy(1));
+    on('wrapPrev', 'click', () => wrapStepBy(-1));
+    const ov = $('#wrapOverlay');
+    if (ov && !ov.dataset.wBound) {
+      ov.dataset.wBound = '1';
+      ov.addEventListener('click', e => { if (e.target === ov) closeWrapped(); });
+      document.addEventListener('keydown', e => {
+        if (ov.hidden) return;
+        if (e.key === 'Escape') closeWrapped();
+        else if (e.key === 'ArrowLeft') wrapStepBy(1);
+        else if (e.key === 'ArrowRight') wrapStepBy(-1);
+      });
+    }
+  }
+  function agentSummaryText() {
+    stEnsure();
+    const today = Store.todayISO();
+    const lines = [];
+    lines.push('خلاصهٔ امروز من (' + Store.faDateFull(today) + ')');
+    const todays = instancesOn(today).filter(x => !x.done);
+    lines.push('کارهای باز امروز (' + Store.fn(todays.length) + '):');
+    todays.slice(0, 10).forEach(x => lines.push('- ' + x.t.title + (x.t.start ? ' ساعت ' + Store.fmtTime(x.t.start) : '')));
+    lines.push('کارهای عقب‌افتاده: ' + Store.fn(liveTasks().filter(t => lastMissed(t)).length));
+    const doneH = (S.habits || []).filter(h => !h.archived && S.habitLog[h.id] && S.habitLog[h.id][today]).length;
+    const totH = (S.habits || []).filter(h => !h.archived).length;
+    lines.push('عادت‌های امروز: ' + Store.fn(doneH) + ' از ' + Store.fn(totH));
+    const td = stTodaySessions();
+    lines.push('مطالعهٔ امروز: درسی ' + stFmtDur(stSum(td, s => s.kind !== 'free')) + '، غیردرسی ' + stFmtDur(stSum(td, s => s.kind === 'free')));
+    const focusToday = (S.focusSessions || []).filter(s => isoDayOfTs(s.ts) === today).reduce((a, s) => a + (+s.minutes || 0), 0);
+    lines.push('تمرکز امروز: ' + stFmtDur(focusToday));
+    const woToday = (S.workouts || []).filter(w => w.date === today).reduce((a, w) => a + (+w.mins || 0), 0);
+    lines.push('ورزش امروز: ' + stFmtDur(woToday));
+    lines.push('بر اساس موارد بالا، ۳ اولویت امروزم را پیشنهاد بده.');
+    return lines.join(String.fromCharCode(10));
+  }
+  function bindAgent() {
+    const btn = $('#agentCopyBtn');
+    if (btn && !btn.dataset.aBound) {
+      btn.dataset.aBound = '1';
+      btn.addEventListener('click', () => copyText(agentSummaryText(), 'خلاصهٔ امروز کپی شد؛ در دستیار هوشمند بچسبان'));
+    }
+    try {
+      if (!window.NimbraAPI) window.NimbraAPI = { summary: agentSummaryText, stats: () => wrapCompute(30), version: 'C63' };
+    } catch (e) {}
+  }
+  bindWrapped();
+  bindAgent();
 
   /* ================= تنظیمات ================= */
   function fillSettings() {
