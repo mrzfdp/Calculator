@@ -1399,3 +1399,8 @@ img{max-width:100%}
 @media (max-width:900px){.hp-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){.bk-grid{grid-template-columns:1fr}.bk-cat-strip{grid-template-columns:repeat(2,1fr)}.hp-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.hp-ic,.bk-cat-card img,.bk-art img{animation:none}.hp-tile:hover,.bk-card:hover,.bk-cat-card:hover{transform:none}}
+
+/* ===== C36 direct free downloads + catalog search ===== */
+.bk-search{margin:10px 0 4px}
+.bk-dl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bk-free-chip{position:absolute;top:10px;inset-inline-end:10px}

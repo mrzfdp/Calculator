@@ -1411,6 +1411,11 @@ img{max-width:100%}
 @media (max-width:640px){.bk-grid{grid-template-columns:1fr}.bk-cat-strip{grid-template-columns:repeat(2,1fr)}.hp-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.hp-ic,.bk-cat-card img,.bk-art img{animation:none}.hp-tile:hover,.bk-card:hover,.bk-cat-card:hover{transform:none}}
 
+/* ===== C36 direct free downloads + catalog search ===== */
+.bk-search{margin:10px 0 4px}
+.bk-dl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bk-free-chip{position:absolute;top:10px;inset-inline-end:10px}
+
 </style>
 </head>
 <body>
@@ -1842,13 +1847,14 @@ img{max-width:100%}
               <label class="fld"><span>تعداد صفحه</span><input id="bkPages" type="number" min="1" placeholder="مثلاً ۳۰۰"></label>
             </div>
             <label class="fld"><span>مهلت خواندن</span><input id="bkDeadline" type="date"></label>
+            <label class="fld"><span>لینک فایل کتاب (اختیاری)</span><input id="bkFile" type="url" dir="ltr" placeholder="https://example.com/book.pdf"></label>
             <button class="primary-btn" id="bkAddBtn"><svg><use href="#i-plus"/></svg> افزودن به کتابخانه</button>
           </div>
           <div id="bookGrid"></div>
         </div>
         <div class="card bk-lib-card">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-openbook"/></svg> کتابخانه‌ی رشد</h3><span class="muted small">دسته‌بندی‌شده · مسیر قدم‌به‌قدم هر کتاب</span></div>
-          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. برای هر کتاب مسیر خواندن قدم‌به‌قدمش را ببین، با یک دکمه به کتابخانه‌ات اضافه‌اش کن و صفحه‌به‌صفحه پیشرفتت را ثبت کن؛ دکمه «نسخه الکترونیک» هم نسخه قانونی کتاب را برایت جستجو می‌کند.</p>
+          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. کتاب‌های نشان «فایل رایگان مستقیم» همین‌جا با یک دکمه از سرور گوتنبرگ دانلود می‌شوند (EPUB رایگان + خواندن آنلاین) — بدون واسطه و بدون جستجو در سایت‌های دیگر. هر کتابی را به کتابخانه‌ات اضافه کن و صفحه‌به‌صفحه پیشرفت خواندنت را ثبت کن؛ اگر فایل PDF کتابی را داری، از فرم بالا لینکش را هم ضمیمه کن.</p>
           <div class="chip-row" id="bkCats">
             <button data-bcat="all" class="on">همه</button>
             <button data-bcat="growth">رشد فردی</button>
@@ -1856,6 +1862,7 @@ img{max-width:100%}
             <button data-bcat="calm">آرامش و ذهن</button>
             <button data-bcat="self">خودشناسی</button>
           </div>
+          <input id="bkSearch" type="search" class="sel full bk-search" placeholder="جستجو در کتاب‌های کتابخانه رشد… (نام کتاب یا نویسنده)">
           <div class="bk-cat-strip" id="bkCatStrip"></div>
           <div class="bk-grid" id="bkCatalog"></div>
         </div>
@@ -3921,31 +3928,107 @@ img{max-width:100%}
     { t: 'شش ستون عزت نفس', a: 'ناتانیل براندن', c: 'self', p: 336, l: 'میانی', d: 'پایه‌های اعتمادبه‌نفس: آگاهی، پذیرش، مسئولیت، ابراز، هدف و انسجام.', s: ['هر ستون را یک هفته تمرین کن', 'جمله‌های تأکیدی روزانه بساز', 'مسئولیت انتخاب‌هایت را بپذیر', 'پیشرفت را هر ماه مرور کن'] },
     { t: 'هنر عشق ورزیدن', a: 'اریک فروم', c: 'self', p: 160, l: 'میانی', d: 'عشق هنر است نه شانس؛ آموختن بخشش، احترام و دانش در رابطه.', s: ['عشق را با «فعل» تمرین کن نه فقط حس', 'خودشناسی را مقدمه بدان', 'دادن را جای گرفتن بگذار', 'در رابطه حضور کامل داشته باش'] },
   ];
+  let bkQuery = '';
+  function bkNorm(s) { return String(s || '').toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه'); }
+  const FREE_STEPS = {
+    growth: ['«{t}» را روزی حدود ۱۵ صفحه بخوان', 'نکته‌های کلیدی را همان‌جا علامت بزن', 'یک درس از کتاب را همان هفته اجرا کن', 'پس از اتمام، سه نکته اصلی را مرور کن'],
+    self: ['«{t}» را آهسته و با مکث بخوان', 'برداشت شخصی‌ات را کنار هر فصل بنویس', 'بر اساس کتاب، یک رفتار را تغییر بده', 'بعد از پایان با خودت گفتگو کن: چه فهمیدم؟'],
+    calm: ['«{t}» را در زمانی آرام باز کن', 'هر روز چند صفحه، بدون عجله بخوان', 'یک جمله آرامش‌بخش برای روزت انتخاب کن', 'خواندن را با چند نفس عمیق تمام کن'],
+    sport: ['«{t}» را قبل از تمرین مرور کن', 'یک حرکت از کتاب را همان روز تمرین کن', 'پیشرفت را در دفتر تمرین ثبت کن', 'هر هفته یک گام کوچک جلو برو'],
+  };
+  function freeSteps(cat, t) { return (FREE_STEPS[cat] || FREE_STEPS.growth).map(s2 => s2.split('{t}').join(t)); }
+  /* کتاب‌های آزاد قانونی (دامنه عمومی) — فایل مستقیم از Project Gutenberg */
+  const FREE_BOOKS = [
+    { id: 3300, t: 'ثروت ملت‌ها', a: 'آدام اسمیت', c: 'growth', p: 950, d: 'کلاسیک اقتصاد؛ تقسیم کار و بازار آزاد چطور ثروت کشورها را می‌سازد.' },
+    { id: 1232, t: 'شهریار', a: 'نیکولو ماکیاولی', c: 'growth', p: 160, d: 'هنر قدرت و سیاست؛ نگاهی بی‌پرده به رهبری و تصمیم‌گیری.' },
+    { id: 1661, t: 'ماجراهای شرلوک هولمز', a: 'آرتور کانن دویل', c: 'growth', p: 300, d: 'کارآگاه افسانه‌ای و هنر مشاهده و استنتاج؛ تمرینی برای ذهن تحلیلی.' },
+    { id: 236, t: 'کتاب جنگل', a: 'رودیارد کیپلینگ', c: 'growth', p: 180, d: 'قصه‌های پندآموز موگلی و حیوانات جنگل؛ درس زندگی در قالب داستان.' },
+    { id: 74, t: 'ماجراهای تام سایر', a: 'مارک تواین', c: 'growth', p: 300, d: 'پسربچه‌ای بازیگوش و بار مسئولیت؛ آموزش از راه تجربه و بازی.' },
+    { id: 76, t: 'ماجراهای هاکلبری فین', a: 'مارک تواین', c: 'growth', p: 360, d: 'سفر در رودخانه می‌سی‌سی‌پی و بلوغ اخلاقی در دل ماجراجویی.' },
+    { id: 996, t: 'دن کیشوت', a: 'میگل د سروانتس', c: 'growth', p: 1050, d: 'شوالیه رویاها و واقعیت؛ رمانی برای دیدن جهان از دو چشم.' },
+    { id: 514, t: 'زنان کوچک', a: 'لوئیزا مای آلکات', c: 'growth', p: 450, d: 'چهار خواهر و مسیر رشد؛ خانواده، کار و ساختن آینده.' },
+    { id: 120, t: 'جزیره گنج', a: 'رابرت لویی استیونسن', c: 'growth', p: 280, d: 'ماجراجویی دریایی و جستجوی گنج؛ هیجان قدم‌به‌قدم.' },
+    { id: 1184, t: 'کنت مونت کریستو', a: 'الکساندر دوما', c: 'growth', p: 1250, d: 'انتقام، صبر و برنامه‌ریزی بلندمدت؛ شاهکار ماجراجویی.' },
+    { id: 1400, t: 'آرزوهای بزرگ', a: 'چارلز دیکنز', c: 'growth', p: 480, d: 'پسرکی از روستا تا شهر؛ جاه‌طلبی، هویت و بلوغ.' },
+    { id: 132, t: 'هنر جنگ', a: 'سون تزو', c: 'growth', p: 90, d: '۲۵ قرن پیش؛ استراتژی پیروزی با کمترین هزینه — متن کامل رایگان.' },
+    { id: 20203, t: 'زندگی‌نامه بنجامین فرانکلین', a: 'بنجامین فرانکلین', c: 'growth', p: 300, d: 'از چاپخانه تا دیپلماسی؛ الگوی خودسازی و عادت‌های روزانه.' },
+    { id: 2680, t: 'تأملات', a: 'مارکوس اورلیوس', c: 'self', p: 250, d: 'یادداشت‌های روزانه امپراتور رواقی برای خودکنترلی و خرد.' },
+    { id: 1497, t: 'جمهور', a: 'افلاطون', c: 'self', p: 400, d: 'گفتگوی سقراط درباره عدالت، روح و شهر آرمانی.' },
+    { id: 2554, t: 'جنایت و مکافات', a: 'فیودور داستایفسکی', c: 'self', p: 670, d: 'وجدان و تاوان یک جنایت؛ ژرف‌ترین کاوش روان انسان.' },
+    { id: 84, t: 'فرانکنشتاین', a: 'مری شلی', c: 'self', p: 280, d: 'آفریننده و آفریده؛ مسئولیت انسان در برابر ساخته دست خودش.' },
+    { id: 174, t: 'تصویر دوریان گری', a: 'اسکار وایلد', c: 'self', p: 250, d: 'زیبایی، پیری و تاوان؛ تنها رمان اسکار وایلد.' },
+    { id: 28054, t: 'برادران کارامازوف', a: 'فیودور داستایفسکی', c: 'self', p: 800, d: 'ایمان، شک و معنای رنج؛ آخرین شاهکار داستایفسکی.' },
+    { id: 5200, t: 'مسخ', a: 'فرانتس کافکا', c: 'self', p: 80, d: 'مردی که یک صبح حشره بیدار شد؛ بیگانگی انسان مدرن.' },
+    { id: 1727, t: 'اودیسه', a: 'هومر', c: 'self', p: 550, d: 'سفر ده‌ساله اولیس به خانه؛ اسطوره بازگشت و هویت.' },
+    { id: 2435, t: 'مادام بوواری', a: 'گوستاو فلوبر', c: 'self', p: 430, d: 'رویاهای رمانتیک و واقعیت پوچ زندگی بورژوایی.' },
+    { id: 25344, t: 'حرف سرخ', a: 'ناتانیل هاثورن', c: 'self', p: 380, d: 'گناه، شرم و قضاوت اجتماعی در بوستون قرن هفدهم.' },
+    { id: 768, t: 'بلندی‌های بادگیر', a: 'امیلی برونته', c: 'self', p: 340, d: 'عشق سوزان و نفرت؛ تنها رمان امیلی برونته.' },
+    { id: 1260, t: 'جین ایر', a: 'شارلوت برونته', c: 'self', p: 500, d: 'دختری یتیم و سرسخت در جستجوی استقلال و عشق.' },
+    { id: 98, t: 'داستان دو شهر', a: 'چارلز دیکنز', c: 'self', p: 450, d: 'لندن و پاریس در آتش انقلاب؛ فداکاری و رستگاری.' },
+    { id: 2701, t: 'موبی دیک', a: 'هرمان ملویل', c: 'self', p: 620, d: 'وسواس ناخدا اهب و نهنگ سفید؛ نبرد انسان با سرنوشت.' },
+    { id: 1998, t: 'چنین گفت زرتشت', a: 'فریدریش نیچه', c: 'self', p: 330, d: 'ابر انسان و بازگشت ابدی؛ کتابی برای همه و هیچ‌کس.' },
+    { id: 34901, t: 'درباره آزادی', a: 'جان استوارت میل', c: 'self', p: 180, d: 'دفاع کلاسیک از آزادی فرد در برابر قدرت جامعه و سنت.' },
+    { id: 43, t: 'دکتر جکیل و آقای هاید', a: 'رابرت لویی استیونسن', c: 'self', p: 110, d: 'دو چهره یک انسان؛ خیر و شر درون ما.' },
+    { id: 70091, t: 'شش تأمل متافیزیکی', a: 'رنه دکارت', c: 'self', p: 120, d: 'می‌اندیشم، پس هستم؛ بنیاد فلسفه مدرن.' },
+    { id: 1397, t: 'ویرانه‌ها؛ تأملی بر انقلاب امپراتوری‌ها', a: 'کنستانتن ولنی', c: 'self', p: 150, d: 'چرا امپراتوری‌ها سقوط می‌کنند؟ درسی از تاریخ برای امروز.' },
+    { id: 2600, t: 'جنگ و صلح', a: 'لئو تولستوی', c: 'self', p: 1300, d: 'حماسه روسیه در برابر ناپلئون؛ زندگی، جنگ و معنای تاریخ.' },
+    { id: 1399, t: 'آنا کارنینا', a: 'لئو تولستوی', c: 'self', p: 850, d: 'عشق، خانواده و معنای زندگی در روسیه تزاری؛ شاهکار تولستوی.' },
+    { id: 205, t: 'والدن', a: 'هنری دیوید تورو', c: 'calm', p: 330, d: 'دو سال زندگی ساده در کلبه جنگلی؛ بازگشت به طبیعت و خویشتن.' },
+    { id: 7164, t: 'گیتانجالی', a: 'رابیندرانات تاگور', c: 'calm', p: 110, d: 'سرودهای شاعرانه برنده نوبل؛ دعاهایی برای آرامش روزانه.' },
+    { id: 128, t: 'قصه‌های هزار و یک شب', a: 'ترجمه اندرو لنگ', c: 'calm', p: 450, d: 'شب‌های شهرزاد؛ قصه پشت قصه برای شب‌های آرام.' },
+    { id: 1342, t: 'غرور و تعصب', a: 'جین آستن', c: 'calm', p: 430, d: 'عشق و غرور در انگلستان آستن؛ خواندنی آرام و لذت‌بخش.' },
+    { id: 45, t: 'آنِ شرلی در گرین گیبلز', a: 'لوسی مود مونتگمری', c: 'calm', p: 420, d: 'دختری خیال‌پرداز در جزیره‌ای سبز؛ گرما و امید.' },
+    { id: 113, t: 'باغ رازآلود', a: 'فرانسیس هادسن برنت', c: 'calm', p: 300, d: 'باغی بسته و دختری تنها؛ داستان التیام و رشد.' },
+    { id: 1448, t: 'هایدی', a: 'یوهانا اشپیری', c: 'calm', p: 250, d: 'دختر بچه‌ای در کوه‌های آلپ؛ سادگی و مهربانی.' },
+    { id: 1450, t: 'پولیانا', a: 'النور پورتر', c: 'calm', p: 280, d: 'بازی خوشحالی پولیانا؛ دیدن نیمه پر لیوان.' },
+    { id: 71157, t: 'جستارهایی در بودیسم ذن', a: 'دایستسو تیتارو سوزوکی', c: 'calm', p: 250, d: 'آشنایی عمیق با ذن و آرامش ذهن شرقی.' },
+    { id: 10740, t: 'راه آرامش', a: 'جیمز آلن', c: 'calm', p: 90, d: 'رساله کوتاهی برای زندگی آرام و متعادل.' },
+    { id: 8105, t: 'تخیل‌ها و رؤیاها', a: 'جرج ویلیام راسل', c: 'calm', p: 140, d: 'جستارهایی شاعرانه درباره معنویت و سکوت درونی.' },
+    { id: 65987, t: 'قدرت و چگونگی به‌دست‌آوردنش', a: 'اویگن ساندو', c: 'sport', p: 150, d: 'پدر بدنسازی مدرن؛ اصول تمرین قدرتی از پیشگام آن.' },
+    { id: 36557, t: 'چگونه قوی شویم و قوی بمانیم', a: 'ویلیام بلایکی', c: 'sport', p: 120, d: 'راهنمای کلاسیک عضله‌سازی با وزنه در خانه.' },
+    { id: 13574, t: 'همیشه متناسب بمان', a: 'والتر کمپ', c: 'sport', p: 180, d: 'حفظ سلامت، قدرت و کارایی؛ برنامه روزانه ورزشکار.' },
+    { id: 56398, t: 'تمرین عملی ورزش‌ها', a: 'ویرایش جیمز', c: 'sport', p: 250, d: 'دو، پیاده‌روی، قایقرانی، کشتی، بوکس و همه رشته‌های ورزشی.' },
+    { id: 56584, t: 'تمرین روزانه', a: 'ای. اف. بنسون و یوستاس مایلز', c: 'sport', p: 110, d: 'برنامه روزانه تمرین برای بدن سالم و آماده.' },
+    { id: 19208, t: 'سرزندگی برتر', a: 'برنار مک‌فادن', c: 'sport', p: 200, d: 'فلسفه سلامت مک‌فادن؛ ورزش، غذا و زندگی پرنشاط.' },
+  ];
+  function catalogAll() {
+    return BOOK_CATALOG.map(b => ({ t: b.t, a: b.a, c: b.c, p: b.p, l: b.l, d: b.d, s: b.s })).concat(FREE_BOOKS.map(f => ({ t: f.t, a: f.a, c: f.c, p: f.p, l: 'دانلود مستقیم رایگان', d: f.d, s: freeSteps(f.c, f.t), gid: f.id })));
+  }
+  let catalogCache = [];
   function renderCatalog() {
     const strip = $('#bkCatStrip'), grid = $('#bkCatalog');
     if (!strip || !grid) return;
+    catalogCache = catalogAll();
+    const q = bkNorm(bkQuery);
     $$('#bkCats [data-bcat]').forEach(b => b.classList.toggle('on', b.dataset.bcat === bkCatFilter));
     strip.innerHTML = Object.keys(BOOK_CATS).map(k => {
-      const n = BOOK_CATALOG.filter(b => b.c === k).length;
+      const n = catalogCache.filter(b => b.c === k).length;
       return '<button type="button" class="bk-cat-card' + (bkCatFilter === k ? ' on' : '') + '" data-bkcatgo="' + k + '"><img src="' + BOOK_CATS[k].img + '" alt="" loading="lazy"><span><strong>' + BOOK_CATS[k].label + '</strong><small>' + BOOK_CATS[k].desc + ' · ' + Store.fn(n) + ' کتاب</small></span></button>';
     }).join('');
-    const list = BOOK_CATALOG.filter(b => bkCatFilter === 'all' || b.c === bkCatFilter);
+    const list = catalogCache.filter(b => (bkCatFilter === 'all' || b.c === bkCatFilter) && (!q || bkNorm(b.t + ' ' + b.a).includes(q)));
     grid.innerHTML = list.map(b => {
-      const idx = BOOK_CATALOG.indexOf(b);
+      const idx = catalogCache.indexOf(b);
       const inLib = (S.books || []).some(x => x.title === b.t);
-      const q = encodeURIComponent(b.t + ' ' + b.a);
-      return '<article class="bk-card"><div class="bk-art"><img src="' + BOOK_CATS[b.c].img + '" alt="" loading="lazy"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span></div><div class="bk-body">' +
-        '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + ' · ' + Store.fn(b.p) + ' صفحه · ' + esc(b.l) + '</p>' +
-        '<p class="bk-desc">' + esc(b.d) + '</p>' +
+      let dl = '';
+      if (b.gid) {
+        dl = '<div class="bk-dl">' +
+          '<a class="primary-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images">دانلود EPUB رایگان</a>' +
+          '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/cache/epub/' + b.gid + '/pg' + b.gid + '-images.html">خواندن آنلاین</a>' +
+          '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '">همه فرمت‌ها</a></div>';
+      }
+      return '<article class="bk-card"><div class="bk-art"><img src="' + BOOK_CATS[b.c].img + '" alt="" loading="lazy"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.gid ? '<span class="chip green bk-free-chip">فایل رایگان مستقیم</span>' : '') + '</div><div class="bk-body">' +
+        '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + ' · حدود ' + Store.fn(b.p) + ' صفحه · ' + esc(b.l) + '</p>' +
+        '<p class="bk-desc">' + esc(b.d) + '</p>' + dl +
         '<div class="bk-steps"><span class="bk-steps-t">مسیر قدم‌به‌قدم این کتاب</span><ol>' + b.s.map(s2 => '<li>' + esc(s2) + '</li>').join('') + '</ol></div>' +
-        '<div class="bk-actions">' + (inLib ? '<button class="ghost-btn small" disabled>در کتابخانه‌ات هست ✓</button>' : '<button class="primary-btn small" data-bkcatadd="' + idx + '">افزودن به کتابخانه‌ام</button>') +
-        '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=bks&q=' + q + '">نسخه الکترونیک</a></div></div></article>';
-    }).join('') || '<div class="empty-box"><strong>در این دسته کتابی نیست</strong></div>';
+        '<div class="bk-actions">' + (inLib ? '<button class="ghost-btn small" disabled>در کتابخانه‌ات هست ✓</button>' : '<button class="primary-btn small" data-bkcatadd="' + idx + '">افزودن به کتابخانه‌ام</button>') + '</div></div></article>';
+    }).join('') || '<div class="empty-box"><strong>کتابی پیدا نشد</strong>جستجو یا دسته دیگری را امتحان کن.</div>';
     $$('#bkCatalog [data-bkcatadd]').forEach(btn => btn.addEventListener('click', () => {
-      const b = BOOK_CATALOG[+btn.dataset.bkcatadd]; if (!b) return;
+      const b = catalogCache[+btn.dataset.bkcatadd]; if (!b) return;
       S.books = S.books || [];
       if (S.books.some(x => x.title === b.t)) { toast('این کتاب در کتابخانه‌ات هست'); return; }
-      S.books.push({ id: Store.uid('bk'), title: b.t, author: b.a, pages: b.p, read: 0, deadline: '', status: 'reading' });
+      const nb = { id: Store.uid('bk'), title: b.t, author: b.a, pages: b.p, read: 0, deadline: '', status: 'reading' };
+      if (b.gid) nb.file = 'https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images';
+      S.books.push(nb);
       Store.save(); renderBooks(); renderCatalog();
       toast('«' + b.t + '» به کتابخانه اضافه شد');
     }));
@@ -3964,8 +4047,9 @@ img{max-width:100%}
         const days = Math.round((Store.parseISO(b.deadline) - Store.parseISO(today)) / 86400000);
         chip = days > 0 ? '<span class="chip blue">' + Store.fn(days) + ' روز تا مهلت</span>' : days === 0 ? '<span class="chip amber">امروز مهلت است</span>' : '<span class="chip red">مهلت گذشته</span>';
       } else chip = '<span class="chip blue">در حال خواندن</span>';
-      const acts = done ? '' :
-        '<span style="white-space:nowrap"><button class="ghost-btn small" data-bkadd="10" data-bkid="' + b.id + '">+۱۰ صفحه</button> <button class="ghost-btn small" data-bkadd="30" data-bkid="' + b.id + '">+۳۰ صفحه</button> <button class="mini-btn" data-bkdone="' + b.id + '">تمام شد</button></span>';
+      const fileBtn = b.file ? '<a class="ghost-btn small" target="_blank" rel="noopener" href="' + esc(b.file) + '">فایل کتاب 📄</a> ' : '';
+      const acts = fileBtn + (done ? '' :
+        '<span style="white-space:nowrap"><button class="ghost-btn small" data-bkadd="10" data-bkid="' + b.id + '">+۱۰ صفحه</button> <button class="ghost-btn small" data-bkadd="30" data-bkid="' + b.id + '">+۳۰ صفحه</button> <button class="mini-btn" data-bkdone="' + b.id + '">تمام شد</button></span>');
       return '<div class="card goal-card"><div class="card-head"><h3>' + esc(b.title) + '</h3><span>' + chip + ' <button class="t-act" data-bkdel="' + b.id + '" aria-label="حذف کتاب">' + ICON('i-trash') + '</button></span></div>' +
         (b.author ? '<p class="muted small" style="margin:2px 0 10px">نویسنده: ' + esc(b.author) + '</p>' : '') +
         '<div class="bar-line" style="margin-bottom:8px"><span style="width:' + pctv + '%;background:var(--green-t)"></span></div>' +
@@ -5166,6 +5250,8 @@ img{max-width:100%}
       const b = e.target.closest ? e.target.closest('[data-bkcatgo]') : null; if (!b) return;
       bkCatFilter = b.dataset.bkcatgo; renderCatalog();
     });
+    const bkSearchEl = $('#bkSearch');
+    if (bkSearchEl) bkSearchEl.addEventListener('input', () => { bkQuery = bkSearchEl.value.trim(); renderCatalog(); });
 
     // مالی
     const finKindEl = $('#finKind');
@@ -5202,9 +5288,10 @@ img{max-width:100%}
       if (!(pages > 0)) { toast('تعداد صفحه را وارد کن', { type: 'err' }); return; }
       const dEl = $('#bkDeadline');
       S.books = S.books || [];
-      S.books.push({ id: Store.uid('bk'), title, author: $('#bkAuthor').value.trim(), pages, read: 0, deadline: (dEl && /^\d{4}-\d{2}-\d{2}$/.test(dEl.value)) ? dEl.value : '', status: 'reading' });
+      const fEl = $('#bkFile'); const fileUrl = fEl && /^https?:\/\//i.test(fEl.value.trim()) ? fEl.value.trim() : '';
+      S.books.push({ id: Store.uid('bk'), title, author: $('#bkAuthor').value.trim(), pages, read: 0, deadline: (dEl && /^\d{4}-\d{2}-\d{2}$/.test(dEl.value)) ? dEl.value : '', status: 'reading', file: fileUrl });
       Store.save();
-      $('#bkTitle').value = ''; $('#bkAuthor').value = ''; $('#bkPages').value = ''; if (dEl) dEl.value = '';
+      $('#bkTitle').value = ''; $('#bkAuthor').value = ''; $('#bkPages').value = ''; if (dEl) dEl.value = ''; if (fEl) fEl.value = '';
       renderBooks();
       toast('کتاب به کتابخانه اضافه شد');
     });

@@ -438,13 +438,14 @@
               <label class="fld"><span>تعداد صفحه</span><input id="bkPages" type="number" min="1" placeholder="مثلاً ۳۰۰"></label>
             </div>
             <label class="fld"><span>مهلت خواندن</span><input id="bkDeadline" type="date"></label>
+            <label class="fld"><span>لینک فایل کتاب (اختیاری)</span><input id="bkFile" type="url" dir="ltr" placeholder="https://example.com/book.pdf"></label>
             <button class="primary-btn" id="bkAddBtn"><svg><use href="#i-plus"/></svg> افزودن به کتابخانه</button>
           </div>
           <div id="bookGrid"></div>
         </div>
         <div class="card bk-lib-card">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-openbook"/></svg> کتابخانه‌ی رشد</h3><span class="muted small">دسته‌بندی‌شده · مسیر قدم‌به‌قدم هر کتاب</span></div>
-          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. برای هر کتاب مسیر خواندن قدم‌به‌قدمش را ببین، با یک دکمه به کتابخانه‌ات اضافه‌اش کن و صفحه‌به‌صفحه پیشرفتت را ثبت کن؛ دکمه «نسخه الکترونیک» هم نسخه قانونی کتاب را برایت جستجو می‌کند.</p>
+          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. کتاب‌های نشان «فایل رایگان مستقیم» همین‌جا با یک دکمه از سرور گوتنبرگ دانلود می‌شوند (EPUB رایگان + خواندن آنلاین) — بدون واسطه و بدون جستجو در سایت‌های دیگر. هر کتابی را به کتابخانه‌ات اضافه کن و صفحه‌به‌صفحه پیشرفت خواندنت را ثبت کن؛ اگر فایل PDF کتابی را داری، از فرم بالا لینکش را هم ضمیمه کن.</p>
           <div class="chip-row" id="bkCats">
             <button data-bcat="all" class="on">همه</button>
             <button data-bcat="growth">رشد فردی</button>
@@ -452,6 +453,7 @@
             <button data-bcat="calm">آرامش و ذهن</button>
             <button data-bcat="self">خودشناسی</button>
           </div>
+          <input id="bkSearch" type="search" class="sel full bk-search" placeholder="جستجو در کتاب‌های کتابخانه رشد… (نام کتاب یا نویسنده)">
           <div class="bk-cat-strip" id="bkCatStrip"></div>
           <div class="bk-grid" id="bkCatalog"></div>
         </div>
