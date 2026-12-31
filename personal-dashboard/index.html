@@ -445,17 +445,23 @@
         </div>
         <div class="card bk-lib-card">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-openbook"/></svg> کتابخانه‌ی رشد</h3><span class="muted small">دسته‌بندی‌شده · مسیر قدم‌به‌قدم هر کتاب</span></div>
-          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. عکس جلد و خلاصه کتاب‌های اصلی مستقیم از ویکی‌پدیا گرفته شده و برای هر کتاب دکمه «صفحه کتاب در ویکی‌پدیا» هست. هر کتابی را به کتابخانه‌ات اضافه کن و صفحه‌به‌صفحه پیشرفت خواندنت را ثبت کن؛ اگر فایل PDF کتابی را داری، از فرم بالا لینکش را هم ضمیمه کن. روی تصویر یا نام هر کتاب بزن تا خلاصه کاملش در یک پنجره باز شود.</p>
+          <p class="muted small" style="margin-top:0">در نه بخش جدا و مرتب: رشد فردی و موفقیت، روان‌شناسی، آرامش و ذهن‌آگاهی، خودشناسی و معنای زندگی، ورزش و سلامتی، کسب‌وکار و پول، بهره‌وری و تمرکز، روابط و ارتباط مؤثر و فناوری و هوش مصنوعی. روی صفحه اصلی فقط جلد و نام هر کتاب دیده می‌شود و کتاب‌ها صفحه‌بندی شده‌اند تا مجبور به اسکرول طولانی نباشی؛ روی هر کتاب بزن تا اطلاعات کامل و خلاصه‌اش در یک پنجره باز شود. عکس جلد و خلاصه کتاب‌های اصلی مستقیم از ویکی‌پدیا گرفته شده و در همان پنجره دکمه «صفحه کتاب در ویکی‌پدیا» هست؛ کتاب را هم از داخل همان پنجره به کتابخانه‌ات اضافه کن.</p>
           <div class="chip-row" id="bkCats">
             <button data-bcat="all" class="on">همه</button>
-            <button data-bcat="growth">رشد فردی</button>
+            <button data-bcat="growth">رشد فردی و موفقیت</button>
+            <button data-bcat="psych">روان‌شناسی</button>
+            <button data-bcat="calm">آرامش و ذهن‌آگاهی</button>
+            <button data-bcat="self">خودشناسی و معنا</button>
             <button data-bcat="sport">ورزش و سلامتی</button>
-            <button data-bcat="calm">آرامش و ذهن</button>
-            <button data-bcat="self">خودشناسی</button>
+            <button data-bcat="money">کسب‌وکار و پول</button>
+            <button data-bcat="focus">بهره‌وری و تمرکز</button>
+            <button data-bcat="relations">روابط و ارتباطات</button>
+            <button data-bcat="tech">فناوری و هوش مصنوعی</button>
           </div>
           <input id="bkSearch" type="search" class="sel full bk-search" placeholder="جستجو در کتاب‌های کتابخانه رشد… (نام کتاب یا نویسنده)">
           <div class="bk-cat-strip" id="bkCatStrip"></div>
           <div class="bk-grid" id="bkCatalog"></div>
+          <div id="bkPager" class="bk-pager"></div>
         </div>
       </section>
 
@@ -931,7 +937,7 @@
           <p id="bkMDesc"></p>
           <h4>خلاصه کتاب</h4>
           <div id="bkMSum" class="bk-sum"></div>
-          <h4>مسیر قدم‌به‌قدم خواندن</h4>
+          <h4 id="bkMStepsT">مسیر قدم‌به‌قدم خواندن</h4>
           <ol id="bkMSteps" class="bk-msteps"></ol>
           <div id="bkMActions" class="bk-actions" style="margin-top:14px"></div>
         </div>

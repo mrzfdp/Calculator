@@ -1419,3 +1419,12 @@ img{max-width:100%}
 .bk-msteps{line-height:2.1;font-size:14px;padding-inline-start:20px;margin:0}
 @media (max-width:560px){.bk-modal>img{height:170px}.bk-modal-body{padding:16px}}
 @media (prefers-reduced-motion:reduce){.bk-modal{animation:none}}
+
+/* C39: books pagination + minimal cards (cover + title only) */
+.bk-pager{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:14px}
+.bk-pg-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bk-pg{min-width:36px;padding:6px 10px;border-radius:999px;border:1px solid #c9c2b8;background:transparent;cursor:pointer;font:inherit;color:inherit}
+.bk-pg.on{background:#5b4bc4;color:#fff;border-color:transparent}
+.bk-pg-dots{padding:0 2px}
+.bk-card-min .bk-body-min{padding:10px 8px;text-align:center}
+.bk-card-min h4{margin:0;font-size:15px;line-height:1.5}
