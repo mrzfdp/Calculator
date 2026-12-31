@@ -109,7 +109,7 @@
       <div class="top-actions">
         <div class="searchbox">
           <svg><use href="#i-search"/></svg>
-          <input id="globalSearch" type="text" placeholder="جستجو در کارها، پروژه‌ها، عادت‌ها… ( / )" autocomplete="off">
+          <input id="globalSearch" aria-label="جستجوی سراسری در کارها، پروژه‌ها و عادت‌ها" type="text" placeholder="جستجو در کارها، پروژه‌ها، عادت‌ها… ( / )" autocomplete="off">
           <div class="search-panel pop" id="searchPanel"></div>
         </div>
         <button class="icon-btn" id="themeBtn" aria-label="تغییر تم"><svg><use href="#i-sun" id="themeIcon"/></svg></button>
@@ -156,7 +156,7 @@
         <div class="quick-add card">
           <div class="qa-row">
             <span class="qa-plus"><svg><use href="#i-plus"/></svg></span>
-            <input id="quickInput" type="text" placeholder="کار جدید… مثلاً: فردا ساعت ۹ جلسه با مدیر !فوری #کاری" autocomplete="off">
+            <input id="quickInput" aria-label="افزودن سریع کار با زبان طبیعی" type="text" placeholder="کار جدید… مثلاً: فردا ساعت ۹ جلسه با مدیر !فوری #کاری" autocomplete="off">
             <button class="icon-btn" id="voiceBtn" aria-label="افزودن صوتی" title="ورودی صوتی"><svg><use href="#i-mic"/></svg></button>
             <button class="primary-btn" id="quickAddBtn">افزودن</button>
           </div>
@@ -186,7 +186,7 @@
         <div class="card" id="emailCard">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-mail"/></svg> ایمیل‌ها</h3><span class="muted small" id="emailMeta"></span></div>
           <p class="muted small" style="margin-top:0">متن ایمیلی که می‌خواهی از رویش کار بسازی را این‌جا بچسبان؛ هر خط یک کار می‌شود و تاریخ، ساعت و اولویت از خود متن فهمیده می‌شود. ایمیل بررسی‌نشده در خلاصه صبحگاهی یادآوری می‌شود.</p>
-          <textarea id="emailBody" rows="4" class="sel full" placeholder="مثلاً:&#10;فردا ساعت ۹ ارسال گزارش !فوری&#10;تماس با مشتری ساعت ۱۱"></textarea>
+          <textarea id="emailBody" aria-label="متن ایمیل برای تبدیل به کار" rows="4" class="sel full" placeholder="مثلاً:&#10;فردا ساعت ۹ ارسال گزارش !فوری&#10;تماس با مشتری ساعت ۱۱"></textarea>
           <div class="head-actions" style="margin-top:8px"><button class="primary-btn" id="emailAddBtn"><svg><use href="#i-plus"/></svg> افزودن ایمیل</button></div>
           <div id="emailList" style="margin-top:10px"></div>
         </div>
@@ -292,7 +292,7 @@
             <div class="card">
               <div class="card-head"><h3>ثبت حواس‌پرتی</h3></div>
               <div class="qa-row">
-                <input id="distractInput" type="text" placeholder="چی حواست را پرت کرد؟">
+                <input id="distractInput" aria-label="ثبت حواس‌پرتی" type="text" placeholder="چی حواست را پرت کرد؟">
                 <button class="ghost-btn" id="distractAdd">ثبت</button>
               </div>
               <ul class="mini-list" id="distractList"></ul>
@@ -355,7 +355,7 @@
         <div class="page-head">
           <div><h1>مرور و ژورنال</h1><p class="sub">پایان روز، چند دقیقه برای مرور — چه چیزی خوب پیش رفت؟ چه چیزی مانع شد؟</p></div>
           <div class="head-actions">
-            <input type="date" id="revDate" class="sel" style="height:38px">
+            <input type="date" id="revDate" aria-label="تاریخ مرور" class="sel" style="height:38px">
             <button class="ghost-btn" id="planNextWeekBtn"><svg><use href="#i-arrow"/></svg> برنامه‌ریزی هفته آینده</button>
           </div>
         </div>
@@ -383,15 +383,15 @@
           <button class="ghost-btn" id="repExport"><svg><use href="#i-download"/></svg> خروجی گزارش (CSV)</button></div>
         <div class="kpi-grid" id="repCards"></div>
         <div class="grid-2">
-          <div class="card"><div class="card-head"><h3>روند تکمیل کارها — ۱۴ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>روند تکمیل کارها — ۱۴ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repChart" role="img" aria-label="نمودار روند تکمیل کارها در ۱۴ روز اخیر"></canvas></div></div>
           <div class="card">
             <div class="card-head"><h3>نقشه فعالیت روزانه</h3></div>
             <p class="muted small" id="heatStats" style="margin-top:0"></p>
             <div id="heatMap" class="heat-map" role="img" aria-label="نقشه حرارتی فعالیت شش ماه اخیر"></div>
             <div class="heat-legend"><span>کم</span><span class="heat-cell l1"></span><span class="heat-cell l2"></span><span class="heat-cell l3"></span><span class="heat-cell l4"></span><span>زیاد (تمرکز + ورزش + کار انجام‌شده)</span></div>
           </div>
-          <div class="card"><div class="card-head"><h3>دقایق تمرکز — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repFocusChart"></canvas></div></div>
-          <div class="card"><div class="card-head"><h3>دقایق ورزش — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repWoChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>دقایق تمرکز — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repFocusChart" role="img" aria-label="نمودار دقایق تمرکز در ۷ روز اخیر"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>دقایق ورزش — ۷ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repWoChart" role="img" aria-label="نمودار دقایق ورزش در ۷ روز اخیر"></canvas></div></div>
         </div>
         <div class="grid-2">
           <div class="card"><div class="card-head"><h3>زمان صرف‌شده به تفکیک پروژه</h3></div><div id="repProjects"></div></div>
@@ -461,7 +461,7 @@
             <button data-bcat="relations">روابط و ارتباطات</button>
             <button data-bcat="tech">فناوری و هوش مصنوعی</button>
           </div>
-          <input id="bkSearch" type="search" class="sel full bk-search" placeholder="جستجو در کتاب‌های کتابخانه رشد… (نام کتاب یا نویسنده)">
+          <input id="bkSearch" aria-label="جستجو در کتابخانه" type="search" class="sel full bk-search" placeholder="جستجو در کتاب‌های کتابخانه رشد… (نام کتاب یا نویسنده)">
           <div class="bk-cat-strip" id="bkCatStrip"></div>
           <div class="bk-grid" id="bkCatalog"></div>
           <div id="bkPager" class="bk-pager"></div>
@@ -479,7 +479,7 @@
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-clock"/></svg> تایمر مطالعه</h3><span class="chip amber" id="stTimerState" hidden></span></div>
           <div class="st-timer-controls">
             <select id="stTimerSubject" class="sel" aria-label="درس"></select>
-            <input id="stTimerSubjectNew" type="text" class="sel" placeholder="نام درس جدید" hidden>
+            <input id="stTimerSubjectNew" aria-label="نام درس جدید" type="text" class="sel" placeholder="نام درس جدید" hidden>
             <select id="stTimerKind" class="sel" aria-label="نوع مطالعه"><option value="edu">درسی</option><option value="free">غیردرسی</option></select>
           </div>
           <div class="st-timer-time" id="stTime">۰۰:۰۰</div>
@@ -563,7 +563,7 @@
               <div class="water-bar"><i id="waterBarFill"></i></div>
               </div>
             </div>
-            <input id="foodSearch" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
+            <input id="foodSearch" aria-label="جستجوی غذا" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
             <div id="foodResults" class="food-grid"></div>
             <div id="foodPicker" class="food-picker" hidden>
@@ -675,8 +675,8 @@
           <div id="callArt" class="call-art"></div>
           <p class="muted small" id="callsSummary" style="margin-top:0"></p>
           <div class="qa-row">
-            <input id="callName" type="text" placeholder="تماس با…">
-            <input id="callTime" type="time" style="max-width:130px">
+            <input id="callName" aria-label="نام تماس" type="text" placeholder="تماس با…">
+            <input id="callTime" aria-label="ساعت تماس" type="time" style="max-width:130px">
             <button class="primary-btn" id="callAddBtn">افزودن تماس</button>
           </div>
           <label class="fld check-fld" style="margin-top:8px"><input type="checkbox" id="callUrgent"> <span>تماس فوری (اداری/مهم)</span></label>
@@ -768,6 +768,10 @@
           </div>
         </div>
         <div class="card">
+          <h3>درباره و حریم خصوصی</h3>
+          <p class="muted small">برنامهٔ شخصی مدیریت زندگی — نسخهٔ C62. هیچ داده‌ای به سرور خارجی فرستاده نمی‌شود؛ همهٔ اطلاعات (کارها، عادت‌ها، امور مالی، پروفایل بدن و ساعت مطالعه) فقط روی همین دستگاه و زیر حساب خودت ذخیره می‌شود و در هر زمان می‌توانی از بخش «داده‌ها» خروجی کامل (JSON) بگیری یا همهٔ داده‌ها را کامل حذف کنی. همگام‌سازی ابری فقط اگر خودت آن را فعال کنی انجام می‌شود.</p>
+        </div>
+        <div class="card">
           <h3>میانبرهای کیبورد</h3>
           <div class="shortcut-grid" id="shortcutList"></div>
           <button class="ghost-btn" id="tipsResetBtn" style="margin-top:12px">نمایش دوباره آموزش‌های تصویری</button>
@@ -840,17 +844,17 @@
 
       <div class="fld"><span>زیرکارها و چک‌لیست</span>
         <div id="tSubList"></div>
-        <div class="qa-row"><input id="tSubNew" type="text" placeholder="زیرکار جدید و Enter…"><button type="button" class="ghost-btn" id="tSubAdd"><svg><use href="#i-plus"/></svg> افزودن</button></div>
+        <div class="qa-row"><input id="tSubNew" aria-label="افزودن زیرکار جدید" type="text" placeholder="زیرکار جدید و Enter…"><button type="button" class="ghost-btn" id="tSubAdd"><svg><use href="#i-plus"/></svg> افزودن</button></div>
       </div>
 
       <div class="fld"><span>پیوست (لینک)</span>
-        <div class="qa-row"><input id="tAttachUrl" type="url" dir="ltr" placeholder="https://…"><button type="button" class="ghost-btn" id="tAttachAdd"><svg><use href="#i-link"/></svg> پیوست</button></div>
+        <div class="qa-row"><input id="tAttachUrl" aria-label="آدرس لینک پیوست" type="url" dir="ltr" placeholder="https://…"><button type="button" class="ghost-btn" id="tAttachAdd"><svg><use href="#i-link"/></svg> پیوست</button></div>
         <div id="tAttachList" class="attach-list"></div>
       </div>
 
       <div class="fld"><span>نظرات</span>
         <div id="tComments" class="comments"></div>
-        <div class="qa-row"><input id="tCommentText" type="text" placeholder="نظر یا اشاره به کسی…"><button type="button" class="ghost-btn" id="tCommentAdd">ثبت نظر</button></div>
+        <div class="qa-row"><input id="tCommentText" aria-label="نوشتن نظر" type="text" placeholder="نظر یا اشاره به کسی…"><button type="button" class="ghost-btn" id="tCommentAdd">ثبت نظر</button></div>
       </div>
 
       <div class="fld" id="tHistoryWrap" hidden><span>تاریخچه تغییرات</span><ul class="mini-list" id="tHistory"></ul></div>
@@ -918,7 +922,7 @@
     <span class="lock-ic"><svg><use href="#i-lock"/></svg></span>
     <h3>برنامه قفل است</h3>
     <p class="muted small">پین را وارد کن تا ادامه بدهی</p>
-    <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <input id="lockPin" aria-label="رمز ورود" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
     <p class="lock-err" id="lockError"></p>
     <button class="primary-btn big" id="lockBtn2">بازکردن قفل</button>
   </div>
@@ -938,7 +942,7 @@
 <!-- ===== پنجره آموزش تصویری ===== -->
 <div class="cmd-overlay" id="cmdWrap" hidden>
   <div class="cmd-box" role="dialog" aria-label="جست‌وجوی سریع">
-    <input id="cmdInput" type="text" autocomplete="off" placeholder="کار، پروژه یا صفحه‌ای را جست‌وجو کن…">
+    <input id="cmdInput" aria-label="جستجو در فرمان‌ها" type="text" autocomplete="off" placeholder="کار، پروژه یا صفحه‌ای را جست‌وجو کن…">
     <div id="cmdList" class="cmd-list"></div>
     <p class="muted small cmd-hint">با کلیدهای جهت انتخاب کن · Enter اجرا · Esc بستن</p>
   </div>

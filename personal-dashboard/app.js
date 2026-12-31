@@ -519,11 +519,13 @@
       e.stopPropagation();
       const p = projById(b.dataset.projdel);
       confirmModal('حذف پروژه', 'پروژه «' + p.title + '» حذف شود؟ کارهایش بدون پروژه می‌مانند.', 'حذف کن', () => {
-        S.tasks.forEach(t => { if (t.projectId === p.id) t.projectId = ''; });
+        const affected = S.tasks.filter(t => t.projectId === p.id);
+        const pIdx = S.projects.indexOf(p);
+        affected.forEach(t => { t.projectId = ''; });
         S.projects = S.projects.filter(x => x.id !== p.id);
         if (selProject === p.id) selProject = null;
         Store.save(); renderProjects(); fillProjectSelects();
-        toast('پروژه حذف شد');
+        toast('پروژه «' + p.title + '» حذف شد', { undo: () => { S.projects.splice(Math.min(pIdx, S.projects.length), 0, p); affected.forEach(t => { t.projectId = p.id; }); Store.save(); renderProjects(); fillProjectSelects(); } });
       });
     }));
     // کارهای پروژه انتخاب‌شده
@@ -647,10 +649,13 @@
     $$('#habitGrid [data-habitedit]').forEach(b => b.addEventListener('click', () => openHabitModal(b.dataset.habitedit)));
     $$('#habitGrid [data-habitdel]').forEach(b => b.addEventListener('click', () => {
       const h = S.habits.find(x => x.id === b.dataset.habitdel);
+      const hIdx = S.habits.indexOf(h);
       confirmModal('حذف عادت', 'عادت «' + h.name + '» و سوابقش حذف شود؟', 'حذف کن', () => {
+        const logCopy = S.habitLog[h.id];
         S.habits = S.habits.filter(x => x.id !== h.id);
         delete S.habitLog[h.id];
-        Store.save(); renderHabits(); toast('عادت حذف شد');
+        Store.save(); renderHabits();
+        toast('عادت «' + h.name + '» حذف شد', { undo: () => { S.habits.splice(Math.min(hIdx, S.habits.length), 0, h); if (logCopy) S.habitLog[h.id] = logCopy; Store.save(); renderHabits(); } });
       });
     }));
   }
@@ -987,8 +992,13 @@
       '<span style="white-space:nowrap"><b style="color:' + (t.kind === 'in' ? 'var(--green-t)' : 'var(--red)') + '">' + (t.kind === 'in' ? '+' : '−') + finMoney(t.amount) + ' تومان</b> <button class="t-act" data-findel="' + t.id + '" aria-label="حذف تراکنش">' + ICON('i-trash') + '</button></span></div>'
     ).join('') : '<div class="empty-box"><strong>تراکنشی ثبت نشده</strong>خرج یا درآمد امروزت را همین حالا از فرم بالا ثبت کن.</div>';
     $$('#finList [data-findel]').forEach(b => b.addEventListener('click', () => {
-      S.transactions = (S.transactions || []).filter(t => t.id !== b.dataset.findel);
-      Store.save(); renderFinance(); toast('تراکنش حذف شد');
+      const txs = S.transactions || [];
+      const idx = txs.findIndex(t => t.id === b.dataset.findel);
+      if (idx < 0) return;
+      const removed = txs[idx];
+      txs.splice(idx, 1);
+      Store.save(); renderFinance();
+      toast('تراکنش حذف شد', { undo: () => { txs.splice(Math.min(idx, txs.length), 0, removed); Store.save(); renderFinance(); } });
     }));
   }
 
@@ -3255,14 +3265,25 @@ const FREE_SUMS = {
     const unprocEmails = (S.emails || []).filter(m => !m.processed);
     if (unprocEmails.length) out.push({ icon: 'i-mail', cls: 'info', text: Store.fn(unprocEmails.length) + ' ایمیل بررسی‌نشده داری', sub: 'از کارت «ایمیل‌ها» در صفحه امروز کارهایشان را بساز تا چیزی جا نماند', href: '#/' });
     const pausedAuto = S.automations && S.automations.find(a => !a.running);
-    return out;
+    const snz = S.snoozedAlerts || {};
+    const nowTs = Date.now();
+    return out.filter(a => !(+snz[a.text] > nowTs));
   }
   function renderBell() {
     const list = buildAlerts();
     $('#bellList').innerHTML = list.length ? list.map(a =>
-      '<div class="bell-item" data-href="' + a.href + '"><span class="bell-ic ' + a.cls + '">' + ICON(a.icon) + '</span><div><p>' + esc(a.text) + '</p><small>' + esc(a.sub || '') + '</small></div></div>'
+      '<div class="bell-item" data-href="' + a.href + '" data-alert-text="' + esc(a.text) + '"><span class="bell-ic ' + a.cls + '">' + ICON(a.icon) + '</span><div><p>' + esc(a.text) + '</p><small>' + esc(a.sub || '') + '</small></div><span class="bell-snooze"><button type="button" class="mini-btn" data-snooze-h="1" aria-label="تعویق هشدار یک ساعت">۱ ساعت</button><button type="button" class="mini-btn" data-snooze-h="24" aria-label="تعویق هشدار تا فردا">فردا</button></span></div>'
     ).join('') : '<div class="sr-empty">هشدار فعالی نیست</div>';
     $$('#bellList .bell-item').forEach(el => el.addEventListener('click', () => { closePops(); location.hash = el.dataset.href; }));
+    $$('#bellList [data-snooze-h]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const key = b.closest('.bell-item').dataset.alertText;
+      const hours = +b.dataset.snoozeH || 1;
+      if (!S.snoozedAlerts) S.snoozedAlerts = {};
+      S.snoozedAlerts[key] = Date.now() + hours * 3600 * 1000;
+      Store.save(); renderBell(); updateBadges();
+      toast(hours >= 24 ? 'هشدار تا فردا تعویق افتاد' : 'هشدار یک ساعت تعویق افتاد', { undo: () => { delete S.snoozedAlerts[key]; Store.save(); renderBell(); updateBadges(); } });
+    }));
   }
   function notifyBrowser(title, body) {
     try {
@@ -4778,11 +4799,30 @@ const FREE_SUMS = {
       const wd = e.target.closest ? e.target.closest('[data-wo-del]') : null;
       if (wd) { S.workouts = (S.workouts || []).filter(m => m.id !== wd.dataset.woDel); Store.save(); rerenderCurrent(); return; }
       const xd = e.target.closest ? e.target.closest('[data-call-del]') : null;
-      if (xd) { S.calls = (S.calls || []).filter(m => m.id !== xd.dataset.callDel); Store.save(); rerenderCurrent(); return; }
+      if (xd) {
+        const cls = S.calls || [];
+        const cIdx = cls.findIndex(m => m.id === xd.dataset.callDel);
+        if (cIdx >= 0) {
+          const removed = cls[cIdx];
+          cls.splice(cIdx, 1);
+          Store.save(); rerenderCurrent();
+          toast('تماس حذف شد', { undo: () => { cls.splice(Math.min(cIdx, cls.length), 0, removed); Store.save(); rerenderCurrent(); } });
+        }
+        return;
+      }
       const xe = e.target.closest ? e.target.closest('[data-email-extract]') : null;
       if (xe) { const em = (S.emails || []).find(m => m.id === xe.dataset.emailExtract); if (em) extractEmailTasks(em); return; }
       const xm = e.target.closest ? e.target.closest('[data-email-del]') : null;
-      if (xm) { S.emails = (S.emails || []).filter(m => m.id !== xm.dataset.emailDel); Store.save(); rerenderCurrent(); }
+      if (xm) {
+        const ems = S.emails || [];
+        const eIdx = ems.findIndex(m => m.id === xm.dataset.emailDel);
+        if (eIdx >= 0) {
+          const removed = ems[eIdx];
+          ems.splice(eIdx, 1);
+          Store.save(); rerenderCurrent();
+          toast('ایمیل حذف شد', { undo: () => { ems.splice(Math.min(eIdx, ems.length), 0, removed); Store.save(); rerenderCurrent(); } });
+        }
+      }
     });
     document.addEventListener('change', e => {
       const ct = e.target.closest ? e.target.closest('[data-call-toggle]') : null;

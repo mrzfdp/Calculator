@@ -1495,3 +1495,6 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
 #mainCol:focus{outline:none}
 html{overflow-x:clip}
 .st-timer-time{font-size:clamp(44px,10vw,64px)}
+
+@media (max-width:760px){.t-check{width:40px;height:40px}.t-check svg{width:18px;height:18px}.hcal-day{min-width:40px;min-height:40px}}
+.bell-snooze{display:flex;gap:6px;margin-inline-start:auto;flex:0 0 auto}
