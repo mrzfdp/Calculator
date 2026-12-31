@@ -855,17 +855,29 @@
     return done;
   }
   function renderGoals() {
+    const gk = $('#goalKpis');
+    if (gk) {
+      const gstats = S.goals.map(g => { const dn = goalProgress(g); const pc = g.target ? Math.min(100, Math.round(dn / g.target * 100)) : 0; return { pc, doneAll: !!(g.target && dn >= g.target), remain: g.target ? Math.max(0, g.target - dn) : 0 }; });
+      const gDoneCnt = gstats.filter(x => x.doneAll).length;
+      const gAvgPc = gstats.length ? Math.round(gstats.reduce((a, x) => a + x.pc, 0) / gstats.length) : 0;
+      const gRemSum = gstats.reduce((a, x) => a + x.remain, 0);
+      gk.innerHTML =
+        '<div class="card kpi"><div class="card-label">اهداف فعال</div><div class="kpi-val">' + Store.fn(S.goals.length) + '</div><div class="kpi-note">هدف در حال پیگیری</div></div>' +
+        '<div class="card kpi"><div class="card-label">کامل‌شده</div><div class="kpi-val">' + Store.fn(gDoneCnt) + '</div><div class="kpi-note">هدف‌های به پایان رسیده</div></div>' +
+        '<div class="card kpi"><div class="card-label">میانگین پیشرفت</div><div class="kpi-val">' + Store.fn(gAvgPc) + '<small style="font-size:13px">٪</small></div><div class="kpi-note">نسبت به همهٔ هدف‌ها</div></div>' +
+        '<div class="card kpi"><div class="card-label">واحد مانده</div><div class="kpi-val">' + Store.fn(gRemSum) + '</div><div class="kpi-note">تا تکمیل همهٔ هدف‌ها</div></div>';
+    }
     $('#goalGrid').innerHTML = S.goals.map(g => {
       const done = goalProgress(g);
       const pctv = g.target ? Math.min(100, Math.round(done / g.target * 100)) : 0;
       const remain = g.target ? Math.max(0, g.target - done) : 0;
-      const circ = 2 * Math.PI * 30;
+      const circ = 2 * Math.PI * 38;
       const perLabel = { daily: 'روزانه', weekly: 'هفتگی', monthly: 'ماهانه' }[g.period];
       return '<div class="card goal-card' + (g.target && done >= g.target ? ' done' : '') + '"><div class="card-head"><h3>' + ICON('i-target') + esc(g.title) + '</h3><span class="chip blue">' + perLabel + '</span>' +
         '<button class="t-act" data-goaldel="' + g.id + '" aria-label="حذف هدف">' + ICON('i-trash') + '</button></div>' +
-        '<div class="goal-ring-wrap"><span style="position:relative;width:76px;height:76px;flex:0 0 auto"><svg class="mini-ring" viewBox="0 0 76 76"><circle class="ring-bg" cx="38" cy="38" r="30"></circle><circle class="ring-fg" cx="38" cy="38" r="30" style="stroke-dasharray:' + circ + ';stroke-dashoffset:' + circ * (1 - pctv / 100) + '"></circle></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:900">' + Store.fn(pctv) + '٪</span></span>' +
-        '<div><div style="font-size:15px;font-weight:800">' + Store.fn(done) + ' از ' + Store.fn(g.target) + ' ' + esc(g.unit || 'کار') + (done >= g.target ? ' · کامل شد' : '') + '</div><div class="muted small">کارهای مرتبط با این هدف در بازه: ' + Store.fn(S.tasks.filter(t => t.goalId === g.id).length) + ' کار</div></div></div><div class="goal-bar"><i style="width:' + pctv + '%"></i></div><div class="goal-remain">' + (remain === 0 && g.target ? 'هدف کامل شد؛ آفرین!' : 'فقط ' + Store.fn(remain) + ' ' + esc(g.unit || 'کار') + ' مانده تا هدف') + '</div></div>';
-    }).join('') || '<div class="empty-box"><strong>هدفی ثبت نشده</strong>با فرم سمت راست اولین هدف را تعریف کن.</div>';
+        '<div class="goal-ring-wrap"><span style="position:relative;width:92px;height:92px;flex:0 0 auto"><svg class="mini-ring" viewBox="0 0 92 92"><circle class="ring-bg" cx="46" cy="46" r="38"></circle><circle class="ring-fg" cx="46" cy="46" r="38" style="stroke-dasharray:' + circ + ';stroke-dashoffset:' + circ * (1 - pctv / 100) + '"></circle></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:17px">' + Store.fn(pctv) + '٪</span></span>' +
+        '<div><div style="font-size:15px;font-weight:800">' + Store.fn(done) + ' از ' + Store.fn(g.target) + ' ' + esc(g.unit || 'کار') + (done >= g.target ? ' · کامل شد' : '') + '</div><div class="muted small">کارهای مرتبط با این هدف در بازه: ' + Store.fn(S.tasks.filter(t => t.goalId === g.id).length) + ' کار</div></div></div><div class="goal-bar"><i style="width:' + pctv + '%"></i></div><div class="goal-remain">' + (remain === 0 && g.target ? 'هدف کامل شد؛ آفرین!' : 'فقط ' + Store.fn(remain) + ' ' + esc(g.unit || 'کار') + ' مانده تا هدف') + '</div><div class="goal-stats"><span>انجام‌شده <b>' + Store.fn(done) + '</b></span><span>مانده <b>' + Store.fn(remain) + '</b></span><span>پیشرفت <b>' + Store.fn(pctv) + '٪</b></span></div></div>';
+    }).join('') || '<div class="empty-box goal-empty">' + ICON('i-target') + '<strong>هدفی ثبت نشده</strong>با فرم سمت راست اولین هدف را تعریف کن؛ پیشرفتت خودکار با کارهای مرتبط شمرده می‌شود.</div>';
     $$('#goalGrid [data-goaldel]').forEach(b => b.addEventListener('click', () => {
       const g = S.goals.find(x => x.id === b.dataset.goaldel);
       confirmModal('حذف هدف', 'هدف «' + g.title + '» حذف شود؟', 'حذف کن', () => {
@@ -5640,6 +5652,41 @@ const FREE_SUMS = {
     { id: 'blueberry', name: 'بلوبری', kcal: 57, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'بلوبری blueberry میوه' },
     { id: 'limoShirin', name: 'لیموشیرین', kcal: 50, unit: 'عدد', kind: 'piece', aliases: 'لیمو شیرین sweet lemon میوه مرکبات' },
     { id: 'narenj', name: 'نارنج', kcal: 45, unit: 'عدد', kind: 'piece', aliases: 'نارنج bitter orange میوه مرکبات' },
+    { id: 'papaya', name: 'پاپایا', kcal: 60, unit: 'یک برش', kind: 'piece', aliases: 'پاپایا papaya میوه' },
+    { id: 'guava', name: 'گواوا', kcal: 65, unit: 'عدد', kind: 'piece', aliases: 'گواوا guava میوه' },
+    { id: 'lychee', name: 'لیچی', kcal: 65, unit: '۱۰ عدد', kind: 'piece', aliases: 'لیچی lychee میوه' },
+    { id: 'rambutan', name: 'رامبوتان', kcal: 40, unit: '۵ عدد', kind: 'piece', aliases: 'رامبوتان rambutan میوه' },
+    { id: 'mangosteen', name: 'منگوستین', kcal: 70, unit: 'عدد', kind: 'piece', aliases: 'منگوستین mangosteen میوه' },
+    { id: 'dragonFruit', name: 'میوه اژدها', kcal: 70, unit: 'نصف عدد', kind: 'piece', aliases: 'میوه اژدها دراگون dragon fruit میوه' },
+    { id: 'passionFruit', name: 'شور', kcal: 18, unit: 'عدد', kind: 'piece', aliases: 'شور میوه شور پشن فروت passion fruit میوه ساعت' },
+    { id: 'pomelo', name: 'پوملو', kcal: 70, unit: 'یک برش', kind: 'piece', aliases: 'پوملو pomelo میوه مرکبات' },
+    { id: 'kumquat', name: 'کامکوات', kcal: 65, unit: '۵ عدد', kind: 'piece', aliases: 'کامکوات kumquat میوه مرکبات' },
+    { id: 'lime', name: 'لیموی سبز', kcal: 20, unit: 'عدد', kind: 'piece', aliases: 'لیموی سبز لایم lime میوه مرکبات' },
+    { id: 'cornel', name: 'زغال‌اخته', kcal: 40, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'زغال اخته cornelian cherry میوه' },
+    { id: 'senjed', name: 'سنجد', kcal: 100, unit: '۱۰ عدد', kind: 'piece', aliases: 'سنجد oleaster میوه' },
+    { id: 'onnab', name: 'عناب', kcal: 45, unit: '۱۰ عدد', kind: 'piece', aliases: 'عناب jujube میوه' },
+    { id: 'cranberry', name: 'کرنبری', kcal: 46, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'کرنبری cranberry میوه' },
+    { id: 'bilberry', name: 'قره‌قاط', kcal: 57, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'قره قاط bilberry میوه' },
+    { id: 'elderberry', name: 'آقطی', kcal: 73, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'آقطی elderberry میوه' },
+    { id: 'starfruit', name: 'کارامبولا', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'کارامبولا میوه ستاره starfruit میوه' },
+    { id: 'jackfruit', name: 'جک‌فروت', kcal: 95, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'جک فروت jackfruit میوه' },
+    { id: 'durian', name: 'دوریان', kcal: 147, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'دوریان durian میوه' },
+    { id: 'custardApple', name: 'شریمویا', kcal: 120, unit: 'نصف عدد', kind: 'piece', aliases: 'شریمویا سیب کاستارد custard apple میوه' },
+    { id: 'tamarind', name: 'تمرهندی', kcal: 239, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'تمر هندی tamarind میوه' },
+    { id: 'pricklyPear', name: 'انجیر هندی', kcal: 40, unit: 'عدد', kind: 'piece', aliases: 'انجیر هندی گلابی خاردار prickly pear میوه کاکتوس' },
+    { id: 'goldenBerry', name: 'فیتالیس', kcal: 53, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'فیتالیس توت طلایی golden berry میوه' },
+    { id: 'longan', name: 'لانگان', kcal: 60, unit: '۱۰ عدد', kind: 'piece', aliases: 'لانگان longan میوه' },
+    { id: 'salak', name: 'سلاک', kcal: 70, unit: 'عدد', kind: 'piece', aliases: 'سلاک میوه مار salak میوه' },
+    { id: 'sapodilla', name: 'چیکو', kcal: 140, unit: 'عدد', kind: 'piece', aliases: 'چیکو ساپودیلا sapodilla میوه' },
+    { id: 'berberis', name: 'زرشک', kcal: 320, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'زرشک barberry میوه' },
+    { id: 'gheysi', name: 'قیسی', kcal: 120, unit: '۵ عدد', kind: 'piece', aliases: 'قیسی برگه زردآلو میوه خشک' },
+    { id: 'alooBokhara', name: 'آلو بخارا', kcal: 100, unit: '۵ عدد', kind: 'piece', aliases: 'آلو بخارا prune میوه خشک' },
+    { id: 'moiz', name: 'مویز', kcal: 90, unit: '۳۰ گرم', kind: 'piece', aliases: 'مویز کشمش سیاه میوه خشک' },
+    { id: 'balang', name: 'بالنگ', kcal: 30, unit: 'یک برش', kind: 'piece', aliases: 'بالنگ citron میوه مرکبات' },
+    { id: 'cucumber', name: 'خیار', kcal: 15, unit: 'عدد', kind: 'piece', aliases: 'خیار cucumber میوه' },
+    { id: 'tomatoe', name: 'گوجه‌فرنگی', kcal: 22, unit: 'عدد', kind: 'piece', aliases: 'گوجه فرنگی گوجه tomato میوه' },
+    { id: 'gooseberry', name: 'انگور فرنگی', kcal: 44, unit: '۱۰۰ گرم', kind: 'piece', aliases: 'انگور فرنگی gooseberry میوه' },
+    { id: 'breadfruit', name: 'نان‌میوه', kcal: 103, unit: 'یک برش', kind: 'piece', aliases: 'نان میوه breadfruit میوه' },
     { id: 'dates', name: 'خرما', kcal: 25, unit: 'عدد', kind: 'piece', aliases: 'خرما date میوه خشک' },
     { id: 'gerdoo', name: 'گردو', kcal: 30, unit: 'عدد', kind: 'piece', aliases: 'گردو walnut مغز خشکبار' },
     { id: 'badam', name: 'بادام', kcal: 8, unit: 'عدد', kind: 'piece', aliases: 'بادام almond مغز خشکبار' },
@@ -5660,7 +5707,24 @@ const FREE_SUMS = {
     { id: 'penne', name: 'پاستا پنه', kcal: 310, unit: 'کاسه', kind: 'bowl', aliases: 'penne پنه پاستا pasta' },
   ];
   const FOOD_POPULAR = ['pizza', 'lasagna', 'rice', 'ghormeh', 'burger', 'sushi', 'egg', 'sangak'];
-  const FOOD_FRUITS = ['apple', 'banana', 'orange', 'mandarin', 'watermelon', 'kharboze', 'talebi', 'anar', 'angur', 'gilas', 'holo', 'kiwi', 'strawberry', 'mango', 'golabi', 'avocado', 'zardaloo', 'albaloo'];
+  const FOOD_FRUITS = ['apple', 'banana', 'orange', 'watermelon', 'kharboze', 'talebi', 'anar', 'angur', 'gilas', 'holo', 'strawberry', 'kiwi', 'mango', 'mandarin', 'golabi', 'avocado', 'pineapple', 'albaloo', 'zardaloo', 'shalil', 'aloo', 'anjir', 'khormaloo', 'grapefruit', 'lemon', 'lime', 'limoShirin', 'narenj', 'pomelo', 'kumquat', 'gojeSabz', 'beh', 'tootSefid', 'shahtut', 'azgil', 'tamashk', 'blueberry', 'bilberry', 'elderberry', 'cranberry', 'cornel', 'papaya', 'guava', 'lychee', 'rambutan', 'mangosteen', 'dragonFruit', 'passionFruit', 'starfruit', 'jackfruit', 'durian', 'custardApple', 'longan', 'salak', 'sapodilla', 'pricklyPear', 'goldenBerry', 'gooseberry', 'breadfruit', 'nargil', 'senjed', 'onnab', 'balang', 'tamarind', 'berberis', 'gheysi', 'alooBokhara', 'moiz', 'dates', 'cucumber', 'tomatoe'];
+  const FRUIT_COLORS = { apple: ['#ef4444', '#991b1b'], banana: ['#fde047', '#ca8a04'], orange: ['#fb923c', '#ea580c'], watermelon: ['#ef4444', '#166534'], kharboze: ['#fbbf24', '#b45309'], talebi: ['#fde68a', '#d97706'], anar: ['#e11d48', '#881337'], angur: ['#a78bfa', '#6d28d9'], gilas: ['#dc2626', '#7f1d1d'], holo: ['#fdba74', '#ea580c'], strawberry: ['#f43f5e', '#be123c'], kiwi: ['#84cc16', '#3f6212'], mango: ['#fbbf24', '#f97316'], mandarin: ['#fb923c', '#c2410c'], golabi: ['#bef264', '#65a30d'], avocado: ['#4ade80', '#166534'], pineapple: ['#facc15', '#a16207'], albaloo: ['#e11d48', '#9f1239'], zardaloo: ['#fdba74', '#c2410c'], shalil: ['#fda4af', '#be185d'], aloo: ['#a78bfa', '#5b21b6'], anjir: ['#86efac', '#15803d'], khormaloo: ['#fb923c', '#9a3412'], grapefruit: ['#fda4af', '#e11d48'], lemon: ['#fde047', '#eab308'], lime: ['#a3e635', '#65a30d'], limoShirin: ['#fde68a', '#ca8a04'], narenj: ['#fdba74', '#ea580c'], pomelo: ['#fde047', '#ca8a04'], kumquat: ['#fb923c', '#ea580c'], gojeSabz: ['#86efac', '#16a34a'], beh: ['#fde68a', '#a16207'], tootSefid: ['#fef3c7', '#d97706'], shahtut: ['#7e22ce', '#581c87'], azgil: ['#d6a35c', '#92400e'], tamashk: ['#e11d48', '#881337'], blueberry: ['#6366f1', '#3730a3'], bilberry: ['#818cf8', '#4338ca'], elderberry: ['#8b5cf6', '#5b21b6'], cranberry: ['#ef4444', '#991b1b'], cornel: ['#dc2626', '#7f1d1d'], papaya: ['#fdba74', '#ea580c'], guava: ['#bef264', '#4d7c0f'], lychee: ['#fecdd3', '#f43f5e'], rambutan: ['#f87171', '#b91c1c'], mangosteen: ['#a855f7', '#6b21a8'], dragonFruit: ['#f472b6', '#be185d'], passionFruit: ['#a16207', '#713f12'], starfruit: ['#fde047', '#ca8a04'], jackfruit: ['#a3e635', '#3f6212'], durian: ['#bef264', '#65a30d'], custardApple: ['#86efac', '#16a34a'], longan: ['#d6a35c', '#b45309'], salak: ['#fbbf24', '#92400e'], sapodilla: ['#d97706', '#78350f'], pricklyPear: ['#fb7185', '#be123c'], goldenBerry: ['#fbbf24', '#d97706'], gooseberry: ['#a3e635', '#65a30d'], breadfruit: ['#86efac', '#15803d'], nargil: ['#e7c98a', '#a16207'], senjed: ['#fcd34d', '#b45309'], onnab: ['#f87171', '#b91c1c'], balang: ['#fde047', '#ca8a04'], tamarind: ['#b45309', '#78350f'], berberis: ['#ef4444', '#991b1b'], gheysi: ['#fdba74', '#ea580c'], alooBokhara: ['#7c2d12', '#451a03'], moiz: ['#4f46e5', '#1e1b4b'], dates: ['#92400e', '#451a03'], cucumber: ['#4ade80', '#15803d'], tomatoe: ['#ef4444', '#b91c1c'] };
+  function fruitMini(id) {
+    const c = FRUIT_COLORS[id] || ['#fbbf24', '#d97706'];
+    const sh = '<ellipse cx="18" cy="20" rx="4.4" ry="2.6" fill="#fff" opacity=".4" transform="rotate(-24 18 20)"/>';
+    if (id === 'watermelon') return '<svg viewBox="0 0 48 48"><path d="M6 15 a20 17 0 0 0 36 0Z" fill="#166534"/><path d="M10 15 a16 13.5 0 0 0 28 0Z" fill="#f8fafc"/><path d="M13.5 15 a12.5 10 0 0 0 21 0Z" fill="#ef4444"/><circle cx="20" cy="19" r="1.3" fill="#1f2937"/><circle cx="28" cy="21" r="1.3" fill="#1f2937"/><circle cx="24" cy="16.5" r="1.3" fill="#1f2937"/><circle cx="31" cy="17.5" r="1.2" fill="#1f2937"/><circle cx="17" cy="17" r="1.2" fill="#1f2937"/></svg>';
+    if (id === 'banana') return '<svg viewBox="0 0 48 48"><path d="M11 7 q3 27 25 31 q5 1 8 -2 q-2 6 -9 6 q-23 0 -28 -27 q-1 -7 4 -8Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.8"/><path d="M13 12 q6 19 21 23" stroke="#ca8a04" fill="none" stroke-width="1.4"/><path d="M11 7 q1 -4 5 -5" stroke="#65a30d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+    if (id === 'angur') return '<svg viewBox="0 0 48 48"><path d="M24 6 q2 -4 6 -5" stroke="#92400e" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M25 5 q-7 -4 -11 0 q6 4 11 0Z" fill="#22c55e" stroke="#15803d"/><g fill="#8b5cf6" stroke="#5b21b6" stroke-width="1.2"><circle cx="17" cy="15" r="5.2"/><circle cx="25" cy="13" r="5.2"/><circle cx="32" cy="16" r="5.2"/><circle cx="15" cy="23" r="5.2"/><circle cx="23" cy="22" r="5.6"/><circle cx="31" cy="24" r="5.2"/><circle cx="19" cy="31" r="5.2"/><circle cx="27" cy="31" r="5.2"/><circle cx="23" cy="38" r="5"/></g><circle cx="21" cy="20" r="1.6" fill="#ddd6fe"/></svg>';
+    if (id === 'strawberry') return '<svg viewBox="0 0 48 48"><path d="M24 43 q-13 -9 -12 -19 q1 -8 9 -8 q3 0 3 3 q0 -3 3 -3 q8 0 9 8 q1 10 -12 19Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.6"/><path d="M14 15 l4 -5 l3 4 l3 -6 l3 6 l3 -4 l4 5 q-10 4 -20 0Z" fill="#22c55e" stroke="#15803d"/><g fill="#fecdd3"><circle cx="19" cy="24" r="1.2"/><circle cx="24" cy="28" r="1.2"/><circle cx="29" cy="24" r="1.2"/><circle cx="21" cy="34" r="1.2"/><circle cx="27" cy="35" r="1.2"/><circle cx="24" cy="21" r="1.2"/></g></svg>';
+    if (id === 'pineapple') return '<svg viewBox="0 0 48 48"><path d="M24 3 l-3 9 h6Z M17 6 l-1 9 h6Z M31 6 l1 9 h-6Z" fill="#22c55e" stroke="#15803d"/><ellipse cx="24" cy="29" rx="13" ry="15" fill="#facc15" stroke="#a16207" stroke-width="1.8"/><path d="M14 22 q10 6 20 0 M13 29 h22 M14 36 q10 -6 20 0 M19 16 q-3 13 0 26 M24 14 v30 M29 16 q3 13 0 26" stroke="#a16207" stroke-width="1.2" fill="none" opacity=".7"/></svg>';
+    if (id === 'kiwi') return '<svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="17" fill="#92400e" stroke="#451a03" stroke-width="2"/><circle cx="24" cy="25" r="12.5" fill="#84cc16"/><ellipse cx="24" cy="25" rx="4.4" ry="5.6" fill="#fef9c3"/><g fill="#1f2937"><circle cx="24" cy="16" r="1.1"/><circle cx="29" cy="18.5" r="1.1"/><circle cx="31" cy="24" r="1.1"/><circle cx="29" cy="29.5" r="1.1"/><circle cx="24" cy="32" r="1.1"/><circle cx="19" cy="29.5" r="1.1"/><circle cx="17" cy="24" r="1.1"/><circle cx="19" cy="18.5" r="1.1"/></g></svg>';
+    if (id === 'nargil') return '<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="16" fill="#e7c98a" stroke="#a16207" stroke-width="2"/><g fill="#78350f"><circle cx="19" cy="21" r="2.2"/><circle cx="29" cy="21" r="2.2"/><ellipse cx="24" cy="27" rx="3" ry="2.2"/></g>' + sh + '</svg>';
+    return '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="43" rx="13" ry="2.6" fill="rgba(0,0,0,.22)"/><path d="M24 11 q2 -6 8 -7 l1 6 q-5 3 -9 1Z" fill="#92400e"/><path d="M25 10 q-8 -6 -13 -1 q7 6 13 1Z" fill="#22c55e" stroke="#15803d" stroke-width="1.2"/><circle cx="24" cy="28" r="15" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/>' + sh + '</svg>';
+  }
+  function fruitHeroArt(id) {
+    const c = FRUIT_COLORS[id] || ['#fbbf24', '#d97706'];
+    return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="42" ry="6" fill="rgba(0,0,0,.25)"/><path d="M65 30 q5 -14 19 -16 l2 13 q-12 6 -21 3Z" fill="#92400e"/><path d="M66 28 q-18 -14 -29 -2 q15 13 29 2Z" fill="#22c55e" stroke="#15803d" stroke-width="1.8"/><circle cx="65" cy="68" r="40" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/><ellipse cx="50" cy="52" rx="11" ry="6.5" fill="#fff" opacity=".35" transform="rotate(-24 50 52)"/><circle cx="52" cy="84" r="3.2" fill="rgba(0,0,0,.13)"/><circle cx="79" cy="90" r="3.2" fill="rgba(0,0,0,.13)"/><circle cx="83" cy="66" r="2.5" fill="rgba(0,0,0,.1)"/><circle cx="44" cy="70" r="2.5" fill="rgba(0,0,0,.1)"/></svg>';
+  }
   const WO_TYPES = [
     { name: 'پیاده‌روی', rate: 4 }, { name: 'دویدن', rate: 11 }, { name: 'بدنساری', rate: 6 },
     { name: 'شنا', rate: 9 }, { name: 'دوچرخه‌سواری', rate: 7 }, { name: 'یوگا', rate: 3 },
@@ -6067,10 +6131,15 @@ const FREE_SUMS = {
       case 'halvaShekri': return plateArt('<rect x="34" y="42" width="52" height="26" rx="6" fill="#f3e5c8" stroke="#c99b62" stroke-width="2"/>' + dots(10, '#65a30d', 37, 1.6, 2.4) + '<path d="M40 60 q20 5 40 0" stroke="#d9bd8a" stroke-width="2.4" fill="none"/>');
       case 'gaz': return plateArt('<g fill="#fffdf5" stroke="#d9bd8a"><rect x="32" y="44" width="22" height="18" rx="4" transform="rotate(-6 43 53)"/><rect x="56" y="42" width="22" height="18" rx="4" transform="rotate(5 67 51)"/><rect x="44" y="60" width="22" height="18" rx="4" transform="rotate(-2 55 69)"/></g>' + dots(7, '#65a30d', 79, 1.5, 2.1));
       case 'cake': return cakeArt(0);
+      case 'angur': return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="40" ry="6" fill="rgba(0,0,0,.25)"/><path d="M65 22 q5 -12 16 -14 l3 12 q-11 7 -19 2Z" fill="#92400e"/><path d="M66 20 q-16 -12 -27 -3 q13 11 27 3Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/><g fill="#8b5cf6" stroke="#5b21b6" stroke-width="2"><circle cx="42" cy="46" r="13"/><circle cx="65" cy="40" r="13"/><circle cx="88" cy="46" r="13"/><circle cx="38" cy="68" r="13"/><circle cx="61" cy="64" r="14"/><circle cx="85" cy="68" r="13"/><circle cx="48" cy="88" r="13"/><circle cx="72" cy="88" r="13"/><circle cx="60" cy="104" r="11"/></g><g fill="#ddd6fe"><circle cx="57" cy="60" r="3.4"/><circle cx="44" cy="42" r="3"/><circle cx="83" cy="64" r="3"/></g></svg>';
+      case 'strawberry': return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="40" ry="6" fill="rgba(0,0,0,.25)"/><path d="M65 108 q-34 -24 -31 -50 q3 -20 23 -20 q8 0 8 8 q0 -8 8 -8 q20 0 23 20 q3 26 -31 50Z" fill="#e11d48" stroke="#881337" stroke-width="2.4"/><path d="M38 40 l10 -13 l8 10 l9 -15 l9 15 l8 -10 l10 13 q-27 9 -54 0Z" fill="#22c55e" stroke="#15803d" stroke-width="1.6"/><g fill="#fecdd3"><circle cx="50" cy="62" r="2.6"/><circle cx="65" cy="72" r="2.6"/><circle cx="80" cy="62" r="2.6"/><circle cx="56" cy="86" r="2.6"/><circle cx="74" cy="88" r="2.6"/><circle cx="65" cy="54" r="2.6"/><circle cx="47" cy="78" r="2.3"/><circle cx="83" cy="78" r="2.3"/></g></svg>';
+      case 'pineapple': return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="38" ry="6" fill="rgba(0,0,0,.25)"/><g fill="#22c55e" stroke="#15803d" stroke-width="1.8"><path d="M65 6 l-6 26 h12Z"/><path d="M48 12 l-3 24 h12Z"/><path d="M82 12 l3 24 h-12Z"/><path d="M36 22 l1 22 h11Z"/><path d="M94 22 l-1 22 h-11Z"/></g><ellipse cx="65" cy="74" rx="34" ry="38" fill="#facc15" stroke="#a16207" stroke-width="2.6"/><path d="M38 56 q27 14 54 0 M34 74 h62 M38 92 q27 -14 54 0 M50 40 q-10 34 0 68 M65 36 v76 M80 40 q10 34 0 68" stroke="#a16207" stroke-width="1.8" fill="none" opacity=".75"/></svg>';
+      case 'kiwi': return '<svg viewBox="0 0 130 122"><ellipse cx="65" cy="110" rx="42" ry="6" fill="rgba(0,0,0,.25)"/><circle cx="65" cy="64" r="44" fill="#92400e" stroke="#451a03" stroke-width="3"/><circle cx="65" cy="64" r="33" fill="#84cc16"/><ellipse cx="65" cy="64" rx="11" ry="14" fill="#fef9c3"/><g fill="#1f2937"><circle cx="65" cy="39" r="2.4"/><circle cx="77" cy="44" r="2.4"/><circle cx="84" cy="56" r="2.4"/><circle cx="85" cy="71" r="2.4"/><circle cx="78" cy="83" r="2.4"/><circle cx="66" cy="89" r="2.4"/><circle cx="54" cy="84" r="2.4"/><circle cx="46" cy="72" r="2.4"/><circle cx="45" cy="57" r="2.4"/><circle cx="52" cy="45" r="2.4"/></g></svg>';
       default:
         if (id === 'joojeh' || id === 'koobideh' || id === 'kababBarg') return skewerArt(id, id === 'joojeh' ? 'joojeh' : id === 'koobideh' ? 'koobideh' : 'barg');
         if ((foodById(id) || {}).kind === 'bowl') return bowlArt(id, '#e8b36a', '#9a6a2a', dots(8, '#fff3d6', 53, 2, 3) + dots(5, '#b45309', 79, 1.8, 2.6));
         if ((foodById(id) || {}).kind === 'cup') return glassArt(id, '#7dd3fc', '#0284c7', true, false);
+        if (FRUIT_COLORS[id]) return fruitHeroArt(id);
         if ((foodById(id) || {}).kind === 'spoon') return plateArt('<ellipse cx="60" cy="54" rx="26" ry="12" fill="#fde68a" stroke="#d97706"/>');
         return plateArt('<path d="M32 62 a28 18 0 0 1 56 0Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>');
     }
@@ -6085,7 +6154,9 @@ const FREE_SUMS = {
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
     const qc = $('#foodQuick');
     if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
-    const ff = $('#foodFruits'); if (ff) ff.innerHTML = FOOD_FRUITS.map(foodById).filter(Boolean).map(f => '<button type="button" class="fruit-chip" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
+    const ff = $('#foodFruits');
+    if (ff) ff.innerHTML = FOOD_FRUITS.map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('');
+    const ffc = $('#foodFruitsCount'); if (ffc) ffc.textContent = Store.fn(FOOD_FRUITS.length) + ' میوه';
   }
   function selectFood(id) {
     const f = foodById(id); if (!f) return;
@@ -6103,8 +6174,8 @@ const FREE_SUMS = {
     const qi = $('#fpQty'); if (qi) qi.value = selQty;
     const frg = $('#fpRange');
     if (frg) { if (+frg.value !== selQty) frg.value = selQty; frg.style.setProperty('--fill', ((selQty - 1) / 29 * 100).toFixed(1) + '%'); }
-    const unitLbl = /^\d/.test(selFood.unit) ? 'واحد (' + selFood.unit + ')' : selFood.unit;
-    $('#fpQ').textContent = 'چند ' + unitLbl + ' خوردی؟';
+    const u = selFood.unit;
+    $('#fpQ').textContent = u === 'یک برش' ? 'چند برش خوردی؟' : (u === 'عدد' ? 'چند عدد کامل خوردی؟' : (u === 'نصف عدد' ? 'چند نیمه خوردی؟' : 'چند ' + (/^\d/.test(u) ? 'واحد (' + u + ')' : u) + ' خوردی؟'));
     const fv = $('#foodVisual');
     if (fv) {
       let hero = '', count = '';
@@ -6112,7 +6183,7 @@ const FREE_SUMS = {
       else if (selFood.id === 'cake') { hero = cakeArt(selQty); count = miniRow('slice', selQty); }
       else {
         hero = foodArt(selFood.id);
-        count = miniRow(selFood.kind === 'bowl' ? 'ladle' : selFood.kind, selQty);
+        count = miniRow(selFood.unit === 'یک برش' ? 'slice' : (selFood.kind === 'bowl' ? 'ladle' : selFood.kind), selQty);
       }
       fv.innerHTML = '<div class="food-hero">' + hero + '</div><div class="food-count">' + count + '</div>';
     }

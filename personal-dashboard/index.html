@@ -321,9 +321,10 @@
       <!-- ===== اهداف ===== -->
       <section class="page" id="page-goals">
         <div class="page-head"><div><h1>اهداف</h1><p class="sub">کارها را در ویرایش هر کار به هدف وصل کن؛ پیشرفت خودکار شمرده می‌شود</p></div></div>
+        <div class="kpi-grid" id="goalKpis"></div>
         <div class="grid-2">
-          <div class="card">
-            <h3>هدف جدید</h3>
+          <div class="card goal-form-card">
+            <h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-plus"/></svg> هدف جدید</h3>
             <label class="fld"><span>عنوان هدف</span><input id="gTitle" type="text" placeholder="مثلاً: ۲۰ ساعت مطالعه در هفته"></label>
             <div class="fld-row">
               <label class="fld"><span>بازه</span><select id="gPeriod" class="sel full"><option value="daily">روزانه</option><option value="weekly" selected>هفتگی</option><option value="monthly">ماهانه</option></select></label>
@@ -572,8 +573,8 @@
             </div>
             <input id="foodSearch" aria-label="جستجوی غذا" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
             <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
-            <div class="food-fruits-head"><span>میوه‌ها</span><small class="muted">برای ثبت سریع، روی یک میوه بزن</small></div>
-            <div id="foodFruits" class="chip-row food-fruits" style="margin:4px 0 10px"></div>
+            <div class="food-fruits-head"><span>میوه‌ها</span><small class="muted">همهٔ میوه‌های جهان؛ روی هر میوه بزن و بگو چند برش یا چند عدد کامل خوردی</small><span class="chip green" id="foodFruitsCount"></span></div>
+            <div id="foodFruits" class="food-fruits-grid"></div>
             <div id="foodResults" class="food-grid"></div>
             <div id="foodPicker" class="food-picker" hidden>
               <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>

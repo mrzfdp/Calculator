@@ -1545,3 +1545,34 @@ html{overflow-x:clip}
 .goal-card.done .mini-ring .ring-fg{stroke:#f59e0b;filter:drop-shadow(0 0 6px rgba(245,158,11,.55))}
 .body-card{position:relative;overflow:hidden}
 .body-card::before{content:'';position:absolute;top:0;inset-inline:0;height:4px;background:linear-gradient(90deg,#a78bfa,#38bdf8)}
+
+/* C68: گالری میوه‌های جهان + انیمیشن‌ها + بازطراحی اهداف */
+.food-fruits-head{display:flex;align-items:baseline;gap:10px;margin-top:14px;flex-wrap:wrap}
+.food-fruits-head span{font-weight:800;font-size:15px}
+.food-fruits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px;margin:8px 0 14px}
+.food-fruit-card{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(127,150,190,.07);cursor:pointer;color:var(--text);transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.food-fruit-card svg{width:46px;height:46px;animation:fmFloat 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.food-fruit-card:nth-child(3n) svg{animation-delay:.5s}
+.food-fruit-card:nth-child(4n) svg{animation-delay:1s}
+.food-fruit-card:hover{transform:translateY(-3px);border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.12);box-shadow:0 8px 20px rgba(2,12,30,.35)}
+.food-fruit-card:hover svg{animation:fhHop .55s ease-in-out infinite}
+.food-fruit-card.sel{border-color:var(--green);background:rgba(52,211,153,.18)}
+.food-fruit-card b{font-size:13px;line-height:1.5}
+.food-fruit-card span{font-size:10.5px;color:var(--muted)}
+@keyframes fmFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes fhHop{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-7px) scale(1.05,1.05)}70%{transform:translateY(0) scale(.96,1.04)}}
+.food-hero svg{animation:heroBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 92%}
+@keyframes heroBob{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-6px) scale(.97,1.03)}60%{transform:translateY(0) scale(1.05,.93)}80%{transform:translateY(-2px) scale(.99,1.01)}}
+#goalKpis{margin-bottom:14px}
+.goal-form-card{position:relative;overflow:hidden}
+.goal-form-card::before{content:'';position:absolute;top:0;inset-inline:0;height:4px;background:linear-gradient(90deg,#38bdf8,#34d399,#a3e635)}
+#gAddBtn{width:100%;justify-content:center;margin-top:2px}
+#goalGrid .mini-ring{width:92px;height:92px}
+.goal-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.goal-stats b{color:var(--text);font-size:13px}
+.goal-empty{text-align:center}
+.goal-empty svg{width:46px;height:46px;opacity:.55;display:block;margin:2px auto 8px}
+.goal-empty strong{display:block;margin-bottom:4px}
+.bc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(127,150,190,.06);margin-top:8px;font-size:13px}
+.bc-row span{color:var(--muted)}
+.bc-row strong{color:var(--text);text-align:end}
