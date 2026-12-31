@@ -1381,6 +1381,16 @@ const FREE_SUMS = {
     'جین ایر': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Jane_Eyre_title_page.jpg/960px-Jane_Eyre_title_page.jpg',
     'جنایت و مکافات': 'https://upload.wikimedia.org/wikipedia/en/4/4b/Crimeandpunishmentcover.png',
     'تصویر دوریان گری': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Lippincott_doriangray.jpg/960px-Lippincott_doriangray.jpg',
+    'انسان خردمند': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Sapiens-_A_Brief_History_of_Humankind.png/330px-Sapiens-_A_Brief_History_of_Humankind.png',
+    'کیمیاگر': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/TheAlchemist.jpg/330px-TheAlchemist.jpg',
+    'مزرعه حیوانات': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Animal_Farm_-_1st_edition.jpg/330px-Animal_Farm_-_1st_edition.jpg',
+    'دنیای قشنگ نو': 'https://upload.wikimedia.org/wikipedia/en/6/62/BraveNewWorld_FirstEdition.jpg',
+    'کشتن مرغ مقلد': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/To_Kill_a_Mockingbird_%28first_edition_cover%29.jpg/330px-To_Kill_a_Mockingbird_%28first_edition_cover%29.jpg',
+    'ناطور دشت': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/The_Catcher_in_the_Rye_%281951%2C_first_edition_cover%29.jpg/330px-The_Catcher_in_the_Rye_%281951%2C_first_edition_cover%29.jpg',
+    'شازده کوچولو': 'https://upload.wikimedia.org/wikipedia/en/0/05/Littleprince.JPG',
+    'سیذارتا': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG/330px-Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG',
+    'سخنان کنفوسیوس': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Rongo_Analects_02.jpg/330px-Rongo_Analects_02.jpg',
+    'گتسبی بزرگ': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/The_Great_Gatsby_Cover_1925_Retouched.jpg/330px-The_Great_Gatsby_Cover_1925_Retouched.jpg',
   };
   const WIKI_LINKS = {
     'عادت‌های اتمی': 'https://en.wikipedia.org/wiki/Atomic_Habits',
@@ -1395,6 +1405,16 @@ const FREE_SUMS = {
     'جین ایر': 'https://en.wikipedia.org/wiki/Jane_Eyre',
     'جنایت و مکافات': 'https://en.wikipedia.org/wiki/Crime_and_Punishment',
     'تصویر دوریان گری': 'https://en.wikipedia.org/wiki/The_Picture_of_Dorian_Gray',
+    'انسان خردمند': 'https://en.wikipedia.org/wiki/Sapiens:_A_Brief_History_of_Humankind',
+    'کیمیاگر': 'https://en.wikipedia.org/wiki/The_Alchemist_(novel)',
+    'مزرعه حیوانات': 'https://en.wikipedia.org/wiki/Animal_Farm',
+    'دنیای قشنگ نو': 'https://en.wikipedia.org/wiki/Brave_New_World',
+    'گتسبی بزرگ': 'https://en.wikipedia.org/wiki/The_Great_Gatsby',
+    'کشتن مرغ مقلد': 'https://en.wikipedia.org/wiki/To_Kill_a_Mockingbird',
+    'ناطور دشت': 'https://en.wikipedia.org/wiki/The_Catcher_in_the_Rye',
+    'شازده کوچولو': 'https://en.wikipedia.org/wiki/The_Little_Prince',
+    'سیذارتا': 'https://en.wikipedia.org/wiki/Siddhartha_(novel)',
+    'سخنان کنفوسیوس': 'https://en.wikipedia.org/wiki/Analects',
   };
   /* خلاصه‌ها بر پایه لید و بخش سیناپس مقاله ویکی‌پدیای هر کتاب (CC BY-SA) */
   const WIKI_SUMS = {
@@ -1447,7 +1467,8 @@ const FREE_SUMS = {
     grid.innerHTML = pageList.map(b => {
       const idx = catalogCache.indexOf(b);
       const cover = b.cov || BOOK_CATS[b.c].img;
-      return '<article class="bk-card bk-card-min" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"></div><div class="bk-body bk-body-min"><h4>' + esc(b.t) + '</h4></div></article>';
+      return '<article class="bk-card" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.cov ? '<span class="chip green bk-free-chip">جلد از ویکی‌پدیا</span>' : '') + '</div><div class="bk-body">' +
+        '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + (b.p ? ' · حدود ' + Store.fn(b.p) + ' صفحه' : '') + '</p></div></article>';
     }).join('') || '<div class="empty-box"><strong>کتابی پیدا نشد</strong>جستجو یا دسته دیگری را امتحان کن.</div>';
     const pager = $('#bkPager');
     if (pager) {
