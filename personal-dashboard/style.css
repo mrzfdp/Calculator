@@ -1646,3 +1646,11 @@ html{overflow-x:clip}
 .fruit-nudge-chip small{color:var(--muted);font-size:11px}
 .chip-row .lowcal-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4)}
 .chip-row .lowcal-chip svg{width:20px;height:20px;animation:fmFloat 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+
+/* C71: تب‌های غذاها/میوه‌ها در صفحه تغذیه */
+.nut-tabs{display:flex;gap:8px;margin:14px 0 10px}
+.nut-tab{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:14px;padding:10px;font-weight:800;font-size:15px;cursor:pointer;transition:background .18s,color .18s,border-color .18s;font-family:inherit}
+.nut-tab:hover{border-color:#16a34a;color:var(--text)}
+.nut-tab.on{background:#16a34a;color:#fff;border-color:#16a34a}
+#nutPanelFoods[hidden],#nutPanelFruits[hidden]{display:none!important}
+.fruit-card{border-color:rgba(52,211,153,.45);background:linear-gradient(180deg,rgba(52,211,153,.08),transparent)}

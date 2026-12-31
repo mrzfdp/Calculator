@@ -573,40 +573,6 @@
               <div class="water-bar"><i id="waterBarFill"></i></div>
               </div>
             </div>
-            <input id="foodSearch" aria-label="جستجوی غذا" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
-            <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
-            <div class="food-fruits-head"><span>میوه‌ها</span><small class="muted">میوه‌های فصل؛ بقیهٔ میوه‌ها را در جستجو پیدا کن</small><span class="chip green" id="foodFruitsCount"></span></div>
-            <div id="foodFruits" class="food-fruits-grid"></div>
-            <div class="food-fruits-head"><span>کم‌کالری‌ترین میوه‌ها</span><small class="muted">برای میان‌وعدهٔ سبک</small></div>
-            <div id="fruitLowCal" class="chip-row" style="margin:4px 0 12px"></div>
-            <div id="foodResults" class="food-grid"></div>
-            <div id="foodPicker" class="food-picker" hidden>
-              <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
-              <div id="foodVisual" class="food-visual"></div>
-              <p class="fp-q" id="fpQ">چند واحد؟</p>
-              <input type="range" id="fpRange" class="wo-range fp-range" min="1" max="30" step="1" value="1" aria-label="مقدار با اسلایدر">
-              <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
-              <div class="stepper">
-                <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
-                <input id="fpQty" type="text" inputmode="numeric" pattern="[0-9]*" min="1" max="30" value="1" aria-label="تعداد" autocomplete="off">
-                <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
-                <span class="muted small">مقدار سریع:</span>
-                <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>
-                <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
-              </div>
-              <div class="chip-row meal-chips" id="fpMeals">
-                <button type="button" data-meal="breakfast">صبحانه</button>
-                <button type="button" data-meal="lunch" class="on">ناهار</button>
-                <button type="button" data-meal="dinner">شام</button>
-                <button type="button" data-meal="snack">میان‌وعده</button>
-              </div>
-              <div class="head-actions">
-                <button type="button" class="primary-btn" id="fpAdd">افزودن به امروز</button>
-                <button type="button" class="ghost-btn" id="fpCancel">انصراف</button>
-              </div>
-            </div>
-            <h4 style="margin:16px 0 8px">دفترچه غذایی امروز</h4>
-            <div id="nutDiary"></div>
           </div>
           <div class="card">
             <div class="card-head"><h3>غذای شخصی و درشت‌مغذی‌ها</h3></div>
@@ -635,6 +601,55 @@
             </div>
             <button class="ghost-btn" id="mgSave">ذخیره هدف‌ها</button>
           </div>
+        </div>
+
+        <div class="nut-tabs" role="tablist" aria-label="غذاها و میوه‌ها">
+          <button type="button" class="nut-tab on" id="nutTabFoods" data-nut-tab="foods" role="tab">🍲 غذاها</button>
+          <button type="button" class="nut-tab" id="nutTabFruits" data-nut-tab="fruits" role="tab">🍎 میوه‌ها</button>
+        </div>
+        <div class="card" id="nutPanelFoods">
+          <div class="card-head"><h3>غذاها</h3><span class="muted small">غذای موردنظرت را جستجو کن؛ میوه‌ها در تب «میوه‌ها»ست</span></div>
+          <input id="foodSearch" aria-label="جستجوی غذا" type="search" class="sel full" placeholder="جستجوی غذا… مثلاً پیتزا، قورمه‌سبزی، برنج" autocomplete="off">
+          <div id="foodQuick" class="chip-row" style="margin:9px 0 4px"></div>
+          <div id="foodResults" class="food-grid"></div>
+        </div>
+        <div class="card fruit-card" id="nutPanelFruits" hidden>
+          <div class="card-head"><h3>🍎 میوه‌ها</h3><span class="chip green" id="foodFruitsCount"></span></div>
+          <input id="fruitSearch" aria-label="جستجوی میوه" type="search" class="sel full" placeholder="جستجوی میوه… مثلاً موز، سیب، انگور" autocomplete="off">
+          <div class="food-fruits-head"><span>میوه‌های فصل</span><small class="muted">بقیهٔ میوه‌ها را در جستجو پیدا کن</small></div>
+          <div id="foodFruits" class="food-fruits-grid"></div>
+          <div id="fruitResults" class="food-grid" style="margin-top:10px"></div>
+          <div class="food-fruits-head"><span>کم‌کالری‌ترین میوه‌ها</span><small class="muted">برای میان‌وعدهٔ سبک</small></div>
+          <div id="fruitLowCal" class="chip-row" style="margin:4px 0 12px"></div>
+        </div>
+        <div class="card">
+            <div id="foodPicker" class="food-picker" hidden>
+            <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
+            <div id="foodVisual" class="food-visual"></div>
+            <p class="fp-q" id="fpQ">چند واحد؟</p>
+            <input type="range" id="fpRange" class="wo-range fp-range" min="1" max="30" step="1" value="1" aria-label="مقدار با اسلایدر">
+            <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
+            <div class="stepper">
+                <button type="button" class="icon-btn" id="fpMinus" aria-label="کمتر">−</button>
+                <input id="fpQty" type="text" inputmode="numeric" pattern="[0-9]*" min="1" max="30" value="1" aria-label="تعداد" autocomplete="off">
+                <button type="button" class="icon-btn" id="fpPlus" aria-label="بیشتر">+</button>
+                <span class="muted small">مقدار سریع:</span>
+                <div class="chip-row fp-quick" id="fpQuick"><button type="button" data-fp-q="1">۱</button><button type="button" data-fp-q="2">۲</button><button type="button" data-fp-q="3">۳</button><button type="button" data-fp-q="5">۵</button><button type="button" data-fp-q="10">۱۰</button></div>
+                <span class="fp-total">≈ <b id="fpTotal">۰</b> کالری</span>
+            </div>
+            <div class="chip-row meal-chips" id="fpMeals">
+                <button type="button" data-meal="breakfast">صبحانه</button>
+                <button type="button" data-meal="lunch" class="on">ناهار</button>
+                <button type="button" data-meal="dinner">شام</button>
+                <button type="button" data-meal="snack">میان‌وعده</button>
+            </div>
+            <div class="head-actions">
+                <button type="button" class="primary-btn" id="fpAdd">افزودن به امروز</button>
+                <button type="button" class="ghost-btn" id="fpCancel">انصراف</button>
+            </div>
+          </div>
+          <h4 style="margin:16px 0 8px">دفترچه غذایی امروز</h4>
+          <div id="nutDiary"></div>
         </div>
       </section>
 

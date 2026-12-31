@@ -1055,7 +1055,7 @@
     const units = eaten.reduce((a, m) => a + (+m.qty || 1), 0);
     const eatenIds = new Set(eaten.map(m => m.foodId));
     const low = FOOD_FRUITS.map(foodById).filter(f => f && !eatenIds.has(f.id) && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 3);
-    const chips = low.map(f => '<a class="fruit-nudge-chip" href="#/food">' + fruitMini(f.id) + '<span><b>' + esc(f.name) + '</b><small>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</small></span></a>').join('');
+    const chips = low.map(f => '<a class="fruit-nudge-chip" href="#/food" data-nut-tab="fruits">' + fruitMini(f.id) + '<span><b>' + esc(f.name) + '</b><small>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</small></span></a>').join('');
     box.innerHTML = '<div class="card-head"><h3>میوه‌ات را خوردی؟</h3>' + (units ? '<span class="chip green">' + Store.fn(units) + ' واحد امروز</span>' : '') + '</div>' +
       '<p class="muted small" style="margin-top:0">' + (units ? 'آفرین! امروز ' + Store.fn(units) + ' واحد میوه خوردی. برای میان‌وعدهٔ بعدی، کم‌کالری‌های خوشمزه:' : 'امروز هنوز میوه نخوردی؛ بدنت یک میان‌وعدهٔ سبک و خوشمزه می‌خواهد. کم‌کالری‌ترین‌های امروز:') + '</p>' +
       '<div class="fruit-nudge-row">' + chips + '</div>';
@@ -5285,7 +5285,11 @@ const FREE_SUMS = {
     // کالری و ورزش
     const fsEl = $('#foodSearch');
     if (fsEl) fsEl.addEventListener('input', e => { foodQuery = e.target.value.trim(); renderFoodResults(); });
+    const frsEl = $('#fruitSearch');
+    if (frsEl) frsEl.addEventListener('input', e => { fruitQuery = e.target.value.trim(); renderFruitResults(); });
     document.addEventListener('click', e => {
+      const nt2 = e.target.closest ? e.target.closest('[data-nut-tab]') : null;
+      if (nt2) { setNutTab(nt2.dataset.nutTab); return; }
       const fb = e.target.closest ? e.target.closest('[data-food]') : null;
       if (fb) { selectFood(fb.dataset.food); return; }
       const mc = e.target.closest ? e.target.closest('[data-meal]') : null;
@@ -6310,15 +6314,33 @@ const FREE_SUMS = {
     }
   }
   function sqFood(s) { return String(s || '').replace(/\u200C/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, '').toLowerCase(); }
+  let nutTab = 'foods'; let fruitQuery = '';
+  function setNutTab(t) {
+    nutTab = (t === 'fruits') ? 'fruits' : 'foods';
+    const pf = $('#nutPanelFoods'), pr = $('#nutPanelFruits');
+    if (pf) pf.hidden = nutTab !== 'foods';
+    if (pr) pr.hidden = nutTab !== 'fruits';
+    const bf = $('#nutTabFoods'), br = $('#nutTabFruits');
+    if (bf) bf.classList.toggle('on', nutTab === 'foods');
+    if (br) br.classList.toggle('on', nutTab === 'fruits');
+    if (nutTab === 'fruits') renderFruitResults();
+  }
+  function renderFruitResults() {
+    const box = $('#fruitResults'); if (!box) return;
+    const q = (fruitQuery || '').trim().toLowerCase();
+    if (!q) { box.innerHTML = '<p class="muted small">میوهٔ دیگری می‌خواهی؟ اسمش را در جستجوی بالا بنویس (فارسی یا انگلیسی).</p>'; return; }
+    const list = FOODS.filter(f => FRUIT_COLORS[f.id] && sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q))).slice(0, 24);
+    box.innerHTML = list.length ? list.map(f => '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('') : '<p class="muted small">میوه‌ای با این نام پیدا نشد.</p>';
+  }
   function renderFoodResults() {
     const box = $('#foodResults'); if (!box) return;
     const q = foodQuery.trim().toLowerCase();
-    const list = !q ? FOOD_POPULAR.map(foodById).filter(Boolean) : FOODS.filter(f => sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q)));
+    const list = !q ? FOOD_POPULAR.map(foodById).filter(f => f && !FRUIT_COLORS[f.id]) : FOODS.filter(f => !FRUIT_COLORS[f.id] && sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q)));
     box.innerHTML = list.length ? list.map(f =>
       '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + (FRUIT_COLORS[f.id] ? fruitMini(f.id) : '') + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
     const qc = $('#foodQuick');
-    if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(Boolean).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
+    if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(f => f && !FRUIT_COLORS[f.id]).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
     const ff = $('#foodFruits');
     if (ff) {
       const mo = new Date().getMonth();
@@ -6329,6 +6351,7 @@ const FREE_SUMS = {
       const fl = $('#fruitLowCal');
       if (fl) fl.innerHTML = FOOD_FRUITS.map(foodById).filter(f => f && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 6).map(f => '<button type="button" class="lowcal-chip" data-food="' + f.id + '">' + fruitMini(f.id) + '<span>' + esc(f.name) + ' · ' + Store.fn(f.kcal) + '</span></button>').join('');
     }
+    renderFruitResults();
   }
   const FRUIT_INFO = {
     apple: { b: 'فیبر بالا؛ کمک به قلب و کنترل قند خون', f: 'سیب شناور می‌ماند چون یک‌چهارم حجمش هواست', s: 'با پوست بخور؛ بیشتر فیبرش در پوست است', v: 'ویتامین C و K، پتاسیم' },
