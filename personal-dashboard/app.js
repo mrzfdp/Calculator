@@ -1135,7 +1135,7 @@
     sport: ['«{t}» را قبل از تمرین مرور کن', 'یک حرکت از کتاب را همان روز تمرین کن', 'پیشرفت را در دفتر تمرین ثبت کن', 'هر هفته یک گام کوچک جلو برو'],
   };
   function freeSteps(cat, t) { return (FREE_STEPS[cat] || FREE_STEPS.growth).map(s2 => s2.split('{t}').join(t)); }
-  /* کتاب‌های آزاد قانونی (دامنه عمومی) — فایل مستقیم از Project Gutenberg */
+  /* کتاب‌های کلاسیک — عکس و لینک کتاب از ویکی‌پدیا */
   const FREE_BOOKS = [
     { id: 3300, t: 'ثروت ملت‌ها', a: 'آدام اسمیت', c: 'growth', p: 950, d: 'کلاسیک اقتصاد؛ تقسیم کار و بازار آزاد چطور ثروت کشورها را می‌سازد.' },
     { id: 1232, t: 'شهریار', a: 'نیکولو ماکیاولی', c: 'growth', p: 160, d: 'هنر قدرت و سیاست؛ نگاهی بی‌پرده به رهبری و تصمیم‌گیری.' },
@@ -1361,8 +1361,61 @@ const FREE_SUMS = {
     16: 'پیتر پن، پسری که بزرگ نمی‌شود، از ناکجاآباد می‌آید تا وندی و برادرهایش را به پرواز ببرد. آنجا با کاپیتان هوک، سرخپوستان و پری‌ها روبه‌رو می‌شوند.\n\nجیمز بری در این قصه، هم جادوی کودکی را جشن می‌گیرد و هم تلخی بزرگ‌شدن را در سکوت روایت می‌کند.',
     1441: 'لایلا، دخترکی تنها در مزرعه‌ای دورافتاده در آفریقای جنوبی، میان طبیعت بی‌پایان و تنهایی بزرگ می‌شود و کم‌کم پرسش‌هایش درباره خدا، زندگی و تنهایی شکل می‌گیرد.\n\nالیو شراینر در این رمان شاعرانه و کم‌گفتگو، جستجوی معنای زندگی در دل طبیعت خام را روایت می‌کند.',
   });
+  function wikiFaUrl(t) { return 'https://fa.wikipedia.org/wiki/' + encodeURIComponent(t); }
+  /* عکس جلد و صفحه ویکی‌پدیا — گرفته‌شده از مقاله‌های ویکی‌پدیا (upload.wikimedia.org) */
+  const WIKI_COVERS = {
+    'عادت‌های اتمی': 'https://upload.wikimedia.org/wikipedia/en/2/28/Atomic_Habits_book_cover.jpg',
+    'قدرت عادت': 'https://upload.wikimedia.org/wikipedia/en/7/7f/The_Power_of_Habit.jpg',
+    'انسان در جستجوی معنا': 'https://upload.wikimedia.org/wikipedia/en/c/cf/Trotzdem_Ja_zum_Leben_sagen_%28Viktor_Frankl_novel%29_cover.jpg',
+    'قدرت اکنون': 'https://upload.wikimedia.org/wikipedia/en/6/66/TPON_Cover_LG.jpg',
+    'هنر جنگ': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Bamboo_book_-_unfolded_-_UCR.jpg/960px-Bamboo_book_-_unfolded_-_UCR.jpg',
+    'غرور و تعصب': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/PrideAndPrejudiceTitlePage.jpg/960px-PrideAndPrejudiceTitlePage.jpg',
+    'فرانکنشتاین': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Christie%27s_auction_scan_of_Frankenstein_1818.jpg/960px-Christie%27s_auction_scan_of_Frankenstein_1818.jpg',
+    'والدن': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Walden_Thoreau.jpg/960px-Walden_Thoreau.jpg',
+    'تأملات': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Marcus_Aurelius._De_seipso%2C_seu_vita_sua_%28Xylander%2C_1558%29.jpg/960px-Marcus_Aurelius._De_seipso%2C_seu_vita_sua_%28Xylander%2C_1558%29.jpg',
+    'جین ایر': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Jane_Eyre_title_page.jpg/960px-Jane_Eyre_title_page.jpg',
+    'جنایت و مکافات': 'https://upload.wikimedia.org/wikipedia/en/4/4b/Crimeandpunishmentcover.png',
+    'تصویر دوریان گری': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Lippincott_doriangray.jpg/960px-Lippincott_doriangray.jpg',
+  };
+  const WIKI_LINKS = {
+    'عادت‌های اتمی': 'https://en.wikipedia.org/wiki/Atomic_Habits',
+    'قدرت عادت': 'https://en.wikipedia.org/wiki/The_Power_of_Habit',
+    'انسان در جستجوی معنا': 'https://en.wikipedia.org/wiki/Man%27s_Search_for_Meaning',
+    'قدرت اکنون': 'https://en.wikipedia.org/wiki/The_Power_of_Now',
+    'هنر جنگ': 'https://en.wikipedia.org/wiki/The_Art_of_War',
+    'غرور و تعصب': 'https://en.wikipedia.org/wiki/Pride_and_Prejudice',
+    'فرانکنشتاین': 'https://en.wikipedia.org/wiki/Frankenstein',
+    'والدن': 'https://en.wikipedia.org/wiki/Walden',
+    'تأملات': 'https://en.wikipedia.org/wiki/Meditations',
+    'جین ایر': 'https://en.wikipedia.org/wiki/Jane_Eyre',
+    'جنایت و مکافات': 'https://en.wikipedia.org/wiki/Crime_and_Punishment',
+    'تصویر دوریان گری': 'https://en.wikipedia.org/wiki/The_Picture_of_Dorian_Gray',
+  };
+  /* خلاصه‌ها بر پایه لید و بخش سیناپس مقاله ویکی‌پدیای هر کتاب (CC BY-SA) */
+  const WIKI_SUMS = {
+    'عادت‌های اتمی': '«عادت‌های اتمی» کتاب خودیاری سال ۲۰۱۸ جیمز کلیر است؛ درباره ساختن عادت خوب و ترک عادت بد. ادعای مرکزی آن، طبق مقاله ویکی‌پدیا، این است که اراده لازم برای غلبه بر یک عادت زیان‌بار با جایگزین‌کردن آرام آن با عادتی کوچک و کم‌زحمت ساخته می‌شود؛ یعنی «هر روز یک درصد بهتر شدن».\n\nکلیر می‌گوید هر عادت از چهار مرحله نشانه، اشتیاق، پاسخ و پاداش تشکیل می‌شود و مشکل اصلی ما خودِ ما نیستیم، بلکه «سیستم» ماست: شبکه موانع روانی که خودمان ساخته‌ایم. راه‌حل او تغییر هویت است، نه فقط رفتار؛ چنان‌که می‌گوید هدف دویدن ماراتن نیست، «هدف دونده شدن است». طراحی محیط درست هم بخش مهمی از روش اوست.',
+    'قدرت عادت': '«قدرت عادت: چرا در زندگی و کسب‌وکار کاری را می‌کنیم که می‌کنیم» کتاب چارلز داهیگ، خبرنگار نیویورک تایمز، است که در فوریه ۲۰۱۲ منتشر شد و علم پشت ساختن و اصلاح عادت‌ها را بررسی می‌کند.\n\nدر مقاله ویکی‌پدیا، «حلقه عادت» سه عنصر دارد: نشانه، روتین و پاداش؛ و اشتیاق، محرک همه عادت‌هاست. «قانون طلایی تغییر عادت» می‌گوید اگر نشانه و پاداش را نگه داری و فقط روتین را عوض کنی، تغییر رخ می‌دهد، به شرط باور. داهیگ همچنین از «عادت‌های کلیدی» می‌گوید که مثل تمرکز بر ایمنی در شرکت آلكوا، بقیه عادت‌های سازمان را هم با خودشان می‌آورند.',
+    'انسان در جستجوی معنا': 'این کتاب سال ۱۹۴۶ ویکتور فرانکل، تجربه او به‌عنوان زندانی اردوگاه‌های کار اجباری نازی در جنگ جهانی دوم را روایت می‌کند و روش روان‌درمانی او را شرح می‌دهد: پیدا‌کردن هدف در زندگی از سه راه؛ انجام یک کار، مراقبت از دیگری، یا یافتن معنا با تحمل رنج.\n\nفرانکل مشاهده کرد زندانی‌هایی که به هدفی مثبت برای آینده فکر می‌کردند و آن را در ذهنشان زنده نگه می‌داشتند، بیشتر زنده ماندند. بخش اول کتاب تحلیل تجربه او در اردوگاه است و بخش دوم نظریه‌اش، «لوگوتراپی»، را معرفی می‌کند.',
+    'قدرت اکنون': '«قدرت اکنون: راهنمای روشن‌فکری معنوی» کتاب اکهارت توله است؛ گفتگویی درباره اینکه انسان‌ها با خودشان و دیگران چطور تعامل می‌کنند. مفاهیم خودآگاهی و حضور در لحظه، همراه با تمرین‌های ساده برای رسیدن به آن‌ها ارائه می‌شود.\n\nطبق مقاله ویکی‌پدیا، پیام مرکزی کتاب این است که مشکلات عاطفی انسان از یکی‌دانستن خود با ذهنش می‌آید و فقط لحظه حال واقعی است؛ گذشته و آینده ساخته فکرهای ما هستند. کتاب در سال ۱۹۹۷ منتشر شد، به ۳۳ زبان ترجمه شده و تا سال ۲۰۲۵ شانزده میلیون نسخه فروش داشته است.',
+    'هنر جنگ': '«هنر جنگ» اثر سون تزو، استراتژیست چینی قرن‌ها پیش از میلاد، از مشهورترین متون نظامی جهان است. اصل محوری آن این است که بهترین پیروزی، جنگی است که اصلاً رخ نمی‌دهد؛ زیرا فرمانده ماهر دشمن را بدون نبرد و با کمترین هزینه شکست می‌دهد.\n\nعناصر پیروزی از نظر سون تزو شامل راه اخلاقی، آسمان و زمین (زمان و مکان)، فرمانده، انضباط و روش است. معروف‌ترین جمله کتاب: اگر خودت را بشناسی و دشمنت را بشناسی، در صد نبرد پیروز می‌شوی.',
+    'غرور و تعصب': '«غرور و تعصب» رمان سال ۱۸۱۳ جین آستن است. الیزابت بنت، دختر دوم خانواده‌ای که پنج دختر دارد و ارث خانه فقط به پسر می‌رسد، در برابر آقای دارسی ثروتمند و مغرور قرار می‌گیرد.\n\nسوءتفاهم‌های اول، غرور دارسی و تعصب الیزابت، میان آن‌ها دیوار می‌سازد؛ حقیقت‌های پنهان به‌تدریج آشکار می‌شوند و هر دو شخصیت مجبور می‌شوند قضاوت اولشان را درباره خودشان و دیگری اصلاح کنند. آستن در این رمان، با طنزی ظریف طبقه اشراف انگلیس را نقد می‌کند.',
+    'فرانکنشتاین': '«فرانکنشتاین؛ یا پرومته مدرن» رمان سال ۱۸۱۸ مری شلی است. ویکتور فرانکنشتاین، دانشجوی جوان ژنو، راز آفرینش زندگی را پیدا می‌کند و موجودی عظیم می‌سازد، اما از ترس او را رها می‌کند.\n\nهیولا که نام و خانواده‌ای ندارد، از خالقش مهربانی و پذیرش می‌خواهد و فقط طرد و خشونت می‌گیرد. این رمان را زاد ژانر علمی‌تخیلی می‌دانند و هشداری همیشگی است درباره مسئولیت خالق در برابر ساخته دست خودش.',
+    'والدن': '«والدن؛ یا زندگی در جنگل» کتاب سال ۱۸۵۴ هنری دیوید تورو است. تورو دو سال و دو ماه و دو روز در کلبه‌ای که خودش کنار دریاچه والدن، میان جنگل‌های متعلق به دوستش رالف والدو امرسون نزدیک کانکورد ماساچوست، ساخته بود زندگی کرد.\n\nمتن کتاب بازتاب زندگی ساده او در طبیعت است: هم بیانیه استقلال شخصی، هم آزمایش اجتماعی، هم سفر کشف معنوی و تا اندازه‌ای راهنمای خوداتکایی. تورو مشاهدات دقیق علمی و شاعرانه‌اش از طبیعت را با هزینه دقیق زندگی ساده‌اش در هم می‌آمیزد.',
+    'تأملات': '«تأملات» مجموعه نوشته‌های شخصی مارکوس اورلیوس، امپراتور روم در سال‌های ۱۶۱ تا ۱۸۰ میلادی، است که یادداشت‌های خصوصی او برای خودش و بازتاب‌هایش بر فلسفه رواقی را ثبت می‌کند.\n\nاو این دوازده کتاب را به زبان یونانی کوینه، به‌عنوان راهنمای خود و خودسازی نوشت؛ نه برای انتشار. همین صداقت شخصی است که کتاب را بعد از نزدیک دو هزار سال، هنوز یکی از خوانده‌شده‌ترین متون رواقی جهان کرده است.',
+    'جین ایر': '«جین ایر» رمان سال ۱۸۴۷ شارلوت برونته است که با نام مستعار کرر بل منتشر شد. جین، دختر یتیمی سرسخت، پس از پرورشگاه و خانه عمه‌اش، معلم خانه ادوارد روچستر در تورن‌فیلد می‌شود و در آنجا راز هولناکی در اتاق زیرشیروانی پنهان است.\n\nاین رمان در ژانرهای گوتیک، بلوغ و عاشقانه قرار می‌گیرد و داستان زنی است که در جستجوی استقلال و عشق، کرامتش را با هیچ بهایی نمی‌فروشد.',
+    'جنایت و مکافات': '«جنایت و مکافات» رمان فیودور داستایفسکی است. راسکولنیکوف، دانشجوی فقیر و مغرور، بر پایه نظریه‌ای پوچ که «آدم‌های غیرعادی» حق دارند از قانون بگذرند، مرتکب قتل می‌شود؛ اما وجدانش او را آرام نمی‌گذارد.\n\nبازرس پورفیری با پرسش‌های زیرکانه و روان‌شناختی‌اش او را قدم‌به‌قدم به اعتراف نزدیک می‌کند و سونیا، دختر جوانی که برای خانواده‌اش خودش را قربانی کرده، تنها کسی است که او را انسان می‌بیند. داستایفسکی در این رمان، روان آدمی را که میان غرور و وجدان گیر کرده، کالبدشکافی می‌کند.',
+    'تصویر دوریان گری': '«تصویر دوریان گری» تنها رمان اسکار وایلد است. دوریان گری، جوانی فوق‌العاده زیبا، آرزو می‌کند پرتره‌اش به‌جای او پیر شود. لرد هنری با حرف‌های وسوسه‌انگیزش او را به لذت‌پرستی می‌کشاند و دوریان کم‌کم همه زشتی اخلاقی‌اش را در نقاشی می‌بیند؛ جایی که گذر زمان و گناهانش ثبت می‌شود.',
+  };
   function catalogAll() {
-    return BOOK_CATALOG.map(b => ({ t: b.t, a: b.a, c: b.c, p: b.p, l: b.l, d: b.d, s: b.s, sum: BOOK_SUMS[b.t] || b.d })).concat(FREE_BOOKS.map(f => ({ t: f.t, a: f.a, c: f.c, p: f.p, l: 'دانلود مستقیم رایگان', d: f.d, s: freeSteps(f.c, f.t), gid: f.id, sum: FREE_SUMS[f.id] || f.d })));
+    const pack = (src, isFree) => ({
+      t: src.t, a: src.a, c: src.c, p: src.p,
+      l: WIKI_COVERS[src.t] ? 'عکس و خلاصه از ویکی‌پدیا' : (isFree ? 'معرفی و خلاصه کامل' : src.l),
+      d: src.d, s: isFree ? freeSteps(src.c, src.t) : src.s,
+      sum: WIKI_SUMS[src.t] || (isFree ? (FREE_SUMS[src.id] || src.d) : (BOOK_SUMS[src.t] || src.d)),
+      cov: WIKI_COVERS[src.t] || '',
+      wikipage: WIKI_LINKS[src.t] || wikiFaUrl(src.t),
+    });
+    return BOOK_CATALOG.map(b => pack(b, false)).concat(FREE_BOOKS.map(f => pack(f, true)));
   }
   let catalogCache = [];
   function renderCatalog() {
@@ -1379,15 +1432,9 @@ const FREE_SUMS = {
     grid.innerHTML = list.map(b => {
       const idx = catalogCache.indexOf(b);
       const inLib = (S.books || []).some(x => x.title === b.t);
-      let dl = '';
-      if (b.gid) {
-        dl = '<div class="bk-dl">' +
-          '<a class="primary-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images">دانلود EPUB رایگان</a>' +
-          '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/cache/epub/' + b.gid + '/pg' + b.gid + '-images.html">خواندن آنلاین</a>' +
-          '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '">همه فرمت‌ها</a></div>';
-      }
-      const cover = b.gid ? 'https://www.gutenberg.org/cache/epub/' + b.gid + '/pg' + b.gid + '.cover.medium.jpg' : BOOK_CATS[b.c].img;
-      return '<article class="bk-card" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.gid ? '<span class="chip green bk-free-chip">فایل رایگان مستقیم</span>' : '') + '</div><div class="bk-body">' +
+      const dl = '<div class="bk-dl"><a class="ghost-btn small" target="_blank" rel="noopener" href="' + b.wikipage + '">صفحه کتاب در ویکی‌پدیا ↗</a></div>';
+      const cover = b.cov || BOOK_CATS[b.c].img;
+      return '<article class="bk-card" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.cov ? '<span class="chip green bk-free-chip">از ویکی‌پدیا</span>' : '') + '</div><div class="bk-body">' +
         '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + ' · حدود ' + Store.fn(b.p) + ' صفحه · ' + esc(b.l) + '</p>' +
         '<p class="bk-desc">' + esc(b.d) + '</p>' + dl +
         '<div class="bk-steps"><span class="bk-steps-t">مسیر قدم‌به‌قدم این کتاب</span><ol>' + b.s.map(s2 => '<li>' + esc(s2) + '</li>').join('') + '</ol></div>' +
@@ -1398,7 +1445,6 @@ const FREE_SUMS = {
       S.books = S.books || [];
       if (S.books.some(x => x.title === b.t)) { toast('این کتاب در کتابخانه‌ات هست'); return; }
       const nb = { id: Store.uid('bk'), title: b.t, author: b.a, pages: b.p, read: 0, deadline: '', status: 'reading' };
-      if (b.gid) nb.file = 'https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images';
       S.books.push(nb);
       Store.save(); renderBooks(); renderCatalog();
       toast('«' + b.t + '» به کتابخانه اضافه شد');
@@ -1407,23 +1453,18 @@ const FREE_SUMS = {
 
   function openBookModal(b) {
     const m = $('#bkModal'); if (!m || !b) return;
-    const cover = b.gid ? 'https://www.gutenberg.org/cache/epub/' + b.gid + '/pg' + b.gid + '.cover.medium.jpg' : BOOK_CATS[b.c].img;
+    const cover = b.cov || BOOK_CATS[b.c].img;
     const img = $('#bkMImg');
     img.dataset.fallback = BOOK_CATS[b.c].img;
     img.onerror = function () { this.onerror = null; this.src = this.dataset.fallback; };
     img.src = cover;
     $('#bkMTitle').textContent = b.t;
-    $('#bkMMeta').textContent = b.a + ' · حدود ' + Store.fn(b.p) + ' صفحه · ' + BOOK_CATS[b.c].label + (b.gid ? ' · متن کامل رایگان' : '');
+    $('#bkMMeta').textContent = b.a + ' · حدود ' + Store.fn(b.p) + ' صفحه · ' + BOOK_CATS[b.c].label + (b.cov ? ' · عکس و خلاصه از ویکی‌پدیا' : '');
     $('#bkMDesc').textContent = b.d;
     $('#bkMSum').innerHTML = String(b.sum || b.d).split('\n\n').map(p2 => '<p>' + esc(p2) + '</p>').join('');
     $('#bkMSteps').innerHTML = b.s.map(s2 => '<li>' + esc(s2) + '</li>').join('');
     const inLib = (S.books || []).some(x => x.title === b.t);
-    let acts = '';
-    if (b.gid) {
-      acts += '<a class="primary-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images">دانلود EPUB رایگان</a>' +
-        '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/cache/epub/' + b.gid + '/pg' + b.gid + '-images.html">خواندن آنلاین کامل</a>' +
-        '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/' + b.gid + '">همه فرمت‌ها</a>';
-    }
+    let acts = '<a class="primary-btn small" target="_blank" rel="noopener" href="' + b.wikipage + '">صفحه کتاب در ویکی‌پدیا ↗</a>';
     acts += inLib ? '<button class="ghost-btn small" disabled>در کتابخانه‌ات هست ✓</button>' : '<button class="primary-btn small" data-bkmadd="1">افزودن به کتابخانه‌ام</button>';
     const actEl = $('#bkMActions');
     actEl.innerHTML = acts;
@@ -1432,7 +1473,6 @@ const FREE_SUMS = {
       S.books = S.books || [];
       if (S.books.some(x => x.title === b.t)) return;
       const nb = { id: Store.uid('bk'), title: b.t, author: b.a, pages: b.p, read: 0, deadline: '', status: 'reading' };
-      if (b.gid) nb.file = 'https://www.gutenberg.org/ebooks/' + b.gid + '.epub3.images';
       S.books.push(nb);
       Store.save(); renderBooks(); renderCatalog(); openBookModal(b);
       toast('«' + b.t + '» به کتابخانه اضافه شد');
