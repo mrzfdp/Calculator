@@ -1664,6 +1664,11 @@ html{overflow-x:clip}
 .nut-tab.on{background:#16a34a;color:#fff;border-color:#16a34a}
 #nutPanelFoods[hidden],#nutPanelFruits[hidden]{display:none!important}
 .fruit-card{border-color:rgba(52,211,153,.45);background:linear-gradient(180deg,rgba(52,211,153,.08),transparent)}
+
+/* C73: نمایش پروتئین/کربوهیدرات/چربی روی دکمه‌ها و در پیکر */
+.food-btn .food-mac,.food-fruit-card .food-mac{font-size:10.5px;color:var(--muted);font-weight:700}
+.fp-macros{margin:2px 0 8px;font-size:12.5px}
+.fp-macros b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -2234,7 +2239,7 @@ html{overflow-x:clip}
         <div class="card">
             <div id="foodPicker" class="food-picker" hidden>
             <div class="fp-head"><b id="fpName"></b><span class="muted small" id="fpUnitKcal"></span></div>
-            <div id="foodVisual" class="food-visual"></div>
+            <div id="fpMacros" class="fp-macros muted small"></div><div id="foodVisual" class="food-visual"></div>
             <p class="fp-q" id="fpQ">چند واحد؟</p>
             <input type="range" id="fpRange" class="wo-range fp-range" min="1" max="30" step="1" value="1" aria-label="مقدار با اسلایدر">
             <div class="wo-range-marks"><span>۱</span><span>۱۰</span><span>۲۰</span><span>۳۰</span></div>
@@ -6248,13 +6253,29 @@ const FREE_SUMS = {
     const pctv = Math.min(100, Math.round(val / Math.max(1, goal) * 100));
     return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span><b>' + label + '</b></span><span class="muted">' + Store.fn(Math.round(val)) + ' از ' + Store.fn(goal) + ' گرم</span></div><div class="bar-line" style="margin-top:4px"><span style="width:' + pctv + '%;background:' + color + '"></span></div></div>';
   }
+  function mealMacros(m) {
+    if (m.p != null || m.c != null || m.f != null) return { p: +m.p || 0, c: +m.c || 0, f: +m.f || 0 };
+    if (m.foodId && String(m.foodId).indexOf('cf_') === 0) {
+      const cf = (S.customFoods || []).find(x => 'cf_' + x.id === m.foodId);
+      if (cf) { const r = (+m.qty || 100) / 100; return { p: (+cf.p || 0) * r, c: (+cf.c || 0) * r, f: (+cf.f || 0) * r }; }
+      return { p: 0, c: 0, f: 0 };
+    }
+    const f = m.foodId ? foodById(m.foodId) : null;
+    if (f) { const q = +m.qty || 1; return { p: (+f.p || 0) * q, c: (+f.c || 0) * q, f: (+f.f || 0) * q }; }
+    return { p: 0, c: 0, f: 0 };
+  }
+  function diaryMacroText(m) {
+    const mm = mealMacros(m);
+    if (!mm.p && !mm.c && !mm.f) return '';
+    return '<span class="muted small">پروتئین ' + Store.fn(Math.round(mm.p)) + ' · کرب ' + Store.fn(Math.round(mm.c)) + ' · چربی ' + Store.fn(Math.round(mm.f)) + ' گرم</span>';
+  }
   function renderMacros() {
     const box = $('#macroBox'); if (!box) return;
     const today = Store.todayISO();
     const ms = (S.meals || []).filter(m => m.date === today);
-    const P = ms.reduce((s2, m) => s2 + (+m.p || 0), 0);
-    const F = ms.reduce((s2, m) => s2 + (+m.f || 0), 0);
-    const C = ms.reduce((s2, m) => s2 + (+m.c || 0), 0);
+    const P = ms.reduce((s2, m) => s2 + mealMacros(m).p, 0);
+    const F = ms.reduce((s2, m) => s2 + mealMacros(m).f, 0);
+    const C = ms.reduce((s2, m) => s2 + mealMacros(m).c, 0);
     const gP = +S.settings.proteinGoal || 90, gF = +S.settings.fatGoal || 70, gC = +S.settings.carbGoal || 250;
     box.innerHTML = '<h4 style="margin:14px 0 8px">درشت‌مغذی‌های امروز</h4>' +
       macroBarRow('پروتئین', P, gP, 'var(--green-t)') + macroBarRow('چربی', F, gF, 'var(--amber)') + macroBarRow('کربوهیدرات', C, gC, '#60a5fa') +
@@ -9494,14 +9515,14 @@ const FREE_SUMS = {
     const q = (fruitQuery || '').trim().toLowerCase();
     if (!q) { box.innerHTML = '<p class="muted small">میوهٔ دیگری می‌خواهی؟ اسمش را در جستجوی بالا بنویس (فارسی یا انگلیسی).</p>'; return; }
     const list = FOODS.filter(f => FRUIT_COLORS[f.id] && sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q))).slice(0, 24);
-    box.innerHTML = list.length ? list.map(f => '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('') : '<p class="muted small">میوه‌ای با این نام پیدا نشد.</p>';
+    box.innerHTML = list.length ? list.map(f => '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span><span class="food-mac">پروتئین ' + Store.fn(Math.round(+f.p || 0)) + ' · کرب ' + Store.fn(Math.round(+f.c || 0)) + ' · چربی ' + Store.fn(Math.round(+f.f || 0)) + ' گرم</span></button>').join('') : '<p class="muted small">میوه‌ای با این نام پیدا نشد.</p>';
   }
   function renderFoodResults() {
     const box = $('#foodResults'); if (!box) return;
     const q = foodQuery.trim().toLowerCase();
     const list = !q ? FOOD_POPULAR.map(foodById).filter(f => f && !FRUIT_COLORS[f.id]) : FOODS.filter(f => !FRUIT_COLORS[f.id] && sqFood(f.name + ' ' + (f.aliases || '')).includes(sqFood(q)));
     box.innerHTML = list.length ? list.map(f =>
-      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + (FRUIT_COLORS[f.id] ? fruitMini(f.id) : '') + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>'
+      '<button type="button" class="food-btn' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + (FRUIT_COLORS[f.id] ? fruitMini(f.id) : '') + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span><span class="food-mac">پروتئین ' + Store.fn(Math.round(+f.p || 0)) + ' · کرب ' + Store.fn(Math.round(+f.c || 0)) + ' · چربی ' + Store.fn(Math.round(+f.f || 0)) + ' گرم</span></button>'
     ).join('') : '<p class="muted small">غذایی با این نام پیدا نشد؛ املای دیگری را امتحان کن.</p>';
     const qc = $('#foodQuick');
     if (qc) qc.innerHTML = FOOD_POPULAR.map(foodById).filter(f => f && !FRUIT_COLORS[f.id]).map(f => '<button type="button" data-food="' + f.id + '">' + esc(f.name) + '</button>').join('');
@@ -9510,7 +9531,7 @@ const FREE_SUMS = {
       const mo = new Date().getMonth();
       const seasonKey = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
       const SEASONS = { spring: ['بهار', ['strawberry', 'gojeSabz', 'gilas', 'tootSefid']], summer: ['تابستان', ['watermelon', 'talebi', 'holo', 'angur']], autumn: ['پاییز', ['anar', 'khormaloo', 'mandarin', 'beh']], winter: ['زمستان', ['orange', 'mandarin', 'anar', 'kiwi']] };
-      ff.innerHTML = SEASONS[seasonKey][1].map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span></button>').join('');
+      ff.innerHTML = SEASONS[seasonKey][1].map(foodById).filter(Boolean).map(f => '<button type="button" class="food-fruit-card' + (selFood && selFood.id === f.id ? ' sel' : '') + '" data-food="' + f.id + '">' + fruitMini(f.id) + '<b>' + esc(f.name) + '</b><span>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</span><span class="food-mac">پروتئین ' + Store.fn(Math.round(+f.p || 0)) + ' · کرب ' + Store.fn(Math.round(+f.c || 0)) + ' · چربی ' + Store.fn(Math.round(+f.f || 0)) + ' گرم</span></button>').join('');
       const ffc = $('#foodFruitsCount'); if (ffc) ffc.textContent = 'میوه‌های فصل ' + SEASONS[seasonKey][0];
       const fl = $('#fruitLowCal');
       if (fl) fl.innerHTML = FOOD_FRUITS.map(foodById).filter(f => f && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 6).map(f => '<button type="button" class="lowcal-chip" data-food="' + f.id + '">' + fruitMini(f.id) + '<span>' + esc(f.name) + ' · ' + Store.fn(f.kcal) + '</span></button>').join('');
@@ -9602,6 +9623,8 @@ const FREE_SUMS = {
       fv.innerHTML = '<div class="food-hero">' + hero + '</div><div class="food-count">' + count + '</div>';
     }
     animateNum($('#fpTotal'), selFood.kcal * selQty);
+    const fm = $('#fpMacros');
+    if (fm) fm.innerHTML = 'پروتئین <b>' + Store.fn(Math.round((+selFood.p || 0) * selQty)) + '</b> گرم · کربوهیدرات <b>' + Store.fn(Math.round((+selFood.c || 0) * selQty)) + '</b> گرم · چربی <b>' + Store.fn(Math.round((+selFood.f || 0) * selQty)) + '</b> گرم';
     $$('#fpMeals [data-meal]').forEach(b => b.classList.toggle('on', b.dataset.meal === selMeal));
   }
   function renderNutrition() {
@@ -9630,7 +9653,7 @@ const FREE_SUMS = {
       if (!rows.length) return;
       const sub = rows.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
       dh += '<div class="muted small" style="margin:10px 0 5px;font-weight:800">' + label + ' · ' + Store.fn(sub) + ' کالری</div>';
-      dh += rows.map(m => '<div class="dp-row"><span class="dp-ic">' + ICON('i-bowl') + '</span><span style="flex:1">' + esc(m.name) + (m.qty ? ' <span class="muted small">(' + Store.fn(m.qty) + ' ' + esc(m.unit || '') + ')</span>' : '') + '</span>' + (m.p != null ? '<span class="muted small">پروتئین ' + Store.fn(Math.round(+m.p || 0)) + ' · کرب ' + Store.fn(Math.round(+m.c || 0)) + ' · چربی ' + Store.fn(Math.round(+m.f || 0)) + ' گرم</span>' : '') + '<b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>').join('');
+      dh += rows.map(m => '<div class="dp-row"><span class="dp-ic">' + ICON('i-bowl') + '</span><span style="flex:1">' + esc(m.name) + (m.qty ? ' <span class="muted small">(' + Store.fn(m.qty) + ' ' + esc(m.unit || '') + ')</span>' : '') + '</span>' + diaryMacroText(m) + '<b>' + Store.fn(m.kcal) + ' کالری</b><button class="icon-btn" data-cal-del="' + m.id + '" aria-label="حذف غذا"><svg><use href="#i-trash"/></svg></button></div>').join('');
     });
     const dy = $('#nutDiary');
     if (dy) dy.innerHTML = dh || '<p class="muted small">هنوز چیزی ثبت نشده؛ یک غذا انتخاب کن و مقدارش را مشخص کن.</p>';

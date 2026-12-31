@@ -1654,3 +1654,8 @@ html{overflow-x:clip}
 .nut-tab.on{background:#16a34a;color:#fff;border-color:#16a34a}
 #nutPanelFoods[hidden],#nutPanelFruits[hidden]{display:none!important}
 .fruit-card{border-color:rgba(52,211,153,.45);background:linear-gradient(180deg,rgba(52,211,153,.08),transparent)}
+
+/* C73: نمایش پروتئین/کربوهیدرات/چربی روی دکمه‌ها و در پیکر */
+.food-btn .food-mac,.food-fruit-card .food-mac{font-size:10.5px;color:var(--muted);font-weight:700}
+.fp-macros{margin:2px 0 8px;font-size:12.5px}
+.fp-macros b{color:var(--text)}
