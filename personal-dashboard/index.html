@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip-link" href="#mainCol">پرش به محتوای اصلی</a>
 
 <!-- ===== آیکن‌ها ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -102,7 +103,7 @@
   </aside>
 
   <!-- ===== ستون اصلی ===== -->
-  <div class="main" id="mainCol">
+  <div class="main" id="mainCol" tabindex="-1">
     <header class="topbar">
       <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">امروز</span></div>
       <div class="top-actions">
@@ -201,9 +202,9 @@
               <button data-cv="week">هفته</button>
               <button data-cv="agenda">آژندا</button>
             </div>
-            <button class="ghost-btn" id="calPrev"><svg><use href="#i-chevr"/></svg></button>
+            <button class="ghost-btn" id="calPrev" aria-label="ماه قبل"><svg><use href="#i-chevr"/></svg></button>
             <button class="ghost-btn" id="calTodayBtn">امروز</button>
-            <button class="ghost-btn" id="calNext"><svg style="transform:scaleX(-1)"><use href="#i-chevr"/></svg></button>
+            <button class="ghost-btn" id="calNext" aria-label="ماه بعد"><svg style="transform:scaleX(-1)"><use href="#i-chevr"/></svg></button>
           </div>
         </div>
         <div id="calMonthWrap" class="card">
@@ -864,7 +865,7 @@
 </div>
 
 <!-- ===== مودال عمومی ===== -->
-<div class="overlay" id="modalWrap" hidden>
+<div class="overlay" id="modalWrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
   <div class="modal" role="dialog" aria-modal="true">
     <div class="drawer-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="mClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button></div>
     <div id="modalBody"></div>
@@ -942,7 +943,7 @@
     <p class="muted small cmd-hint">با کلیدهای جهت انتخاب کن · Enter اجرا · Esc بستن</p>
   </div>
 </div>
-<div class="overlay demo-modal-wrap" id="demoWrap" hidden>
+<div class="overlay demo-modal-wrap" id="demoWrap" role="dialog" aria-label="آموزش تصویری بخش" hidden>
   <div class="modal demo-modal" role="dialog" aria-modal="true" aria-label="آموزش تصویری">
     <button type="button" class="t-act demo-modal-x" id="demoCloseX" aria-label="بستن آموزش"><svg><use href="#i-x"/></svg></button>
     <div class="demo-modal-head"><strong id="demoTitle"></strong><span class="mock-chip sm" id="demoStep"></span></div>
@@ -958,7 +959,7 @@
   </div>
 </div>
 
-<div class="toasts" id="toasts"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="primary-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 
 

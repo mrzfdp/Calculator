@@ -15,7 +15,7 @@
 :root{
   color-scheme: dark;
   --bg:#050d1a; --bg2:#081426;
-  --text:#eaf2ff; --muted:#8ea3c0; --faint:#5d7597;
+  --text:#eaf2ff; --muted:#8ea3c0; --faint:#6d84a8;
   --line:rgba(147,183,255,.12); --line-soft:rgba(255,255,255,.06);
   --glass:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
   --glass-strong:linear-gradient(180deg, rgba(22,43,72,.97), rgba(11,24,44,.98));
@@ -31,7 +31,7 @@ html[data-accent="violet"]{ --acc:#8b5cf6; --acc2:#7c3aed; --glow-a:rgba(139,92,
 html[data-theme="light"]{
   color-scheme: light;
   --bg:#eef2f8; --bg2:#e2e9f4;
-  --text:#0e1c33; --muted:#48607f; --faint:#7c8fae;
+  --text:#0e1c33; --muted:#48607f; --faint:#576f88;
   --line:rgba(30,64,120,.16); --line-soft:rgba(30,64,120,.09);
   --glass:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.65));
   --glass-strong:linear-gradient(180deg, #ffffff, #f2f6fc);
@@ -1499,9 +1499,16 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
 .st-seg-free{display:block;width:100%;background:#f0b429}
 .st-bar.today .st-bar-col{background:transparent;box-shadow:0 0 0 2px #f0b429}
 .st-timer-info{min-height:1.4em;margin-top:8px}
+
+.skip-link{position:fixed;top:-52px;inset-inline-start:12px;z-index:2000;background:var(--acc);color:#fff;padding:10px 16px;border-radius:0 0 12px 12px;font-weight:700;text-decoration:none;transition:top .2s ease}
+.skip-link:focus{top:0}
+#mainCol:focus{outline:none}
+html{overflow-x:clip}
+.st-timer-time{font-size:clamp(44px,10vw,64px)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainCol">پرش به محتوای اصلی</a>
 
 <!-- ===== آیکن‌ها ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1594,7 +1601,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
   </aside>
 
   <!-- ===== ستون اصلی ===== -->
-  <div class="main" id="mainCol">
+  <div class="main" id="mainCol" tabindex="-1">
     <header class="topbar">
       <div class="crumb"><svg class="crumb-ic"><use href="#i-grid"/></svg><span id="crumbTitle">امروز</span></div>
       <div class="top-actions">
@@ -1693,9 +1700,9 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
               <button data-cv="week">هفته</button>
               <button data-cv="agenda">آژندا</button>
             </div>
-            <button class="ghost-btn" id="calPrev"><svg><use href="#i-chevr"/></svg></button>
+            <button class="ghost-btn" id="calPrev" aria-label="ماه قبل"><svg><use href="#i-chevr"/></svg></button>
             <button class="ghost-btn" id="calTodayBtn">امروز</button>
-            <button class="ghost-btn" id="calNext"><svg style="transform:scaleX(-1)"><use href="#i-chevr"/></svg></button>
+            <button class="ghost-btn" id="calNext" aria-label="ماه بعد"><svg style="transform:scaleX(-1)"><use href="#i-chevr"/></svg></button>
           </div>
         </div>
         <div id="calMonthWrap" class="card">
@@ -2356,7 +2363,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
 </div>
 
 <!-- ===== مودال عمومی ===== -->
-<div class="overlay" id="modalWrap" hidden>
+<div class="overlay" id="modalWrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
   <div class="modal" role="dialog" aria-modal="true">
     <div class="drawer-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="mClose" aria-label="بستن"><svg><use href="#i-x"/></svg></button></div>
     <div id="modalBody"></div>
@@ -2434,7 +2441,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
     <p class="muted small cmd-hint">با کلیدهای جهت انتخاب کن · Enter اجرا · Esc بستن</p>
   </div>
 </div>
-<div class="overlay demo-modal-wrap" id="demoWrap" hidden>
+<div class="overlay demo-modal-wrap" id="demoWrap" role="dialog" aria-label="آموزش تصویری بخش" hidden>
   <div class="modal demo-modal" role="dialog" aria-modal="true" aria-label="آموزش تصویری">
     <button type="button" class="t-act demo-modal-x" id="demoCloseX" aria-label="بستن آموزش"><svg><use href="#i-x"/></svg></button>
     <div class="demo-modal-head"><strong id="demoTitle"></strong><span class="mock-chip sm" id="demoStep"></span></div>
@@ -2450,7 +2457,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
   </div>
 </div>
 
-<div class="toasts" id="toasts"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="primary-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 
 
@@ -3109,7 +3116,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
     const tags = (t.tags || []).map(tg => '<span class="tag-chip">#' + esc(tg) + '</span>').join('');
     return '<div class="task-row' + (done ? ' done' : '') + (opts.overdue ? ' overdue' : '') + '" draggable="true" data-task="' + t.id + '" data-iso="' + (iso || '') + '">' +
       '<span class="t-grip" title="بکشید برای مرتب‌سازی">' + ICON('i-grip') + '</span>' +
-      '<button class="t-check" data-complete="' + t.id + '" data-iso="' + (iso || '') + '" aria-label="تکمیل">' + ICON('i-check') + '</button>' +
+      '<button class="t-check" data-complete="' + t.id + '" data-iso="' + (iso || '') + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(done ? 'بازگردانی «' + t.title + '»' : 'تکمیل «' + t.title + '»') + '">' + ICON('i-check') + '</button>' +
       '<div class="t-main"><div class="t-title">' + esc(t.title) + (opts.overdue ? ' <span class="conflict-chip">عقب‌افتاده</span>' : '') + conflict + '</div>' +
       '<div class="t-meta">' +
       (proj ? '<span class="chip"><span class="proj-dot" style="background:' + proj.color + '"></span>' + esc(proj.title) + '</span>' : '') +
@@ -3536,7 +3543,7 @@ select:focus,textarea:focus{border-color:color-mix(in srgb,var(--acc) 60%, trans
     $('#habitTodayList').innerHTML = active.map(h => {
       const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
       const st = habitStreak(h);
-      return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-label="انجام عادت">' + ICON('i-check') + '</button>' +
+      return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc((done ? 'بازگردانی عادت ' : 'انجام عادت ') + h.name) + '">' + ICON('i-check') + '</button>' +
         '<div class="t-main"><div class="t-title">' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '<span class="proj-dot" style="background:' + h.color + '"></span>') + esc(h.name) + '</div>' +
         '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' + (h.time ? '<span class="chip blue">ساعت ' + Store.fmtTime(h.time) + '</span>' : '') +
         (st > 0 ? '<span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز زنجیره</span>' : '<span class="muted small">زنجیره شروع نشده</span>') + '</div></div></div>';
@@ -5793,6 +5800,7 @@ const FREE_SUMS = {
     img.dataset.fallback = BOOK_CATS[b.c].img;
     img.onerror = function () { this.onerror = null; this.src = this.dataset.fallback; };
     img.src = cover;
+    img.alt = 'جلد کتاب «' + b.t + '» نوشتهٔ ' + b.a;
     $('#bkMTitle').textContent = b.t;
     $('#bkMMeta').textContent = [b.a, b.p ? 'حدود ' + Store.fn(b.p) + ' صفحه' : '', BOOK_CATS[b.c].label, b.cov ? (WIKI_SUMS[b.t] ? 'عکس و خلاصه از ویکی‌پدیا' : (SUMS2[b.t] ? 'جلد واقعی کتاب · خلاصه کامل' : 'جلد واقعی کتاب')) : (SUMS2[b.t] ? 'خلاصه کامل' : '')].filter(Boolean).join(' · ');
     const descEl = $('#bkMDesc'); descEl.textContent = b.d; descEl.style.display = b.d ? '' : 'none';
@@ -6113,7 +6121,9 @@ const FREE_SUMS = {
   function planNextOrder() { return S.tasks.reduce((m, t) => Math.max(m, t.order || 0), 0) + 1; }
 
   /* ================= مودال ================= */
+  let modalReturnFocus = null;
   function openModal(title, bodyHTML) {
+    modalReturnFocus = document.activeElement;
     $('#modalTitle').textContent = title;
     $('#modalBody').innerHTML = bodyHTML;
     const wrap = $('#modalWrap');
@@ -6124,6 +6134,10 @@ const FREE_SUMS = {
     const wrap = $('#modalWrap');
     wrap.classList.remove('open');
     setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
+    if (modalReturnFocus) {
+      const t = modalReturnFocus; modalReturnFocus = null;
+      setTimeout(() => { if (document.activeElement === document.body || wrap.contains(document.activeElement)) t.focus(); }, 300);
+    }
   }
   function confirmModal(title, text, btnLabel, onYes) {
     openModal(title, '<p class="confirm-text">' + esc(text) + '</p><div class="modal-actions"><button class="danger-btn" id="cfYes">' + esc(btnLabel) + '</button><button class="ghost-btn" id="cfNo">انصراف</button></div>');
@@ -6876,6 +6890,7 @@ const FREE_SUMS = {
     $('#crumbTitle').textContent = r.title;
     const ic = document.querySelector('.crumb-ic use'); if (ic) ic.setAttribute('href', '#' + (crumbIcons[r.page] || 'i-grid'));
     slidePill(r.nav);
+    document.querySelectorAll('.nav-item').forEach(a => { if (a.dataset.route === r.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const active = document.querySelector('.nav-item.active');
     if (active && window.innerWidth <= 760) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     const main = $('#mainCol'); if (main) main.scrollTop = 0;
@@ -10225,7 +10240,7 @@ const FREE_SUMS = {
       html += '<div class="hcal-grid"><span class="hcal-name"><i style="background:' + h.color + '"></i>' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '') + esc(h.name) + '</span>';
       cells.forEach(c => {
         const done = !!(S.habitLog[h.id] && S.habitLog[h.id][c.iso]);
-        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '">' + Store.fn(c.jd) + '</button>';
+        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(h.name + ' — ' + Store.faDateShort(c.iso) + (done ? ': انجام شده' : ': انجام نشده')) + '">' + Store.fn(c.jd) + '</button>';
       });
       html += '</div>';
     });

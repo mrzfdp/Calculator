@@ -165,7 +165,7 @@
     const tags = (t.tags || []).map(tg => '<span class="tag-chip">#' + esc(tg) + '</span>').join('');
     return '<div class="task-row' + (done ? ' done' : '') + (opts.overdue ? ' overdue' : '') + '" draggable="true" data-task="' + t.id + '" data-iso="' + (iso || '') + '">' +
       '<span class="t-grip" title="بکشید برای مرتب‌سازی">' + ICON('i-grip') + '</span>' +
-      '<button class="t-check" data-complete="' + t.id + '" data-iso="' + (iso || '') + '" aria-label="تکمیل">' + ICON('i-check') + '</button>' +
+      '<button class="t-check" data-complete="' + t.id + '" data-iso="' + (iso || '') + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(done ? 'بازگردانی «' + t.title + '»' : 'تکمیل «' + t.title + '»') + '">' + ICON('i-check') + '</button>' +
       '<div class="t-main"><div class="t-title">' + esc(t.title) + (opts.overdue ? ' <span class="conflict-chip">عقب‌افتاده</span>' : '') + conflict + '</div>' +
       '<div class="t-meta">' +
       (proj ? '<span class="chip"><span class="proj-dot" style="background:' + proj.color + '"></span>' + esc(proj.title) + '</span>' : '') +
@@ -592,7 +592,7 @@
     $('#habitTodayList').innerHTML = active.map(h => {
       const done = !!(S.habitLog[h.id] && S.habitLog[h.id][iso]);
       const st = habitStreak(h);
-      return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-label="انجام عادت">' + ICON('i-check') + '</button>' +
+      return '<div class="habit-row' + (done ? ' done' : '') + '"><button class="habit-check" data-habit-toggle="' + h.id + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc((done ? 'بازگردانی عادت ' : 'انجام عادت ') + h.name) + '">' + ICON('i-check') + '</button>' +
         '<div class="t-main"><div class="t-title">' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '<span class="proj-dot" style="background:' + h.color + '"></span>') + esc(h.name) + '</div>' +
         '<div class="t-meta"><span class="chip">هدف: ' + (h.targetPerWeek >= 7 ? 'هر روز' : Store.fn(h.targetPerWeek) + ' بار در هفته') + '</span>' + (h.time ? '<span class="chip blue">ساعت ' + Store.fmtTime(h.time) + '</span>' : '') +
         (st > 0 ? '<span class="streak">' + ICON('i-flame') + ' ' + Store.fn(st) + ' روز زنجیره</span>' : '<span class="muted small">زنجیره شروع نشده</span>') + '</div></div></div>';
@@ -2849,6 +2849,7 @@ const FREE_SUMS = {
     img.dataset.fallback = BOOK_CATS[b.c].img;
     img.onerror = function () { this.onerror = null; this.src = this.dataset.fallback; };
     img.src = cover;
+    img.alt = 'جلد کتاب «' + b.t + '» نوشتهٔ ' + b.a;
     $('#bkMTitle').textContent = b.t;
     $('#bkMMeta').textContent = [b.a, b.p ? 'حدود ' + Store.fn(b.p) + ' صفحه' : '', BOOK_CATS[b.c].label, b.cov ? (WIKI_SUMS[b.t] ? 'عکس و خلاصه از ویکی‌پدیا' : (SUMS2[b.t] ? 'جلد واقعی کتاب · خلاصه کامل' : 'جلد واقعی کتاب')) : (SUMS2[b.t] ? 'خلاصه کامل' : '')].filter(Boolean).join(' · ');
     const descEl = $('#bkMDesc'); descEl.textContent = b.d; descEl.style.display = b.d ? '' : 'none';
@@ -3169,7 +3170,9 @@ const FREE_SUMS = {
   function planNextOrder() { return S.tasks.reduce((m, t) => Math.max(m, t.order || 0), 0) + 1; }
 
   /* ================= مودال ================= */
+  let modalReturnFocus = null;
   function openModal(title, bodyHTML) {
+    modalReturnFocus = document.activeElement;
     $('#modalTitle').textContent = title;
     $('#modalBody').innerHTML = bodyHTML;
     const wrap = $('#modalWrap');
@@ -3180,6 +3183,10 @@ const FREE_SUMS = {
     const wrap = $('#modalWrap');
     wrap.classList.remove('open');
     setTimeout(() => { if (!wrap.classList.contains('open')) wrap.hidden = true; }, 280);
+    if (modalReturnFocus) {
+      const t = modalReturnFocus; modalReturnFocus = null;
+      setTimeout(() => { if (document.activeElement === document.body || wrap.contains(document.activeElement)) t.focus(); }, 300);
+    }
   }
   function confirmModal(title, text, btnLabel, onYes) {
     openModal(title, '<p class="confirm-text">' + esc(text) + '</p><div class="modal-actions"><button class="danger-btn" id="cfYes">' + esc(btnLabel) + '</button><button class="ghost-btn" id="cfNo">انصراف</button></div>');
@@ -3932,6 +3939,7 @@ const FREE_SUMS = {
     $('#crumbTitle').textContent = r.title;
     const ic = document.querySelector('.crumb-ic use'); if (ic) ic.setAttribute('href', '#' + (crumbIcons[r.page] || 'i-grid'));
     slidePill(r.nav);
+    document.querySelectorAll('.nav-item').forEach(a => { if (a.dataset.route === r.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const active = document.querySelector('.nav-item.active');
     if (active && window.innerWidth <= 760) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
     const main = $('#mainCol'); if (main) main.scrollTop = 0;
@@ -7281,7 +7289,7 @@ const FREE_SUMS = {
       html += '<div class="hcal-grid"><span class="hcal-name"><i style="background:' + h.color + '"></i>' + (h.icon ? '<span class="habit-emoji-sm" style="background:' + h.color + '">' + esc(h.icon) + '</span>' : '') + esc(h.name) + '</span>';
       cells.forEach(c => {
         const done = !!(S.habitLog[h.id] && S.habitLog[h.id][c.iso]);
-        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '">' + Store.fn(c.jd) + '</button>';
+        html += '<button type="button" class="hcal-day' + (done ? ' done' : '') + (c.iso === todayIso ? ' today' : '') + (c.inMonth ? '' : ' dim') + '" data-hcal="' + h.id + '|' + c.iso + '" style="--hc:' + h.color + '" title="' + esc(h.name) + ' — ' + Store.faDateShort(c.iso) + '" aria-pressed="' + (done ? 'true' : 'false') + '" aria-label="' + esc(h.name + ' — ' + Store.faDateShort(c.iso) + (done ? ': انجام شده' : ': انجام نشده')) + '">' + Store.fn(c.jd) + '</button>';
       });
       html += '</div>';
     });
