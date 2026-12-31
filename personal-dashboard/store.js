@@ -85,6 +85,7 @@
         workStart: '08:00', workEnd: '18:00', tz: 'Asia/Tehran', pinHash: null,
         wakeTime: '07:00', sleepTime: '23:30', calGoal: 2000, gender: '', genderSet: false, sb: { url: '', key: '', on: false },
         onboarded: false, morningSummary: true, notifications: false, dayTemplate: '', hiddenTips: [],
+        age: null, heightCm: null, weightKg: null, targetWeightKg: null, activity: 'moderate', burnGoalKcal: 300,
       },
       projects: [], tasks: [], goals: [], habits: [], habitLog: {}, routines: [],
       routineDays: {}, journal: {}, focusSessions: [],

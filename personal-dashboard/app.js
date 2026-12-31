@@ -282,6 +282,7 @@
       (freeSlots ? '<span class="summary-stat"><strong>' + esc(freeSlots) + '</strong> زمان آزاد پیشنهادی</span>' : '') +
       '</div>' +
       '<div class="summary-tip">' + ICON('i-sparkles' in {} ? 'i-zap' : 'i-zap') + '<span>' + esc(tip) + '</span></div></div></div>';
+    renderHealthPanel();
     // عقب‌افتاده‌ها
     const od = overdueTasks.filter(t => !todayProj || (todayProj === 'none' ? !t.projectId : t.projectId === todayProj));
     $('#overdueSec').innerHTML = od.length && todayTab !== 'done' ?
@@ -992,6 +993,169 @@
   }
 
   /* ================= کتابخانه ================= */
+
+  /* ================= سلامت امروز + پروفایل بدن و وزن ================= */
+  const ACT_FACTORS = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, athlete: 1.9 };
+  let lastBodyCalc = null;
+  let bkCatFilter = 'all';
+  function faNum1(x) { const s = (Math.round((+x || 0) * 10) / 10).toString().replace('.', '٫'); return s.replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]); }
+  function bodyProfile() {
+    const st = S.settings || {};
+    return { age: +st.age || 0, h: +st.heightCm || 0, w: +st.weightKg || 0, tw: +st.targetWeightKg || 0, act: ACT_FACTORS[st.activity] ? st.activity : 'moderate' };
+  }
+  function bodyCalc() {
+    const p = bodyProfile();
+    if (!(p.h >= 100 && p.h <= 250 && p.w >= 25 && p.w <= 400)) return null;
+    const hm = p.h / 100;
+    const bmi = p.w / (hm * hm);
+    const idealMin = 18.5 * hm * hm, idealMax = 24.9 * hm * hm;
+    const male = S.settings.gender === 'male';
+    const bmr = p.age >= 5 && p.age <= 100 ? (10 * p.w + 6.25 * p.h - 5 * p.age + (male ? 5 : -161)) : null;
+    const tdee = bmr ? Math.round(bmr * ACT_FACTORS[p.act]) : null;
+    let intake = null, days = null;
+    if (tdee && p.tw >= 25) {
+      if (p.tw < p.w) intake = Math.max(1200, tdee - 500);
+      else if (p.tw > p.w) intake = tdee + 300;
+      else intake = tdee;
+      const delta = tdee - intake;
+      if (delta) days = Math.abs((p.w - p.tw) * 7700 / delta);
+    }
+    return { p: p, bmi: bmi, bmiCat: bmi < 18.5 ? 'کم‌وزن' : bmi < 25 ? 'طبیعی' : bmi < 30 ? 'اضافه‌وزن' : 'چاقی', idealMin: idealMin, idealMax: idealMax, tdee: tdee, intake: intake, days: days, dist: p.tw >= 25 ? p.w - p.tw : null };
+  }
+  function renderHealthPanel() {
+    const box = $('#healthPanel'); if (!box) return;
+    const iso = Store.todayISO();
+    const st = S.settings || {};
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
+    const hd = $('#hpDate'); if (hd) hd.textContent = Store.faDateShort(iso);
+    const all = instancesOn(iso);
+    const doneN = all.filter(x => x.done).length;
+    set('hpTasksV', Store.fn(doneN) + ' از ' + Store.fn(all.length) + ' انجام شده');
+    set('hpTasksS', all.length ? (doneN === all.length ? 'همه کارهای امروز تمام است 🎉' : Store.fn(all.length - doneN) + ' کار برای امروز مانده') : 'برای امروز کاری ثبت نشده');
+    const meals = (S.meals || []).filter(m => m.date === iso);
+    const total = meals.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const goal = +st.calGoal || 2000;
+    const remain = goal - total;
+    set('hpKcalV', Store.fn(total) + ' کالری مصرف شده');
+    set('hpKcalS', remain >= 0 ? Store.fn(remain) + ' کالری تا هدف روزانه مانده' : Store.fn(-remain) + ' کالری بالاتر از هدف روزانه');
+    const wn = Math.max(0, Math.min(12, +((S.water || {})[iso]) || 0));
+    set('hpWaterV', Store.fn(wn) + ' از ۸ لیوان آب');
+    set('hpWaterS', wn >= 8 ? 'هدف آب امروز کامل شد 💧' : Store.fn(8 - wn) + ' لیوان دیگر تا هدف امروز');
+    const ws = (S.workouts || []).filter(w => w.date === iso);
+    const wmins = ws.reduce((s2, w) => s2 + (+w.mins || 0), 0);
+    const wkcal = ws.reduce((s2, w) => s2 + (+w.kcal || 0), 0);
+    const wgoal = Math.max(10, +st.woGoalMins || 60);
+    set('hpWoV', wmins ? Store.fn(wmins) + ' دقیقه · ' + Store.fn(wkcal) + ' کالری سوزاندی' : 'امروز هنوز ورزش نکردی');
+    set('hpWoS', wmins ? (wmins >= wgoal ? 'هدف ورزش امروز کامل شد 🏆' : Store.fn(wgoal - wmins) + ' دقیقه تا هدف ورزش امروز مانده') : 'یادت نره! حتی ۲۰ دقیقه پیاده‌روی هم شروع خوبی است');
+    const c = bodyCalc();
+    if (c && c.dist !== null) {
+      set('hpWeightV', 'وزن فعلی ' + faNum1(c.p.w) + ' · هدف ' + faNum1(c.p.tw) + ' کیلو');
+      set('hpWeightS', c.dist > 0.05 ? faNum1(c.dist) + ' کیلو تا وزن هدف فاصله داری' : c.dist < -0.05 ? faNum1(-c.dist) + ' کیلو باید اضافه کنی' : 'به وزن هدفت رسیدی 🎉');
+    } else {
+      set('hpWeightV', 'وزن و هدف را ثبت کن');
+      set('hpWeightS', 'در بخش اهداف، پروفایل بدن را کامل کن');
+    }
+    const net = total - wkcal;
+    set('hpBalV', 'خالص امروز: ' + Store.fn(net) + ' کالری');
+    if (c && c.intake) set('hpBalS', 'هدف مصرف روزانه تو ' + Store.fn(c.intake) + ' کالری است');
+    else if (c && c.tdee) set('hpBalS', 'کالری نگهدارنده روزانه‌ات حدود ' + Store.fn(c.tdee) + ' است');
+    else set('hpBalS', 'با ثبت قد و وزن در اهداف، هدف کالری‌ات محاسبه می‌شود');
+    let note = '';
+    if (c && c.days && c.intake) note = 'با هدف مصرف روزانه ' + Store.fn(c.intake) + ' کالری، حدود ' + Store.fn(Math.ceil(c.days)) + ' روز (≈ ' + Store.fn(Math.ceil(c.days / 7)) + ' هفته) تا وزن هدفت فاصله داری.';
+    else if (c && c.tdee) note = 'کالری نگهدارنده روزانه‌ات حدود ' + Store.fn(c.tdee) + ' است؛ وزن هدفت را در پروفایل بدن ثبت کن تا زمان رسیدن محاسبه شود.';
+    const burnG = +st.burnGoalKcal || 300;
+    if (note) note += ' هدف سوزاندن با ورزش: ' + Store.fn(burnG) + ' کالری در روز.';
+    set('hpNote', esc(note) + ' محاسبه‌ها تقریبی‌اند (هر کیلو ≈ ۷۷۰۰ کالری) و جایگزین نظر پزشک نیستند.');
+  }
+  function renderBodyCalc() {
+    const box = $('#bodyCalc'); if (!box) return;
+    const st = S.settings || {};
+    const put = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+    put('bdAge', st.age || ''); put('bdHeight', st.heightCm || ''); put('bdWeight', st.weightKg || ''); put('bdTarget', st.targetWeightKg || '');
+    put('bdBurnGoal', st.burnGoalKcal || 300);
+    const actEl = $('#bdActivity'); if (actEl) actEl.value = st.activity || 'moderate';
+    const c = bodyCalc();
+    lastBodyCalc = c;
+    if (!c) { box.innerHTML = '<div class="empty-box"><strong>هنوز اطلاعاتی برای محاسبه نداری</strong>قد (سانتی‌متر) و وزن فعلی را وارد کن و ذخیره کن؛ شاخص توده بدنی، بازه وزن ایده‌آل و هدف کالری‌ات محاسبه می‌شود.</div>'; return; }
+    const row = (k, v) => '<div class="bc-row"><span>' + k + '</span><strong>' + v + '</strong></div>';
+    let hh = row('شاخص توده بدنی (BMI)', faNum1(c.bmi) + ' · ' + c.bmiCat);
+    hh += row('بازه وزن ایده‌آل برای قد تو', faNum1(c.idealMin) + ' تا ' + faNum1(c.idealMax) + ' کیلو');
+    hh += row('وزن فعلی', faNum1(c.p.w) + ' کیلو');
+    if (c.dist !== null) hh += row('فاصله تا وزن هدف (' + faNum1(c.p.tw) + ' کیلو)', c.dist > 0.05 ? faNum1(c.dist) + ' کیلو باید کم کنی' : c.dist < -0.05 ? faNum1(-c.dist) + ' کیلو باید اضافه کنی' : 'به وزن هدفت رسیدی 🎉');
+    if (c.tdee) hh += row('کالری نگهدارنده روزانه (TDEE)', Store.fn(c.tdee) + ' کالری');
+    if (c.intake) hh += row('هدف مصرف روزانه پیشنهادی', Store.fn(c.intake) + ' کالری');
+    hh += row('هدف سوزاندن روزانه با ورزش', Store.fn(+st.burnGoalKcal || 300) + ' کالری');
+    if (c.days) hh += row('زمان تقریبی رسیدن به هدف', 'حدود ' + Store.fn(Math.ceil(c.days)) + ' روز (≈ ' + Store.fn(Math.ceil(c.days / 7)) + ' هفته)');
+    hh += '<p class="muted small" style="margin-top:8px">این محاسبه بر پایه فرمول میفلین-سنت ژور و تقریب هر کیلو ≈ ۷۷۰۰ کالری است؛ تقریبی است و جایگزین نظر پزشک نیست. با دکمه «ثبت هدف کالری پیشنهادی» این عدد، هدف روزانه‌ات در بخش تغذیه می‌شود.</p>';
+    box.innerHTML = hh;
+  }
+
+  /* ================= کتابخانه‌ی رشد (دسته‌بندی + مسیر قدم‌به‌قدم) ================= */
+  const BOOK_CATS = {
+    growth: { label: 'رشد فردی', img: 'img/book-growth.jpg', desc: 'عادت، تمرکز و موفقیت قدم‌به‌قدم' },
+    sport: { label: 'ورزش و سلامتی', img: 'img/book-sport.jpg', desc: 'ورزش، تغذیه و بدن قوی' },
+    calm: { label: 'آرامش و ذهن‌آگاهی', img: 'img/book-calm.jpg', desc: 'آرامش ذهن و زندگی در لحظه حال' },
+    self: { label: 'خودشناسی', img: 'img/book-self.jpg', desc: 'معنا، روان و شناخت خود' },
+  };
+  const BOOK_CATALOG = [
+    { t: 'عادت‌های اتمی', a: 'جیمز کلیر', c: 'growth', p: 320, l: 'مبتدی', d: 'عادت‌های کوچک، نتایج بزرگ؛ به‌جای انگیزه لحظه‌ای، سیستم روزانه بساز.', s: ['هدف را به سیستم روزانه تبدیل کن', 'عادت را کوچک و مشخص کن (دو دقیقه)', 'نشانه و پاداش هر عادت را بچین', 'زنجیره روزهای موفق را ردیابی کن'] },
+    { t: 'قدرت عادت', a: 'چارلز داهیگ', c: 'growth', p: 371, l: 'میانی', d: 'چرخه نشانه، روتین، پاداش؛ روتین را عوض کن، خودِ میل را نه.', s: ['نشانه عادت بد را پیدا کن', 'روتین جدید جایگزین بساز', 'پاداش فوری و روشن تعیین کن', 'در موقعیت‌های مختلف تمرین کن'] },
+    { t: 'اثر مرکب', a: 'دارن هاردی', c: 'growth', p: 256, l: 'مبتدی', d: 'انتخاب‌های کوچک روزانه روی هم جمع می‌شوند و نتیجه بزرگ می‌سازند.', s: ['یک انتخاب کوچک روزانه را اصلاح کن', 'پیشرفت را هر روز ردیابی کن', 'سریع‌تر از قبل به مسیر برگرد', 'هر ماه بازبینی و تنظیم کن'] },
+    { t: 'باشگاه پنج صبحی‌ها', a: 'رابین شارما', c: 'growth', p: 342, l: 'مبتدی', d: 'سحرخیزی و روتین صبحگاهی برای تمرکز، انرژی و رشد پیوسته.', s: ['خوابت را یک ساعت زودتر تنظیم کن', 'ساعت ۵ با برنامه مشخص بیدار شو', '۲۰ دقیقه ورزش، ۲۰ دقیقه برنامه‌ریزی', '۲۰ دقیقه یادگیری و مطالعه'] },
+    { t: 'ذهنیت', a: 'کارول اس. دوک', c: 'growth', p: 320, l: 'میانی', d: 'باور «توانایی ثابت است» یا «قابل رشد است»؛ اثرش روی یادگیری و تلاش.', s: ['جمله «هنوز نه» را جایگزین کن', 'شکست را داده بدان، نه حکم', 'بازخورد را هدیه بدان', 'از آدم‌های قوی‌تر از خودت یاد بگیر'] },
+    { t: 'عمیق کار کن', a: 'کال نیوپورت', c: 'growth', p: 296, l: 'میانی', d: 'تمرکز بدون حواس‌پرتی در دنیای شلوغ؛ مهارت کلیدی حرفه‌ای‌ها.', s: ['بلوک کار عمیق ۹۰ دقیقه‌ای بساز', 'حواس‌پرتی‌ها را از محیط حذف کن', 'بعد از کار عمیق استراحت کامل کن', 'برای هر جلسه خروجی ملموس تعریف کن'] },
+    { t: 'هنر جنگ', a: 'سون تزو', c: 'growth', p: 112, l: 'میانی', d: 'استراتژی کلاسیک: شناخت خود و میدان، پیروزی بدون نبرد بی‌حاصل.', s: ['هدف و میدان نبرد را دقیق بنویس', 'قوت و ضعف خودت را فهرست کن', 'ساده‌ترین مسیر پیروزی را انتخاب کن', 'قبل از شروع، سناریوها را بچین'] },
+    { t: 'قانون ۸۰/۲۰', a: 'ریچارد کخ', c: 'growth', p: 272, l: 'میانی', d: '۲۰٪ کارها ۸۰٪ نتیجه را می‌سازند؛ انرژی را همان‌جا متمرکز کن.', s: ['فهرست کارها و نتایجت را بنویس', '۲۰٪ پربازده را جدا کن', 'بقیه را حذف یا واگذار کن', 'هر فصل اولویت‌ها را تازه کن'] },
+    { t: 'آناتومی تمرین قدرتی', a: 'فردریک دلاویه', c: 'sport', p: 288, l: 'میانی', d: 'شناخت عضله‌ها و فرم درست حرکت‌های قدرتی با تصویر دقیق.', s: ['با حرکت‌های چندمفصلی شروع کن', 'فرم درست را قبل از وزنه یاد بگیر', 'دفتر تمرین داشته باش و ثبت کن', 'هر هفته اضافه‌بار کوچک بده'] },
+    { t: 'دایرةالمعارف پرورش اندام', a: 'آرنولد شوارتزنگر', c: 'sport', p: 784, l: 'پیشرفته', d: 'مرجع جامع بدنسازی؛ تمرین، تغذیه و ذهنیت قهرمان در یک کتاب.', s: ['برنامه ۱۲ هفته‌ای مشخص انتخاب کن', 'تغذیه پرپروتئین را تنظیم کن', 'پیشرفت را با عکس و عدد ثبت کن', 'خواب و استراحت را جدی بگیر'] },
+    { t: 'متولد شده برای دویدن', a: 'کریستوفر مک‌دوگل', c: 'sport', p: 336, l: 'مبتدی', d: 'دویدن طبیعی و لذت حرکت؛ چرا بدن انسان برای دویدن ساخته شده.', s: ['با پیاده‌روی سریع شروع کن', 'ریتم تنفس را ثابت نگه دار', 'کفش مناسب و راحت بپا کن', 'هر هفته حدود ۱۰٪ بیشتر بدو'] },
+    { t: 'راهنمای تغذیه ورزشکاران', a: 'نانسی کلارک', c: 'sport', p: 392, l: 'میانی', d: 'سوخت‌رسانی قبل، حین و بعد تمرین برای انرژی و ریکاوری بهتر.', s: ['وعده قبل تمرین را سبک و کربوهیدراتی بخور', 'پروتئین بعد تمرین را فراموش نکن', 'آب را قبل از تشنگی بنوش', 'دفتر غذا و تمرین را کنار هم ثبت کن'] },
+    { t: 'راهنمای کامل کشش و انعطاف‌پذیری', a: 'کریستوفر نوریس', c: 'sport', p: 192, l: 'مبتدی', d: 'کشش‌های درست برای پیشگیری از آسیب و رهایی گرفتگی عضله.', s: ['هر روز ۱۰ دقیقه کشش پویا انجام بده', 'بعد تمرین کشش ایستا داشته باش', 'درد تیز را جدی بگیر و متوقف شو', 'انعطاف را هر ماه اندازه بگیر'] },
+    { t: 'یوگا برای مبتدیان', a: 'راهنمای مصور دی‌کی', c: 'sport', p: 224, l: 'مبتدی', d: 'شروع آرام یوگا در خانه؛ تنفس، تعادل و انعطاف قدم‌به‌قدم.', s: ['با روزی ۱۵ دقیقه شروع کن', 'تنفس را با حرکت هماهنگ کن', 'روی مت ضدلغزش تمرین کن', 'به بدنت گوش بده، نه به سرعت'] },
+    { t: 'قدرت اکنون', a: 'اکهارت توله', c: 'calm', p: 236, l: 'میانی', d: 'حضور در لحظه حال و رهایی از بند اضطراب گذشته و آینده.', s: ['هر روز سه مکث آگاهانه داشته باش', 'قضاوت را به مشاهده تبدیل کن', 'هر چند دقیقه به تنفست برگرد', 'افکار را مثل ابرهای گذرا ببین'] },
+    { t: 'هرجا می‌روی، همان‌جایی', a: 'جان کابات-زین', c: 'calm', p: 290, l: 'میانی', d: 'ذهن‌آگاهی در زندگی روزمره و آرامش در دل شلوغی‌های روزانه.', s: ['روزانه ۱۰ دقیقه مراقبه نشستن', 'اسکن بدن را قبل از خواب تمرین کن', 'هنگام غذا فقط غذا بخور', 'پیاده‌روی آگاهانه را تجربه کن'] },
+    { t: 'کلید آرامش', a: 'رایان هالیدی', c: 'calm', p: 272, l: 'میانی', d: 'سکون ذهن در دنیای پرهیاهو؛ درس‌هایی از رواقیون تا امروز.', s: ['صبح‌ها را بدون موبایل شروع کن', 'سکوت را در برنامه روزانه بگذار', 'واکنش فوری را به مکث تبدیل کن', 'زمانی در طبیعت را جدی بگیر'] },
+    { t: 'آرامش در هر قدم', a: 'تیک نات هان', c: 'calm', p: 176, l: 'مبتدی', d: 'ذهن‌آگاهی ساده برای قدم‌زدن، غذا خوردن و کارهای روزمره.', s: ['هر قدم را آگاهانه بردار', 'لبخند ملایم را تمرین کن', 'کارهای کوچک را با حضور انجام بده', 'هنگام خشم، به تنفس برگرد'] },
+    { t: 'هنر شادکامی', a: 'دالایی لاما و هاوارد کاتلر', c: 'calm', p: 312, l: 'میانی', d: 'شادی پایدار: گفتگوهایی برای زندگی آرام‌تر و مهربان‌تر.', s: ['مهربانی روزانه را تمرین کن', 'قدردانی‌ات را هر شب بنویس', 'بخشش را تمرین کن، نه کینه را', 'زندگی ساده‌تر و سبک‌تر را انتخاب کن'] },
+    { t: 'مراقبه برای مبتدیان', a: 'گروه نویسندگان دی‌کی', c: 'calm', p: 176, l: 'مبتدی', d: 'شروع مراقبه با تمرین‌های کوتاه و راهنمای تصویری گام‌به‌گام.', s: ['جای ثابت و آرام انتخاب کن', 'با روزی ۵ دقیقه شروع کن', 'توجه را هر بار به تنفس برگردان', 'هر هفته دو دقیقه اضافه کن'] },
+    { t: 'انسان در جستجوی معنا', a: 'ویکتور فرانکل', c: 'self', p: 184, l: 'میانی', d: 'معنای زندگی حتی در دل سختی؛ لوگوتراپی و امید در تاریکی.', s: ['«برای چه» زندگی‌ات را بنویس', 'رنج آموزنده را از بی‌معنا جدا کن', 'هر روز یک کار معنادار انجام بده', 'نگرشت را در کنترل خودت نگه دار'] },
+    { t: 'تأملات', a: 'مارکوس اورلیوس', c: 'self', p: 264, l: 'پیشرفته', d: 'یادداشت‌های امپراتور رواقی برای خودکنترلی، خرد و آرامش.', s: ['صبح‌ها یک صفحه تأمل بخوان', 'موانع را به تمرین تبدیل کن', 'کنترل‌پذیرها را از بقیه جدا کن', 'شب مرور کن: امروز کجا درست رفتم؟'] },
+    { t: 'وقتی نیچه گریست', a: 'اروین یالوم', c: 'self', p: 392, l: 'پیشرفته', d: 'رمان فلسفی-روانشناختی درباره اضطراب، معنا و رابطه درمانی.', s: ['با شخصیت‌ها همذات‌پنداری کن', 'اضطراب‌های وجودی خودت را نام ببر', 'گفتن حرف‌های سخت را تمرین کن', 'نتیجه‌گیری شخصی‌ات را بنویس'] },
+    { t: 'خاطرات، رویاها، اندیشه‌ها', a: 'کارل گوستاو یونگ', c: 'self', p: 416, l: 'پیشرفته', d: 'سفر خودشناسی یونگ؛ رویاها، ناخودآگاه و رسیدن به خود واقعی.', s: ['رویاهایت را هر صبح ثبت کن', 'سایه‌های شخصیتی‌ات را بشناس', 'نمادهای تکرارشونده را دنبال کن', 'خود واقعی را از نقاب اجتماعی جدا کن'] },
+    { t: 'تئوری انتخاب', a: 'ویلیام گلسر', c: 'self', p: 224, l: 'مبتدی', d: 'رفتارمان را انتخاب می‌کنیم؛ دنیای کیفیت و مسئولیت‌پذیری شخصی.', s: ['نیازهای اساسی‌ات را نام ببر', 'دنیای کیفی‌ات را بنویس', 'به‌جای کنترل دیگران، خودت را تغییر بده', 'پیامد انتخاب‌هایت را بپذیر'] },
+    { t: 'شش ستون عزت نفس', a: 'ناتانیل براندن', c: 'self', p: 336, l: 'میانی', d: 'پایه‌های اعتمادبه‌نفس: آگاهی، پذیرش، مسئولیت، ابراز، هدف و انسجام.', s: ['هر ستون را یک هفته تمرین کن', 'جمله‌های تأکیدی روزانه بساز', 'مسئولیت انتخاب‌هایت را بپذیر', 'پیشرفت را هر ماه مرور کن'] },
+    { t: 'هنر عشق ورزیدن', a: 'اریک فروم', c: 'self', p: 160, l: 'میانی', d: 'عشق هنر است نه شانس؛ آموختن بخشش، احترام و دانش در رابطه.', s: ['عشق را با «فعل» تمرین کن نه فقط حس', 'خودشناسی را مقدمه بدان', 'دادن را جای گرفتن بگذار', 'در رابطه حضور کامل داشته باش'] },
+  ];
+  function renderCatalog() {
+    const strip = $('#bkCatStrip'), grid = $('#bkCatalog');
+    if (!strip || !grid) return;
+    $$('#bkCats [data-bcat]').forEach(b => b.classList.toggle('on', b.dataset.bcat === bkCatFilter));
+    strip.innerHTML = Object.keys(BOOK_CATS).map(k => {
+      const n = BOOK_CATALOG.filter(b => b.c === k).length;
+      return '<button type="button" class="bk-cat-card' + (bkCatFilter === k ? ' on' : '') + '" data-bkcatgo="' + k + '"><img src="' + BOOK_CATS[k].img + '" alt="" loading="lazy"><span><strong>' + BOOK_CATS[k].label + '</strong><small>' + BOOK_CATS[k].desc + ' · ' + Store.fn(n) + ' کتاب</small></span></button>';
+    }).join('');
+    const list = BOOK_CATALOG.filter(b => bkCatFilter === 'all' || b.c === bkCatFilter);
+    grid.innerHTML = list.map(b => {
+      const idx = BOOK_CATALOG.indexOf(b);
+      const inLib = (S.books || []).some(x => x.title === b.t);
+      const q = encodeURIComponent(b.t + ' ' + b.a);
+      return '<article class="bk-card"><div class="bk-art"><img src="' + BOOK_CATS[b.c].img + '" alt="" loading="lazy"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span></div><div class="bk-body">' +
+        '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + ' · ' + Store.fn(b.p) + ' صفحه · ' + esc(b.l) + '</p>' +
+        '<p class="bk-desc">' + esc(b.d) + '</p>' +
+        '<div class="bk-steps"><span class="bk-steps-t">مسیر قدم‌به‌قدم این کتاب</span><ol>' + b.s.map(s2 => '<li>' + esc(s2) + '</li>').join('') + '</ol></div>' +
+        '<div class="bk-actions">' + (inLib ? '<button class="ghost-btn small" disabled>در کتابخانه‌ات هست ✓</button>' : '<button class="primary-btn small" data-bkcatadd="' + idx + '">افزودن به کتابخانه‌ام</button>') +
+        '<a class="ghost-btn small" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=bks&q=' + q + '">نسخه الکترونیک</a></div></div></article>';
+    }).join('') || '<div class="empty-box"><strong>در این دسته کتابی نیست</strong></div>';
+    $$('#bkCatalog [data-bkcatadd]').forEach(btn => btn.addEventListener('click', () => {
+      const b = BOOK_CATALOG[+btn.dataset.bkcatadd]; if (!b) return;
+      S.books = S.books || [];
+      if (S.books.some(x => x.title === b.t)) { toast('این کتاب در کتابخانه‌ات هست'); return; }
+      S.books.push({ id: Store.uid('bk'), title: b.t, author: b.a, pages: b.p, read: 0, deadline: '', status: 'reading' });
+      Store.save(); renderBooks(); renderCatalog();
+      toast('«' + b.t + '» به کتابخانه اضافه شد');
+    }));
+  }
+
   function renderBooks() {
     const box = $('#bookGrid'); if (!box) return;
     const list = (S.books || []).slice();
@@ -2018,7 +2182,7 @@
   const PAGE_EL = { today: 'page-today', dayplan: 'page-dayplan', food: 'page-food', workout: 'page-workout', calls: 'page-calls', calendar: 'page-calendar', projects: 'page-projects', habits: 'page-habits', focus: 'page-focus', goals: 'page-goals', review: 'page-review', reports: 'page-reports', finance: 'page-finance', books: 'page-books', archive: 'page-archive', settings: 'page-settings' };
   function renderRoute(r) {
     switch (r.page) {
-      case 'today': renderToday(); renderEmails(); break;
+      case 'today': renderToday(); renderHealthPanel(); renderEmails(); break;
       case 'dayplan': renderDayPlan(); break;
       case 'food': renderNutrition(); break;
       case 'workout': renderExercise(); renderSupplements(); break;
@@ -2027,11 +2191,11 @@
       case 'projects': renderProjects(); break;
       case 'habits': renderHabits(); break;
       case 'focus': renderFocus(); break;
-      case 'goals': renderGoals(); break;
+      case 'goals': renderGoals(); renderBodyCalc(); break;
       case 'review': renderReview(); break;
       case 'reports': renderReports(); break;
       case 'finance': renderFinance(); break;
-      case 'books': renderBooks(); break;
+      case 'books': renderBooks(); renderCatalog(); break;
       case 'archive': renderArchive(); break;
       case 'settings': break;
     }
@@ -2177,6 +2341,37 @@
       renderGoals();
       toast('هدف ساخته شد');
     });
+    // پروفایل بدن و هدف وزن
+    const bdSaveEl = $('#bdSave');
+    if (bdSaveEl) bdSaveEl.addEventListener('click', () => {
+      const num = (id, lo, hi) => { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return (isFinite(v) && v >= lo && v <= hi) ? v : null; };
+      const age = num('bdAge', 5, 100), hh2 = num('bdHeight', 100, 250), ww = num('bdWeight', 25, 400), tw2 = num('bdTarget', 25, 400), burn = num('bdBurnGoal', 0, 5000);
+      if (!hh2 || !ww) { toast('قد و وزن فعلی را درست وارد کن', { type: 'err' }); return; }
+      S.settings.age = age; S.settings.heightCm = hh2; S.settings.weightKg = ww; S.settings.targetWeightKg = tw2;
+      const actEl = $('#bdActivity'); if (actEl) S.settings.activity = actEl.value;
+      S.settings.burnGoalKcal = Math.round(burn === null ? 300 : burn);
+      Store.save(); renderBodyCalc(); renderHealthPanel();
+      toast('پروفایل بدن ذخیره شد');
+    });
+    const bdApplyEl = $('#bdApplyKcal');
+    if (bdApplyEl) bdApplyEl.addEventListener('click', () => {
+      const c = bodyCalc();
+      if (!c || !c.intake) { toast('اول پروفایل را کامل کن و ذخیره کن', { type: 'err' }); return; }
+      S.settings.calGoal = c.intake; Store.save(); renderHealthPanel(); renderNutrition();
+      toast('هدف کالری روزانه روی ' + Store.fn(c.intake) + ' تنظیم شد');
+    });
+    // دسته‌های کتابخانه‌ی رشد
+    const bkCatsEl = $('#bkCats');
+    if (bkCatsEl) bkCatsEl.addEventListener('click', e => {
+      const b = e.target.closest ? e.target.closest('[data-bcat]') : null; if (!b) return;
+      bkCatFilter = b.dataset.bcat; renderCatalog();
+    });
+    const bkStripEl = $('#bkCatStrip');
+    if (bkStripEl) bkStripEl.addEventListener('click', e => {
+      const b = e.target.closest ? e.target.closest('[data-bkcatgo]') : null; if (!b) return;
+      bkCatFilter = b.dataset.bkcatgo; renderCatalog();
+    });
+
     // مالی
     const finKindEl = $('#finKind');
     if (finKindEl) finKindEl.addEventListener('change', () => fillFinCats(finKindEl.value));

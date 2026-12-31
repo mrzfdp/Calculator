@@ -136,6 +136,19 @@
 
         <div class="card summary-card" id="todaySummary"></div>
         <div class="card quote-card" id="quoteCard"><span class="quote-emoji">💬</span><p id="quoteText"></p></div>
+        <div class="card hp-card" id="healthPanel">
+          <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-flame"/></svg> سلامت امروز</h3><span class="muted small" id="hpDate"></span></div>
+          <div class="hp-grid">
+            <a class="hp-tile" href="#/today"><span class="hp-ic hp-blue"><svg><use href="#i-check"/></svg></span><span class="hp-tx"><strong id="hpTasksV">—</strong><small id="hpTasksS"></small></span></a>
+            <a class="hp-tile" href="#/food"><span class="hp-ic hp-orange"><svg><use href="#i-flame"/></svg></span><span class="hp-tx"><strong id="hpKcalV">—</strong><small id="hpKcalS"></small></span></a>
+            <a class="hp-tile" href="#/food"><span class="hp-ic hp-sky"><span class="hp-drop">💧</span></span><span class="hp-tx"><strong id="hpWaterV">—</strong><small id="hpWaterS"></small></span></a>
+            <a class="hp-tile" href="#/workout"><span class="hp-ic hp-green"><svg><use href="#i-dumbbell"/></svg></span><span class="hp-tx"><strong id="hpWoV">—</strong><small id="hpWoS"></small></span></a>
+            <a class="hp-tile" href="#/goals"><span class="hp-ic hp-purple"><svg><use href="#i-target"/></svg></span><span class="hp-tx"><strong id="hpWeightV">—</strong><small id="hpWeightS"></small></span></a>
+            <a class="hp-tile" href="#/goals"><span class="hp-ic hp-amber"><svg><use href="#i-chart"/></svg></span><span class="hp-tx"><strong id="hpBalV">—</strong><small id="hpBalS"></small></span></a>
+          </div>
+          <p class="muted small hp-note" id="hpNote"></p>
+        </div>
+
 
         <div class="quick-add card">
           <div class="qa-row">
@@ -314,6 +327,24 @@
           </div>
           <div id="goalGrid"></div>
         </div>
+        <div class="card body-card">
+          <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-target"/></svg> پروفایل بدن و هدف وزن</h3></div>
+          <p class="muted small" style="margin-top:0">سن، قد و وزنت را وارد کن تا شاخص توده بدنی (BMI)، بازه وزن ایده‌آل، فاصله‌ات تا وزن هدف و هدف کالری روزانه‌ات حساب شود. اگر مصرف روزانه‌ات را روی عدد پیشنهادی بگذاری و با ورزش بسازی، بدنت قدم‌به‌قدم به وزن ایده‌آل می‌رسد.</p>
+          <div class="fld-row">
+            <label class="fld"><span>سن (سال)</span><input id="bdAge" type="number" min="5" max="100" placeholder="مثلاً ۲۸"></label>
+            <label class="fld"><span>قد (سانتی‌متر)</span><input id="bdHeight" type="number" min="100" max="250" placeholder="مثلاً ۱۷۵"></label>
+          </div>
+          <div class="fld-row">
+            <label class="fld"><span>وزن فعلی (کیلو)</span><input id="bdWeight" type="number" min="25" max="400" step="0.1" placeholder="مثلاً ۸۰"></label>
+            <label class="fld"><span>وزن هدف (کیلو)</span><input id="bdTarget" type="number" min="25" max="400" step="0.1" placeholder="مثلاً ۷۰"></label>
+          </div>
+          <div class="fld-row">
+            <label class="fld"><span>سطح فعالیت روزانه</span><select id="bdActivity" class="sel full"><option value="sedentary">کم‌تحرک</option><option value="light">فعالیت سبک</option><option value="moderate">فعالیت متوسط</option><option value="active">فعالیت زیاد</option><option value="athlete">ورزشکار</option></select></label>
+            <label class="fld"><span>هدف سوزاندن روزانه با ورزش (کالری)</span><input id="bdBurnGoal" type="number" min="0" max="5000" placeholder="مثلاً ۳۰۰"></label>
+          </div>
+          <div class="head-actions" style="margin-top:10px"><button class="primary-btn" id="bdSave"><svg><use href="#i-check"/></svg> ذخیره و محاسبه</button><button class="ghost-btn" id="bdApplyKcal">ثبت هدف کالری پیشنهادی</button></div>
+          <div id="bodyCalc" class="body-calc"></div>
+        </div>
       </section>
 
       <!-- ===== مرور و ژورنال ===== -->
@@ -410,6 +441,19 @@
             <button class="primary-btn" id="bkAddBtn"><svg><use href="#i-plus"/></svg> افزودن به کتابخانه</button>
           </div>
           <div id="bookGrid"></div>
+        </div>
+        <div class="card bk-lib-card">
+          <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-openbook"/></svg> کتابخانه‌ی رشد</h3><span class="muted small">دسته‌بندی‌شده · مسیر قدم‌به‌قدم هر کتاب</span></div>
+          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. برای هر کتاب مسیر خواندن قدم‌به‌قدمش را ببین، با یک دکمه به کتابخانه‌ات اضافه‌اش کن و صفحه‌به‌صفحه پیشرفتت را ثبت کن؛ دکمه «نسخه الکترونیک» هم نسخه قانونی کتاب را برایت جستجو می‌کند.</p>
+          <div class="chip-row" id="bkCats">
+            <button data-bcat="all" class="on">همه</button>
+            <button data-bcat="growth">رشد فردی</button>
+            <button data-bcat="sport">ورزش و سلامتی</button>
+            <button data-bcat="calm">آرامش و ذهن</button>
+            <button data-bcat="self">خودشناسی</button>
+          </div>
+          <div class="bk-cat-strip" id="bkCatStrip"></div>
+          <div class="bk-grid" id="bkCatalog"></div>
         </div>
       </section>
 
