@@ -250,7 +250,7 @@
     const hour = new Date().getHours();
     const greet = hour < 12 ? 'صبح بخیر' : hour < 18 ? 'عصر بخیر' : 'شب بخیر';
     $('#todayGreeting').textContent = st.user ? greet + '، ' + st.user : greet;
-    $('#todayDateLine').textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date());
+    $('#todayDateLine').textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date()) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
     // فیلتر پروژه
     const pf = $('#todayProjectFilter');
     const cur = pf.value;
@@ -2983,6 +2983,7 @@ const FREE_SUMS = {
       '<div class="card kpi"><div class="card-label">انجام‌شده این هفته</div><div class="kpi-val">' + Store.fn(doneWeek) + '</div><div class="kpi-note">از شنبه تا امروز</div></div>' +
       '<div class="card kpi"><div class="card-label">انجام‌شده ۳۰ روز اخیر</div><div class="kpi-val">' + Store.fn(doneMonth) + '</div><div class="kpi-note">روند کلی تکمیل</div></div>' +
       '<div class="card kpi"><div class="card-label">تمرکز این هفته</div><div class="kpi-val">' + Store.fn(focusWeek) + ' <small style="font-size:13px">دقیقه</small></div><div class="kpi-note">' + Store.fn(S.focusSessions.length) + ' جلسه در کل</div></div>';
+    const repEmptyEl = $('#repEmptyNote'); if (repEmptyEl) repEmptyEl.hidden = !(doneMonth === 0 && S.focusSessions.length === 0 && !(S.workouts && S.workouts.length));
     const days14 = Array.from({ length: 14 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 13));
     drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
     const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
@@ -6526,7 +6527,7 @@ const FREE_SUMS = {
     }).then(r => (r.ok ? r.json() : null)).then(rows => { if (rows && rows.length) applyRemote(rows[0].data); }).catch(() => {}));
   }
   setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
-  setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
+  setInterval(() => { try { const el = $('#todayDateLine'); if (el) el.textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date()) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch (e) {} }, 30000);
   /* ---------- پالت فرمان Ctrl+K (الگوی وایرال Linear/Raycast) ---------- */
   let cmdSel = 0, cmdShown = [];
   function cmdAll() {

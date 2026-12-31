@@ -31,7 +31,7 @@ html[data-accent="violet"]{ --acc:#8b5cf6; --acc2:#7c3aed; --glow-a:rgba(139,92,
 html[data-theme="light"]{
   color-scheme: light;
   --bg:#eef2f8; --bg2:#e2e9f4;
-  --text:#0e1c33; --muted:#48607f; --faint:#576f88;
+  --text:#0e1c33; --muted:#48607f; --faint:#506a86;
   --line:rgba(30,64,120,.16); --line-soft:rgba(30,64,120,.09);
   --glass:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.65));
   --glass-strong:linear-gradient(180deg, #ffffff, #f2f6fc);
@@ -1914,6 +1914,7 @@ html{overflow-x:clip}
           <button class="primary-btn" id="wrapOpenBtn"><svg><use href="#i-zap"/></svg> مرور من</button>
           <button class="ghost-btn" id="repExport"><svg><use href="#i-download"/></svg> خروجی گزارش (CSV)</button></div>
         <div class="kpi-grid" id="repCards"></div>
+        <p class="muted small" id="repEmptyNote" hidden>هنوز داده‌ای برای نمودارها ثبت نشده است؛ با انجام اولین کار، جلسهٔ تمرکز یا ورزش، این نمودارها پر می‌شوند.</p>
         <div class="grid-2">
           <div class="card"><div class="card-head"><h3>روند تکمیل کارها — ۱۴ روز اخیر</h3></div><div class="chart-wrap small-chart"><canvas id="repChart" role="img" aria-label="نمودار روند تکمیل کارها در ۱۴ روز اخیر"></canvas></div></div>
           <div class="card">
@@ -3261,7 +3262,7 @@ html{overflow-x:clip}
     const hour = new Date().getHours();
     const greet = hour < 12 ? 'صبح بخیر' : hour < 18 ? 'عصر بخیر' : 'شب بخیر';
     $('#todayGreeting').textContent = st.user ? greet + '، ' + st.user : greet;
-    $('#todayDateLine').textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date());
+    $('#todayDateLine').textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date()) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
     // فیلتر پروژه
     const pf = $('#todayProjectFilter');
     const cur = pf.value;
@@ -5994,6 +5995,7 @@ const FREE_SUMS = {
       '<div class="card kpi"><div class="card-label">انجام‌شده این هفته</div><div class="kpi-val">' + Store.fn(doneWeek) + '</div><div class="kpi-note">از شنبه تا امروز</div></div>' +
       '<div class="card kpi"><div class="card-label">انجام‌شده ۳۰ روز اخیر</div><div class="kpi-val">' + Store.fn(doneMonth) + '</div><div class="kpi-note">روند کلی تکمیل</div></div>' +
       '<div class="card kpi"><div class="card-label">تمرکز این هفته</div><div class="kpi-val">' + Store.fn(focusWeek) + ' <small style="font-size:13px">دقیقه</small></div><div class="kpi-note">' + Store.fn(S.focusSessions.length) + ' جلسه در کل</div></div>';
+    const repEmptyEl = $('#repEmptyNote'); if (repEmptyEl) repEmptyEl.hidden = !(doneMonth === 0 && S.focusSessions.length === 0 && !(S.workouts && S.workouts.length));
     const days14 = Array.from({ length: 14 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 13));
     drawBars($('#repChart'), days14.map(iso => ({ label: Store.faDateShort(iso).split(' ')[0], value: completionsOn(iso) })), '#34d399');
     const days7 = Array.from({ length: 7 }, (_, i) => Store.addDaysISO(Store.todayISO(), i - 6));
@@ -9537,7 +9539,7 @@ const FREE_SUMS = {
     }).then(r => (r.ok ? r.json() : null)).then(rows => { if (rows && rows.length) applyRemote(rows[0].data); }).catch(() => {}));
   }
   setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
-  setInterval(() => { try { if (sbCfg()) cloudPush(false); } catch (e) {} }, 6000);
+  setInterval(() => { try { const el = $('#todayDateLine'); if (el) el.textContent = Store.faDateFull(new Date()) + ' · ' + Store.weekdayFa(new Date()) + ' · ' + new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit' }).format(new Date()); } catch (e) {} }, 30000);
   /* ---------- پالت فرمان Ctrl+K (الگوی وایرال Linear/Raycast) ---------- */
   let cmdSel = 0, cmdShown = [];
   function cmdAll() {
