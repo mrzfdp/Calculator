@@ -445,7 +445,7 @@
         </div>
         <div class="card bk-lib-card">
           <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-openbook"/></svg> کتابخانه‌ی رشد</h3><span class="muted small">دسته‌بندی‌شده · مسیر قدم‌به‌قدم هر کتاب</span></div>
-          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. کتاب‌های نشان «فایل رایگان مستقیم» همین‌جا با یک دکمه از سرور گوتنبرگ دانلود می‌شوند (EPUB رایگان + خواندن آنلاین) — بدون واسطه و بدون جستجو در سایت‌های دیگر. هر کتابی را به کتابخانه‌ات اضافه کن و صفحه‌به‌صفحه پیشرفت خواندنت را ثبت کن؛ اگر فایل PDF کتابی را داری، از فرم بالا لینکش را هم ضمیمه کن.</p>
+          <p class="muted small" style="margin-top:0">در چهار بخش جدا و مرتب: رشد فردی، ورزش و سلامتی، آرامش و ذهن‌آگاهی و خودشناسی. کتاب‌های نشان «فایل رایگان مستقیم» همین‌جا با یک دکمه از سرور گوتنبرگ دانلود می‌شوند (EPUB رایگان + خواندن آنلاین) — بدون واسطه و بدون جستجو در سایت‌های دیگر. هر کتابی را به کتابخانه‌ات اضافه کن و صفحه‌به‌صفحه پیشرفت خواندنت را ثبت کن؛ اگر فایل PDF کتابی را داری، از فرم بالا لینکش را هم ضمیمه کن. روی تصویر یا نام هر کتاب بزن تا خلاصه کاملش در یک پنجره باز شود.</p>
           <div class="chip-row" id="bkCats">
             <button data-bcat="all" class="on">همه</button>
             <button data-bcat="growth">رشد فردی</button>
@@ -919,7 +919,25 @@
 <div class="toasts" id="toasts"></div>
 <div class="focus-banner" id="focusBanner" hidden><span class="pulse-dot"></span> حالت تمرکز فعال است · <button class="primary-btn" id="focusExit">خروج از حالت تمرکز</button></div>
 
-<script src="store.js"></script>
+
+    <div class="bk-modal-wrap" id="bkModal" hidden>
+      <div class="bk-modal-backdrop" data-bkclose="1"></div>
+      <div class="bk-modal" role="dialog" aria-modal="true" aria-label="خلاصه کتاب">
+        <button type="button" class="bk-modal-x" data-bkclose="1" aria-label="بستن">✕</button>
+        <img id="bkMImg" alt="">
+        <div class="bk-modal-body">
+          <h3 id="bkMTitle"></h3>
+          <p class="muted small" id="bkMMeta"></p>
+          <p id="bkMDesc"></p>
+          <h4>خلاصه کتاب</h4>
+          <div id="bkMSum" class="bk-sum"></div>
+          <h4>مسیر قدم‌به‌قدم خواندن</h4>
+          <ol id="bkMSteps" class="bk-msteps"></ol>
+          <div id="bkMActions" class="bk-actions" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+    <script src="store.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
