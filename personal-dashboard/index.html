@@ -555,54 +555,6 @@
         <div class="page-head">
           <div><h1>کالری و تغذیه</h1><p class="sub">غذا را انتخاب کن، مقدارش را با چشم ببین، بعد ثبت کن</p></div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3><span class="muted small" id="nutDate"></span></div>
-            <div class="nut-ringwrap" id="nutRingWrap">
-              <svg class="nut-ring" viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"></circle><circle class="fgc" id="nutRingFg" cx="60" cy="60" r="52"></circle></svg>
-              <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
-            </div>
-            <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
-            <div id="macroBox"></div>
-            <div class="water-box" id="waterBox">
-              <div class="water-sticker"><img id="waterSticker" src="img/water-f.jpg" alt="نوشیدن آب" loading="lazy" onerror="this.style.display='none'"></div>
-              <div class="water-main">
-              <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
-              <div class="water-glasses" id="waterGlasses"></div>
-              <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
-              <div class="water-bar"><i id="waterBarFill"></i></div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h3>غذای شخصی و درشت‌مغذی‌ها</h3></div>
-            <h4 style="margin:6px 0 8px">غذای جدیدم (برای هر ۱۰۰ گرم)</h4>
-            <label class="fld"><span>نام غذا</span><input id="cfName" type="text" placeholder="مثلاً: خوراک لوبیا خانگی"></label>
-            <div class="fld-row">
-              <label class="fld"><span>کالری</span><input id="cfKcal" type="number" min="0" placeholder="۱۸۰"></label>
-              <label class="fld"><span>پروتئین (گرم)</span><input id="cfP" type="number" min="0" step="any" placeholder="۹"></label>
-            </div>
-            <div class="fld-row">
-              <label class="fld"><span>چربی (گرم)</span><input id="cfF" type="number" min="0" step="any" placeholder="۶"></label>
-              <label class="fld"><span>کربوهیدرات (گرم)</span><input id="cfC" type="number" min="0" step="any" placeholder="۲۲"></label>
-            </div>
-            <button class="primary-btn" id="cfAddBtn"><svg><use href="#i-plus"/></svg> ذخیره غذای شخصی</button>
-            <h4 style="margin:16px 0 8px">ثبت سریع از غذاهای من</h4>
-            <div class="fld-row">
-              <label class="fld"><span>وعده</span><select id="cfMeal" class="sel full"><option value="صبحانه">صبحانه</option><option value="ناهار" selected>ناهار</option><option value="شام">شام</option><option value="میان‌وعده">میان‌وعده</option></select></label>
-              <label class="fld"><span>مقدار (گرم)</span><input id="cfGrams" type="number" min="1" value="100"></label>
-            </div>
-            <div id="cfList"></div>
-            <h4 style="margin:16px 0 8px">هدف روزانه درشت‌مغذی‌ها (گرم)</h4>
-            <div class="fld-row">
-              <label class="fld"><span>پروتئین</span><input id="mgP" type="number" min="1"></label>
-              <label class="fld"><span>چربی</span><input id="mgF" type="number" min="1"></label>
-              <label class="fld"><span>کربوهیدرات</span><input id="mgC" type="number" min="1"></label>
-            </div>
-            <button class="ghost-btn" id="mgSave">ذخیره هدف‌ها</button>
-          </div>
-        </div>
-
         <div class="nut-tabs" role="tablist" aria-label="غذاها و میوه‌ها">
           <button type="button" class="nut-tab on" id="nutTabFoods" data-nut-tab="foods" role="tab">🍲 غذاها</button>
           <button type="button" class="nut-tab" id="nutTabFruits" data-nut-tab="fruits" role="tab">🍎 میوه‌ها</button>
@@ -651,6 +603,54 @@
           <h4 style="margin:16px 0 8px">دفترچه غذایی امروز</h4>
           <div id="nutDiary"></div>
         </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3><svg style="width:16px;height:16px;vertical-align:-3px"><use href="#i-bowl"/></svg> کالری امروز</h3><span class="muted small" id="nutDate"></span></div>
+            <div class="nut-ringwrap" id="nutRingWrap">
+              <svg class="nut-ring" viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"></circle><circle class="fgc" id="nutRingFg" cx="60" cy="60" r="52"></circle></svg>
+              <div class="nut-ringc"><b id="nutRemain">۰</b><small id="nutRemainLbl">کالری باقی‌مانده</small></div>
+            </div>
+            <p class="muted small" id="nutGoalText" style="text-align:center;margin-top:4px"></p>
+            <div id="macroBox"></div>
+            <div class="water-box" id="waterBox">
+              <div class="water-sticker"><img id="waterSticker" src="img/water-f.jpg" alt="نوشیدن آب" loading="lazy" onerror="this.style.display='none'"></div>
+              <div class="water-main">
+              <div class="water-head"><span class="water-emoji">💧</span><b>آب امروز</b><span class="muted small" id="waterMeta">هدف: ۸ لیوان (۲ لیتر)</span></div>
+              <div class="water-glasses" id="waterGlasses"></div>
+              <div class="water-ctl"><button type="button" class="icon-btn water-btn" id="waterMinus" aria-label="کمتر">−</button><span class="water-count"><b id="waterCount">۰</b><small>از ۸ لیوان</small></span><button type="button" class="icon-btn water-btn" id="waterPlus" aria-label="بیشتر">+</button><span class="muted small" id="waterMl"></span></div>
+              <div class="water-bar"><i id="waterBarFill"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>غذای شخصی و درشت‌مغذی‌ها</h3></div>
+            <h4 style="margin:6px 0 8px">غذای جدیدم (برای هر ۱۰۰ گرم)</h4>
+            <label class="fld"><span>نام غذا</span><input id="cfName" type="text" placeholder="مثلاً: خوراک لوبیا خانگی"></label>
+            <div class="fld-row">
+              <label class="fld"><span>کالری</span><input id="cfKcal" type="number" min="0" placeholder="۱۸۰"></label>
+              <label class="fld"><span>پروتئین (گرم)</span><input id="cfP" type="number" min="0" step="any" placeholder="۹"></label>
+            </div>
+            <div class="fld-row">
+              <label class="fld"><span>چربی (گرم)</span><input id="cfF" type="number" min="0" step="any" placeholder="۶"></label>
+              <label class="fld"><span>کربوهیدرات (گرم)</span><input id="cfC" type="number" min="0" step="any" placeholder="۲۲"></label>
+            </div>
+            <button class="primary-btn" id="cfAddBtn"><svg><use href="#i-plus"/></svg> ذخیره غذای شخصی</button>
+            <h4 style="margin:16px 0 8px">ثبت سریع از غذاهای من</h4>
+            <div class="fld-row">
+              <label class="fld"><span>وعده</span><select id="cfMeal" class="sel full"><option value="صبحانه">صبحانه</option><option value="ناهار" selected>ناهار</option><option value="شام">شام</option><option value="میان‌وعده">میان‌وعده</option></select></label>
+              <label class="fld"><span>مقدار (گرم)</span><input id="cfGrams" type="number" min="1" value="100"></label>
+            </div>
+            <div id="cfList"></div>
+            <h4 style="margin:16px 0 8px">هدف روزانه درشت‌مغذی‌ها (گرم)</h4>
+            <div class="fld-row">
+              <label class="fld"><span>پروتئین</span><input id="mgP" type="number" min="1"></label>
+              <label class="fld"><span>چربی</span><input id="mgF" type="number" min="1"></label>
+              <label class="fld"><span>کربوهیدرات</span><input id="mgC" type="number" min="1"></label>
+            </div>
+            <button class="ghost-btn" id="mgSave">ذخیره هدف‌ها</button>
+          </div>
+        </div>
+
       </section>
 
       <!-- ===== ورزش ===== -->
