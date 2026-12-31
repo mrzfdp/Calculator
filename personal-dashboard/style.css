@@ -1659,3 +1659,10 @@ html{overflow-x:clip}
 .food-btn .food-mac,.food-fruit-card .food-mac{font-size:10.5px;color:var(--muted);font-weight:700}
 .fp-macros{margin:2px 0 8px;font-size:12.5px}
 .fp-macros b{color:var(--text)}
+
+/* C74: جدول آمار تغذیه در صفحه امروز */
+.stats-table{width:100%;border-collapse:collapse;font-size:13px}
+.stats-table th{color:var(--muted);font-size:11.5px;font-weight:700;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.stats-table td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stats-table tbody tr:last-child td{border-bottom:none}
+.stats-table .st-bar{width:32%}

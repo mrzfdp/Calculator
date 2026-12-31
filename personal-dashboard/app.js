@@ -1048,20 +1048,28 @@
     }
     return { p: p, bmi: bmi, bmiCat: bmi < 18.5 ? 'کم‌وزن' : bmi < 25 ? 'طبیعی' : bmi < 30 ? 'اضافه‌وزن' : 'چاقی', idealMin: idealMin, idealMax: idealMax, tdee: tdee, intake: intake, days: days, dist: p.tw >= 25 ? p.w - p.tw : null };
   }
-  function renderFruitNudge() {
-    const box = $('#fruitNudge'); if (!box) return;
+  function renderTodayStats() {
+    const box = $('#todayStats'); if (!box) return;
     const today = Store.todayISO();
-    const eaten = (S.meals || []).filter(m => m.date === today && FRUIT_COLORS[m.foodId]);
-    const units = eaten.reduce((a, m) => a + (+m.qty || 1), 0);
-    const eatenIds = new Set(eaten.map(m => m.foodId));
-    const low = FOOD_FRUITS.map(foodById).filter(f => f && !eatenIds.has(f.id) && f.id !== 'lemon' && f.id !== 'lime').sort((a, b) => a.kcal - b.kcal).slice(0, 3);
-    const chips = low.map(f => '<a class="fruit-nudge-chip" href="#/food" data-nut-tab="fruits">' + fruitMini(f.id) + '<span><b>' + esc(f.name) + '</b><small>' + Store.fn(f.kcal) + ' کالری / ' + esc(f.unit) + '</small></span></a>').join('');
-    box.innerHTML = '<div class="card-head"><h3>میوه‌ات را خوردی؟</h3>' + (units ? '<span class="chip green">' + Store.fn(units) + ' واحد امروز</span>' : '') + '</div>' +
-      '<p class="muted small" style="margin-top:0">' + (units ? 'آفرین! امروز ' + Store.fn(units) + ' واحد میوه خوردی. برای میان‌وعدهٔ بعدی، کم‌کالری‌های خوشمزه:' : 'امروز هنوز میوه نخوردی؛ بدنت یک میان‌وعدهٔ سبک و خوشمزه می‌خواهد. کم‌کالری‌ترین‌های امروز:') + '</p>' +
-      '<div class="fruit-nudge-row">' + chips + '</div>';
+    const ms = (S.meals || []).filter(m => m.date === today);
+    const kcal = ms.reduce((s2, m) => s2 + (+m.kcal || 0), 0);
+    const P = ms.reduce((s2, m) => s2 + mealMacros(m).p, 0);
+    const C = ms.reduce((s2, m) => s2 + mealMacros(m).c, 0);
+    const F = ms.reduce((s2, m) => s2 + mealMacros(m).f, 0);
+    const gK = +S.settings.calGoal || 2000, gP = +S.settings.proteinGoal || 90, gC = +S.settings.carbGoal || 250, gF = +S.settings.fatGoal || 70;
+    const row = (label, val, goal, unit) => {
+      const v = Math.round(val), rem = Math.round(goal - val);
+      const pct = Math.min(100, Math.round(val / Math.max(1, goal) * 100));
+      const col = val > goal ? 'var(--red)' : (pct >= 85 ? 'var(--amber)' : 'var(--green)');
+      return '<tr><td><b>' + label + '</b></td><td>' + Store.fn(v) + ' ' + unit + '</td><td>' + Store.fn(goal) + ' ' + unit + '</td><td>' + (rem >= 0 ? Store.fn(rem) + ' ' + unit : '<span style="color:var(--red)">' + Store.fn(Math.abs(rem)) + ' اضافه</span>') + '</td><td class="st-bar"><div class="bar-line"><span style="width:' + pct + '%;background:' + col + '"></span></div></td></tr>';
+    };
+    box.innerHTML = '<div class="card-head"><h3>آمار تغذیه امروز</h3><span class="chip green">' + Store.fn(Math.round(kcal)) + ' از ' + Store.fn(gK) + ' کالری</span></div>' +
+      '<table class="stats-table"><thead><tr><th>شاخص</th><th>مصرف امروز</th><th>هدف</th><th>باقی‌مانده</th><th></th></tr></thead><tbody>' +
+      row('کالری', kcal, gK, 'کالری') + row('پروتئین', P, gP, 'گرم') + row('کربوهیدرات', C, gC, 'گرم') + row('چربی', F, gF, 'گرم') +
+      '</tbody></table>';
   }
   function renderHealthPanel() {
-    renderFruitNudge();
+    renderTodayStats();
     const box = $('#healthPanel'); if (!box) return;
     const iso = Store.todayISO();
     const st = S.settings || {};
