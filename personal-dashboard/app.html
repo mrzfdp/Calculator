@@ -4240,6 +4240,21 @@ const FREE_SUMS = {
     'سیذارتا': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG/330px-Vorzugsausgabe_der_Erstauflage_von_1922%2C_Originalverlagseinband.JPG',
     'سخنان کنفوسیوس': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Rongo_Analects_02.jpg/330px-Rongo_Analects_02.jpg',
     'گتسبی بزرگ': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/The_Great_Gatsby_Cover_1925_Retouched.jpg/330px-The_Great_Gatsby_Cover_1925_Retouched.jpg',
+    'عمیق کار کن': 'img/covers/cover-deep-work.jpg',
+    'کار عمیق': 'img/covers/cover-deep-work.jpg',
+    'تفکر، سریع و کند': 'img/covers/cover-tfs.jpg',
+    'اثر مرکب': 'img/covers/cover-compound.jpg',
+    'باشگاه پنج صبحی‌ها': 'img/covers/cover-5am.jpg',
+    'ذهنیت': 'img/covers/cover-mindset.jpg',
+    'قانون ۸۰/۲۰': 'img/covers/cover-8020.jpg',
+    'متولد شده برای دویدن': 'img/covers/cover-born-to-run.jpg',
+    'وقتی نیچه گریست': 'img/covers/cover-nietzsche.jpg',
+    'هنر شادکامی': 'img/covers/cover-happiness.jpg',
+    'هفت عادت مردمان مؤثر': 'img/covers/cover-7habits.jpg',
+    'پدر پولدار پدر فقیر': 'img/covers/cover-richdad.jpg',
+    'بیندیشید و ثروتمند شوید': 'img/covers/cover-thinkgrow.jpg',
+    'هنر عشق ورزیدن': 'img/covers/cover-loving.jpg',
+    'شش ستون عزت نفس': 'img/covers/cover-pillars.jpg',
   };
   const WIKI_LINKS = {
     'عادت‌های اتمی': 'https://en.wikipedia.org/wiki/Atomic_Habits',
@@ -4316,7 +4331,7 @@ const FREE_SUMS = {
     grid.innerHTML = pageList.map(b => {
       const idx = catalogCache.indexOf(b);
       const cover = b.cov || BOOK_CATS[b.c].img;
-      return '<article class="bk-card" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.cov ? '<span class="chip green bk-free-chip">جلد از ویکی‌پدیا</span>' : '') + '</div><div class="bk-body">' +
+      return '<article class="bk-card" data-bkidx="' + idx + '"><div class="bk-art"><img src="' + cover + '" alt="" loading="lazy" data-fallback="' + BOOK_CATS[b.c].img + '" onerror="this.onerror=null;this.src=this.dataset.fallback"><span class="chip blue bk-cat-chip">' + BOOK_CATS[b.c].label + '</span>' + (b.cov ? '<span class="chip green bk-free-chip">جلد واقعی کتاب</span>' : '') + '</div><div class="bk-body">' +
         '<h4>' + esc(b.t) + '</h4><p class="muted small bk-meta">' + esc(b.a) + (b.p ? ' · حدود ' + Store.fn(b.p) + ' صفحه' : '') + '</p></div></article>';
     }).join('') || '<div class="empty-box"><strong>کتابی پیدا نشد</strong>جستجو یا دسته دیگری را امتحان کن.</div>';
     const pager = $('#bkPager');
@@ -4350,7 +4365,7 @@ const FREE_SUMS = {
     img.onerror = function () { this.onerror = null; this.src = this.dataset.fallback; };
     img.src = cover;
     $('#bkMTitle').textContent = b.t;
-    $('#bkMMeta').textContent = [b.a, b.p ? 'حدود ' + Store.fn(b.p) + ' صفحه' : '', BOOK_CATS[b.c].label, b.cov ? 'عکس و خلاصه از ویکی‌پدیا' : ''].filter(Boolean).join(' · ');
+    $('#bkMMeta').textContent = [b.a, b.p ? 'حدود ' + Store.fn(b.p) + ' صفحه' : '', BOOK_CATS[b.c].label, b.cov ? (WIKI_SUMS[b.t] ? 'عکس و خلاصه از ویکی‌پدیا' : 'جلد واقعی کتاب') : ''].filter(Boolean).join(' · ');
     const descEl = $('#bkMDesc'); descEl.textContent = b.d; descEl.style.display = b.d ? '' : 'none';
     $('#bkMSum').innerHTML = String(b.sum || b.d).split('\n\n').map(p2 => '<p>' + esc(p2) + '</p>').join('');
     $('#bkMSteps').innerHTML = b.s.map(s2 => '<li>' + esc(s2) + '</li>').join('');
