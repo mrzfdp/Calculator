@@ -10,3 +10,20 @@
 جزئیات، نحوه نصب و کنترل‌ها در [README پروژه](hinomori-android/README.md).
 
 تست گیمپل سرless: `node test/smoke.js`
+
+---
+
+## 📊 داشبورد شخصی برنامه روزانه (وب)
+
+ داشبورد فارسی و راست‌چین برای برنامه‌ی روزانه‌ی شخصی — با الهام از داشبورد آنالیتیکس SaaS
+(کارت‌های KPI، نمودار روند هفتگی، نمودار دونات دسته‌بندی، لیست کارها، برنامه ساعت‌به‌ساعت،
+عادت‌ها، تایمر تمرکز پومودورو و یادداشت) — در پوشه‌ی
+[`personal-dashboard/`](personal-dashboard/README.md) قرار دارد.
+
+کافی است `personal-dashboard/index.html` را در مرورگر باز کنید، یا:
+
+```bash
+cd personal-dashboard && python3 -m http.server 8000
+```
+
+داده‌ها روی مرورگر (LocalStorage) ذخیره می‌شوند و دکمه‌ی بکاپ (Export/Import) هم دارد.

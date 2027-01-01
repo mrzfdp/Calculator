@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hinomori</title>
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Touch controls -->
+<div id="touchLayer">
+  <div id="pad">
+    <div id="padBase"></div>
+    <div id="knob"></div>
+  </div>
+  <div id="btns">
+    <div class="btn btn-light" id="btnLight">ATTACK</div>
+    <div class="btn btn-heavy" id="btnHeavy">HEAVY</div>
+    <div class="btn btn-dodge" id="btnDodge">DODGE</div>
+    <div class="btn btn-block" id="btnBlock">BLOCK</div>
+    <div class="btn btn-stance" id="btnStance">STANCE</div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="bar-wrap" id="hpWrap">
+    <div class="bar-label">SAMURAI</div>
+    <div class="bar-bg"><div class="bar-fill" id="hpFill" style="width:100%"></div></div>
+  </div>
+  <div class="bar-wrap" id="staWrap">
+    <div class="bar-label">STAMINA</div>
+    <div class="bar-bg"><div class="bar-fill" id="staFill" style="width:100%"></div></div>
+  </div>
+  <div id="stance">SWIFT</div>
+  <div id="banner"></div>
+</div>
+
+<button id="pauseBtn" aria-label="Pause">II</button>
+<button id="settingsBtn" aria-label="Settings">&#9881;</button>
+
+<!-- Settings -->
+<div id="settings">
+  <div class="panel">
+    <h2>SETTINGS</h2>
+    <label>Button Size</label>
+    <input type="range" id="sizeSlider" min="0.7" max="1.4" step="0.1" value="1">
+    <label>Button Opacity</label>
+    <input type="range" id="opacitySlider" min="0.3" max="1" step="0.1" value="1">
+    <div class="row"><input type="checkbox" id="leftChk"><label for="leftChk" style="margin:0">Left-handed mode</label></div>
+    <div class="row"><input type="checkbox" id="muteChk"><label for="muteChk" style="margin:0">Mute audio</label></div>
+    <button id="resetBtn">Delete save</button>
+    <button id="settingsClose">Close</button>
+    <div id="disclaimer">Original prototype inspired by samurai action games. Not affiliated with or endorsed by Sony or Sucker Punch.</div>
+  </div>
+</div>
+
+<!-- Title screen -->
+<div id="title">
+  <h1>HINOMORI</h1>
+  <div class="subtitle">— A SAMURAI ACTION GAME —</div>
+  <button class="big-btn" id="startBtn">START</button>
+  <div id="title-hint">Move: joystick · Attack/Heavy/Dodge/Block/Stance: buttons</div>
+</div>
+
+<!-- End screen -->
+<div id="endScreen" style="display:none">
+  <div id="endTitle">THE TEMPLE IS CLEAR</div>
+  <button class="big-btn" id="restartBtn">PLAY AGAIN</button>
+</div>
+
+<script>
+__THREE__
+</script>
+<script>
+__GAME__
+</script>
+</body>
+</html>
